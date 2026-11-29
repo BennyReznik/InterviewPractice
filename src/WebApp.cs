@@ -41,6 +41,15 @@ public static class WebApp
         app.UseDefaultFiles();
         app.UseStaticFiles();
 
+        // Editor help: completion, parameter hints and errors while typing. Analysis only, nothing runs.
+        app.MapPost("/api/lang/complete", async (CodePosition p, CancellationToken token) =>
+            p.Code.Length > LanguageService.MaxCode ? Results.BadRequest() : Results.Ok(await LanguageService.CompleteAsync(p, token)));
+        app.MapPost("/api/lang/signature", async (CodePosition p, CancellationToken token) =>
+            p.Code.Length > LanguageService.MaxCode ? Results.BadRequest() : Results.Ok(await LanguageService.SignatureAsync(p, token)));
+        app.MapPost("/api/lang/check", (CodeText c) =>
+            c.Code.Length > LanguageService.MaxCode ? Results.BadRequest() : Results.Ok(LanguageService.Check(c.Code)));
+        _ = LanguageService.WarmUpAsync();
+
         string Dir(Problem p) => Directory.CreateDirectory(Path.Combine(root, p.Key)).FullName;
 
         Work LoadWork(Problem p)

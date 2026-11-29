@@ -21,6 +21,7 @@ The first build downloads the .NET and Node images. After that the app works off
 - **Own tests** run your inputs and compare the result with your prediction. They never decide whether a solution passes.
 - **Reviews** are due 3 and 7 days after the first solve. Opening a due problem gives you a blank editor; the old solution is kept in `attempts/`.
 - `Console.WriteLine` output is shown under each test.
+- **Suggestions** come from the C# compiler: members of the right type after a dot, parameter hints after `(`, and errors underlined as you type. Turn the checkbox off to practise without help, as in most interviews.
 
 ## Practise with an AI tutor
 

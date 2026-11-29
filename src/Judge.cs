@@ -25,7 +25,7 @@ public static class Judge
 
     const string Usings = "using System; using System.Collections.Generic; using System.Linq; using System.Text; ";
 
-    static readonly MetadataReference[] References =
+    internal static readonly MetadataReference[] References =
         ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!)
         .Split(Path.PathSeparator)
         .Where(p => Path.GetFileName(p) is var f && (f.StartsWith("System.") || f is "netstandard.dll" or "mscorlib.dll"))
@@ -56,27 +56,28 @@ public static class Judge
         return new(results[0].Status, [], results);
     }
 
-    static (byte[]? Assembly, List<Diagnostic> Diagnostics) Compile(string code, bool debug = false)
+    /// <summary>
+    /// Accepts either a bare method or a full "class Solution", as on LeetCode. Returns the full source
+    /// and where the user's code starts in it. "#line 1" keeps line numbers the same as in the editor.
+    /// </summary>
+    internal static (string Source, int CodeStart) Wrap(string code)
     {
-        // Accept either a bare method or a full "class Solution", as on LeetCode.
         bool hasClass = CSharpSyntaxTree.ParseText(code).GetCompilationUnitRoot().Members
             .OfType<ClassDeclarationSyntax>().Any(c => c.Identifier.Text == "Solution");
-        var source = hasClass
-            ? $"{UsingsAsGlobal()}\n#line 1\n{code}"
-            : $"{Usings}public class Solution {{\n#line 1\n{code}\n#line hidden\n}}";
+        var before = hasClass ? $"{UsingsAsGlobal()}\n#line 1\n" : $"{Usings}public class Solution {{\n#line 1\n";
+        var after = hasClass ? "" : "\n#line hidden\n}";
+        return (before + code + after, before.Length);
+    }
 
-        var tree = CSharpSyntaxTree.ParseText(source);
-        SyntaxTree[] trees = debug
-            ? [Instrumenter.Rewrite(tree, References), CSharpSyntaxTree.ParseText(Instrumenter.Recorder)]
-            : [tree];
-        var compilation = CSharpCompilation.Create("Submission_" + Guid.NewGuid().ToString("N"), trees, References,
+    internal static CSharpCompilation CompilationFor(params SyntaxTree[] trees) =>
+        CSharpCompilation.Create("Submission_" + Guid.NewGuid().ToString("N"), trees, References,
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, optimizationLevel: OptimizationLevel.Release));
-        using var stream = new MemoryStream();
-        var emit = compilation.Emit(stream);
-        if (emit.Success) return (stream.ToArray(), []);
 
+    /// <summary>Errors only, in editor line numbers.</summary>
+    internal static List<Diagnostic> Errors(IEnumerable<Microsoft.CodeAnalysis.Diagnostic> diagnostics, string code)
+    {
         int lastLine = code.Split('\n').Length;
-        var errors = emit.Diagnostics
+        return diagnostics
             .Where(d => d.Severity == DiagnosticSeverity.Error)
             .Select(d =>
             {
@@ -84,7 +85,17 @@ public static class Judge
                 return new Diagnostic(Math.Clamp(pos.Line + 1, 1, lastLine), pos.Character + 1, $"{d.Id}: {d.GetMessage()}");
             })
             .Distinct().Take(20).ToList();
-        return (null, errors);
+    }
+
+    static (byte[]? Assembly, List<Diagnostic> Diagnostics) Compile(string code, bool debug = false)
+    {
+        var tree = CSharpSyntaxTree.ParseText(Wrap(code).Source);
+        SyntaxTree[] trees = debug
+            ? [Instrumenter.Rewrite(tree, References), CSharpSyntaxTree.ParseText(Instrumenter.Recorder)]
+            : [tree];
+        using var stream = new MemoryStream();
+        var emit = CompilationFor(trees).Emit(stream);
+        return emit.Success ? (stream.ToArray(), []) : (null, Errors(emit.Diagnostics, code));
     }
 
     static string UsingsAsGlobal() => Usings.Replace("using ", "global using ");

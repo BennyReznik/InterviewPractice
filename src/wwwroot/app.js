@@ -414,23 +414,84 @@ async function run(submit) {
 // Editor
 
 const types = 'Array ArgumentException Console Dictionary HashSet IDictionary IEnumerable IList KeyValuePair LinkedList List Math PriorityQueue Queue SortedDictionary SortedSet Stack StringBuilder'.split(' ');
-const keywords = 'bool break char continue double else false for foreach if int long new null public private return static string throw true var void while'.split(' ');
-const members = 'Add Append Clear Contains ContainsKey Count Dequeue Enqueue IsDigit IsLetter IsLetterOrDigit Join Keys Length Max MaxValue Min MinValue Peek Pop Push Remove Reverse Sort Split Substring Sum ToArray ToCharArray ToList ToLower ToLowerInvariant ToString TryAdd TryGetValue Values'.split(' ');
+// Editor help comes from the C# compiler on the server: it knows the type of every variable.
+async function lang(path, body, token) {
+  const abort = new AbortController();
+  token?.onCancellationRequested(() => abort.abort());
+  try {
+    const response = await fetch('/api/lang/' + path, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: abort.signal
+    });
+    return response.ok ? await response.json() : null;
+  } catch {
+    return null; // cancelled, or the app is restarting: no help this time
+  }
+}
+
+const suggestionsOn = () => $('suggest').checked;
+let checkTimer = 0;
+
+// Errors while typing, shortly after you stop.
+function scheduleCheck() {
+  clearTimeout(checkTimer);
+  const model = editor.getModel();
+  if (!suggestionsOn()) { monaco.editor.setModelMarkers(model, 'live', []); return; }
+  checkTimer = setTimeout(async () => {
+    const version = model.getVersionId();
+    const errors = await lang('check', { code: model.getValue() });
+    if (!errors || model.getVersionId() !== version) return; // typed again meanwhile
+    monaco.editor.setModelMarkers(model, 'judge', []); // these replace the errors from the last run
+    monaco.editor.setModelMarkers(model, 'live', errors.map(d => {
+      const word = model.getWordAtPosition({ lineNumber: d.line, column: d.column });
+      return {
+        startLineNumber: d.line, endLineNumber: d.line, startColumn: d.column,
+        endColumn: word ? word.endColumn : d.column + 1, message: d.message, severity: monaco.MarkerSeverity.Error
+      };
+    }));
+  }, 700);
+}
 
 require.config({ paths: { vs: 'vs' } });
 require(['vs/editor/editor.main'], async () => {
+  const kinds = monaco.languages.CompletionItemKind;
+  const kindOf = {
+    Method: kinds.Method, ExtensionMethod: kinds.Method, Property: kinds.Property, Field: kinds.Field,
+    Local: kinds.Variable, Parameter: kinds.Variable, Class: kinds.Class, Structure: kinds.Struct,
+    Interface: kinds.Interface, Enum: kinds.Enum, EnumMember: kinds.EnumMember, Keyword: kinds.Keyword,
+    Namespace: kinds.Module, Constant: kinds.Constant, Delegate: kinds.Function, TypeParameter: kinds.TypeParameter,
+    Event: kinds.Event, Text: kinds.Text
+  };
   monaco.languages.registerCompletionItemProvider('csharp', {
     triggerCharacters: ['.'],
-    provideCompletionItems(model, position) {
+    async provideCompletionItems(model, position, _context, token) {
+      if (!suggestionsOn()) return { suggestions: [] };
       const word = model.getWordUntilPosition(position);
       const range = { startLineNumber: position.lineNumber, endLineNumber: position.lineNumber, startColumn: word.startColumn, endColumn: word.endColumn };
-      const afterDot = model.getLineContent(position.lineNumber)[word.startColumn - 2] === '.';
-      const kinds = monaco.languages.CompletionItemKind;
-      const make = (list, kind) => list.map(label => ({ label, kind, insertText: label, range }));
-      if (afterDot) return { suggestions: make(members, kinds.Method) };
-      const names = [...new Set(model.getValue().match(/[A-Za-z_]\w{2,}/g) || [])]
-        .filter(n => n !== word.word && !types.includes(n) && !keywords.includes(n) && !members.includes(n));
-      return { suggestions: [...make(types, kinds.Class), ...make(keywords, kinds.Keyword), ...make(names, kinds.Variable)] };
+      const result = await lang('complete', { code: model.getValue(), line: position.lineNumber, column: position.column }, token);
+      if (!result) return { suggestions: [] };
+      return {
+        incomplete: result.incomplete,
+        suggestions: result.items.map((item, i) => ({
+          label: item.label, insertText: item.insert, kind: kindOf[item.kind] ?? kinds.Text,
+          detail: item.detail ?? undefined, sortText: String(i).padStart(4, '0'), range
+        }))
+      };
+    }
+  });
+  monaco.languages.registerSignatureHelpProvider('csharp', {
+    signatureHelpTriggerCharacters: ['(', ','],
+    signatureHelpRetriggerCharacters: [','],
+    async provideSignatureHelp(model, position, token) {
+      if (!suggestionsOn()) return null;
+      const result = await lang('signature', { code: model.getValue(), line: position.lineNumber, column: position.column }, token);
+      if (!result) return null;
+      return {
+        value: {
+          signatures: result.items.map(s => ({ label: s.label, parameters: s.parameters.map(p => ({ label: p })) })),
+          activeSignature: result.activeSignature, activeParameter: result.activeParameter
+        },
+        dispose() {}
+      };
     }
   });
 
@@ -459,6 +520,7 @@ require(['vs/editor/editor.main'], async () => {
     model.tokenization?.forceTokenization?.(model.getLineCount());
     if (!loading) stopDebug('The code changed, so the recorded steps no longer match. Press Debug again.');
     changed();
+    scheduleCheck();
   });
   ['time', 'space', 'trace'].forEach(id => $(id).addEventListener('input', changed));
 
@@ -479,7 +541,8 @@ require(['vs/editor/editor.main'], async () => {
   const applySuggest = () => {
     const on = $('suggest').checked;
     localStorage.setItem('suggest', on ? 'on' : 'off');
-    editor.updateOptions({ quickSuggestions: on, suggestOnTriggerCharacters: on });
+    editor.updateOptions({ quickSuggestions: on, suggestOnTriggerCharacters: on, parameterHints: { enabled: on } });
+    scheduleCheck();
   };
   $('suggest').onchange = applySuggest;
   applySuggest();

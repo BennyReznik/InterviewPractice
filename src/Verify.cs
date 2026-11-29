@@ -65,8 +65,29 @@ public static class Verify
         var steps = traced.Tests.FirstOrDefault()?.Steps ?? [];
         var forever = await Judge.DebugAsync(problems[125], "public bool IsPalindrome(string s) { int n = 0; while (true) n++; }", problems[125].Tests[0]);
         var fancy = await Judge.DebugAsync(problems[125], "public bool IsPalindrome(string s) { Span<char> a = stackalloc char[2]; foreach (var c in s) switch (c) { case ' ': continue; default: a[0] = c; break; } return Local(s); static bool Local(string x) { var t = x.Length; return t >= 0; } }", problems[125].Tests[0]);
+        var dictionaryCode = "public int F(string s)\n{\n    var d = new Dictionary<string, int>();\n    d.\n}";
+        var dictionary = (await LanguageService.CompleteAsync(new(dictionaryCode, 4, 7), default)).Items.Select(i => i.Insert).ToList();
+        var text = (await LanguageService.CompleteAsync(new("public int F(string s)\n{\n    return s.Le\n}", 3, 16), default)).Items.Select(i => i.Insert).ToList();
+        var withClass = (await LanguageService.CompleteAsync(new("public class Solution\n{\n    public int F(int[] a) { return a.Le }\n}", 3, 39), default)).Items.Select(i => i.Insert).ToList();
+        var listMembers = (await LanguageService.CompleteAsync(new("public int F(List<int> a)\n{\n    a.\n}", 3, 7), default)).Items;
+        var typeNames = (await LanguageService.CompleteAsync(new("public class Node { }\npublic int F(int a)\n{\n    No\n}", 4, 7), default)).Items.Select(i => i.Insert).ToList();
+        var stringMembers = (await LanguageService.CompleteAsync(new("public int F(string s)\n{\n    s.\n}", 3, 7), default)).Items.Select(i => i.Insert).ToList();
+        var hint = await LanguageService.SignatureAsync(new("public int F(string s)\n{\n    var d = new Dictionary<string, int>();\n    d.TryGetValue(s, \n}", 4, 22), default);
+        var errors = LanguageService.Check("public int F(string s)\n{\n    int x = \"a\";\n    return 0;\n}");
+        var clean = LanguageService.Check("public int F(string s)\n{\n    return s.Length;\n}");
         return
         [
+            ("completion after a dot shows the members of that type", dictionary.Contains("ContainsKey") && dictionary.Contains("TryGetValue") && !dictionary.Contains("Length")),
+            ("completion keeps common LINQ and drops rare LINQ and plumbing",
+                listMembers.Any(i => i.Insert == "Where") && listMembers.All(i => i.Insert is not ("Aggregate" or "AsParallel" or "GetHashCode" or "EnsureCapacity"))),
+            ("completion shows Count and Max once, not also the LINQ copies", listMembers.Count(i => i.Insert == "Count") == 1 && listMembers.Count(i => i.Insert == "Max") == 1),
+            ("completion keeps string methods that .NET also offers as extensions", new[] { "EndsWith", "TrimEnd", "StartsWith", "ToLower", "LastIndexOf", "IndexOf" }.All(stringMembers.Contains)),
+            ("completion shows your own types but not rare .NET types",
+                typeNames.Contains("Node") && !typeNames.Contains("NotSupportedException") && !typeNames.Contains("NormalizationForm")),
+            ("completion filters by the word being typed", text.Contains("Length") && !text.Contains("Substring")),
+            ("completion works with a full class Solution", withClass.Contains("Length")),
+            ("parameter hints show the overload and the current parameter", hint?.Items.Any(s => s.Label.Contains("TryGetValue(string key, out int value)")) == true && hint.ActiveParameter == 1),
+            ("errors while typing use editor line numbers", errors is [{ Line: 3 }] && clean.Count == 0),
             ("debugger records lines and changing values", traced.Status == "passed" && steps.Count >= 6 &&
                 steps[0].Line == 3 && steps.Any(s => s.Line == 6) && steps.Any(s => s.Vars.Any(v => v.Name == "left" && v.Value == "1"))),
             ("debugger keeps line numbers for statements without braces", steps.Any(s => s.Line == 8)),
