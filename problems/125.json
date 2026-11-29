@@ -5,6 +5,7 @@
   "starter": "public bool IsPalindrome(string s)\n{\n    \n}\n",
   "tracePrompt": "Trace of \"a,ba\": left, right and what happens on each step",
   "traceColumns": ["left", "right", "characters", "action"], "traceRows": 2,
+  "questions": ["Two pointers versus building a cleaned, reversed copy: what does each cost in space?", "What does your code return for a string with no letters or digits, such as \",.\"? Why?", "Why do the loops that skip punctuation also need to check left < right?"],
   "tests": [
     { "name": "Palindrome", "args": ["No lemon, no melon"], "expected": true, "example": true },
     { "name": "Not a palindrome", "args": ["ab"], "expected": false, "example": true },

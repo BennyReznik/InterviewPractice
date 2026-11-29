@@ -5,6 +5,7 @@
   "starter": "public bool CheckInclusion(string s1, string s2)\n{\n    \n}\n",
   "tracePrompt": "Trace of \"ab\", \"eidbaooo\": one row per window of length 2, until it returns",
   "traceColumns": ["start", "window", "counts match?"], "traceRows": 4,
+  "questions": ["Why is the window always exactly the length of s1?", "How can you compare the two letter counts without checking all 26 letters for every window?", "What should happen when s1 is longer than s2?"],
   "tests": [
     { "name": "Example", "args": ["ab", "eidbaooo"], "expected": true, "example": true },
     { "name": "Letters there, but not next to each other", "args": ["ab", "eidboaoo"], "expected": false, "example": true },

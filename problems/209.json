@@ -5,6 +5,7 @@
   "starter": "public int MinSubArrayLen(int target, int[] nums)\n{\n    \n}\n",
   "tracePrompt": "Trace of target = 7, [2, 3, 1, 2, 4, 3]: one row per number added",
   "traceColumns": ["right", "sum after adding", "how far left moves", "sum after shrinking", "shortest"], "traceRows": 6,
+  "questions": ["Why shrink while the sum is at least the target, and not while it is less?", "Why does this only work because every number is positive? What breaks with a negative number?", "There is a while loop inside the for loop. Why is the time still O(n)?"],
   "tests": [
     { "name": "Example", "args": [7, [2, 3, 1, 2, 4, 3]], "expected": 2, "example": true },
     { "name": "No answer", "args": [11, [1, 1, 1, 1]], "expected": 0, "example": true },

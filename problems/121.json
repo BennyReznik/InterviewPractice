@@ -5,6 +5,7 @@
   "starter": "public int MaxProfit(int[] prices)\n{\n    \n}\n",
   "tracePrompt": "Trace of [7, 1, 5, 3, 6, 4]: one row per day",
   "traceColumns": ["day", "price", "lowest so far", "profit if sold today", "best"], "traceRows": 6,
+  "questions": ["Why does the code return 0 for falling prices like [7, 6, 4, 3, 1] without a special case?", "Why can the answer never sell before it buys?", "How is this a sliding window? What plays the part of left and right?"],
   "tests": [
     { "name": "Example", "args": [[7, 1, 5, 3, 6, 4]], "expected": 5, "example": true },
     { "name": "Prices only fall", "args": [[7, 6, 4, 3, 1]], "expected": 0, "example": true },

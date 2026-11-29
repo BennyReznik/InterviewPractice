@@ -5,6 +5,7 @@
   "starter": "public bool IsAnagram(string s, string t)\n{\n    \n}\n",
   "tracePrompt": "Trace of \"aab\", \"abb\": the counts after each step",
   "traceColumns": ["step", "letter", "counts after"], "traceRows": 6,
+  "questions": ["Why can you return false straight away when the lengths differ?", "An int[26] and a Dictionary<char, int> both work for the counts. When would you pick each, and what is the space of each?", "What would you change if the strings could contain any Unicode character?"],
   "tests": [
     { "name": "Anagram", "args": ["listen", "silent"], "expected": true, "example": true },
     { "name": "Same letters, different counts", "args": ["aab", "abb"], "expected": false, "example": true },

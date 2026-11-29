@@ -5,6 +5,7 @@
   "starter": "public int LengthOfLongestSubstring(string s)\n{\n    \n}\n",
   "tracePrompt": "Trace of \"abba\": one row per character that comes into the window",
   "traceColumns": ["right", "char", "left after", "window", "best"], "traceRows": 4,
+  "questions": ["When a repeat comes in, left moves until the repeat is gone. Why can't that skip over a longer answer?", "With a Dictionary of each character's last index, left can jump straight past the old copy. Why must it be Math.Max(left, last + 1)? Try \"abba\".", "What is the space if s contains only lowercase letters?"],
   "tests": [
     { "name": "Example", "args": ["abcabcbb"], "expected": 3, "example": true },
     { "name": "The answer is in the middle", "args": ["pwwkew"], "expected": 3, "example": true },

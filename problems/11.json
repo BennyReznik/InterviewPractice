@@ -5,6 +5,7 @@
   "starter": "public int MaxArea(int[] height)\n{\n    \n}\n",
   "tracePrompt": "Trace of [1, 4, 2, 3]",
   "traceColumns": ["left", "right", "area", "best", "which moves"], "traceRows": 3,
+  "questions": ["Why move the pointer at the shorter line and not the taller one? Which containers does that rule out?", "What do you do when both lines are the same height, and why is either choice safe?", "Why is the time O(n) and not O(n²)?"],
   "tests": [
     { "name": "Example", "args": [[1, 4, 2, 3]], "expected": 6, "example": true },
     { "name": "Two lines", "args": [[5, 2]], "expected": 2, "example": true },

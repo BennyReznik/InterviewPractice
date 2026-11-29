@@ -21,6 +21,11 @@ button.next { display: block; margin: 6px 0; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .pair input { width: 100%; }
 label { font-size: 13px; }
+.reminder { margin: 6px 0; padding: 6px 10px; background: #3a3217; border: 1px solid #5c4f1f; border-radius: 4px; font-size: 13px; }
+.reminder button { padding: 2px 9px; margin-left: 4px; }
+#questions { margin: 6px 0; padding-left: 22px; }
+#questions li { margin-bottom: 10px; }
+#questions textarea { display: block; width: 100%; min-height: 56px; margin-top: 4px; resize: vertical; }
 #trace { width: 100%; min-height: 70px; margin-top: 6px; resize: vertical; font-family: Consolas, monospace; flex-shrink: 0; }
 .summary { font-weight: 600; margin-bottom: 6px; }
 .test { border: 1px solid #3c3c3c; border-left-width: 4px; padding: 6px 10px; margin-bottom: 6px; border-radius: 4px; overflow-wrap: anywhere; }

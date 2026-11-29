@@ -28,6 +28,9 @@ app; you read their work from the `work/` folder.
   4. The time and space complexity. Watch for hidden copies (`ToLower`, `ToCharArray`, `Substring`,
      `Split`) that make the space O(n), and for answers that leave out a variable, such as
      O(n) for work that is O(n · k log k).
+  5. The answers to the follow-up questions (`questions` in `latest.json`), once the solution
+     passes. Say what's right, what's missing or wrong, and ask a follow-up if an answer is vague.
+     Don't answer an empty one for them; ask them to try it first.
   Then say what's good, and suggest optional style improvements separately from the bugs.
 - **"hint"**: read `work/{id}-{slug}/Solution.cs` for the problem they're on and give **one small
   hint**: a question, a small input to trace, or the name of the idea. Not the solution.

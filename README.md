@@ -36,6 +36,9 @@ The first build downloads the .NET and Node images and takes a few minutes. Afte
 - Large inputs expose big differences such as O(n) and O(n²). They don't prove a Big-O.
 - **Trace table**: fill in what your code does on a small example, step by step. It finds most bugs before you run anything.
 - **Debug** runs one test and records every step, so you can move forward and back (Alt+← and Alt+→) and watch the variables change.
+- **Questions to answer** are the follow-up questions an interviewer asks after you solve a problem, such as
+  why a step is safe or what changes with different input. Write your answers in the app; the AI tutor checks them.
+  They're optional, but a solved problem shows a reminder while any are unanswered.
 - **Own tests** run your inputs and compare the result with your prediction. They never decide whether a solution passes.
 - **Reviews** are due 3 and 7 days after the first solve. Opening a due problem gives you a blank editor; the old solution is kept in `attempts/`.
 - **Next problem** appears after a passing submit and opens the next unsolved problem in lesson order.
@@ -48,7 +51,7 @@ The first build downloads the .NET and Node images and takes a few minutes. Afte
 Run an AI coding agent, such as Claude Code (`claude`), in this folder next to the app. It reads
 `AGENTS.md` (Claude Code reads it through `CLAUDE.md`) and acts as a tutor:
 
-- Type **review** after a run or submit: it checks your code, trace table and complexities.
+- Type **review** after a run or submit: it checks your code, trace table, complexities and answers.
 - Type **hint** when you're stuck: you get one small hint, not the solution.
 
 `verify/` contains reference solutions. Don't open it if you want to solve the problems yourself.
@@ -58,7 +61,7 @@ Run an AI coding agent, such as Claude Code (`claude`), in this folder next to t
 | Path | Contents |
 |---|---|
 | `work/{problem}/Solution.cs` | your current code |
-| `work/{problem}/notes.json` | your complexities, trace table, own tests and time |
+| `work/{problem}/notes.json` | your complexities, trace table, answers, own tests and time |
 | `work/{problem}/review.json` | when the problem is due for review |
 | `work/{problem}/attempts/` | every submission with its results |
 | `work/latest.json` | the latest run, used for reviews |
@@ -69,7 +72,7 @@ Run an AI coding agent, such as Claude Code (`claude`), in this folder next to t
 ## Add a problem
 
 1. Add `problems/{id}.json`, copying an existing one. `order` sets its place within the lesson. `compare` is `exact`, `unordered`, `unordered-groups`, or `close` (numbers within 0.00001, for averages).
-   For problems that change an argument in place, set `resultArg` to its position.
+   For problems that change an argument in place, set `resultArg` to its position. Add at least two follow-up `questions`.
 2. For a large input, add a generator in `src/Problems.cs` and list it under `generated`.
 3. Add `verify/{id}.reference.passed.cs`, and bad solutions named for the status they should get.
 4. Check everything:

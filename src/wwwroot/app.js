@@ -26,7 +26,7 @@ async function api(path, options = {}) {
 
 const work = () => ({
   code: editor.getValue(), time: $('time').value, space: $('space').value,
-  trace: $('trace').value, seconds, revision, rows: readRows(), custom: readCustoms()
+  trace: $('trace').value, seconds, revision, rows: readRows(), custom: readCustoms(), answers: readAnswers()
 });
 
 // Saves and runs go one at a time, so each uses the latest revision.
@@ -143,6 +143,50 @@ function addCustom(test = { input: '', expected: '' }) {
   $('customs').append(box);
 }
 
+// Follow-up questions, answered after solving. The tutor checks the answers on "review".
+function showQuestions(answers) {
+  $('questionsBox').hidden = problem.questions.length === 0;
+  $('questions').replaceChildren(...problem.questions.map((q, i) => {
+    const item = element('li', '', '');
+    const answer = field('textarea', `Answer to question ${i + 1}`, answers[i] || '', 'Your answer, as you would say it out loud');
+    answer.addEventListener('input', showQuestionCount);
+    item.append(element('div', '', q), answer);
+    return item;
+  }));
+  showQuestionCount();
+}
+
+const readAnswers = () => [...$('questions').querySelectorAll('textarea')].map(t => t.value);
+
+function showQuestionCount() {
+  $('questionCount').textContent = `(${readAnswers().filter(a => a.trim()).length} of ${problem.questions.length} answered)`;
+  $('questionsReminder')?.replaceWith(questionsReminder());
+}
+
+// Answers are optional, but a solved problem with unanswered questions gets a reminder.
+// With nothing to remind, it returns an empty placeholder, so the reminder can come back.
+function questionsReminder() {
+  const missing = readAnswers().filter(a => !a.trim()).length;
+  if (!problem.review || problem.review.started || missing === 0) {
+    const empty = document.createElement('span');
+    empty.id = 'questionsReminder';
+    return empty;
+  }
+  const box = element('div', 'reminder', missing === problem.questions.length
+    ? `You haven't answered any of the ${missing} follow-up questions. You can skip them, but interviewers often ask them.`
+    : `${missing} of ${problem.questions.length} follow-up questions have no answer yet. You can skip them.`);
+  box.id = 'questionsReminder';
+  const b = element('button', '', 'Answer now');
+  b.onclick = () => {
+    $('questionsBox').open = true;
+    const empty = [...$('questions').querySelectorAll('textarea')].find(t => !t.value.trim());
+    empty?.scrollIntoView({ block: 'center' });
+    empty?.focus();
+  };
+  box.append(' ', b);
+  return box;
+}
+
 const readCustoms = () => [...$('customs').children].map(box => {
   const [input, expected] = box.querySelectorAll('textarea');
   return { input: input.value, expected: expected.value };
@@ -194,12 +238,14 @@ async function load(id) {
     $('customs').replaceChildren();
     (problem.work.custom || []).forEach(t => addCustom(t));
     $('ownTests').open = (problem.work.custom || []).length > 0;
+    showQuestions(problem.work.answers || []);
+    $('questionsBox').open = (problem.work.answers || []).some(a => a.trim());
     debugSession = null;
     debugLine.clear();
     editor.setValue(problem.work.code);
     fillDebugTests();
     monaco.editor.setModelMarkers(editor.getModel(), 'judge', []);
-    $('results').replaceChildren(reviewNote());
+    $('results').replaceChildren(reviewNote(), questionsReminder());
     $('saved').textContent = '';
     localStorage.setItem('lastProblem', id);
     showTimer();
@@ -401,7 +447,12 @@ async function run(submit) {
     problem.review = response.review;
     showResult(response.result, submit);
     const list = await loadList();
-    if (submit && response.result.status === 'passed') showNext(list);
+    if (submit && response.result.status === 'passed') {
+      showNext(list);
+      const reminder = questionsReminder();
+      $('results').querySelector('.summary').after(reminder);
+      if (reminder.textContent) $('questionsBox').open = true;
+    }
   } catch (e) {
     dirty = true;
     message(e.message);

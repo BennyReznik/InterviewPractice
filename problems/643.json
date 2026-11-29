@@ -5,6 +5,7 @@
   "starter": "public double FindMaxAverage(int[] nums, int k)\n{\n    \n}\n",
   "tracePrompt": "Trace of [1, 12, -5, -6, 50, 3], k = 4: one row per full window",
   "traceColumns": ["right", "added", "removed", "window sum", "best sum"], "traceRows": 3,
+  "questions": ["Why update the sum with nums[right] - nums[right - k] instead of adding up each window again?", "Why compare sums and divide by k only once, at the end?", "What is the first window, and at which index does the loop start after it?"],
   "tests": [
     { "name": "Example", "args": [[1, 12, -5, -6, 50, 3], 4], "expected": 12.75, "example": true },
     { "name": "One number", "args": [[5], 1], "expected": 5.0, "example": true },

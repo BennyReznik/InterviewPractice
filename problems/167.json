@@ -5,6 +5,7 @@
   "starter": "public int[] TwoSum(int[] numbers, int target)\n{\n    \n}\n",
   "tracePrompt": "Trace of [2, 3, 5, 8], target 8",
   "traceColumns": ["left", "right", "sum", "action"], "traceRows": 3,
+  "questions": ["When the sum is too small, why is it safe to move left? Which pairs does that rule out?", "Why use two pointers here instead of the Two Sum dictionary? What does it save?", "Why does the loop condition use left < right and not left <= right?"],
   "tests": [
     { "name": "Example", "args": [[2, 3, 5, 8], 8], "expected": [2, 3], "example": true },
     { "name": "Two numbers", "args": [[-1, 0], -1], "expected": [1, 2], "example": true },
