@@ -22,6 +22,16 @@ The first build downloads the .NET and Node images. After that the app works off
 - **Reviews** are due 3 and 7 days after the first solve. Opening a due problem gives you a blank editor; the old solution is kept in `attempts/`.
 - `Console.WriteLine` output is shown under each test.
 
+## Practise with an AI tutor
+
+Run an AI coding agent, such as Claude Code (`claude`), in this folder next to the app. It reads
+`AGENTS.md` (Claude Code reads it through `CLAUDE.md`) and acts as a tutor:
+
+- Type **review** after a run or submit: it checks your code, trace table and complexities.
+- Type **hint** when you're stuck: you get one small hint, not the solution.
+
+`verify/` contains reference solutions. Don't open it if you want to solve the problems yourself.
+
 ## Files
 
 | Path | Contents |
