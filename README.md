@@ -1,16 +1,32 @@
 # InterviewPractice
 
-A local app for interview practice. It has LeetCode-style coding problems in C#: write a solution, run it against tests, keep your attempts.
+A local app for practising for technical interviews. Right now it has LeetCode-style coding problems in C#:
+write a solution, run it against tests, explain its complexity, and review it again a few days later.
+System design practice is planned.
 
-## Run
+## What's inside
+
+| Lesson | Problems |
+|---|---|
+| 1. Arrays, strings and hashing | Two Sum, Valid Anagram, Group Anagrams, Longest Consecutive Sequence |
+| 2. Two pointers | Valid Palindrome, Two Sum II, Move Zeroes, 3Sum, Container With Most Water |
+| 3. Sliding window | Maximum Average Subarray I, Best Time to Buy and Sell Stock, Longest Substring Without Repeating Characters, Minimum Size Subarray Sum, Longest Repeating Character Replacement, Permutation in String |
+
+Each problem has edge cases and a large input that is too slow for a brute-force solution.
+
+## Get started
+
+You need [Docker Desktop](https://www.docker.com/products/docker-desktop/) and Git.
 
 ```powershell
+git clone https://github.com/BennyReznik/InterviewPractice.git
+cd InterviewPractice
 docker compose up -d --build
 ```
 
-Open http://localhost:5190. Stop it with `docker compose down`. Your work stays in `work/`.
+Open http://localhost:5190. Stop it with `docker compose down`. Your work stays in `work/`, which is never committed.
 
-The first build downloads the .NET and Node images. After that the app works offline.
+The first build downloads the .NET and Node images and takes a few minutes. After that the app works offline.
 
 ## Use
 
@@ -18,10 +34,14 @@ The first build downloads the .NET and Node images. After that the app works off
 - **Submit** also runs edge cases and large inputs. It needs both complexities and a filled-in trace table.
 - Each test has 2 seconds, so an infinite loop shows "Time limit exceeded".
 - Large inputs expose big differences such as O(n) and O(n²). They don't prove a Big-O.
+- **Trace table**: fill in what your code does on a small example, step by step. It finds most bugs before you run anything.
+- **Debug** runs one test and records every step, so you can move forward and back (Alt+← and Alt+→) and watch the variables change.
 - **Own tests** run your inputs and compare the result with your prediction. They never decide whether a solution passes.
 - **Reviews** are due 3 and 7 days after the first solve. Opening a due problem gives you a blank editor; the old solution is kept in `attempts/`.
-- `Console.WriteLine` output is shown under each test.
+- **Next problem** appears after a passing submit and opens the next unsolved problem in lesson order.
+- **Timer** counts while the tab is open; **Pause** stops it.
 - **Suggestions** come from the C# compiler: members of the right type after a dot, parameter hints after `(`, and errors underlined as you type. Turn the checkbox off to practise without help, as in most interviews.
+- `Console.WriteLine` output is shown under each test.
 
 ## Practise with an AI tutor
 
@@ -38,6 +58,8 @@ Run an AI coding agent, such as Claude Code (`claude`), in this folder next to t
 | Path | Contents |
 |---|---|
 | `work/{problem}/Solution.cs` | your current code |
+| `work/{problem}/notes.json` | your complexities, trace table, own tests and time |
+| `work/{problem}/review.json` | when the problem is due for review |
 | `work/{problem}/attempts/` | every submission with its results |
 | `work/latest.json` | the latest run, used for reviews |
 | `problems/` | descriptions, starter code and tests |
