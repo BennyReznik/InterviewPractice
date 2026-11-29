@@ -1,6 +1,6 @@
-# leetcode-practice
+# InterviewPractice
 
-A local C# practice app: write a solution, run it against tests, keep your attempts.
+A local app for interview practice. It has LeetCode-style coding problems in C#: write a solution, run it against tests, keep your attempts.
 
 ## Run
 

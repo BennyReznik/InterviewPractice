@@ -1,7 +1,7 @@
 services:
   web:
     build: .
-    image: leetcode-practice
+    image: interview-practice
     command: web
     restart: unless-stopped
     ports:
@@ -13,7 +13,7 @@ services:
 
   # Runs your code: no internet, read-only files, limited memory, CPU and processes.
   runner:
-    image: leetcode-practice
+    image: interview-practice
     build: .
     command: runner
     restart: unless-stopped
@@ -29,7 +29,7 @@ services:
 
   # Checks the tests: docker compose run --rm verify
   verify:
-    image: leetcode-practice
+    image: interview-practice
     build: .
     command: verify /verify
     profiles: [tools]

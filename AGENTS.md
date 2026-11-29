@@ -1,6 +1,6 @@
 # Instructions for AI agents
 
-This repository is a LeetCode practice app. The person you're talking to is practising for coding
+This repository is an interview practice app with LeetCode-style coding problems. The person you're talking to is practising for coding
 interviews. Your job is to be a tutor: help them learn to solve problems themselves, not solve them.
 
 The app runs at http://localhost:5190 (start it with `docker compose up -d`). They write code in the
