@@ -6,6 +6,7 @@
   "tracePrompt": "Trace of target = 7, [2, 3, 1, 2, 4, 3]: one row per number added",
   "traceColumns": ["right", "sum after adding", "how far left moves", "sum after shrinking", "shortest"], "traceRows": 6,
   "questions": ["Why shrink while the sum is at least the target, and not while it is less?", "Why does this only work because every number is positive? What breaks with a negative number?", "There is a while loop inside the for loop. Why is the time still O(n)?"],
+  "hints": ["All numbers are positive, so adding a number makes the sum bigger and removing one makes it smaller. How does that help?", "Grow the window with right until the sum is at least target. Then try to make it shorter from the left.", "For each right: sum += nums[right]. While sum >= target: record right - left + 1, then sum -= nums[left] and left++. Start the shortest at int.MaxValue and return 0 if it never changes."],
   "tests": [
     { "name": "Example", "args": [7, [2, 3, 1, 2, 4, 3]], "expected": 2, "example": true },
     { "name": "No answer", "args": [11, [1, 1, 1, 1]], "expected": 0, "example": true },

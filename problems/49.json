@@ -6,6 +6,7 @@
   "tracePrompt": "Trace of [\"ab\", \"c\", \"ba\"]: key and dictionary after each word",
   "traceColumns": ["word", "key", "dictionary after"], "traceRows": 3,
   "questions": ["What key do you group by, and what is the time complexity for n words of length k?", "A key built from letter counts is O(k) instead of O(k log k). Why does it need a separator between the counts?", "What is the space complexity, counting the keys?"],
+  "hints": ["All anagrams of a word share something that other words don't. What could you compute from a word so that its anagrams give the same value?", "Use that value as a dictionary key, and keep a list of words for each key.", "Sort each word's letters to make the key (\"eat\" → \"aet\"), and add the word to Dictionary<string, List<string>>[key]. Return the lists."],
   "tests": [
     { "name": "Example", "args": [["eat", "tea", "tan", "ate", "nat", "bat"]], "expected": [["eat", "tea", "ate"], ["tan", "nat"], ["bat"]], "example": true },
     { "name": "One empty word", "args": [[""]], "expected": [[""]], "example": true },

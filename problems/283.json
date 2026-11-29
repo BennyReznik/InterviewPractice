@@ -6,6 +6,7 @@
   "tracePrompt": "Trace of [0, 1, 0, 3]",
   "traceColumns": ["read", "write", "nums after"], "traceRows": 4,
   "questions": ["What is true about everything before write at each step (the invariant)?", "Why can read never fall behind write?", "How would you do it with swaps instead of filling zeros at the end? What changes?"],
+  "hints": ["Think about where each non-zero number should end up, not about moving the zeros.", "Use two indexes: one reads every number, the other marks where the next non-zero number goes.", "Copy each non-zero nums[read] to nums[write] and write++. When read is done, fill from write to the end with 0."],
   "tests": [
     { "name": "Example", "args": [[0, 1, 0, 3]], "expected": [1, 3, 0, 0], "example": true },
     { "name": "One zero", "args": [[0]], "expected": [0], "example": true },

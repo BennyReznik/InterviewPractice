@@ -6,6 +6,7 @@
   "tracePrompt": "Trace of \"AABABBA\", k = 1: one row per character that comes into the window",
   "traceColumns": ["right", "char", "most common count", "left after", "best"], "traceRows": 7,
   "questions": ["Why is the window valid when its length minus the count of its most common letter is at most k?", "A common version never lowers the highest count when left moves. Why does it still return the right answer?", "Why is it enough for the window to slide by one instead of shrinking until it is valid?"],
+  "hints": ["In a window, which letters would you replace, and how many replacements does that take?", "Replace everything except the most common letter: the window needs length - (count of most common letter) replacements.", "Count letters in the window and keep the highest count. When length - highest > k, remove s[left] from the counts and left++. The answer is the largest valid length."],
   "tests": [
     { "name": "Example", "args": ["AABABBA", 1], "expected": 4, "example": true },
     { "name": "Change two", "args": ["ABAB", 2], "expected": 4, "example": true },

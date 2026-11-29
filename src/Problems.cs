@@ -9,7 +9,8 @@ public record Problem(
     int Id, string Slug, string Title, string Lesson, string Description, string Method,
     string Starter, string TracePrompt, string Compare, List<TestCase> Tests, List<string>? Generated,
     List<string> TraceColumns, int TraceRows, int? ResultArg, int Order = 0, // Order: teaching order within the lesson
-    List<string>? Questions = null) // follow-up questions an interviewer might ask, answered in the app
+    List<string>? Questions = null, // follow-up questions an interviewer might ask, answered in the app
+    List<string>? Hints = null) // shown one at a time, each after a warning; from a nudge to the key idea
 {
     public string Key => $"{Id}-{Slug}";
 }

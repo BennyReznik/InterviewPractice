@@ -6,6 +6,7 @@
   "tracePrompt": "Trace of [1, 12, -5, -6, 50, 3], k = 4: one row per full window",
   "traceColumns": ["right", "added", "removed", "window sum", "best sum"], "traceRows": 3,
   "questions": ["Why update the sum with nums[right] - nums[right - k] instead of adding up each window again?", "Why compare sums and divide by k only once, at the end?", "What is the first window, and at which index does the loop start after it?"],
+  "hints": ["Adding up each window from scratch is O(n·k). What changes between one window and the next?", "When the window moves one step, one number comes in and one leaves.", "Sum the first k numbers. Then for right from k: sum += nums[right] - nums[right - k], and keep the best sum. Divide by k once at the end."],
   "tests": [
     { "name": "Example", "args": [[1, 12, -5, -6, 50, 3], 4], "expected": 12.75, "example": true },
     { "name": "One number", "args": [[5], 1], "expected": 5.0, "example": true },

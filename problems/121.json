@@ -6,6 +6,7 @@
   "tracePrompt": "Trace of [7, 1, 5, 3, 6, 4]: one row per day",
   "traceColumns": ["day", "price", "lowest so far", "profit if sold today", "best"], "traceRows": 6,
   "questions": ["Why does the code return 0 for falling prices like [7, 6, 4, 3, 1] without a special case?", "Why can the answer never sell before it buys?", "How is this a sliding window? What plays the part of left and right?"],
+  "hints": ["For a given selling day, which buying day is best?", "The best day to buy is the cheapest day before it. Can you keep that as you go?", "One loop: keep the lowest price so far, and the best of price - lowest. Start the best at 0."],
   "tests": [
     { "name": "Example", "args": [[7, 1, 5, 3, 6, 4]], "expected": 5, "example": true },
     { "name": "Prices only fall", "args": [[7, 6, 4, 3, 1]], "expected": 0, "example": true },

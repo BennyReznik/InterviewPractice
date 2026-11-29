@@ -6,6 +6,7 @@
   "tracePrompt": "Trace of [2, 3, 5, 8], target 8",
   "traceColumns": ["left", "right", "sum", "action"], "traceRows": 3,
   "questions": ["When the sum is too small, why is it safe to move left? Which pairs does that rule out?", "Why use two pointers here instead of the Two Sum dictionary? What does it save?", "Why does the loop condition use left < right and not left <= right?"],
+  "hints": ["The array is sorted. What does that let you do that the Two Sum dictionary doesn't need?", "Start with one pointer at each end. If the sum is too small, which pointer can make it bigger?", "Too small: left++. Too big: right--. Equal: return both indexes plus 1. Each step rules out one number for good."],
   "tests": [
     { "name": "Example", "args": [[2, 3, 5, 8], 8], "expected": [2, 3], "example": true },
     { "name": "Two numbers", "args": [[-1, 0], -1], "expected": [1, 2], "example": true },

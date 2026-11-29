@@ -6,6 +6,7 @@
   "tracePrompt": "Trace of \"aab\", \"abb\": the counts after each step",
   "traceColumns": ["step", "letter", "counts after"], "traceRows": 6,
   "questions": ["Why can you return false straight away when the lengths differ?", "An int[26] and a Dictionary<char, int> both work for the counts. When would you pick each, and what is the space of each?", "What would you change if the strings could contain any Unicode character?"],
+  "hints": ["Two words are anagrams when they use the same letters the same number of times. What would you count?", "You only need one table of counts: add for one word and subtract for the other.", "Use an int[26]: count[c - 'a']++ for s and count[c - 'a']-- for t. They are anagrams if every count ends at 0."],
   "tests": [
     { "name": "Anagram", "args": ["listen", "silent"], "expected": true, "example": true },
     { "name": "Same letters, different counts", "args": ["aab", "abb"], "expected": false, "example": true },

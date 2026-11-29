@@ -14,6 +14,7 @@
     <button id="submit" class="primary">Submit</button>
     <select id="debugTest" aria-label="Test to debug"></select>
     <button id="debug" title="Run one test and step through it">Debug</button>
+    <button id="hint" title="Show the next hint">Hint</button>
     <button id="reset">Reset code</button>
     <span id="timer">00:00</span>
     <button id="pause" aria-pressed="false">Pause</button>
@@ -28,6 +29,13 @@
       <div id="editor" aria-label="Code editor"></div>
     </section>
     <section id="right">
+      <div id="hintArea">
+        <div id="hintWarning" class="reminder" role="alertdialog" aria-labelledby="hintWarningText" hidden>
+          <span id="hintWarningText"></span>
+          <div class="actions"><button id="hintShow">Show the hint</button> <button id="hintCancel">Keep trying</button></div>
+        </div>
+        <ol id="hints"></ol>
+      </div>
       <div id="results" aria-live="polite"></div>
       <div class="pair">
         <label>Time complexity<input id="time" placeholder="O(?)"></label>

@@ -3,7 +3,7 @@ using System.Text.Json;
 namespace Practice;
 
 public record Work(string Code, string Time, string Space, string Trace, int Seconds, int Revision,
-    List<List<string>>? Rows = null, List<CustomTest>? Custom = null, List<string>? Answers = null);
+    List<List<string>>? Rows = null, List<CustomTest>? Custom = null, List<string>? Answers = null, int HintsShown = 0);
 public record RunInput(Work Work, bool Submit, DateOnly Today);
 public record StartReviewInput(int Revision, DateOnly Today);
 public record DebugInput(Work Work, string Test);
@@ -101,7 +101,7 @@ public static class WebApp
 
         app.MapGet("/api/problems/{id:int}", (int id) => !problems.TryGetValue(id, out var p)
             ? Results.NotFound()
-            : Results.Ok(new { p.Id, p.Title, p.Lesson, p.Description, p.Starter, p.TracePrompt, p.TraceColumns, p.TraceRows, Questions = p.Questions ?? [],
+            : Results.Ok(new { p.Id, p.Title, p.Lesson, p.Description, p.Starter, p.TracePrompt, p.TraceColumns, p.TraceRows, Questions = p.Questions ?? [], Hints = p.Hints ?? [],
                 ExampleInput = string.Join("\n", p.Tests[0].Args.Select(a => a?.ToJsonString() ?? "null")),
                 ExampleAnswer = p.Tests[0].Expected?.ToJsonString() ?? "null",
                 Examples = p.Tests.Where(t => t.Example).Select(t => $"{t.Name}: {string.Join(", ", t.Args.Select(a => a?.ToJsonString()))}"),
@@ -163,6 +163,7 @@ public static class WebApp
                 Problem = p.Title, At = DateTime.UtcNow, input.Submit, result.Status, result.Passed, result.Total,
                 saved.Time, saved.Space, p.TraceColumns, saved.Rows,
                 Questions = (p.Questions ?? []).Select((q, i) => new { Question = q, Answer = saved.Answers?.ElementAtOrDefault(i) ?? "" }),
+                HintsUsed = (p.Hints ?? []).Take(saved.HintsShown),
                 Notes = saved.Trace, saved.Seconds, saved.Code, result.Diagnostics, result.Tests
             }, Pretty);
             var attempts = Directory.CreateDirectory(Path.Combine(Dir(p), "attempts")).FullName;

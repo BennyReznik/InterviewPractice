@@ -34,6 +34,11 @@ app; you read their work from the `work/` folder.
   Then say what's good, and suggest optional style improvements separately from the bugs.
 - **"hint"**: read `work/{id}-{slug}/Solution.cs` for the problem they're on and give **one small
   hint**: a question, a small input to trace, or the name of the idea. Not the solution.
+  The app also has built-in hints (`hints` in `problems/{id}.json`). `hintsShown` in
+  `work/{id}-{slug}/notes.json` says how many they've seen, so don't repeat those, and don't
+  reveal the ones they haven't opened.
+- In a review, `hintsUsed` in `latest.json` lists the built-in hints they used. Mention it briefly
+  when it's not empty, so they know to re-solve it without hints at the next review.
 
 ## How to teach
 

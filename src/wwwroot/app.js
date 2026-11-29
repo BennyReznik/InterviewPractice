@@ -26,8 +26,33 @@ async function api(path, options = {}) {
 
 const work = () => ({
   code: editor.getValue(), time: $('time').value, space: $('space').value,
-  trace: $('trace').value, seconds, revision, rows: readRows(), custom: readCustoms(), answers: readAnswers()
+  trace: $('trace').value, seconds, revision, rows: readRows(), custom: readCustoms(), answers: readAnswers(), hintsShown
 });
+
+// Hints: one at a time, each only after a warning. The count is saved and sent with each attempt.
+let hintsShown = 0;
+
+function showHints() {
+  $('hints').replaceChildren(...problem.hints.slice(0, hintsShown).map(h => element('li', '', h)));
+  $('hintWarning').hidden = true;
+  const left = problem.hints.length - hintsShown;
+  $('hint').hidden = problem.hints.length === 0;
+  $('hint').disabled = left === 0;
+  $('hint').textContent = left === 0 ? 'No more hints' : `Hint (${left} left)`;
+}
+
+function askForHint() {
+  if (loading || hintsShown >= problem.hints.length) return;
+  const n = hintsShown + 1, total = problem.hints.length;
+  $('hintWarningText').textContent = (n === 1
+    ? 'A hint gives away part of the solution, and in an interview you won\'t have one. Before you look, try a small example by hand. '
+    : n === total
+      ? 'This is the last hint, and it gives away the main idea. '
+      : 'Each hint says more than the one before. ')
+    + `Hints you use are recorded with your attempt. Show hint ${n} of ${total}?`;
+  $('hintWarning').hidden = false;
+  $('hintCancel').focus();
+}
 
 // Saves and runs go one at a time, so each uses the latest revision.
 function enqueue(action) {
@@ -238,6 +263,8 @@ async function load(id) {
     $('customs').replaceChildren();
     (problem.work.custom || []).forEach(t => addCustom(t));
     $('ownTests').open = (problem.work.custom || []).length > 0;
+    hintsShown = Math.min(problem.work.hintsShown || 0, problem.hints.length);
+    showHints();
     showQuestions(problem.work.answers || []);
     $('questionsBox').open = (problem.work.answers || []).some(a => a.trim());
     debugSession = null;
@@ -586,7 +613,10 @@ require(['vs/editor/editor.main'], async () => {
   });
   $('addRow').onclick = () => { addRow(); $('rows').tBodies[0].lastElementChild.querySelector('input').focus(); };
   $('addCustom').onclick = () => { addCustom(); $('customs').lastElementChild.querySelector('textarea').focus(); };
-  $('restart').onclick = () => { seconds = 0; showTimer(); changed(); };
+  $('hint').onclick = askForHint;
+  $('hintCancel').onclick = () => { $('hintWarning').hidden = true; $('hint').focus(); };
+  $('hintShow').onclick = () => { hintsShown++; showHints(); changed(); $('hints').lastElementChild?.scrollIntoView({ block: 'nearest' }); };
+  $('restart').onclick =() => { seconds = 0; showTimer(); changed(); };
   $('pause').onclick = () => { setPaused(!paused); if (paused) changed(); }; // saves the time when pausing
   $('suggest').checked = localStorage.getItem('suggest') !== 'off';
   const applySuggest = () => {

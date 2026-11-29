@@ -6,6 +6,7 @@
   "tracePrompt": "Trace of \"ab\", \"eidbaooo\": one row per window of length 2, until it returns",
   "traceColumns": ["start", "window", "counts match?"], "traceRows": 4,
   "questions": ["Why is the window always exactly the length of s1?", "How can you compare the two letter counts without checking all 26 letters for every window?", "What should happen when s1 is longer than s2?"],
+  "hints": ["A permutation of s1 has the same letter counts as s1. How long must the part of s2 you look at be?", "Slide a window of exactly s1.Length over s2, and keep letter counts for the window.", "Count s1 into an int[26]. For the window, add the letter coming in and remove the letter leaving, then compare the two count arrays (or keep a count of how many letters match)."],
   "tests": [
     { "name": "Example", "args": ["ab", "eidbaooo"], "expected": true, "example": true },
     { "name": "Letters there, but not next to each other", "args": ["ab", "eidboaoo"], "expected": false, "example": true },
