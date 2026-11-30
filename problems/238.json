@@ -1,6 +1,7 @@
 {
   "id": 238, "slug": "product-except-self", "title": "Product of Array Except Self", "lesson": "4. Prefix sum", "order": 4,
   "description": "Return an array where answer[i] is the product of every number in nums except nums[i]. Don't use division, and make it O(n). Every product fits in an int.\n\n[1, 2, 3, 4] → [24, 12, 8, 6]\n[-1, 1, 0, -3, 3] → [0, 0, 9, 0, 0]",
+  "variants": ["Every store in a chain reports a growth factor. For each store, report the product of every other store's factor. You can't use division, because some factors are 0, and it must be O(n).\n\nIn the code: nums are the factors. Return one product per store.", "In a group game, each player picks a whole number. Each player's score is the product of everyone else's numbers. Compute every score in O(n) without dividing.\n\nIn the code: nums are the numbers. Return the scores."],
   "method": "ProductExceptSelf", "compare": "exact",
   "starter": "public int[] ProductExceptSelf(int[] nums)\n{\n    \n}\n",
   "tracePrompt": "Trace of [1, 2, 3, 4]: one row per index",

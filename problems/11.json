@@ -1,6 +1,7 @@
 {
   "id": 11, "slug": "container-with-most-water", "title": "Container With Most Water", "lesson": "2. Two pointers", "order": 5,
   "description": "Each number is the height of a vertical line. Choose two lines that hold the most water between them. The amount is the distance between the lines times the shorter height.\n\n[1, 4, 2, 3] → 6",
+  "variants": ["You're hanging a banner between two poles in a row of poles. The banner can only be as tall as the shorter pole, and as wide as the distance between them. What's the largest banner area?\n\nIn the code: height are the pole heights. Return the largest area.", "Pick two walls from a row of walls to make a pool. Water rises only to the top of the shorter wall, and the walls in between don't matter. How much water can the best pair hold?\n\nIn the code: height are the wall heights. Return the largest amount."],
   "method": "MaxArea", "compare": "exact",
   "starter": "public int MaxArea(int[] height)\n{\n    \n}\n",
   "tracePrompt": "Trace of [1, 4, 2, 3]",

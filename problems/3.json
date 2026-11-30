@@ -1,6 +1,7 @@
 {
   "id": 3, "slug": "longest-substring-without-repeating", "title": "Longest Substring Without Repeating Characters", "lesson": "3. Sliding window", "order": 3,
   "description": "Return the length of the longest run of characters in s (a substring, so no gaps) where no character appears twice. s can contain letters, digits, symbols and spaces.\n\n\"abcabcbb\" → 3 (\"abc\")\n\"pwwkew\" → 3 (\"wke\")",
+  "variants": ["A music app wants the longest stretch of a listening history in which no song repeats.\n\nIn the code: s is the history, one character per song. Return the length of the stretch.", "Find the longest run of keystrokes in a key log in which no key was pressed twice.\n\nIn the code: s is the log, one character per key. Return the length of the run."],
   "method": "LengthOfLongestSubstring", "compare": "exact",
   "starter": "public int LengthOfLongestSubstring(string s)\n{\n    \n}\n",
   "tracePrompt": "Trace of \"abba\": one row per character that comes into the window",

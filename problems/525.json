@@ -1,6 +1,7 @@
 {
   "id": 525, "slug": "contiguous-array", "title": "Contiguous Array", "lesson": "4. Prefix sum", "order": 6,
   "description": "nums has only 0s and 1s. Return the length of the longest run of numbers in a row with as many 0s as 1s, or 0 if there is none.\n\n[0, 1] → 2\n[0, 1, 0] → 2 ([0, 1] or [1, 0])",
+  "variants": ["A team's season is a list of results: 1 for a win, 0 for a loss. Find the longest run of consecutive games with as many wins as losses.\n\nIn the code: nums are the results. Return the length, or 0 if there is none.", "A signal is a stream of 0s and 1s. Find the longest window in which the signal is balanced: the same number of 0s and 1s.\n\nIn the code: nums are the signal. Return the window's length, or 0."],
   "method": "FindMaxLength", "compare": "exact",
   "starter": "public int FindMaxLength(int[] nums)\n{\n    \n}\n",
   "tracePrompt": "Trace of [0, 1, 1, 0], counting 0 as -1 and 1 as +1, with the dictionary starting as {0: -1}: one row per number",

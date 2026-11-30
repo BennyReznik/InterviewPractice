@@ -1,6 +1,7 @@
 {
   "id": 424, "slug": "longest-repeating-character-replacement", "title": "Longest Repeating Character Replacement", "lesson": "3. Sliding window", "order": 5,
   "description": "s has only uppercase letters A to Z. You may change at most k characters into any other letter. Return the length of the longest run of one repeated letter you can make.\n\ns = \"AABABBA\", k = 1 → 4 (change the middle A to B: \"AABBBBA\")",
+  "variants": ["A student's multiple-choice answers are a string of capital letters. If you may change at most k answers, what's the longest run of identical answers you can make?\n\nIn the code: s is the answers and k is the number of changes. Return the length.", "A row of tiles, each painted one of 26 colors (A to Z). You may repaint at most k tiles. What's the longest run of a single color you can create?\n\nIn the code: s is the row of tiles and k is the number of repaints. Return the length."],
   "method": "CharacterReplacement", "compare": "exact",
   "starter": "public int CharacterReplacement(string s, int k)\n{\n    \n}\n",
   "tracePrompt": "Trace of \"AABABBA\", k = 1: one row per character that comes into the window",

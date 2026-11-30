@@ -1,6 +1,7 @@
 {
   "id": 209, "slug": "minimum-size-subarray-sum", "title": "Minimum Size Subarray Sum", "lesson": "3. Sliding window", "order": 4,
   "description": "All numbers are positive. Return the length of the shortest run of numbers in a row whose sum is at least target, or 0 if there is none.\n\ntarget = 7, nums = [2, 3, 1, 2, 4, 3] → 2 ([4, 3])",
+  "variants": ["You save a positive amount every day. What's the fewest consecutive days whose savings add up to at least your goal? If no run of days reaches it, return 0.\n\nIn the code: target is the goal and nums are the daily amounts.", "A truck must carry at least a given weight, using packages that sit next to each other on a conveyor belt. Every package weighs something. What's the fewest packages it can take? Return 0 if it's impossible.\n\nIn the code: target is the weight and nums are the package weights."],
   "method": "MinSubArrayLen", "compare": "exact",
   "starter": "public int MinSubArrayLen(int target, int[] nums)\n{\n    \n}\n",
   "tracePrompt": "Trace of target = 7, [2, 3, 1, 2, 4, 3]: one row per number added",

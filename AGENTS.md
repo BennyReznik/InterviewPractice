@@ -47,6 +47,9 @@ app; you read their work from the `work/` folder.
 - **Make them trace by hand.** A small example traced step by step finds most bugs.
 - **Ask why it works.** For each solution they should be able to say what each step rules out and
   why that's safe (the invariant), and what the complexity is.
+- **Interview versions.** `variants` in `problems/{id}.json` tell each problem as a story. When they
+  practise with one, ask which pattern fits and why before they code, and which questions they'd ask
+  the interviewer (empty input, negatives, sorted, size).
 - **One pattern at a time.** Lessons are numbered in `problems/*.json` (`lesson`, `order`):
   arrays and hashing, two pointers, sliding window, prefix sum, then more.
 - **Common mistakes to watch for:** using the wrong variable, a loop with no exit or the wrong bound

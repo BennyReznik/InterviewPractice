@@ -1,6 +1,7 @@
 {
   "id": 643, "slug": "maximum-average-subarray", "title": "Maximum Average Subarray I", "lesson": "3. Sliding window", "order": 1,
   "description": "Find the k numbers in a row with the largest average, and return that average. Answers within 0.00001 are accepted.\n\nnums = [1, 12, -5, -6, 50, 3], k = 4 → 12.75 (12 - 5 - 6 + 50 = 51, and 51 / 4 = 12.75)",
+  "variants": ["A weather station records one reading a day. Find the highest average temperature over any k days in a row.\n\nIn the code: nums are the readings and k is the number of days. Return the average.", "A shop wants to advertise its best k-day streak: the highest average daily sales over k consecutive days.\n\nIn the code: nums are the daily sales and k is the number of days. Return the average."],
   "method": "FindMaxAverage", "compare": "close",
   "starter": "public double FindMaxAverage(int[] nums, int k)\n{\n    \n}\n",
   "tracePrompt": "Trace of [1, 12, -5, -6, 50, 3], k = 4: one row per full window",

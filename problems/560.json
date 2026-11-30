@@ -1,6 +1,7 @@
 {
   "id": 560, "slug": "subarray-sum-equals-k", "title": "Subarray Sum Equals K", "lesson": "4. Prefix sum", "order": 5,
   "description": "Return how many runs of numbers in a row add up to exactly k. Numbers can be negative or zero.\n\nnums = [1, 1, 1], k = 2 → 2 ([1, 1] twice)\nnums = [1, 2, 3], k = 3 → 2 ([1, 2] and [3])",
+  "variants": ["A company's daily net profit can be positive, negative or zero. How many periods of consecutive days had a total of exactly k?\n\nIn the code: nums are the daily profits. Return the number of periods.", "A sensor logs temperature changes, which can be negative. Count the stretches of consecutive readings whose changes add up to exactly k degrees.\n\nIn the code: nums are the changes. Return the number of stretches."],
   "method": "SubarraySum", "compare": "exact",
   "starter": "public int SubarraySum(int[] nums, int k)\n{\n    \n}\n",
   "tracePrompt": "Trace of [1, 2, 3], k = 3, with the dictionary starting as {0: 1}: one row per number",

@@ -1,6 +1,7 @@
 {
   "id": 125, "slug": "valid-palindrome", "title": "Valid Palindrome", "lesson": "2. Two pointers", "order": 1,
   "description": "Return true if s reads the same forwards and backwards, ignoring case and anything that is not a letter or digit.\n\n\"No lemon, no melon\" → true\n\"ab\" → false\n\" \" → true",
+  "variants": ["Contestants submit phrases to a palindrome contest. Ignoring case, spaces and punctuation, does a phrase read the same backwards as forwards?\n\nIn the code: s is the phrase. Return true or false.", "A scanner reads serial codes that may contain dashes, spaces and mixed case. A code is valid when its letters and digits read the same in both directions. Check a code.\n\nIn the code: s is the code. Return true or false."],
   "method": "IsPalindrome", "compare": "exact",
   "starter": "public bool IsPalindrome(string s)\n{\n    \n}\n",
   "tracePrompt": "Trace of \"a,ba\": left, right and what happens on each step",

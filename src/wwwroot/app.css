@@ -28,6 +28,11 @@ label { font-size: 13px; }
 #hints { margin: 0; padding-left: 22px; }
 #hints:empty { display: none; }
 #hints li { margin-bottom: 4px; padding: 4px 8px; background: #1f2a36; border-left: 3px solid #3794ff; border-radius: 3px; }
+.interview-bar { margin-bottom: 8px; padding: 6px 10px; background: #1f2a36; border-left: 3px solid #3794ff; border-radius: 3px; font-size: 13px; white-space: normal; }
+.interview-bar button { padding: 2px 9px; margin-left: 4px; }
+body.story #traceLabel, body.story #traceGuide, body.story #right > .scroll, body.story #addRow { display: none; }
+#traceHidden { display: none; }
+body.story #traceHidden { display: block; }
 #traceGuide { font-size: 13px; }
 #traceGuide[hidden] { display: none; }
 #traceGuideList { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 6px 0; }

@@ -1,6 +1,7 @@
 {
   "id": 242, "slug": "valid-anagram", "title": "Valid Anagram", "lesson": "1. Arrays, strings and hashing", "order": 2,
   "description": "Return true if t uses exactly the same lowercase letters as s, the same number of times.\n\n\"listen\", \"silent\" → true\n\"aab\", \"abb\" → false",
+  "variants": ["A logging tool sometimes shuffles the characters of a message. Given two lowercase log entries, decide whether one could be a shuffled copy of the other.\n\nIn the code: s and t are the entries. Return true or false.", "In a word game you hold a rack of letter tiles. Can you spell the target word using every tile exactly once?\n\nIn the code: s is the target word and t is your rack, both lowercase. Return true or false."],
   "method": "IsAnagram", "compare": "exact",
   "starter": "public bool IsAnagram(string s, string t)\n{\n    \n}\n",
   "tracePrompt": "Trace of \"aab\", \"abb\": the counts after each step",

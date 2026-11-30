@@ -1,6 +1,7 @@
 {
   "id": 567, "slug": "permutation-in-string", "title": "Permutation in String", "lesson": "3. Sliding window", "order": 6,
   "description": "Both strings have only lowercase letters. Return true if s2 contains s1's letters in some order as a substring (all next to each other, no gaps).\n\ns1 = \"ab\", s2 = \"eidbaooo\" → true (\"ba\")\ns1 = \"ab\", s2 = \"eidboaoo\" → false",
+  "variants": ["A lab is looking for a pattern in a DNA strand, but the pattern's letters may appear in any order, as long as they are all next to each other. Does the strand contain it?\n\nIn the code: s1 is the pattern and s2 is the strand, both lowercase. Return true or false.", "A spam filter flags a message if any block of letters in a row is a scrambled version of a banned word. Should this message be flagged?\n\nIn the code: s1 is the banned word and s2 is the message, both lowercase. Return true or false."],
   "method": "CheckInclusion", "compare": "exact",
   "starter": "public bool CheckInclusion(string s1, string s2)\n{\n    \n}\n",
   "tracePrompt": "Trace of \"ab\", \"eidbaooo\": one row per window of length 2, until it returns",

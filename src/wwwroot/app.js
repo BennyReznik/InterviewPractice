@@ -225,6 +225,49 @@ const readCustoms = () => [...$('customs').children].map(box => {
   return { input: input.value, expected: expected.value };
 }).filter(t => t.input.trim() || t.expected.trim());
 
+// Interview versions: the same problem told as a story, the way interviewers ask it. A random
+// question also hides the problem's name, so you have to recognise the pattern yourself.
+let interviewMode = localStorage.getItem('interview') === 'on', mystery = false, revealed = false, story = '';
+
+function showDescription() {
+  const box = $('description');
+  const asStory = (interviewMode || mystery) && story && !revealed;
+  const bar = element('div', 'interview-bar', '');
+  const toggle = element('button', '', asStory ? 'Show the original' : 'Back to the interview version');
+  toggle.onclick = () => { revealed = asStory; showDescription(); };
+  if (asStory) {
+    bar.append(element('span', '', 'Interview version. Before coding, ask your questions (empty input? negatives? sorted? how big?) and say which pattern fits.'), ' ', toggle);
+    box.replaceChildren(bar, story);
+  } else if (story && (interviewMode || mystery)) {
+    bar.append(element('span', '', `Original description. Pattern: ${problem.lesson.replace(/^\d+\.\s*/, '')}.`), ' ', toggle);
+    box.replaceChildren(bar, problem.description);
+  } else {
+    box.replaceChildren(problem.description);
+  }
+  // The trace prompt and columns name the method (such as "dictionary after"), so they wait until the original is shown.
+  document.body.classList.toggle('story', Boolean(asStory));
+  showProblemName();
+}
+
+// While a random question is unsolved and unrevealed, the list shows "Mystery question" instead of its name.
+function showProblemName() {
+  const select = $('problem');
+  select.querySelector('option[value="mystery"]')?.remove();
+  if (mystery && !revealed) {
+    select.prepend(new Option('? Mystery question', 'mystery'));
+    select.value = 'mystery';
+  } else if (problem) {
+    select.value = problem.id;
+  }
+}
+
+async function randomQuestion() {
+  const list = await loadList();
+  // Due problems start a review when opened, so they're left out.
+  const pool = list.filter(p => p.status !== 'due' && p.id !== problem?.id);
+  if (pool.length) await choose(pool[Math.floor(Math.random() * pool.length)].id, true);
+}
+
 // Loading problems and reviews
 
 async function loadList() {
@@ -237,7 +280,7 @@ async function loadList() {
     list.filter(p => p.lesson === lesson).forEach(p => group.append(new Option(`${marks[p.status]}${p.title} (${p.id})`, p.id)));
     $('problem').append(group);
   }
-  if (problem) $('problem').value = problem.id;
+  showProblemName();
   const due = list.filter(p => p.status === 'due');
   $('due').hidden = due.length === 0;
   $('due').replaceChildren(element('span', '', 'Due for review:'), ...due.map(p => {
@@ -261,8 +304,9 @@ async function load(id) {
     revision = problem.work.revision;
     seconds = problem.work.seconds;
     setPaused(false);
-    $('problem').value = id;
-    $('description').textContent = problem.description;
+    revealed = false;
+    story = problem.variants.length ? problem.variants[Math.floor(Math.random() * problem.variants.length)] : '';
+    showDescription();
     $('traceLabel').textContent = `${problem.tracePrompt} (at least ${problem.traceRows} rows)`;
     $('time').value = problem.work.time;
     $('space').value = problem.work.space;
@@ -298,10 +342,12 @@ function reviewNote() {
   return element('div', 'skip', 'Next review: ' + review.due);
 }
 
-async function choose(id) {
-  try { await save(); await load(id); }
+async function choose(id, asMystery = false) {
+  const wasMystery = mystery;
+  try { await save(); mystery = asMystery; await load(id); }
   catch (e) {
-    if (problem) $('problem').value = problem.id;
+    mystery = wasMystery;
+    showProblemName();
     message(e.message);
   }
 }
@@ -675,7 +721,15 @@ require(['vs/editor/editor.main'], async () => {
       setTimeout(() => b.textContent = 'Reset code', 3000);
     }
   };
-  $('problem').onchange = e => choose(e.target.value);
+  $('problem').onchange = e => { if (e.target.value !== 'mystery') choose(e.target.value); };
+  $('random').onclick = () => randomQuestion().catch(e => message(e.message));
+  $('interview').checked = interviewMode;
+  $('interview').onchange = () => {
+    interviewMode = $('interview').checked;
+    localStorage.setItem('interview', interviewMode ? 'on' : 'off');
+    revealed = false;
+    if (problem) showDescription();
+  };
   setInterval(() => { if (!loading && !paused && !document.hidden) { seconds++; showTimer(); } }, 1000);
   addEventListener('focus', () => { if (!loading) loadList().catch(() => {}); }); // picks up reviews that became due
   addEventListener('beforeunload', e => { if (dirty) { save().catch(() => {}); e.preventDefault(); } });

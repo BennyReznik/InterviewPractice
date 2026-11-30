@@ -1,6 +1,7 @@
 {
   "id": 303, "slug": "range-sum-queries", "title": "Range Sum Queries", "lesson": "4. Prefix sum", "order": 2,
   "description": "Each query [left, right] asks for the sum of nums from index left to index right, both included. Return the answers in order. There can be as many queries as numbers, so make each query fast.\n\nnums = [-2, 0, 3, -5, 2, -1], queries = [[0, 2], [2, 5], [0, 5]] → [1, -1, -3]\n(-2 + 0 + 3 = 1, 3 - 5 + 2 - 1 = -1, all six = -3)",
+  "variants": ["A shop records its profit each day, which can be negative. Managers ask many questions like \"what was the total profit from day l to day r?\". There can be as many questions as days, so each answer must be fast.\n\nIn the code: nums are the daily profits and queries are [l, r] pairs. Return the totals in order.", "A road's height change is recorded for each kilometre. A cycling app answers many queries: what's the total climb from kilometre l to kilometre r, both included?\n\nIn the code: nums are the height changes and queries are [l, r] pairs. Return the totals in order."],
   "method": "RangeSums", "compare": "exact",
   "starter": "public int[] RangeSums(int[] nums, int[][] queries)\n{\n    \n}\n",
   "tracePrompt": "Trace of building prefix for [-2, 0, 3, -5, 2, -1], with prefix[0] = 0: one row per number",

@@ -1,6 +1,7 @@
 {
   "id": 167, "slug": "two-sum-ii", "title": "Two Sum II (sorted input)", "lesson": "2. Two pointers", "order": 2,
   "description": "The array is sorted. Return the positions of the two numbers that add up to target, counting from 1, smaller position first. Exactly one solution exists. Use O(1) extra space.\n\nnumbers = [2, 3, 5, 8], target = 8 → [2, 3]",
+  "variants": ["A catalogue lists prices from cheapest to most expensive. Find the two different items that use up a gift card exactly, using only O(1) extra memory. There is exactly one such pair.\n\nIn the code: numbers are the prices and target is the card's value. Return the two positions, counting from 1.", "Package weights come sorted from lightest to heaviest. A drone must carry exactly two packages totalling its capacity. Find them without extra memory.\n\nIn the code: numbers are the weights and target is the capacity. Return the two positions, counting from 1."],
   "method": "TwoSum", "compare": "exact",
   "starter": "public int[] TwoSum(int[] numbers, int target)\n{\n    \n}\n",
   "tracePrompt": "Trace of [2, 3, 5, 8], target 8",

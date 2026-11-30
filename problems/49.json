@@ -1,6 +1,7 @@
 {
   "id": 49, "slug": "group-anagrams", "title": "Group Anagrams", "lesson": "1. Arrays, strings and hashing", "order": 3,
   "description": "Group the words that are anagrams of each other. The groups and the words inside them can be in any order. Words use lowercase letters and may be empty.\n\n[\"eat\", \"tea\", \"tan\", \"ate\", \"nat\", \"bat\"] → [[\"eat\", \"tea\", \"ate\"], [\"tan\", \"nat\"], [\"bat\"]]",
+  "variants": ["A warehouse labels boxes with lowercase codes. Codes made of the same letters, in any order, belong to the same product family. Sort the codes into families.\n\nIn the code: strs are the codes. Return the families, in any order.", "For a word puzzle, group the words in a list so that every word in a group can be spelled from exactly the same set of tiles.\n\nIn the code: strs are the words. Return the groups, in any order."],
   "method": "GroupAnagrams", "compare": "unordered-groups",
   "starter": "public IList<IList<string>> GroupAnagrams(string[] strs)\n{\n    \n}\n",
   "tracePrompt": "Trace of [\"ab\", \"c\", \"ba\"]: key and dictionary after each word",

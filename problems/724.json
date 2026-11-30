@@ -1,6 +1,7 @@
 {
   "id": 724, "slug": "find-pivot-index", "title": "Find Pivot Index", "lesson": "4. Prefix sum", "order": 3,
   "description": "Return the leftmost index where the sum of the numbers to its left equals the sum of the numbers to its right, not counting the number at that index. The sum of nothing is 0. Return -1 if there is no such index.\n\n[1, 7, 3, 6, 5, 6] → 3 (1 + 7 + 3 = 11 and 5 + 6 = 11)\n[1, 2, 3] → -1",
+  "variants": ["Weights hang along a beam. Find the first hook where the total weight to its left equals the total weight to its right, not counting the weight on that hook. Weights can be negative (balloons). Return -1 if the beam can't balance.\n\nIn the code: nums are the weights. Return the hook's index.", "Split a lineup at one player so that the scores of everyone before that player add up to the scores of everyone after them. Return the first such player's position, or -1.\n\nIn the code: nums are the scores."],
   "method": "PivotIndex", "compare": "exact",
   "starter": "public int PivotIndex(int[] nums)\n{\n    \n}\n",
   "tracePrompt": "Trace of [1, 7, 3, 6, 5, 6], total 28: one row per index until it returns",

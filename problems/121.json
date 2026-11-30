@@ -1,6 +1,7 @@
 {
   "id": 121, "slug": "best-time-to-buy-and-sell-stock", "title": "Best Time to Buy and Sell Stock", "lesson": "3. Sliding window", "order": 2,
   "description": "prices[i] is a stock's price on day i. Buy on one day and sell on a later day. Return the largest profit, or 0 if no trade makes money.\n\n[7, 1, 5, 3, 6, 4] → 5 (buy at 1, sell at 6)\n[7, 6, 4, 3, 1] → 0",
+  "variants": ["Given a city's daily temperatures, find the biggest rise from one day to any later day. If it only ever cools down, the answer is 0.\n\nIn the code: prices are the temperatures. Return the biggest rise.", "A climber's altitude is recorded every minute. What's the biggest climb from an earlier minute to a later one? If they only went down, return 0.\n\nIn the code: prices are the altitudes. Return the biggest climb."],
   "method": "MaxProfit", "compare": "exact",
   "starter": "public int MaxProfit(int[] prices)\n{\n    \n}\n",
   "tracePrompt": "Trace of [7, 1, 5, 3, 6, 4]: one row per day",
