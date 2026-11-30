@@ -5,6 +5,7 @@
   "starter": "public IList<IList<int>> ThreeSum(int[] nums)\n{\n    \n}\n",
   "tracePrompt": "Trace of [-1, 0, 1, -1, 2]. After sorting: [-1, -1, 0, 1, 2]",
   "traceColumns": ["i", "left", "right", "sum", "action"], "traceRows": 4,
+  "traceHelp": ["index of the fixed first number", "index of the left pointer", "index of the right pointer", "nums[i] + nums[left] + nums[right]", "what the code does: left++, right--, add the triple, or skip i"],
   "questions": ["Why sort first? What does sorting cost compared with the rest of the work?", "How do you skip duplicates for i, and for left and right after a match? Why are both needed?", "Why can you stop early once nums[i] > 0?"],
   "hints": ["Fix one number. What problem is left for the other two?", "Sort first. Then for each i, the rest is Two Sum II on the part after i, with target -nums[i].", "For each i, run left = i + 1 and right = end inward. Skip an i equal to the one before it, and after a match move left and right past equal values."],
   "tests": [

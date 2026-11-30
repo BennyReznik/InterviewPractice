@@ -4,7 +4,8 @@
   "method": "MinSubArrayLen", "compare": "exact",
   "starter": "public int MinSubArrayLen(int target, int[] nums)\n{\n    \n}\n",
   "tracePrompt": "Trace of target = 7, [2, 3, 1, 2, 4, 3]: one row per number added",
-  "traceColumns": ["right", "sum after adding", "how far left moves", "sum after shrinking", "shortest"], "traceRows": 6,
+  "traceColumns": ["right", "sum after adding", "left moves", "sum after shrinking", "shortest"], "traceRows": 6,
+  "traceHelp": ["the index of the number coming in", "the window's sum once that number is added", "where left goes in this step, such as 1 → 3, or stays 0", "the window's sum after the shrinking stops", "the shortest valid length so far, or none"],
   "questions": ["Why shrink while the sum is at least the target, and not while it is less?", "Why does this only work because every number is positive? What breaks with a negative number?", "There is a while loop inside the for loop. Why is the time still O(n)?"],
   "hints": ["All numbers are positive, so adding a number makes the sum bigger and removing one makes it smaller. How does that help?", "Grow the window with right until the sum is at least target. Then try to make it shorter from the left.", "For each right: sum += nums[right]. While sum >= target: record right - left + 1, then sum -= nums[left] and left++. Start the shortest at int.MaxValue and return 0 if it never changes."],
   "tests": [

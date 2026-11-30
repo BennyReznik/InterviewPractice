@@ -144,8 +144,16 @@ function addRow(values = []) {
 
 function showRows(rows) {
   const head = document.createElement('tr');
-  problem.traceColumns.forEach(name => head.append(element('th', '', name)));
+  problem.traceColumns.forEach((name, i) => {
+    const th = element('th', problem.traceHelp[i] ? 'explained' : '', name);
+    th.title = problem.traceHelp[i] || '';
+    head.append(th);
+  });
   head.append(element('th', '', ''));
+  // What goes in each column, so "window" can't be read as its length when the letters are meant.
+  $('traceGuide').hidden = problem.traceHelp.length === 0;
+  $('traceGuideList').replaceChildren(...problem.traceColumns.flatMap((name, i) =>
+    [element('dt', '', name), element('dd', '', problem.traceHelp[i] || '')]));
   const thead = document.createElement('thead');
   thead.append(head);
   $('rows').replaceChildren(thead, document.createElement('tbody'));

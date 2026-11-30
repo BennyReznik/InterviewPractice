@@ -4,7 +4,8 @@
   "method": "CheckInclusion", "compare": "exact",
   "starter": "public bool CheckInclusion(string s1, string s2)\n{\n    \n}\n",
   "tracePrompt": "Trace of \"ab\", \"eidbaooo\": one row per window of length 2, until it returns",
-  "traceColumns": ["start", "window", "counts match?"], "traceRows": 4,
+  "traceColumns": ["start", "window letters", "counts match?"], "traceRows": 4,
+  "traceHelp": ["the index of the window's first letter", "the letters in the window, such as ei", "do the window's counts equal s1's counts? yes or no"],
   "questions": ["Why is the window always exactly the length of s1?", "How can you compare the two letter counts without checking all 26 letters for every window?", "What should happen when s1 is longer than s2?"],
   "hints": ["A permutation of s1 has the same letter counts as s1. How long must the part of s2 you look at be?", "Slide a window of exactly s1.Length over s2, and keep letter counts for the window.", "Count s1 into an int[26]. For the window, add the letter coming in and remove the letter leaving, then compare the two count arrays (or keep a count of how many letters match)."],
   "tests": [

@@ -4,7 +4,8 @@
   "method": "LongestConsecutive", "compare": "exact",
   "starter": "public int LongestConsecutive(int[] nums)\n{\n    \n}\n",
   "tracePrompt": "Trace of [1, 2]: every variable on every step",
-  "traceColumns": ["num", "start?", "looks for", "found?", "length", "maxSeq"], "traceRows": 3,
+  "traceColumns": ["num", "start?", "looks for", "found?", "length", "best"], "traceRows": 3,
+  "traceHelp": ["the number you're looking at", "does a run start here (num - 1 is not in the set)? yes or no", "the number you check for next, such as num + 1", "is it in the set? yes or no", "the length of the current run", "the longest run so far"],
   "questions": ["Why do you only start counting from a number whose num - 1 isn't in the set?", "There is a loop inside a loop. Why is the time still O(n)?", "Sorting first also works. What would it cost, and why isn't it allowed here?"],
   "hints": ["Sorting would be O(n log n). What gives O(1) answers to \"is x in the array?\"", "Put every number in a HashSet. Where does a run of consecutive numbers start?", "Only start counting at a number whose num - 1 is not in the set, then count up while num + 1, num + 2, ... are in it. Each number is visited at most twice."],
   "tests": [

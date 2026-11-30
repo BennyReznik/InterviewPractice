@@ -101,6 +101,7 @@ public static class Verify
             ("debugger stops an endless loop", forever.Tests.FirstOrDefault()?.Error?.Contains("Stopped after") == true),
             ("debugger handles switch, Span and local functions", fancy.Status == "passed" && fancy.Tests[0].Steps!.Count > 0),
             ("every problem has at least two follow-up questions", problems.Values.All(p => p.Questions is { Count: >= 2 } q && q.All(s => !string.IsNullOrWhiteSpace(s)))),
+            ("every trace column has a description", problems.Values.All(p => p.TraceHelp?.Count == p.TraceColumns.Count && p.TraceHelp.All(s => !string.IsNullOrWhiteSpace(s)))),
             ("every problem has at least two hints", problems.Values.All(p => p.Hints is { Count: >= 2 } h && h.All(s => !string.IsNullOrWhiteSpace(s)))),
             ("first solve is due in 3 days", first.Due == day.AddDays(3)),
             ("solving again without starting a review changes nothing", Reviews.Solved(first, day.AddDays(3)) == first),
