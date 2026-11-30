@@ -1,0 +1,19 @@
+{
+  "id": 1480, "slug": "running-sum", "title": "Running Sum of 1d Array", "lesson": "4. Prefix sum", "order": 1,
+  "description": "Return an array where each element is the sum of nums up to and including that index. You may change nums and return it.\n\n[1, 2, 3, 4] → [1, 3, 6, 10] (1, 1 + 2, 1 + 2 + 3, 1 + 2 + 3 + 4)",
+  "method": "RunningSum", "compare": "exact",
+  "starter": "public int[] RunningSum(int[] nums)\n{\n    \n}\n",
+  "tracePrompt": "Trace of [1, 2, 3, 4]: one row per index",
+  "traceColumns": ["i", "nums[i]", "running sum"], "traceRows": 4,
+  "traceHelp": ["the index you're on", "the original number at that index", "the sum of everything up to and including index i: the value you store"],
+  "questions": ["Each running sum reuses the one before it. Write that as a formula.", "Adding up from index 0 for every i also works. What does it cost, and why is reusing the previous sum O(n)?", "Writing the answer into nums itself saves space. When would changing the input be a problem?"],
+  "hints": ["How is the running sum at index i related to the running sum at index i - 1?", "Each new running sum is the previous running sum plus one more number.", "Loop i from 1: nums[i] += nums[i - 1]. Return nums."],
+  "tests": [
+    { "name": "Example", "args": [[1, 2, 3, 4]], "expected": [1, 3, 6, 10], "example": true },
+    { "name": "All ones", "args": [[1, 1, 1, 1, 1]], "expected": [1, 2, 3, 4, 5], "example": true },
+    { "name": "One number", "args": [[7]], "expected": [7] },
+    { "name": "Negative numbers", "args": [[3, -1, -2]], "expected": [3, 2, 0] },
+    { "name": "Zeroes", "args": [[0, 0, 5, 0]], "expected": [0, 0, 5, 5] }
+  ],
+  "generated": ["running-large"]
+}

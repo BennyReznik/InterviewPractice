@@ -11,6 +11,7 @@ System design practice is planned.
 | 1. Arrays, strings and hashing | Two Sum, Valid Anagram, Group Anagrams, Longest Consecutive Sequence |
 | 2. Two pointers | Valid Palindrome, Two Sum II, Move Zeroes, 3Sum, Container With Most Water |
 | 3. Sliding window | Maximum Average Subarray I, Best Time to Buy and Sell Stock, Longest Substring Without Repeating Characters, Minimum Size Subarray Sum, Longest Repeating Character Replacement, Permutation in String |
+| 4. Prefix sum | Running Sum, Range Sum Queries, Find Pivot Index, Product of Array Except Self, Subarray Sum Equals K, Contiguous Array |
 
 Each problem has edge cases and a large input that is too slow for a brute-force solution.
 

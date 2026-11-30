@@ -61,6 +61,12 @@ public static class Generators
         "min-subarray-large" => Case("Large input: restarting from each start is too slow", 100_000, 100_000, Enumerable.Repeat(1, 200_000).ToArray()),
         "replacement-large" => Replacement(200_000, 1_000),
         "permutation-large" => Permutation(10_000, 190_000),
+        "running-large" => Running(200_000),
+        "range-sum-large" => RangeSum(100_000, 100_000),
+        "pivot-large" => Case("Large input: adding up both sides for every index is too slow", 99_999, Enumerable.Repeat(1, 199_999).ToArray()),
+        "product-large" => Product(200_000),
+        "subarray-sum-large" => SubarraySum(200_000, 7),
+        "contiguous-large" => Contiguous(200_000),
         _ => throw new InvalidDataException($"Unknown generator '{name}'")
     };
 
@@ -156,6 +162,71 @@ public static class Generators
         var copy = (char[])s1.Clone();
         new Random(42).Shuffle(copy);
         return Case("Large input: sorting every window is too slow", true, new string(s1), new string('z', filler) + new string(copy));
+    }
+
+    static TestCase Running(int n)
+    {
+        var random = new Random(11);
+        var nums = Enumerable.Range(0, n).Select(_ => random.Next(-100, 101)).ToArray();
+        var sums = (int[])nums.Clone();
+        for (int i = 1; i < n; i++) sums[i] += sums[i - 1];
+        return Case("Large input: adding up from the start for every index is too slow", sums, nums);
+    }
+
+    // Long ranges, so adding up each range is about n × q steps.
+    static TestCase RangeSum(int n, int q)
+    {
+        var random = new Random(12);
+        var nums = Enumerable.Range(0, n).Select(_ => random.Next(-1_000, 1_001)).ToArray();
+        var prefix = new int[n + 1];
+        for (int i = 0; i < n; i++) prefix[i + 1] = prefix[i] + nums[i];
+        var queries = Enumerable.Range(0, q).Select(_ => { int l = random.Next(0, n / 10); return new[] { l, random.Next(n - n / 10, n) }; }).ToArray();
+        return Case("Large input: adding up each range is too slow", queries.Select(r => prefix[r[1] + 1] - prefix[r[0]]).ToArray(), nums, queries);
+    }
+
+    // Mostly 1s, with some -1s and twenty 2s, so every product fits in an int.
+    static TestCase Product(int n)
+    {
+        var random = new Random(13);
+        var nums = Enumerable.Range(0, n).Select(_ => random.Next(10) == 0 ? -1 : 1).ToArray();
+        for (int i = 0; i < 20; i++) nums[random.Next(n)] = 2;
+        var answer = new int[n];
+        long left = 1;
+        for (int i = 0; i < n; i++) { answer[i] = (int)left; left *= nums[i]; }
+        long right = 1;
+        for (int i = n - 1; i >= 0; i--) { answer[i] = (int)(answer[i] * right); right *= nums[i]; }
+        return Case("Large input: multiplying everything else for every index is too slow", answer, nums);
+    }
+
+    static TestCase SubarraySum(int n, int k)
+    {
+        var random = new Random(14);
+        var nums = Enumerable.Range(0, n).Select(_ => random.Next(-10, 11)).ToArray();
+        var seen = new Dictionary<int, int> { [0] = 1 };
+        long count = 0;
+        int sum = 0;
+        foreach (var x in nums)
+        {
+            sum += x;
+            count += seen.GetValueOrDefault(sum - k);
+            seen[sum] = seen.GetValueOrDefault(sum) + 1;
+        }
+        return Case("Large input: trying every start and end is too slow", checked((int)count), nums, k);
+    }
+
+    static TestCase Contiguous(int n)
+    {
+        var random = new Random(15);
+        var nums = Enumerable.Range(0, n).Select(_ => random.Next(2)).ToArray();
+        var first = new Dictionary<int, int> { [0] = -1 };
+        int balance = 0, best = 0;
+        for (int i = 0; i < n; i++)
+        {
+            balance += nums[i] == 1 ? 1 : -1;
+            if (first.TryGetValue(balance, out int j)) best = Math.Max(best, i - j);
+            else first[balance] = i;
+        }
+        return Case("Large input: counting every run is too slow", best, nums);
     }
 
     static TestCase Anagram(int n)

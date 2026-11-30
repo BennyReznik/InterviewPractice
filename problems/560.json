@@ -1,0 +1,21 @@
+{
+  "id": 560, "slug": "subarray-sum-equals-k", "title": "Subarray Sum Equals K", "lesson": "4. Prefix sum", "order": 5,
+  "description": "Return how many runs of numbers in a row add up to exactly k. Numbers can be negative or zero.\n\nnums = [1, 1, 1], k = 2 → 2 ([1, 1] twice)\nnums = [1, 2, 3], k = 3 → 2 ([1, 2] and [3])",
+  "method": "SubarraySum", "compare": "exact",
+  "starter": "public int SubarraySum(int[] nums, int k)\n{\n    \n}\n",
+  "tracePrompt": "Trace of [1, 2, 3], k = 3, with the dictionary starting as {0: 1}: one row per number",
+  "traceColumns": ["i", "prefix sum", "looks for", "times seen", "count", "dictionary after"], "traceRows": 3,
+  "traceHelp": ["the index you're on", "the sum of nums[0] to nums[i]", "the earlier prefix sum that would leave exactly k: prefix sum - k", "how many times that earlier prefix sum has been seen (0 if never)", "the total number of runs found so far", "every prefix sum seen so far with its count, such as {0: 1, 1: 1}"],
+  "questions": ["Why doesn't a sliding window work here? Try nums = [1, -1, 0], k = 0.", "Why does the dictionary start with {0: 1}? Which runs would be missed without it?", "Why look up prefix - k before adding the current prefix sum to the dictionary? Try [0, 0, 0] with k = 0."],
+  "hints": ["The sum of the run from j + 1 to i is prefix[i] - prefix[j]. When is that equal to k?", "At index i you need to know how many earlier prefix sums equal prefix[i] - k. What structure counts how often each value has appeared?", "Keep a Dictionary<int, int> of prefix sum → times seen, starting with {0: 1}. For each number: add it to the running sum, add dict[sum - k] (if present) to the count, then increase dict[sum]."],
+  "tests": [
+    { "name": "Example", "args": [[1, 1, 1], 2], "expected": 2, "example": true },
+    { "name": "Runs of different lengths", "args": [[1, 2, 3], 3], "expected": 2, "example": true },
+    { "name": "Negative numbers", "args": [[1, -1, 0], 0], "expected": 3 },
+    { "name": "All zeroes, k = 0", "args": [[0, 0, 0], 0], "expected": 6 },
+    { "name": "One number that matches", "args": [[5], 5], "expected": 1 },
+    { "name": "No runs", "args": [[5], 3], "expected": 0 },
+    { "name": "Mixed signs", "args": [[3, 4, 7, 2, -3, 1, 4, 2], 7], "expected": 4 }
+  ],
+  "generated": ["subarray-sum-large"]
+}

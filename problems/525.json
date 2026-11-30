@@ -1,0 +1,21 @@
+{
+  "id": 525, "slug": "contiguous-array", "title": "Contiguous Array", "lesson": "4. Prefix sum", "order": 6,
+  "description": "nums has only 0s and 1s. Return the length of the longest run of numbers in a row with as many 0s as 1s, or 0 if there is none.\n\n[0, 1] → 2\n[0, 1, 0] → 2 ([0, 1] or [1, 0])",
+  "method": "FindMaxLength", "compare": "exact",
+  "starter": "public int FindMaxLength(int[] nums)\n{\n    \n}\n",
+  "tracePrompt": "Trace of [0, 1, 1, 0], counting 0 as -1 and 1 as +1, with the dictionary starting as {0: -1}: one row per number",
+  "traceColumns": ["i", "nums[i]", "balance", "first seen at", "best"], "traceRows": 4,
+  "traceHelp": ["the index you're on", "the number at that index", "the running total, adding -1 for a 0 and +1 for a 1", "the earliest index where this balance appeared before, or new if it's the first time", "the longest equal run so far: i - first seen at"],
+  "questions": ["Why does counting 0 as -1 turn \"as many 0s as 1s\" into \"the run sums to 0\"?", "When the same balance appears at index j and later at index i, why does the run from j + 1 to i have equal 0s and 1s?", "Why keep only the first index of each balance, and never overwrite it?"],
+  "hints": ["What if you count each 0 as -1 and each 1 as +1? What does a run with equal 0s and 1s add up to?", "Keep a running balance. If the balance at i equals the balance at some earlier j, the run between them sums to 0.", "Dictionary<int, int> of balance → first index, starting with {0: -1}. At each i: if the balance is in it, best = Math.Max(best, i - dict[balance]); otherwise store i."],
+  "tests": [
+    { "name": "Example", "args": [[0, 1]], "expected": 2, "example": true },
+    { "name": "Two answers of the same length", "args": [[0, 1, 0]], "expected": 2, "example": true },
+    { "name": "Only zeroes", "args": [[0, 0, 0]], "expected": 0 },
+    { "name": "Answer in the middle", "args": [[0, 1, 1, 0, 1, 1, 1, 0]], "expected": 4 },
+    { "name": "Long answer", "args": [[0, 0, 1, 0, 0, 0, 1, 1]], "expected": 6 },
+    { "name": "One number", "args": [[1]], "expected": 0 },
+    { "name": "The whole array", "args": [[1, 1, 0, 0]], "expected": 4 }
+  ],
+  "generated": ["contiguous-large"]
+}

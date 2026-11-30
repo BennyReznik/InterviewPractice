@@ -1,0 +1,20 @@
+{
+  "id": 238, "slug": "product-except-self", "title": "Product of Array Except Self", "lesson": "4. Prefix sum", "order": 4,
+  "description": "Return an array where answer[i] is the product of every number in nums except nums[i]. Don't use division, and make it O(n). Every product fits in an int.\n\n[1, 2, 3, 4] → [24, 12, 8, 6]\n[-1, 1, 0, -3, 3] → [0, 0, 9, 0, 0]",
+  "method": "ProductExceptSelf", "compare": "exact",
+  "starter": "public int[] ProductExceptSelf(int[] nums)\n{\n    \n}\n",
+  "tracePrompt": "Trace of [1, 2, 3, 4]: one row per index",
+  "traceColumns": ["i", "product of left", "product of right", "answer[i]"], "traceRows": 4,
+  "traceHelp": ["the index you're on", "the product of every number before index i (1 if there are none)", "the product of every number after index i (1 if there are none)", "product of left × product of right"],
+  "questions": ["Dividing the total product by nums[i] looks simpler. Why does it fail with a 0 in the array?", "Why does the product of nothing start at 1 and not 0?", "How can you get O(1) extra space, not counting the answer array?"],
+  "hints": ["answer[i] is everything before i multiplied by everything after i. Can you compute those two parts separately?", "One pass from the left gives the product before each index. One pass from the right gives the product after it.", "Fill answer[i] with the product of the left part (starting at 1). Then walk from the right with a running product, multiplying answer[i] by it before updating it."],
+  "tests": [
+    { "name": "Example", "args": [[1, 2, 3, 4]], "expected": [24, 12, 8, 6], "example": true },
+    { "name": "With a zero", "args": [[-1, 1, 0, -3, 3]], "expected": [0, 0, 9, 0, 0], "example": true },
+    { "name": "One zero in the middle", "args": [[2, 0, 3]], "expected": [0, 6, 0] },
+    { "name": "Two zeroes", "args": [[0, 4, 0]], "expected": [0, 0, 0] },
+    { "name": "Two numbers", "args": [[3, 4]], "expected": [4, 3] },
+    { "name": "Negative numbers", "args": [[-1, -2, -3]], "expected": [6, 3, 2] }
+  ],
+  "generated": ["product-large"]
+}

@@ -1,0 +1,20 @@
+{
+  "id": 724, "slug": "find-pivot-index", "title": "Find Pivot Index", "lesson": "4. Prefix sum", "order": 3,
+  "description": "Return the leftmost index where the sum of the numbers to its left equals the sum of the numbers to its right, not counting the number at that index. The sum of nothing is 0. Return -1 if there is no such index.\n\n[1, 7, 3, 6, 5, 6] → 3 (1 + 7 + 3 = 11 and 5 + 6 = 11)\n[1, 2, 3] → -1",
+  "method": "PivotIndex", "compare": "exact",
+  "starter": "public int PivotIndex(int[] nums)\n{\n    \n}\n",
+  "tracePrompt": "Trace of [1, 7, 3, 6, 5, 6], total 28: one row per index until it returns",
+  "traceColumns": ["i", "nums[i]", "left sum", "right sum", "pivot?"], "traceRows": 4,
+  "traceHelp": ["the index you're checking", "the number at that index", "the sum of the numbers before index i", "the sum of the numbers after index i: total - left sum - nums[i]", "are the left and right sums equal? yes or no"],
+  "questions": ["How do you get the right sum from the total and the left sum, without a second loop?", "Why is nums[i] added to the left sum only after the check?", "Why does the answer at index 0 use a left sum of 0, and how does [2, 1, -1] return 0?"],
+  "hints": ["For every index you need the sum on its left and the sum on its right. Which of those can you keep as you go?", "If you know the total of the whole array, the right sum follows from the left sum and nums[i].", "Compute total first. Walk i from 0 with leftSum = 0: if leftSum == total - leftSum - nums[i], return i; then leftSum += nums[i]."],
+  "tests": [
+    { "name": "Example", "args": [[1, 7, 3, 6, 5, 6]], "expected": 3, "example": true },
+    { "name": "No pivot", "args": [[1, 2, 3]], "expected": -1, "example": true },
+    { "name": "Pivot at the start", "args": [[2, 1, -1]], "expected": 0 },
+    { "name": "Pivot at the end", "args": [[1, -1, 2]], "expected": 2 },
+    { "name": "Several pivots: return the leftmost", "args": [[0, 0, 0]], "expected": 0 },
+    { "name": "One number", "args": [[5]], "expected": 0 }
+  ],
+  "generated": ["pivot-large"]
+}
