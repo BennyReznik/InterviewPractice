@@ -48,6 +48,8 @@ public static class WebApp
             p.Code.Length > LanguageService.MaxCode ? Results.BadRequest() : Results.Ok(await LanguageService.SignatureAsync(p, token)));
         app.MapPost("/api/lang/check", (CodeText c) =>
             c.Code.Length > LanguageService.MaxCode ? Results.BadRequest() : Results.Ok(LanguageService.Check(c.Code)));
+        app.MapPost("/api/lang/classify", async (CodeText c, CancellationToken token) =>
+            c.Code.Length > LanguageService.MaxCode ? Results.BadRequest() : Results.Ok(await LanguageService.ClassifyAsync(c, token)));
         _ = LanguageService.WarmUpAsync();
 
         string Dir(Problem p) => Directory.CreateDirectory(Path.Combine(root, p.Key)).FullName;

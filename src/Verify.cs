@@ -65,6 +65,9 @@ public static class Verify
         var steps = traced.Tests.FirstOrDefault()?.Steps ?? [];
         var forever = await Judge.DebugAsync(problems[125], "public bool IsPalindrome(string s) { int n = 0; while (true) n++; }", problems[125].Tests[0]);
         var fancy = await Judge.DebugAsync(problems[125], "public bool IsPalindrome(string s) { Span<char> a = stackalloc char[2]; foreach (var c in s) switch (c) { case ' ': continue; default: a[0] = c; break; } return Local(s); static bool Local(string x) { var t = x.Length; return t >= 0; } }", problems[125].Tests[0]);
+        var colorCode = "public int F(int[] a)\n{\n    IList<int> list = new List<int>();\n    Array.Sort(a);\n    return list.Count;\n}";
+        var colors = (await LanguageService.ClassifyAsync(new(colorCode), default))
+            .ToDictionary(t => colorCode.Split('\n')[t[0]].Substring(t[1], t[2]) + "@" + t[0], t => LanguageService.TokenTypes[t[3]]);
         var dictionaryCode = "public int F(string s)\n{\n    var d = new Dictionary<string, int>();\n    d.\n}";
         var dictionary = (await LanguageService.CompleteAsync(new(dictionaryCode, 4, 7), default)).Items.Select(i => i.Insert).ToList();
         var text = (await LanguageService.CompleteAsync(new("public int F(string s)\n{\n    return s.Le\n}", 3, 16), default)).Items.Select(i => i.Insert).ToList();
@@ -87,6 +90,10 @@ public static class Verify
             ("completion filters by the word being typed", text.Contains("Length") && !text.Contains("Substring")),
             ("completion works with a full class Solution", withClass.Contains("Length")),
             ("parameter hints show the overload and the current parameter", hint?.Items.Any(s => s.Label.Contains("TryGetValue(string key, out int value)")) == true && hint.ActiveParameter == 1),
+            ("coloring knows interfaces, classes, methods and locals by line",
+                colors.GetValueOrDefault("IList@2") == "interface" && colors.GetValueOrDefault("List@2") == "class" &&
+                colors.GetValueOrDefault("Array@3") == "class" && colors.GetValueOrDefault("Sort@3") == "method" &&
+                colors.GetValueOrDefault("a@3") == "parameter" && colors.GetValueOrDefault("list@4") == "variable"),
             ("errors while typing use editor line numbers", errors is [{ Line: 3 }] && clean.Count == 0),
             ("debugger records lines and changing values", traced.Status == "passed" && steps.Count >= 6 &&
                 steps[0].Line == 3 && steps.Any(s => s.Line == 6) && steps.Any(s => s.Vars.Any(v => v.Name == "left" && v.Value == "1"))),

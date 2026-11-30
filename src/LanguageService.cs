@@ -1,4 +1,5 @@
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.Classification;
 using Microsoft.CodeAnalysis.Completion;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -232,6 +233,49 @@ public static class LanguageService
     }
 
     /// <summary>Errors while typing, without running anything.</summary>
+    // Token types for coloring, in the order the editor's legend lists them.
+    public static readonly string[] TokenTypes = ["class", "interface", "struct", "enum", "typeParameter", "method", "property", "variable", "parameter", "enumMember", "namespace"];
+
+    static readonly Dictionary<string, string> TokenTypeOf = new()
+    {
+        [ClassificationTypeNames.ClassName] = "class", [ClassificationTypeNames.RecordClassName] = "class",
+        [ClassificationTypeNames.DelegateName] = "class",
+        [ClassificationTypeNames.InterfaceName] = "interface",
+        [ClassificationTypeNames.StructName] = "struct", [ClassificationTypeNames.RecordStructName] = "struct",
+        [ClassificationTypeNames.EnumName] = "enum", [ClassificationTypeNames.EnumMemberName] = "enumMember",
+        [ClassificationTypeNames.TypeParameterName] = "typeParameter",
+        [ClassificationTypeNames.MethodName] = "method", [ClassificationTypeNames.ExtensionMethodName] = "method",
+        [ClassificationTypeNames.PropertyName] = "property", [ClassificationTypeNames.EventName] = "property",
+        [ClassificationTypeNames.LocalName] = "variable", [ClassificationTypeNames.FieldName] = "variable",
+        [ClassificationTypeNames.ConstantName] = "variable",
+        [ClassificationTypeNames.ParameterName] = "parameter",
+        [ClassificationTypeNames.NamespaceName] = "namespace",
+    };
+
+    /// <summary>What each name is (class, interface, method, local...), so the editor can color types it can't recognise
+    /// by itself. Each token is [line, column, length, type], 0-based, in the order of the code.</summary>
+    public static async Task<List<int[]>> ClassifyAsync(CodeText c, CancellationToken token)
+    {
+        var (source, start) = Judge.Wrap(c.Code);
+        var document = Workspace.CurrentSolution.WithDocumentText(DocumentId, SourceText.From(source)).GetDocument(DocumentId)!;
+        var spans = await Classifier.GetClassifiedSpansAsync(document, new TextSpan(start, c.Code.Length), token);
+        var lineStarts = new List<int> { 0 };
+        for (int i = 0; i < c.Code.Length; i++) if (c.Code[i] == '\n') lineStarts.Add(i + 1);
+        var tokens = new List<int[]>();
+        int lastStart = -1;
+        foreach (var span in spans.OrderBy(s => s.TextSpan.Start))
+        {
+            // A name can have several classifications, such as "class name" and "static symbol": keep the first known one.
+            if (!TokenTypeOf.TryGetValue(span.ClassificationType, out var type) || span.TextSpan.Start == lastStart) continue;
+            int offset = span.TextSpan.Start - start, length = span.TextSpan.Length;
+            if (offset < 0 || offset + length > c.Code.Length || c.Code.AsSpan(offset, length).Contains('\n')) continue;
+            int found = lineStarts.BinarySearch(offset), line = found >= 0 ? found : ~found - 1;
+            tokens.Add([line, offset - lineStarts[line], length, Array.IndexOf(TokenTypes, type)]);
+            lastStart = span.TextSpan.Start;
+        }
+        return tokens;
+    }
+
     public static List<Diagnostic> Check(string code) =>
         Judge.Errors(Judge.CompilationFor(CSharpSyntaxTree.ParseText(Judge.Wrap(code).Source)).GetDiagnostics(), code);
 

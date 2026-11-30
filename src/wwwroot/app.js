@@ -573,8 +573,38 @@ require(['vs/editor/editor.main'], async () => {
     }
   });
 
+  // Colors for names the compiler recognises, as in Visual Studio. The basic C# coloring only knows keywords,
+  // so without this IList and Array look like any other name. Same order as LanguageService.TokenTypes.
+  const tokenTypes = ['class', 'interface', 'struct', 'enum', 'typeParameter', 'method', 'property', 'variable', 'parameter', 'enumMember', 'namespace'];
+  monaco.editor.defineTheme('practice-dark', {
+    base: 'vs-dark', inherit: true, colors: {},
+    rules: [
+      { token: 'class', foreground: '4EC9B0' }, { token: 'struct', foreground: '86C691' },
+      { token: 'interface', foreground: 'B8D7A3' }, { token: 'enum', foreground: 'B8D7A3' }, { token: 'typeParameter', foreground: 'B8D7A3' },
+      { token: 'method', foreground: 'DCDCAA' }, { token: 'property', foreground: '9CDCFE' },
+      { token: 'variable', foreground: '9CDCFE' }, { token: 'parameter', foreground: '9CDCFE' },
+      { token: 'enumMember', foreground: '4FC1FF' }, { token: 'namespace', foreground: 'D4D4D4' }
+    ]
+  });
+  monaco.languages.registerDocumentSemanticTokensProvider('csharp', {
+    getLegend: () => ({ tokenTypes, tokenModifiers: [] }),
+    async provideDocumentSemanticTokens(model, _lastId, token) {
+      const tokens = await lang('classify', { code: model.getValue() }, token);
+      if (!tokens) return null;
+      // Monaco wants each token relative to the one before: line delta, start (delta on the same line), length, type, modifiers.
+      const data = new Uint32Array(tokens.length * 5);
+      let line = 0, start = 0;
+      tokens.forEach(([l, c, length, type], i) => {
+        data.set([l - line, l === line ? c - start : c, length, type, 0], i * 5);
+        line = l; start = c;
+      });
+      return { data };
+    },
+    releaseDocumentSemanticTokens() {}
+  });
+
   editor = monaco.editor.create($('editor'), {
-    language: 'csharp', theme: 'vs-dark', automaticLayout: true, minimap: { enabled: false },
+    language: 'csharp', theme: 'practice-dark', 'semanticHighlighting.enabled': true, automaticLayout: true, minimap: { enabled: false },
     fontSize: 14, tabSize: 4, glyphMargin: true, insertSpaces: true, scrollBeyondLastLine: false, wordBasedSuggestions: 'off',
     autoClosingBrackets: 'always', autoIndent: 'full', fixedOverflowWidgets: true
   });
