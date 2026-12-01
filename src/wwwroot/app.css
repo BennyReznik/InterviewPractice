@@ -70,6 +70,10 @@ label { font-size: 13px; }
 #hints { margin: 0; padding-left: 22px; }
 #hints:empty { display: none; }
 #hints li { margin-bottom: 4px; padding: 4px 8px; background: #1f2a36; border-left: 3px solid #3794ff; border-radius: 3px; }
+.view-switch { display: flex; width: fit-content; margin-bottom: 8px; border: 1px solid #4a4a4f; border-radius: 6px; overflow: hidden; white-space: normal; }
+.view-switch button { border: 0; border-radius: 0; padding: 5px 14px; background: #2d2d30; }
+.view-switch button + button { border-left: 1px solid #4a4a4f; }
+.view-switch button[aria-pressed="true"] { background: #0e639c; color: #fff; font-weight: 600; }
 .interview-bar { margin-bottom: 8px; padding: 6px 10px; background: #1f2a36; border-left: 3px solid #3794ff; border-radius: 3px; font-size: 13px; white-space: normal; }
 .interview-bar button { padding: 2px 9px; margin-left: 4px; }
 body.story #traceLabel, body.story #traceGuide, body.story #right > .scroll, body.story #addRow { display: none; }

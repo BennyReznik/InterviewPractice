@@ -229,20 +229,38 @@ const readCustoms = () => [...$('customs').children].map(box => {
 // question also hides the problem's name, so you have to recognise the pattern yourself.
 let interviewMode = localStorage.getItem('interview') === 'on', mystery = false, revealed = false, story = '';
 
+function setInterviewMode(on) {
+  interviewMode = on;
+  localStorage.setItem('interview', on ? 'on' : 'off');
+}
+
+// A switch at the top of the description: the plain problem, or the interview version (a story). The choice
+// is remembered. For a random question, the plain description also reveals the problem's name.
 function showDescription() {
   const box = $('description');
   const asStory = (interviewMode || mystery) && story && !revealed;
-  const bar = element('div', 'interview-bar', '');
-  const toggle = element('button', '', asStory ? 'Show the original' : 'Back to the interview version');
-  toggle.onclick = () => { revealed = asStory; showDescription(); };
-  if (asStory) {
-    bar.append(element('span', '', 'Interview version. Before coding, ask your questions (empty input? negatives? sorted? how big?) and say which pattern fits.'), ' ', toggle);
-    box.replaceChildren(bar, story);
-  } else if (story && (interviewMode || mystery)) {
-    bar.append(element('span', '', `Original description. Pattern: ${problem.lesson.replace(/^\d+\.\s*/, '')}.`), ' ', toggle);
-    box.replaceChildren(bar, problem.description);
-  } else {
+  if (!story) {
     box.replaceChildren(problem.description);
+  } else {
+    const views = element('div', 'view-switch', '');
+    views.setAttribute('role', 'group');
+    views.setAttribute('aria-label', 'How the problem is described');
+    const plain = element('button', '', 'Problem description');
+    const interview = element('button', '', 'Interview version');
+    plain.setAttribute('aria-pressed', String(!asStory));
+    interview.setAttribute('aria-pressed', String(asStory));
+    interview.title = 'The same problem told as a story, the way an interviewer might ask it';
+    plain.onclick = () => {
+      if (mystery) revealed = true;
+      else setInterviewMode(false);
+      showDescription();
+    };
+    interview.onclick = () => { setInterviewMode(true); revealed = false; showDescription(); };
+    views.append(plain, interview);
+    const note = asStory
+      ? element('div', 'interview-bar', 'Before coding, ask your questions (empty input? negatives? sorted? how big?) and say which pattern fits.')
+      : mystery ? element('div', 'interview-bar', `Pattern: ${problem.lesson.replace(/^\d+\.\s*/, '')}.`) : '';
+    box.replaceChildren(views, note, asStory ? story : problem.description);
   }
   // The trace prompt and columns name the method (such as "dictionary after"), so they wait until the original is shown.
   document.body.classList.toggle('story', Boolean(asStory));
@@ -723,13 +741,6 @@ require(['vs/editor/editor.main'], async () => {
   };
   $('problem').onchange = e => { if (e.target.value !== 'mystery') choose(e.target.value); };
   $('random').onclick = () => randomQuestion().catch(e => message(e.message));
-  $('interview').checked = interviewMode;
-  $('interview').onchange = () => {
-    interviewMode = $('interview').checked;
-    localStorage.setItem('interview', interviewMode ? 'on' : 'off');
-    revealed = false;
-    if (problem) showDescription();
-  };
   setInterval(() => { if (!loading && !paused && !document.hidden) { seconds++; showTimer(); } }, 1000);
   addEventListener('focus', () => { if (!loading) loadList().catch(() => {}); }); // picks up reviews that became due
   addEventListener('beforeunload', e => { if (dirty) { save().catch(() => {}); e.preventDefault(); } });

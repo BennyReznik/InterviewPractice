@@ -49,9 +49,10 @@ The first build downloads the .NET and Node images and takes a few minutes. Afte
 - **Trace table**: fill in what your code does on a small example, step by step. It finds most bugs before you run anything.
   "What goes in each column?" (or hovering over a column name) says what each column wants.
 - **Debug** runs one test and records every step, so you can move forward and back (Alt+← and Alt+→) and watch the variables change.
-- **Interview version** tells each problem as an interviewer might, as a story about orders, songs or
-  temperatures, with less detail than the plain description. Ask your questions and name the pattern, then
-  **Show the original** to check. **Random question** opens a random problem as a story with its name hidden.
+- **Problem description / Interview version**, the switch at the top of the description: the interview version
+  tells the problem as an interviewer might, as a story about orders, songs or temperatures, with less detail.
+  Ask your questions and name the pattern, then switch back to check. The app remembers your choice.
+  **Random question** opens a random problem as a story with its name hidden, until you switch to the description.
 - **Hint** shows up to three hints, one at a time, each saying more than the last. Each one asks first,
   because a hint gives away part of the solution. Hints you use are saved with your attempt.
 - **Questions to answer** are the follow-up questions an interviewer asks after you solve a problem, such as
