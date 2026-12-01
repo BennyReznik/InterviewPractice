@@ -15,9 +15,10 @@ AI, answered in your own words. System design practice is planned.
 
 Each problem has edge cases and a large input that is too slow for a brute-force solution.
 
-**AI questions** (choose them in the list at the top left): 22 questions in five groups: using AI at work,
-how LLMs work, building with LLMs, designing AI features, and safety and risk. Write your answer, then
-**Show key points** to compare, and **Ask for review** to have the AI tutor check it.
+**AI questions** (choose them in the list at the top left): 38 questions in eight subjects: using AI at work,
+how LLMs work, building with LLMs, designing AI features, safety and risk, your experience with AI, agents,
+and AI in production. **Subject** narrows the list to one of them. Write your answer, then **Show key points**
+to compare, and **Ask for review** to have the AI tutor check it.
 
 ## Get started
 

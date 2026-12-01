@@ -1,6 +1,6 @@
 // Written questions, such as AI questions: answer in words, compare with the key points, and ask the AI tutor
 // for a review. Uses $ and element() from app.js.
-const written = { track: null, current: null, revision: 0, timer: 0, dirty: false, queue: Promise.resolve() };
+const written = { track: null, items: [], current: null, revision: 0, timer: 0, dirty: false, queue: Promise.resolve() };
 
 async function writtenApi(path, options = {}) {
   let response;
@@ -31,10 +31,34 @@ async function loadWrittenList(track) {
   const data = await writtenApi('/' + track);
   const switching = written.track !== track;
   written.track = track;
+  written.items = data.items;
   $('writtenIntro').textContent = data.intro;
-  const groups = [...new Set(data.items.map(i => i.group))].map(group => {
+
+  // The Subject list narrows the questions to one group. The choice is remembered per track.
+  const subjects = [...new Set(data.items.map(i => i.group))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  const chosen = localStorage.getItem('subject-' + track) || '';
+  $('writtenSubject').replaceChildren(new Option(`All subjects (${data.items.length})`, ''),
+    ...subjects.map(s => new Option(`${s} (${data.items.filter(i => i.group === s).length})`, s)));
+  $('writtenSubject').value = subjects.includes(chosen) ? chosen : '';
+  showWrittenList();
+
+  if (switching || !written.current) {
+    const last = Number(localStorage.getItem('written-' + track));
+    const shown = visibleItems();
+    const first = shown.find(i => i.id === last) || shown.find(i => !i.answered) || shown[0];
+    if (first) await openQuestion(first.id);
+  } else {
+    markCurrent();
+  }
+}
+
+const visibleItems = () => written.items.filter(i => !$('writtenSubject').value || i.group === $('writtenSubject').value);
+
+function showWrittenList() {
+  const shown = visibleItems();
+  const groups = [...new Set(shown.map(i => i.group))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).map(group => {
     const list = element('ul', '', '');
-    data.items.filter(i => i.group === group).forEach(i => {
+    shown.filter(i => i.group === group).forEach(i => {
       const b = element('button', 'written-item' + (i.answered ? ' answered' : ''), i.question);
       b.dataset.id = i.id;
       b.onclick = () => openQuestion(i.id).catch(e => writtenStatus(e.message));
@@ -45,12 +69,17 @@ async function loadWrittenList(track) {
     return [element('h3', '', group), list];
   });
   $('writtenList').replaceChildren(...groups.flat());
-  if (switching || !written.current) {
-    const last = Number(localStorage.getItem('written-' + track));
-    const first = data.items.find(i => i.id === last) || data.items.find(i => !i.answered) || data.items[0];
+  markCurrent();
+}
+
+// Choosing a subject shows its questions and opens the first unanswered one, unless the open question is in it.
+async function chooseSubject() {
+  localStorage.setItem('subject-' + written.track, $('writtenSubject').value);
+  showWrittenList();
+  const shown = visibleItems();
+  if (!shown.some(i => i.id === written.current?.id)) {
+    const first = shown.find(i => !i.answered) || shown[0];
     if (first) await openQuestion(first.id);
-  } else {
-    markCurrent();
   }
 }
 
@@ -72,10 +101,12 @@ async function openQuestion(id) {
 }
 
 function markCurrent() {
+  const item = written.items?.find(i => i.id === written.current?.id);
+  if (item) item.answered = $('writtenAnswer').value.trim() !== '';
   document.querySelectorAll('.written-item').forEach(b => {
     const isCurrent = Number(b.dataset.id) === written.current?.id;
     b.classList.toggle('current', isCurrent);
-    if (isCurrent) b.classList.toggle('answered', $('writtenAnswer').value.trim() !== '');
+    if (isCurrent) b.classList.toggle('answered', Boolean(item?.answered));
   });
 }
 
@@ -133,6 +164,7 @@ async function askForReview() {
   $('writtenShowPoints').onclick = togglePoints;
   $('writtenReview').onclick = askForReview;
   $('track').onchange = e => showTrack(e.target.value);
+  $('writtenSubject').onchange = () => chooseSubject().catch(e => writtenStatus(e.message));
   addEventListener('beforeunload', e => { if (written.dirty) { saveAnswer().catch(() => {}); e.preventDefault(); } });
   try {
     const tracks = await writtenApi('');

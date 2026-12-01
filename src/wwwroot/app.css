@@ -10,6 +10,7 @@ body.written .coding-only { display: none !important; }
 #writtenView { display: none; }
 body.written #writtenView { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(240px, 1fr) minmax(0, 2fr); }
 #writtenNav { overflow: auto; padding: 10px 12px; border-right: 1px solid #333; }
+#writtenNav .subject { display: flex; flex-direction: column; gap: 4px; margin-bottom: 6px; }
 #writtenNav h3 { font-size: 13px; margin: 12px 0 4px; color: #a0a0a0; }
 #writtenList ul { list-style: none; margin: 0; padding: 0; }
 .written-item { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 5px 8px; border-radius: 4px; }
