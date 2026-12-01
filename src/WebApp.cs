@@ -137,6 +137,54 @@ public static class WebApp
             return SaveWork(p, work) is { } saved ? Results.Ok(new { saved.Revision }) : Results.Conflict();
         });
 
+        // Written questions, such as AI questions. Answers are saved in work/{track}/{id}.json.
+        var tracks = Written.Load();
+        string AnswerPath(string track, int id) => Path.Combine(Directory.CreateDirectory(Path.Combine(root, track)).FullName, $"{id}.json");
+        WrittenWork LoadAnswer(string track, int id) => File.Exists(AnswerPath(track, id))
+            ? JsonSerializer.Deserialize<WrittenWork>(File.ReadAllText(AnswerPath(track, id)), Problems.Json)!
+            : new WrittenWork("", 0);
+        WrittenItem? FindItem(string track, int id) => tracks.TryGetValue(track, out var t) ? t.Items.FirstOrDefault(i => i.Id == id) : null;
+
+        app.MapGet("/api/written", () => tracks.Values.Select(t => new { t.Track, t.Title }));
+
+        app.MapGet("/api/written/{track}", (string track) => !tracks.TryGetValue(track, out var t)
+            ? Results.NotFound()
+            : Results.Ok(new { t.Title, t.Intro, Items = t.Items.Select(i => new { i.Id, i.Group, i.Question, Answered = LoadAnswer(track, i.Id).Answer.Trim() != "" }) }));
+
+        app.MapGet("/api/written/{track}/{id:int}", (string track, int id) =>
+        {
+            if (FindItem(track, id) is not { } item) return Results.NotFound();
+            var work = LoadAnswer(track, id);
+            return Results.Ok(new { item.Id, item.Group, item.Question, item.Points, work.Answer, work.Revision });
+        });
+
+        app.MapPut("/api/written/{track}/{id:int}", (string track, int id, WrittenWork work) =>
+        {
+            if (FindItem(track, id) is null) return Results.NotFound();
+            if (work.Answer.Length > Written.MaxAnswer) return Results.BadRequest(new { error = "That answer is too long." });
+            lock (saveLock)
+            {
+                if (LoadAnswer(track, id).Revision != work.Revision) return Results.Conflict();
+                var saved = work with { Revision = work.Revision + 1 };
+                Write(AnswerPath(track, id), JsonSerializer.Serialize(saved, Pretty));
+                return Results.Ok(new { saved.Revision });
+            }
+        });
+
+        // Puts the saved answer in latest.json, where the AI tutor looks on "review".
+        app.MapPost("/api/written/{track}/{id:int}/review", (string track, int id) =>
+        {
+            if (FindItem(track, id) is not { } item) return Results.NotFound();
+            var answer = LoadAnswer(track, id).Answer;
+            if (answer.Trim() == "") return Results.BadRequest(new { error = "Write an answer first." });
+            Write(Path.Combine(root, "latest.json"), JsonSerializer.Serialize(new
+            {
+                Kind = "written", Track = tracks[track].Title, At = DateTime.UtcNow,
+                item.Group, item.Question, KeyPoints = item.Points, Answer = answer
+            }, Pretty));
+            return Results.Ok();
+        });
+
         app.MapPost("/api/problems/{id:int}/run", async (int id, RunInput input, IHttpClientFactory http) =>
         {
             if (!problems.TryGetValue(id, out var p)) return Results.NotFound();

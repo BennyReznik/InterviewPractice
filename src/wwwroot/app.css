@@ -4,6 +4,25 @@ body { display: flex; flex-direction: column; background: #181818; color: #dcdcd
 header { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 8px 12px; border-bottom: 1px solid #333; }
 #problem { flex: 0 1 340px; min-width: 160px; }
 #saved { color: #a0a0a0; font-size: 13px; }
+/* Coding and written questions share the page; one is shown at a time. */
+.tools { display: contents; }
+body.written .coding-only { display: none !important; }
+#writtenView { display: none; }
+body.written #writtenView { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(240px, 1fr) minmax(0, 2fr); }
+#writtenNav { overflow: auto; padding: 10px 12px; border-right: 1px solid #333; }
+#writtenNav h3 { font-size: 13px; margin: 12px 0 4px; color: #a0a0a0; }
+#writtenList ul { list-style: none; margin: 0; padding: 0; }
+.written-item { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 5px 8px; border-radius: 4px; }
+.written-item.current { background: #094771; }
+.written-item.answered::before { content: "✓ "; color: #7ec97e; }
+#writtenMain { display: flex; flex-direction: column; gap: 10px; padding: 14px 18px; overflow: auto; min-width: 0; }
+#writtenQuestion { font-size: 18px; margin: 0; }
+#writtenAnswer { flex: 1; min-height: 220px; resize: vertical; line-height: 1.6; }
+.written-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+#writtenStatus { color: #a0a0a0; font-size: 13px; }
+#writtenPointsBox h3 { margin: 4px 0; font-size: 15px; }
+#writtenPoints li { margin-bottom: 4px; }
+@media (max-width: 800px) { body.written #writtenView { display: block; } #writtenNav { border-right: 0; border-bottom: 1px solid #333; } }
 main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 3fr) minmax(280px, 2fr); }
 #left, #right { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
 #right { gap: 8px; padding: 12px; border-left: 1px solid #333; overflow: auto; }

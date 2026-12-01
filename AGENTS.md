@@ -15,11 +15,17 @@ app; you read their work from the `work/` folder.
 | `work/{id}-{slug}/attempts/` | earlier submissions, including the code from before a review started |
 | `work/{id}-{slug}/review.json` | the review schedule: gaps of 3, 4, 10, 20 and 30 days, then every 60 days |
 | `problems/{id}.json` | the description, tests, trace prompt and trace columns |
+| `questions/{track}.json` | written questions, such as AI questions, with the key points of a good answer |
+| `work/{track}/{id}.json` | their answer to one written question |
 | `verify/` | reference solutions: **don't open these while tutoring** |
 
 ## Commands
 
-- **"review"**: read `work/latest.json`. Check, in this order:
+- **"review"** of a written question: when `latest.json` has `"kind": "written"`, it holds the question,
+  the key points and their answer. Say which key points the answer covers, what's missing or wrong,
+  and whether it sounds concrete (a real example) or generic. Then give a stronger version of about
+  30 seconds spoken, built from their own words, and ask one follow-up question an interviewer would ask.
+- **"review"** of code: read `work/latest.json`. Check, in this order:
   1. The test results. For each failure, show the input, expected and actual, and explain the cause.
   2. The code. Point at the line and say what goes wrong. Ask a question or give a hint before
      giving the fix.

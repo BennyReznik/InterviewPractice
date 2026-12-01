@@ -9,6 +9,8 @@
 </head>
 <body>
   <header>
+    <select id="track" aria-label="What to practise"><option value="coding">Coding</option></select>
+    <div class="coding-only tools">
     <select id="problem" aria-label="Problem"></select>
     <button id="random" title="Open a random problem as an interview story, with its name hidden">Random question</button>
     <button id="run" class="run" title="Ctrl+Enter">▶ Run tests</button>
@@ -23,9 +25,31 @@
     <label><input type="checkbox" id="suggest" checked> Suggestions</label>
     <label title="Describe each problem as an interviewer might, as a story"><input type="checkbox" id="interview"> Interview version</label>
     <span id="saved" role="status"></span>
+    </div>
   </header>
-  <div id="due" hidden></div>
-  <main>
+  <div id="due" class="coding-only" hidden></div>
+  <section id="writtenView" aria-label="Written questions">
+    <nav id="writtenNav">
+      <p id="writtenIntro" class="note"></p>
+      <div id="writtenList"></div>
+    </nav>
+    <div id="writtenMain">
+      <div id="writtenGroup" class="note"></div>
+      <h2 id="writtenQuestion"></h2>
+      <textarea id="writtenAnswer" aria-label="Your answer" placeholder="Your answer, as you would say it in the interview: short and concrete, with an example from your own work if you have one."></textarea>
+      <div class="written-actions">
+        <button id="writtenReview" class="primary">Ask for review</button>
+        <button id="writtenShowPoints" title="Write your answer first, then compare">Show key points</button>
+        <span id="writtenStatus" role="status"></span>
+      </div>
+      <div id="writtenPointsBox" hidden>
+        <h3>Key points</h3>
+        <p class="note">A good answer covers most of these. Which did you miss?</p>
+        <ul id="writtenPoints"></ul>
+      </div>
+    </div>
+  </section>
+  <main class="coding-only">
     <section id="left">
       <div id="description"></div>
       <div id="editor" aria-label="Code editor"></div>
@@ -70,5 +94,6 @@
   </main>
   <script src="vs/loader.js"></script>
   <script src="app.js"></script>
+  <script src="written.js"></script>
 </body>
 </html>

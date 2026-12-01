@@ -16,6 +16,7 @@ COPY --from=build /app ./
 COPY --from=monaco /m/package/min/vs ./wwwroot/vs
 COPY --from=monaco /m/package/LICENSE ./wwwroot/vs/LICENSE
 COPY problems/ ./problems/
+COPY questions/ ./questions/
 ENV ASPNETCORE_URLS=http://+:8080 DOTNET_EnableDiagnostics=0
 USER $APP_UID
 ENTRYPOINT ["dotnet", "Practice.dll"]

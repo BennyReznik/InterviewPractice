@@ -106,6 +106,9 @@ public static class Verify
             ("debugger stops an endless loop", forever.Tests.FirstOrDefault()?.Error?.Contains("Stopped after") == true),
             ("debugger handles switch, Span and local functions", fancy.Status == "passed" && fancy.Tests[0].Steps!.Count > 0),
             ("every problem has at least two follow-up questions", problems.Values.All(p => p.Questions is { Count: >= 2 } q && q.All(s => !string.IsNullOrWhiteSpace(s)))),
+            ("written questions load, with unique ids and at least three key points each", Written.Load() is { Count: > 0 } tracks &&
+                tracks.Values.All(t => t.Items.Count > 0 && t.Items.Select(i => i.Id).Distinct().Count() == t.Items.Count &&
+                    t.Items.All(i => i.Points.Count >= 3 && !string.IsNullOrWhiteSpace(i.Question) && !string.IsNullOrWhiteSpace(i.Group)))),
             ("every problem has at least two interview versions", problems.Values.All(p => p.Variants is { Count: >= 2 } v && v.All(s => s.Contains("In the code:")))),
             ("every trace column has a description", problems.Values.All(p => p.TraceHelp?.Count == p.TraceColumns.Count && p.TraceHelp.All(s => !string.IsNullOrWhiteSpace(s)))),
             ("every problem has at least two hints", problems.Values.All(p => p.Hints is { Count: >= 2 } h && h.All(s => !string.IsNullOrWhiteSpace(s)))),
