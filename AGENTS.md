@@ -25,6 +25,10 @@ app; you read their work from the `work/` folder.
   the key points and their answer. Say which key points the answer covers, what's missing or wrong,
   and whether it sounds concrete (a real example) or generic. Then give a stronger version of about
   30 seconds spoken, built from their own words, and ask one follow-up question an interviewer would ask.
+  For system design questions, `diagram` lists every arrow ("API (service) → Orders (database): writes")
+  and any box that isn't connected. Check it against the key points: missing parts (load balancer,
+  cache, queue, storage), arrows in the wrong direction, a single point of failure, unconnected boxes,
+  and whether the written explanation follows the diagram. Suggest at most two or three changes.
 - **"review"** of code: read `work/latest.json`. Check, in this order:
   1. The test results. For each failure, show the input, expected and actual, and explain the cause.
   2. The code. Point at the line and say what goes wrong. Ask a question or give a hint before

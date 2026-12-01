@@ -109,6 +109,12 @@ public static class Verify
             ("written questions load, with unique ids and at least three key points each", Written.Load() is { Count: > 0 } tracks &&
                 tracks.Values.All(t => t.Items.Count > 0 && t.Items.Select(i => i.Id).Distinct().Count() == t.Items.Count &&
                     t.Items.All(i => i.Points.Count >= 3 && !string.IsNullOrWhiteSpace(i.Question) && !string.IsNullOrWhiteSpace(i.Group)))),
+            ("diagrams: arrows to missing boxes and unknown box types are refused, and reviews list the arrows",
+                Written.CheckDiagram(new([new("a", "service", "API", 0, 0)], [new("a", "b", "")])) is not null &&
+                Written.CheckDiagram(new([new("a", "spaceship", "API", 0, 0)], [])) is not null &&
+                Written.CheckDiagram(new([new("a", "service", "API", 0, 0), new("b", "database", "Orders", 0, 0)], [new("a", "b", "writes")])) is null &&
+                Written.Describe(new([new("a", "service", "API", 0, 0), new("b", "database", "Orders", 0, 0), new("c", "cache", "Redis", 0, 0)], [new("a", "b", "writes")]))
+                    is ["API (service) → Orders (database): writes", "Redis (cache), not connected"]),
             ("every problem has at least two interview versions", problems.Values.All(p => p.Variants is { Count: >= 2 } v && v.All(s => s.Contains("In the code:")))),
             ("every trace column has a description", problems.Values.All(p => p.TraceHelp?.Count == p.TraceColumns.Count && p.TraceHelp.All(s => !string.IsNullOrWhiteSpace(s)))),
             ("every problem has at least two hints", problems.Values.All(p => p.Hints is { Count: >= 2 } h && h.All(s => !string.IsNullOrWhiteSpace(s)))),

@@ -10,7 +10,11 @@ public record DebugInput(Work Work, string Test);
 
 public static class WebApp
 {
-    static readonly JsonSerializerOptions Pretty = new(Problems.Json) { WriteIndented = true };
+    // Readable files: arrows, quotes and accents as themselves, not \u escapes. They're never put into HTML.
+    static readonly JsonSerializerOptions Pretty = new(Problems.Json)
+    {
+        WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+    };
 
     public static void Run()
     {
@@ -149,19 +153,20 @@ public static class WebApp
 
         app.MapGet("/api/written/{track}", (string track) => !tracks.TryGetValue(track, out var t)
             ? Results.NotFound()
-            : Results.Ok(new { t.Title, t.Intro, Items = t.Items.Select(i => new { i.Id, i.Group, i.Question, Answered = LoadAnswer(track, i.Id).Answer.Trim() != "" }) }));
+            : Results.Ok(new { t.Title, t.Intro, t.Diagram, Items = t.Items.Select(i => new { i.Id, i.Group, i.Question, Answered = LoadAnswer(track, i.Id) is var w && (w.Answer.Trim() != "" || w.Diagram?.Nodes.Count > 0) }) }));
 
         app.MapGet("/api/written/{track}/{id:int}", (string track, int id) =>
         {
             if (FindItem(track, id) is not { } item) return Results.NotFound();
             var work = LoadAnswer(track, id);
-            return Results.Ok(new { item.Id, item.Group, item.Question, item.Points, work.Answer, work.Revision });
+            return Results.Ok(new { item.Id, item.Group, item.Question, item.Points, work.Answer, work.Revision, work.Diagram });
         });
 
         app.MapPut("/api/written/{track}/{id:int}", (string track, int id, WrittenWork work) =>
         {
             if (FindItem(track, id) is null) return Results.NotFound();
             if (work.Answer.Length > Written.MaxAnswer) return Results.BadRequest(new { error = "That answer is too long." });
+            if (Written.CheckDiagram(work.Diagram) is { } diagramError) return Results.BadRequest(new { error = diagramError });
             lock (saveLock)
             {
                 if (LoadAnswer(track, id).Revision != work.Revision) return Results.Conflict();
@@ -175,12 +180,13 @@ public static class WebApp
         app.MapPost("/api/written/{track}/{id:int}/review", (string track, int id) =>
         {
             if (FindItem(track, id) is not { } item) return Results.NotFound();
-            var answer = LoadAnswer(track, id).Answer;
-            if (answer.Trim() == "") return Results.BadRequest(new { error = "Write an answer first." });
+            var work = LoadAnswer(track, id);
+            if (work.Answer.Trim() == "" && !(work.Diagram?.Nodes.Count > 0)) return Results.BadRequest(new { error = "Write an answer first." });
             Write(Path.Combine(root, "latest.json"), JsonSerializer.Serialize(new
             {
                 Kind = "written", Track = tracks[track].Title, At = DateTime.UtcNow,
-                item.Group, item.Question, KeyPoints = item.Points, Answer = answer
+                item.Group, item.Question, KeyPoints = item.Points, work.Answer,
+                Diagram = tracks[track].Diagram ? Written.Describe(work.Diagram) : null
             }, Pretty));
             return Results.Ok();
         });

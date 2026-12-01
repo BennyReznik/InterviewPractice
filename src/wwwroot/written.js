@@ -1,6 +1,13 @@
-// Written questions, such as AI questions: answer in words, compare with the key points, and ask the AI tutor
-// for a review. Uses $ and element() from app.js.
-const written = { track: null, items: [], current: null, revision: 0, timer: 0, dirty: false, queue: Promise.resolve() };
+// Written questions, such as AI and system design questions: answer in words (and, for design, with a diagram),
+// compare with the key points, and ask the AI tutor for a review. Uses $ and element() from app.js and
+// createDiagram() from diagram.js.
+const written = { track: null, items: [], current: null, revision: 0, timer: 0, dirty: false, queue: Promise.resolve(), hasDiagram: false, editor: null };
+
+const answerPlaceholder = 'Your answer, as you would say it in the interview: short and concrete, with an example from your own work if you have one.';
+const designPlaceholder = 'Explain your design: the requirements and scale you assumed, how a request flows through the diagram, and the trade-offs you made.';
+
+// Something to compare or review: a written answer, or boxes in the diagram.
+const hasContent = () => $('writtenAnswer').value.trim() !== '' || (written.hasDiagram && !written.editor.isEmpty());
 
 async function writtenApi(path, options = {}) {
   let response;
@@ -20,7 +27,7 @@ const writtenStatus = text => { $('writtenStatus').textContent = text; };
 // "coding" shows the editor; any other value is a written track, such as "ai".
 async function showTrack(name) {
   const isWritten = name !== 'coding';
-  if (!isWritten) await saveAnswer().catch(() => {});
+  await saveAnswer().catch(() => {}); // before the track, and with it the diagram setting, changes
   document.body.classList.toggle('written', isWritten);
   $('track').value = name;
   localStorage.setItem('track', name);
@@ -30,9 +37,15 @@ async function showTrack(name) {
 async function loadWrittenList(track) {
   const data = await writtenApi('/' + track);
   const switching = written.track !== track;
+  if (switching) written.current = null; // the open question belongs to the old track
   written.track = track;
   written.items = data.items;
   $('writtenIntro').textContent = data.intro;
+  written.hasDiagram = Boolean(data.diagram);
+  if (written.hasDiagram && !written.editor) written.editor = createDiagram($('diagramBox'), answerChanged);
+  $('diagramBox').hidden = !written.hasDiagram;
+  $('writtenAnswer').placeholder = written.hasDiagram ? designPlaceholder : answerPlaceholder;
+  $('writtenAnswer').classList.toggle('short', written.hasDiagram);
 
   // The Subject list narrows the questions to one group. The choice is remembered per track.
   const subjects = [...new Set(data.items.map(i => i.group))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
@@ -91,18 +104,19 @@ async function openQuestion(id) {
   $('writtenGroup').textContent = item.group;
   $('writtenQuestion').textContent = item.question;
   $('writtenAnswer').value = item.answer;
+  if (written.hasDiagram) written.editor.load(item.diagram);
   $('writtenPoints').replaceChildren(...item.points.map(p => element('li', '', p)));
   $('writtenPointsBox').hidden = true;
   $('writtenShowPoints').textContent = 'Show key points';
   writtenStatus('');
   localStorage.setItem('written-' + written.track, id);
   markCurrent();
-  $('writtenAnswer').focus();
+  if (!written.hasDiagram) $('writtenAnswer').focus();
 }
 
 function markCurrent() {
   const item = written.items?.find(i => i.id === written.current?.id);
-  if (item) item.answered = $('writtenAnswer').value.trim() !== '';
+  if (item) item.answered = hasContent();
   document.querySelectorAll('.written-item').forEach(b => {
     const isCurrent = Number(b.dataset.id) === written.current?.id;
     b.classList.toggle('current', isCurrent);
@@ -125,7 +139,7 @@ function saveAnswer() {
     written.dirty = false;
     try {
       const saved = await writtenApi(`/${written.track}/${written.current.id}`, {
-        method: 'PUT', body: JSON.stringify({ answer: $('writtenAnswer').value, revision: written.revision })
+        method: 'PUT', body: JSON.stringify({ answer: $('writtenAnswer').value, revision: written.revision, diagram: written.hasDiagram ? written.editor.get() : null })
       });
       written.revision = saved.revision;
       if (!written.dirty) writtenStatus('Saved');
@@ -143,13 +157,13 @@ function saveAnswer() {
 // The key points wait until there's an answer, so you answer first and compare afterwards.
 function togglePoints() {
   const box = $('writtenPointsBox');
-  if (box.hidden && !$('writtenAnswer').value.trim()) return writtenStatus('Write your answer first, then compare it with the key points.');
+  if (box.hidden && !hasContent()) return writtenStatus('Write your answer first, then compare it with the key points.');
   box.hidden = !box.hidden;
   $('writtenShowPoints').textContent = box.hidden ? 'Show key points' : 'Hide key points';
 }
 
 async function askForReview() {
-  if (!$('writtenAnswer').value.trim()) return writtenStatus('Write your answer first.');
+  if (!hasContent()) return writtenStatus('Write your answer first.');
   try {
     await saveAnswer();
     await writtenApi(`/${written.track}/${written.current.id}/review`, { method: 'POST' });

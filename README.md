@@ -1,8 +1,8 @@
 # InterviewPractice
 
 A local app for practising for technical interviews: LeetCode-style coding problems in C#, where you write a
-solution, run it against tests, explain its complexity and review it again later; and written questions about
-AI, answered in your own words. System design practice is planned.
+solution, run it against tests, explain its complexity and review it again later; written questions about AI,
+answered in your own words; and system design questions, answered with a diagram and an explanation.
 
 ## What's inside
 
@@ -19,6 +19,12 @@ Each problem has edge cases and a large input that is too slow for a brute-force
 how LLMs work, building with LLMs, designing AI features, safety and risk, your experience with AI, agents,
 and AI in production. **Subject** narrows the list to one of them. Write your answer, then **Show key points**
 to compare, and **Ask for review** to have the AI tutor check it.
+
+**System design**: 10 questions, such as a URL shortener, a rate limiter, checkout with payments, and a
+logging pipeline. Each answer has a **diagram**: add typed boxes (client, load balancer, service, database,
+cache, queue, storage, external, note), drag them into place, and drag from the blue dot on a box to another
+box to draw an arrow. Click a box or arrow to name it; Delete removes it. Then explain the design in writing.
+The tutor reviews the diagram's boxes and arrows together with your explanation.
 
 ## Get started
 
@@ -78,6 +84,7 @@ Run an AI coding agent, such as Claude Code (`claude`), in this folder next to t
 | `work/{problem}/attempts/` | every submission with its results |
 | `work/latest.json` | the latest run, or the written answer you asked to have reviewed |
 | `work/ai/{id}.json` | your answer to an AI question |
+| `work/design/{id}.json` | your design answer and diagram |
 | `questions/` | written questions and their key points |
 | `problems/` | descriptions, starter code and tests |
 | `verify/` | reference and known-bad solutions |

@@ -19,8 +19,30 @@ body.written #writtenView { flex: 1; min-height: 0; display: grid; grid-template
 #writtenMain { display: flex; flex-direction: column; gap: 10px; padding: 14px 18px; overflow: auto; min-width: 0; }
 #writtenQuestion { font-size: 18px; margin: 0; }
 #writtenAnswer { flex: 1; min-height: 220px; resize: vertical; line-height: 1.6; }
+#writtenAnswer.short { flex: none; min-height: 150px; }
 .written-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 #writtenStatus { color: #a0a0a0; font-size: 13px; }
+#diagramBox[hidden] { display: none; }
+.diagram-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; }
+.diagram-tools .add-box { border-left: 4px solid; padding: 3px 8px; font-size: 13px; }
+.diagram-tools input { flex: 1 1 200px; min-width: 160px; }
+.diagram-scroll { overflow-x: auto; }
+svg.diagram { display: block; width: 100%; min-width: 760px; height: auto; max-height: 62vh; background: #1e1e1e; border: 1px solid #3c3c3c; border-radius: 6px; touch-action: none; user-select: none; }
+svg.diagram:focus-visible { outline: 2px solid #3794ff; }
+.diagram-empty { fill: #8a8a8a; font-size: 18px; }
+.node { cursor: grab; }
+.node .box { fill: #252526; stroke-width: 2; }
+.node .box.note { stroke-dasharray: 5 4; }
+.node.selected .box { stroke-width: 4; fill: #2d3440; }
+.box-type { font-size: 11px; }
+.box-label { fill: #e6e6e6; font-size: 14px; }
+.handle { fill: #3794ff; stroke: #1e1e1e; stroke-width: 2; cursor: crosshair; opacity: .55; }
+.node:hover .handle, .node.selected .handle { opacity: 1; }
+.edge-hit { stroke: transparent; stroke-width: 14; cursor: pointer; }
+.edge-line { stroke: #c8c8c8; stroke-width: 2; pointer-events: none; }
+.edge.selected .edge-line { stroke: #3794ff; stroke-width: 3; }
+.edge-line.drawing { stroke-dasharray: 6 4; }
+.edge-label { fill: #e6e6e6; font-size: 13px; stroke: #1e1e1e; stroke-width: 4; paint-order: stroke; pointer-events: none; }
 #writtenPointsBox h3 { margin: 4px 0; font-size: 15px; }
 #writtenPoints li { margin-bottom: 4px; }
 @media (max-width: 800px) { body.written #writtenView { display: block; } #writtenNav { border-right: 0; border-bottom: 1px solid #333; } }
