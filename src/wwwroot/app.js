@@ -337,7 +337,7 @@ async function load(id) {
 function reviewNote() {
   const review = problem.review;
   if (!review) return element('div', 'skip', '');
-  if (!review.due) return element('div', 'skip', 'Both reviews are done.');
+  if (!review.due) return element('div', 'skip', 'No review scheduled.');
   if (review.started) return element('div', 'summary skip', 'Review in progress. Your old solution is saved in attempts. Submit a passing solution to finish.');
   return element('div', 'skip', 'Next review: ' + review.due);
 }

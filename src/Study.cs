@@ -3,22 +3,33 @@ using System.Text.Json.Nodes;
 
 namespace Practice;
 
-/// <summary>When to solve a problem again: 3 and 7 days after the first time.</summary>
+/// <summary>When to solve a problem again: 3 days after the first time, 4 days after that, then 10, 20 and
+/// 30 days after each review, then every 60 days, so solved problems keep coming back with longer gaps.</summary>
 public record Review(DateOnly FirstSolved, int Stage, DateOnly? Due, bool Started = false);
 
 public static class Reviews
 {
+    // Days from one review to the next, after the first two. The last one repeats.
+    static readonly int[] LaterGaps = [10, 20, 30, 60];
+
     // Only a solve that began with "Start review", from a blank editor, moves the schedule on.
     public static Review Solved(Review? review, DateOnly today)
     {
         if (review is null) return new Review(today, 0, today.AddDays(3));
         if (!review.Started) return review;
-        if (review.Stage > 0) return review with { Stage = 2, Due = null, Started = false };
-
-        var daySeven = review.FirstSolved.AddDays(7);
-        var soonest = today.AddDays(3);
-        return review with { Stage = 1, Due = daySeven > soonest ? daySeven : soonest, Started = false };
+        if (review.Stage == 0)
+        {
+            var daySeven = review.FirstSolved.AddDays(7);
+            var soonest = today.AddDays(3);
+            return review with { Stage = 1, Due = daySeven > soonest ? daySeven : soonest, Started = false };
+        }
+        var gap = LaterGaps[Math.Min(review.Stage - 1, LaterGaps.Length - 1)];
+        return review with { Stage = review.Stage + 1, Due = today.AddDays(gap), Started = false };
     }
+
+    // Older versions stopped after two reviews (Due = null). Those come back 10 days after they finished.
+    public static Review Resume(Review review, DateOnly finished) =>
+        review.Due is null ? review with { Due = finished.AddDays(LaterGaps[0]) } : review;
 }
 
 /// <summary>A test written by the user: one JSON value per line, plus the predicted answer.</summary>

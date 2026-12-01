@@ -47,7 +47,7 @@ The first build downloads the .NET and Node images and takes a few minutes. Afte
   why a step is safe or what changes with different input. Write your answers in the app; the AI tutor checks them.
   They're optional, but a solved problem shows a reminder while any are unanswered.
 - **Own tests** run your inputs and compare the result with your prediction. They never decide whether a solution passes.
-- **Reviews** are due 3 and 7 days after the first solve. Opening a due problem gives you a blank editor; the old solution is kept in `attempts/`.
+- **Reviews** come back with growing gaps: 3 days after the first solve, then 4, 10, 20 and 30 days after each review, then every 60 days. Opening a due problem gives you a blank editor; the old solution is kept in `attempts/`.
 - **Next problem** appears after a passing submit and opens the next unsolved problem in lesson order.
 - **Timer** counts while the tab is open; **Pause** stops it.
 - **Suggestions** come from the C# compiler: members of the right type after a dot, parameter hints after `(`, and errors underlined as you type. Turn the checkbox off to practise without help, as in most interviews.

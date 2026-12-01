@@ -13,7 +13,7 @@ app; you read their work from the `work/` folder.
 | `work/latest.json` | the latest run or submit: problem, code, complexities, trace rows, notes, test results |
 | `work/{id}-{slug}/Solution.cs` | the current code for one problem |
 | `work/{id}-{slug}/attempts/` | earlier submissions, including the code from before a review started |
-| `work/{id}-{slug}/review.json` | the review schedule: due 3 days, then 7 days after the first solve |
+| `work/{id}-{slug}/review.json` | the review schedule: gaps of 3, 4, 10, 20 and 30 days, then every 60 days |
 | `problems/{id}.json` | the description, tests, trace prompt and trace columns |
 | `verify/` | reference solutions: **don't open these while tutoring** |
 

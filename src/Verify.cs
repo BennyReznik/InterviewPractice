@@ -51,7 +51,12 @@ public static class Verify
         var started = first with { Started = true };
         var second = Reviews.Solved(started, day.AddDays(3));
         var late = Reviews.Solved(started, day.AddDays(10));
-        var done = Reviews.Solved(second with { Started = true }, day.AddDays(7));
+        var third = Reviews.Solved(second with { Started = true }, day.AddDays(7));
+        var fourth = Reviews.Solved(third with { Started = true }, day.AddDays(17));
+        var fifth = Reviews.Solved(fourth with { Started = true }, day.AddDays(37));
+        var sixth = Reviews.Solved(fifth with { Started = true }, day.AddDays(67));
+        var seventh = Reviews.Solved(sixth with { Started = true }, day.AddDays(127));
+        var resumed = Reviews.Resume(new Review(day, 2, null), day.AddDays(7));
         var (good, goodError) = CustomTests.Parse(problems[1], [new("[1, 2]\n3", "[0, 1]"), new("", "")]);
         var (_, badJson) = CustomTests.Parse(problems[1], [new("[1, 2\n3", "[0, 1]")]);
         var (_, badCount) = CustomTests.Parse(problems[1], [new("[1, 2]", "[0, 1]")]);
@@ -108,7 +113,9 @@ public static class Verify
             ("solving again without starting a review changes nothing", Reviews.Solved(first, day.AddDays(3)) == first),
             ("first review leads to day 7", second.Due == day.AddDays(7) && !second.Started),
             ("a late first review still leaves 3 days", late.Due == day.AddDays(13)),
-            ("second review finishes", done.Due is null),
+            ("later reviews come 10, 20, 30, then every 60 days", third.Due == day.AddDays(17) && fourth.Due == day.AddDays(37) &&
+                fifth.Due == day.AddDays(67) && sixth.Due == day.AddDays(127) && seventh.Due == day.AddDays(187) && seventh.Stage == 6),
+            ("a schedule that used to stop resumes 10 days after it finished", resumed.Due == day.AddDays(17)),
             ("own test is parsed and an empty one skipped", goodError is null && good.Count == 1 && good[0].Args.Count == 2),
             ("own test with bad JSON is refused", badJson is not null),
             ("own test with a missing parameter is refused", badCount is not null),

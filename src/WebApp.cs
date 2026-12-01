@@ -86,7 +86,8 @@ public static class WebApp
         string ReviewPath(Problem p) => Path.Combine(root, p.Key, "review.json");
 
         Review? LoadReview(Problem p) => File.Exists(ReviewPath(p))
-            ? JsonSerializer.Deserialize<Review>(File.ReadAllText(ReviewPath(p)), Problems.Json)
+            ? Reviews.Resume(JsonSerializer.Deserialize<Review>(File.ReadAllText(ReviewPath(p)), Problems.Json)!,
+                DateOnly.FromDateTime(File.GetLastWriteTime(ReviewPath(p))))
             : null;
 
         void SaveReview(Problem p, Review review) => Write(ReviewPath(p), JsonSerializer.Serialize(review, Pretty));
