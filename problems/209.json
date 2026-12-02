@@ -15,7 +15,9 @@
     { "name": "One number is enough", "args": [4, [1, 4, 4]], "expected": 1 },
     { "name": "Needs the whole array", "args": [10, [1, 2, 3, 4]], "expected": 4 },
     { "name": "Shrink more than once", "args": [11, [1, 1, 1, 1, 10, 1]], "expected": 2 },
-    { "name": "Exactly the target", "args": [6, [6]], "expected": 1 }
+    { "name": "Exactly the target", "args": [6, [6]], "expected": 1 },
+    { "name": "Sum goes past the target", "args": [7, [5, 5]], "expected": 2 },
+    { "name": "One number is more than enough", "args": [3, [1, 5]], "expected": 1 }
   ],
   "generated": ["min-subarray-large"]
 }
