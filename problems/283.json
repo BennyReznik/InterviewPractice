@@ -15,6 +15,8 @@
     { "name": "No zeroes", "args": [[4, 2, 7]], "expected": [4, 2, 7] },
     { "name": "All zeroes", "args": [[0, 0, 0]], "expected": [0, 0, 0] },
     { "name": "Zeroes already at the end", "args": [[1, 2, 0, 0]], "expected": [1, 2, 0, 0] },
+    { "name": "First number already in place", "args": [[1, 0, 2]], "expected": [1, 2, 0] },
+    { "name": "Two in place, then a gap", "args": [[2, 1, 0, 3]], "expected": [2, 1, 3, 0] },
     { "name": "Keeps order, with negatives", "args": [[0, 0, 3, -1, 0, 2]], "expected": [3, -1, 2, 0, 0, 0] }
   ],
   "generated": ["move-zeroes-large"]
