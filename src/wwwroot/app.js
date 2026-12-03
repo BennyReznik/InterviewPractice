@@ -497,8 +497,8 @@ function showPanel(open) {
   document.body.classList.toggle('panel-hidden', !open);
   localStorage.setItem('panel', open ? 'open' : 'hidden');
   const b = $('togglePanel');
-  b.textContent = open ? 'Hide panel ⟩' : '⟨ Results, trace and questions';
   b.title = open ? 'Hide this panel to give the editor more room' : 'Show the results, trace and questions';
+  b.setAttribute('aria-label', b.title);
   b.setAttribute('aria-expanded', String(open));
 }
 

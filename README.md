@@ -62,7 +62,8 @@ The first build downloads the .NET and Node images and takes a few minutes. Afte
 ## Use
 
 - **Run tests** (Ctrl+Enter) runs the visible tests.
-- **Hide panel** folds away the right panel (results, trace, questions) to give the editor more room. Running,
+- **The arrow bar** on the right panel's left edge folds the panel (results, trace, questions) away to give the
+  editor more room, and brings it back. Running,
   debugging or asking for a hint opens it again, because their results appear there.
 - **Submit** also runs edge cases and large inputs. It needs both complexities and a filled-in trace table.
 - Each test has 2 seconds, so an infinite loop shows "Time limit exceeded".
