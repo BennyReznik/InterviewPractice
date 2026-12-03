@@ -72,6 +72,24 @@ main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 3
 .panel-toggle:hover, .panel-toggle:focus-visible { background: #2d2d30; color: #fff; }
 .panel-toggle svg { transition: transform .15s; }
 body.panel-hidden .panel-toggle svg { transform: rotate(180deg); }
+/* Progress: dark red, nothing filled in; amber, some; green, everything (complexities, trace, follow-up answers). */
+.panel-toggle[data-progress="none"] { background: #4a1717; color: #f0b4b4; }
+.panel-toggle[data-progress="none"]:hover, .panel-toggle[data-progress="none"]:focus-visible { background: #6b2020; color: #fff; }
+.panel-toggle[data-progress="some"] { background: #4d3c10; color: #f2d58a; }
+.panel-toggle[data-progress="some"]:hover, .panel-toggle[data-progress="some"]:focus-visible { background: #6a5316; color: #fff; }
+.panel-toggle[data-progress="all"] { background: #17432a; color: #a8e2bb; }
+.panel-toggle[data-progress="all"]:hover, .panel-toggle[data-progress="all"]:focus-visible { background: #1f5c39; color: #fff; }
+/* A fresh attempt starts with the panel masked: blurred and not clickable, until Show details. */
+#right { position: relative; }
+body.details-masked #right { overflow: hidden; }
+body.details-masked #right > :not(#panelMask) { filter: blur(7px); opacity: .45; user-select: none; pointer-events: none; }
+#panelMask { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 10px; padding: 24px; text-align: center; background: rgba(24, 24, 24, .55); }
+#panelMask[hidden] { display: none; }
+.panel-top { display: flex; justify-content: flex-end; margin-bottom: -4px; }
+.panel-top button { padding: 2px 10px; font-size: 13px; }
+body.details-masked .panel-top { visibility: hidden; }
+#panelMask p { max-width: 340px; margin: 0; line-height: 1.45; }
 body.panel-hidden main { grid-template-columns: minmax(0, 1fr) 16px; }
 body.panel-hidden #right { display: none; }
 #description { padding: 10px 14px; white-space: pre-wrap; max-height: 30vh; overflow: auto; }

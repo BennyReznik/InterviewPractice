@@ -62,8 +62,13 @@ The first build downloads the .NET and Node images and takes a few minutes. Afte
 ## Use
 
 - **Run tests** (Ctrl+Enter) runs the visible tests.
+- **The right panel starts masked** on a new problem or a review, because the trace prompt, the column guide and the
+  follow-up questions can give the method away. **Show details** uncovers it; so does running your code, asking for a
+  hint, or feedback from your AI tutor. **Hide details**, at the top of the panel, covers it again. Your choice is
+  kept for that attempt.
 - **The arrow bar** on the right panel's left edge folds the panel (results, trace, questions) away to give the
-  editor more room, and brings it back. Running,
+  editor more room, and brings it back. Its color shows how much of the panel you've filled in (complexities, trace
+  rows, follow-up answers): dark red for nothing yet, amber for some, green for all. Hover over it for the counts. Running,
   debugging or asking for a hint opens it again, because their results appear there.
 - **Submit** also runs edge cases and large inputs. It needs both complexities and a filled-in trace table.
 - Each test has 2 seconds, so an infinite loop shows "Time limit exceeded".

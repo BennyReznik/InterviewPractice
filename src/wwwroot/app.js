@@ -57,6 +57,7 @@ function showHints() {
 function askForHint() {
   if (loading || hintsShown >= problem.hints.length) return;
   showPanel(true); // the warning and hints appear in the panel
+  showDetails();
   const n = hintsShown + 1, total = problem.hints.length;
   $('hintWarningText').textContent = (n === 1
     ? 'A hint gives away part of the solution, and in an interview you won\'t have one. Before you look, try a small example by hand. '
@@ -75,7 +76,63 @@ function enqueue(action) {
   return result;
 }
 
+// The panel starts masked on a fresh attempt (a new problem or a review), because the trace prompt, column guide
+// and follow-up questions can give the method away. Showing it is remembered for that attempt.
+let detailsShown = true;
+const attemptKey = () => 'details:' + problem.id;
+const attemptMarker = () => problem.review?.started ? 'review ' + problem.review.due : 'first';
+
+function hasPanelWork(w) {
+  return Boolean(w.time?.trim() || w.space?.trim() || (w.rows || []).some(r => r.some(v => v.trim()))
+    || (w.answers || []).some(a => a.trim()) || (w.custom || []).length || w.hintsShown);
+}
+
+function applyMask() {
+  document.body.classList.toggle('details-masked', !detailsShown);
+  $('panelMask').hidden = detailsShown;
+  for (const child of $('right').children) {
+    if (child.id !== 'panelMask') child.inert = !detailsShown;
+  }
+}
+
+function showDetails() {
+  if (detailsShown) return;
+  detailsShown = true;
+  localStorage.setItem(attemptKey(), attemptMarker());
+  applyMask();
+}
+
+// Covering the panel again is remembered too, even when it already has work in it.
+function hideDetails() {
+  detailsShown = false;
+  localStorage.setItem(attemptKey(), 'hidden ' + attemptMarker());
+  applyMask();
+  $('showDetails').focus();
+}
+
+function detailsShownOnLoad() {
+  const stored = localStorage.getItem(attemptKey());
+  if (stored === attemptMarker()) return true;
+  if (stored === 'hidden ' + attemptMarker()) return false;
+  return hasPanelWork(problem.work);
+}
+
+// The arrow bar's color says how much of the panel is filled in: complexities, trace rows and follow-up answers.
+let progressText = '';
+function updateProgress() {
+  if (!problem) return;
+  const filled = ['time', 'space'].filter(id => $(id).value.trim()).length;
+  const rows = Math.min(fullRows(), problem.traceRows);
+  const answered = readAnswers().filter(a => a.trim()).length;
+  const done = filled + rows + answered, total = 2 + problem.traceRows + problem.questions.length;
+  $('togglePanel').dataset.progress = done === 0 ? 'none' : done >= total ? 'all' : 'some';
+  progressText = `Complexities ${filled} of 2, trace ${rows} of ${problem.traceRows} rows`
+    + (problem.questions.length ? `, questions ${answered} of ${problem.questions.length}` : '');
+  showPanelLabel();
+}
+
 function changed() {
+  updateProgress();
   if (loading) return;
   dirty = true;
   $('saved').textContent = 'Saving…';
@@ -207,6 +264,7 @@ const readAnswers = () => [...$('questions').querySelectorAll('textarea')].map(t
 
 function showQuestionCount() {
   $('questionCount').textContent = `(${readAnswers().filter(a => a.trim()).length} of ${problem.questions.length} answered)`;
+  updateProgress();
   $('questionsReminder')?.replaceWith(questionsReminder());
 }
 
@@ -360,6 +418,9 @@ async function load(id) {
     $('saved').textContent = '';
     localStorage.setItem('lastProblem', id);
     showTimer();
+    detailsShown = detailsShownOnLoad();
+    applyMask();
+    updateProgress();
     dirty = false;
   } finally {
     loading = !problem;
@@ -489,6 +550,7 @@ function stopDebug(note) {
 
 function message(text, className = 'bad') {
   showPanel(true); // results appear in the panel, so a run or an error opens it
+  showDetails();
   $('results').replaceChildren(element('div', 'summary ' + className, text));
 }
 
@@ -496,10 +558,16 @@ function message(text, className = 'bad') {
 function showPanel(open) {
   document.body.classList.toggle('panel-hidden', !open);
   localStorage.setItem('panel', open ? 'open' : 'hidden');
+  $('togglePanel').setAttribute('aria-expanded', String(open));
+  showPanelLabel();
+}
+
+function showPanelLabel() {
   const b = $('togglePanel');
-  b.title = open ? 'Hide this panel to give the editor more room' : 'Show the results, trace and questions';
-  b.setAttribute('aria-label', b.title);
-  b.setAttribute('aria-expanded', String(open));
+  const open = !document.body.classList.contains('panel-hidden');
+  b.title = (open ? 'Hide this panel to give the editor more room' : 'Show the results, trace and questions')
+    + (progressText ? `\n${progressText}` : '');
+  b.setAttribute('aria-label', b.title.replace('\n', '. '));
 }
 
 function showResult(result, submit) {
@@ -741,6 +809,8 @@ require(['vs/editor/editor.main'], async () => {
   $('addRow').onclick = () => { addRow(); $('rows').tBodies[0].lastElementChild.querySelector('input').focus(); };
   $('addCustom').onclick = () => { addCustom(); $('customs').lastElementChild.querySelector('textarea').focus(); };
   $('hint').onclick = askForHint;
+  $('showDetails').onclick = showDetails;
+  $('hideDetails').onclick = hideDetails;
   $('togglePanel').onclick = () => showPanel(document.body.classList.contains('panel-hidden'));
   showPanel(localStorage.getItem('panel') !== 'hidden');
   $('hintCancel').onclick = () => { $('hintWarning').hidden = true; $('hint').focus(); };

@@ -36,7 +36,7 @@ async function refreshFeedback() {
   box.replaceChildren(head, element('div', 'feedback-text', feedback.text));
   box.hidden = false;
   if (arrivedNow) {
-    if (item.kind === 'coding') showPanel(true);
+    if (item.kind === 'coding') { showPanel(true); showDetails(); }
     box.scrollIntoView({ block: 'nearest' });
   }
 }

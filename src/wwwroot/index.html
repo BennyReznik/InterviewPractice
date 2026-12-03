@@ -61,6 +61,13 @@
       <svg viewBox="0 0 10 16" width="10" height="16" aria-hidden="true"><path d="M2 2l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
     <section id="right">
+      <div id="panelMask" hidden>
+        <p><b>Try the problem first.</b> This panel has the trace table, what goes in each column, and the
+          follow-up questions. Their wording can give the method away.</p>
+        <button id="showDetails" class="primary">Show details</button>
+        <p class="note">Running your code or asking for a hint also shows them.</p>
+      </div>
+      <div class="panel-top"><button id="hideDetails" title="Cover the trace and questions again">Hide details</button></div>
       <div id="hintArea">
         <div id="hintWarning" class="reminder" role="alertdialog" aria-labelledby="hintWarningText" hidden>
           <span id="hintWarningText"></span>
