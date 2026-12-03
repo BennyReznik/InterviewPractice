@@ -167,7 +167,7 @@ async function askForReview() {
   try {
     await saveAnswer();
     await writtenApi(`/${written.track}/${written.current.id}/review`, { method: 'POST' });
-    writtenStatus('Ready. Type "review" to your AI tutor.');
+    writtenStatus('Ready. Ask your AI tutor: "Review my latest answer." (AI tutor, at the top, shows how to connect one.)');
   } catch (e) {
     writtenStatus(e.message);
   }

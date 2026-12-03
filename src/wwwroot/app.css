@@ -49,6 +49,28 @@ svg.diagram:focus-visible { outline: 2px solid #3794ff; }
 main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 3fr) minmax(280px, 2fr); }
 #left, #right { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
 #right { gap: 8px; padding: 12px; border-left: 1px solid #333; overflow: auto; }
+.feedback { border: 1px solid #2f5d8a; border-left: 4px solid #3794ff; border-radius: 4px; padding: 8px 12px; background: #1b2633; flex-shrink: 0; }
+.feedback[hidden] { display: none; }
+.feedback-head { font-size: 12px; color: #9cc7f0; margin-bottom: 4px; }
+.feedback-new { margin-left: 8px; padding: 0 6px; border-radius: 8px; background: #3794ff; color: #fff; font-weight: 600; }
+.feedback-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+#agentDialog { max-width: 680px; width: calc(100% - 40px); background: #1f1f1f; color: #dcdcdc; border: 1px solid #444; border-radius: 8px; padding: 18px 22px; }
+#agentDialog::backdrop { background: rgba(0, 0, 0, .6); }
+#agentDialog h2 { margin-top: 0; font-size: 18px; }
+#agentDialog h3 { margin: 14px 0 4px; font-size: 14px; }
+#agentDialog p { margin: 4px 0; }
+.copy-row { display: flex; gap: 8px; align-items: flex-start; }
+.copy-row code, .copy-row pre { flex: 1; margin: 0; padding: 6px 8px; background: #2d2d30; border-radius: 4px; font: 13px/1.5 Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.agent-choices { display: flex; flex-wrap: wrap; gap: 6px; }
+.agent-choice[aria-checked="true"] { background: #0e639c; border-color: #0e639c; color: #fff; }
+#agentDetail[hidden], #agentAuto[hidden], #agentNote[hidden] { display: none; }
+#agentResult { white-space: pre-wrap; overflow-wrap: anywhere; }
+#agentDialog .copy-row pre { max-height: 260px; overflow: auto; }
+.panel-toggle { align-self: flex-end; padding: 2px 10px; font-size: 13px; flex-shrink: 0; }
+body.panel-hidden main { grid-template-columns: minmax(0, 1fr) 40px; }
+body.panel-hidden #right { padding: 6px 4px; overflow: hidden; }
+body.panel-hidden #right > :not(#togglePanel) { display: none !important; }
+body.panel-hidden .panel-toggle { flex: 1; align-self: stretch; writing-mode: vertical-rl; padding: 10px 0; }
 #description { padding: 10px 14px; white-space: pre-wrap; max-height: 30vh; overflow: auto; }
 #editor { flex: 1; min-height: 260px; }
 select, input, textarea, button { font: inherit; color: #dcdcdc; background: #2d2d30; border: 1px solid #4a4a4f; border-radius: 5px; padding: 5px 9px; }

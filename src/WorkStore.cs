@@ -1,0 +1,142 @@
+using System.Text.Json;
+
+namespace Practice;
+
+/// <summary>Feedback an AI agent left on a coding problem or a written answer.</summary>
+public record Feedback(string Text, DateTime At, string? Agent);
+
+/// <summary>
+/// Everything saved in the work folder: code, notes, review schedules, written answers, the latest run and
+/// agent feedback. Used by the website and by the MCP tools, so both read and write the same files.
+/// </summary>
+public class WorkStore(string root)
+{
+    // Readable files: arrows, quotes and accents as themselves, not \u escapes. They're never put into HTML.
+    public static readonly JsonSerializerOptions Pretty = new(Practice.Problems.Json)
+    {
+        WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+    };
+
+    public const int MaxFeedback = 20_000;
+    public string Root { get; } = Directory.CreateDirectory(root).FullName;
+    public Dictionary<int, Problem> Problems { get; } = Practice.Problems.Load();
+    public Dictionary<string, WrittenTrack> Tracks { get; } = Written.Load();
+    public Lock SaveLock { get; } = new();
+
+    public static string DefaultRoot(bool local) => Environment.GetEnvironmentVariable("WORK_DIR")
+        ?? (local ? Path.Combine(AppContext.BaseDirectory, "work") : "/work");
+
+    public static void Write(string path, string text)
+    {
+        File.WriteAllText(path + ".tmp", text);
+        File.Move(path + ".tmp", path, overwrite: true);
+    }
+
+    public string LatestPath => Path.Combine(Root, "latest.json");
+    public string? Latest() => File.Exists(LatestPath) ? File.ReadAllText(LatestPath) : null;
+    public void SaveLatest(object value) => Write(LatestPath, JsonSerializer.Serialize(value, Pretty));
+
+    // Coding problems
+
+    public string Dir(Problem p) => Directory.CreateDirectory(Path.Combine(Root, p.Key)).FullName;
+
+    public Work LoadWork(Problem p)
+    {
+        var notes = Path.Combine(Dir(p), "notes.json");
+        var code = Path.Combine(Dir(p), "Solution.cs");
+        var work = File.Exists(notes)
+            ? JsonSerializer.Deserialize<Work>(File.ReadAllText(notes), Practice.Problems.Json)!
+            : new Work("", "", "", "", 0, 0);
+        return work with { Code = File.Exists(code) ? File.ReadAllText(code) : p.Starter };
+    }
+
+    /// <summary>Returns null if a newer copy was saved elsewhere, for example in another tab.</summary>
+    public Work? SaveWork(Problem p, Work work)
+    {
+        lock (SaveLock)
+        {
+            if (LoadWork(p).Revision != work.Revision) return null;
+            var saved = work with { Revision = work.Revision + 1 };
+            Write(Path.Combine(Dir(p), "Solution.cs"), saved.Code);
+            Write(Path.Combine(Dir(p), "notes.json"), JsonSerializer.Serialize(saved with { Code = "" }, Pretty));
+            return saved;
+        }
+    }
+
+    string ReviewPath(Problem p) => Path.Combine(Root, p.Key, "review.json");
+
+    public Review? LoadReview(Problem p) => File.Exists(ReviewPath(p))
+        ? Reviews.Resume(JsonSerializer.Deserialize<Review>(File.ReadAllText(ReviewPath(p)), Practice.Problems.Json)!,
+            DateOnly.FromDateTime(File.GetLastWriteTime(ReviewPath(p))))
+        : null;
+
+    public void SaveReview(Problem p, Review review) => Write(ReviewPath(p), JsonSerializer.Serialize(review, Pretty));
+
+    public string StatusOf(Problem p, DateOnly today) => LoadReview(p) switch
+    {
+        { } r when r.Due <= today => "due",
+        not null => "solved",
+        _ => File.Exists(Path.Combine(Root, p.Key, "Solution.cs")) ? "started" : "new"
+    };
+
+    /// <summary>The newest submission for a problem, as saved in its attempts folder.</summary>
+    public string? LastAttempt(Problem p)
+    {
+        var dir = Path.Combine(Root, p.Key, "attempts");
+        if (!Directory.Exists(dir)) return null;
+        var last = Directory.GetFiles(dir, "*.json").Where(f => !f.EndsWith("-before-review.json")).OrderDescending().FirstOrDefault();
+        return last is null ? null : File.ReadAllText(last);
+    }
+
+    // Written questions, such as AI and system design questions
+
+    public WrittenItem? FindItem(string track, int id) =>
+        Tracks.TryGetValue(track, out var t) ? t.Items.FirstOrDefault(i => i.Id == id) : null;
+
+    string AnswerPath(string track, int id) => Path.Combine(Directory.CreateDirectory(Path.Combine(Root, track)).FullName, $"{id}.json");
+
+    public WrittenWork LoadAnswer(string track, int id) => File.Exists(AnswerPath(track, id))
+        ? JsonSerializer.Deserialize<WrittenWork>(File.ReadAllText(AnswerPath(track, id)), Practice.Problems.Json)!
+        : new WrittenWork("", 0);
+
+    public static bool HasContent(WrittenWork w) => w.Answer.Trim() != "" || w.Diagram?.Nodes.Count > 0;
+
+    /// <summary>Returns null if a newer copy was saved elsewhere.</summary>
+    public WrittenWork? SaveAnswer(string track, int id, WrittenWork work)
+    {
+        lock (SaveLock)
+        {
+            if (LoadAnswer(track, id).Revision != work.Revision) return null;
+            var saved = work with { Revision = work.Revision + 1 };
+            Write(AnswerPath(track, id), JsonSerializer.Serialize(saved, Pretty));
+            return saved;
+        }
+    }
+
+    /// <summary>A written answer as the tutor sees it: the question, key points, answer and diagram.</summary>
+    public object DescribeAnswer(string track, int id)
+    {
+        var item = FindItem(track, id)!;
+        var work = LoadAnswer(track, id);
+        return new
+        {
+            Kind = "written", TrackId = track, Track = Tracks[track].Title, item.Id, item.Group, item.Question,
+            KeyPoints = item.Points, work.Answer,
+            Diagram = Tracks[track].Diagram ? Written.Describe(work.Diagram) : null
+        };
+    }
+
+    // Feedback from an AI agent. kind is "coding" (id = problem id) or a written track such as "ai".
+
+    public bool IsKnown(string kind, int id) =>
+        kind == "coding" ? Problems.ContainsKey(id) : FindItem(kind, id) is not null;
+
+    string FeedbackPath(string kind, int id) => Path.Combine(Directory.CreateDirectory(Path.Combine(Root, "feedback")).FullName, $"{kind}-{id}.json");
+
+    public Feedback? LoadFeedback(string kind, int id) => IsKnown(kind, id) && File.Exists(FeedbackPath(kind, id))
+        ? JsonSerializer.Deserialize<Feedback>(File.ReadAllText(FeedbackPath(kind, id)), Practice.Problems.Json)
+        : null;
+
+    public void SaveFeedback(string kind, int id, Feedback feedback) =>
+        Write(FeedbackPath(kind, id), JsonSerializer.Serialize(feedback, Pretty));
+}

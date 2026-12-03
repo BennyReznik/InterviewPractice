@@ -46,6 +46,35 @@ public static class Verify
 
     static async Task<List<(string, bool)>> UnitChecks(Dictionary<int, Problem> problems)
     {
+        var logRoot = Path.Combine(Path.GetTempPath(), "log-check-" + Guid.NewGuid().ToString("N"));
+        using (var provider = new FileLoggerProvider(logRoot))
+        {
+            provider.CreateLogger("Practice.App").LogInformation("Run problem {Id}: {Status}", 1, "passed");
+            provider.CreateLogger("Practice.App").LogError(new InvalidOperationException("boom"), "Something failed");
+        }
+        var logText = Directory.GetFiles(Path.Combine(logRoot, "logs")).Select(File.ReadAllText).FirstOrDefault() ?? "";
+
+        // Agent setup, in a scratch folder standing in for the user's home.
+        var fakeHome = Path.Combine(Path.GetTempPath(), "home-check-" + Guid.NewGuid().ToString("N"));
+        var setup = new AgentSetup("http://localhost:5190/mcp", "/apps/InterviewPractice", local: true, testHome: fakeHome);
+        var copilotFile = Path.Combine(fakeHome, ".copilot", "mcp-config.json");
+        Directory.CreateDirectory(Path.GetDirectoryName(copilotFile)!);
+        File.WriteAllText(copilotFile, "{ // mine\n \"mcpServers\": { \"other\": { \"type\": \"http\", \"url\": \"http://x\" } }, }");
+        var copilotOk = setup.SetUp("vscode").Ok;
+        var copilot = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(copilotFile))!;
+        var geminiOk = setup.SetUp("gemini").Ok;
+        var gemini = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(Path.Combine(fakeHome, ".gemini", "settings.json")))!;
+        var codexFile = Path.Combine(fakeHome, ".codex", "config.toml");
+        Directory.CreateDirectory(Path.GetDirectoryName(codexFile)!);
+        File.WriteAllText(codexFile, "model = \"x\"\n\n[mcp_servers.interview-practice]\nurl = \"http://old\"\nargs = [\"a\"]\n\n[mcp_servers.other]\ncommand = \"y\"\n");
+        setup.SetUp("codex");
+        setup.SetUp("codex");
+        var codex = File.ReadAllText(codexFile);
+        var brokenFile = Path.Combine(fakeHome, ".gemini", "settings.json");
+        File.WriteAllText(brokenFile, "{ not json");
+        var broken = setup.SetUp("gemini");
+        var agentList = setup.List();
+        var dockerSetup = new AgentSetup("http://localhost:5190/mcp", null, local: false, testHome: fakeHome).SetUp("vscode");
         var day = new DateOnly(2026, 1, 1);
         var first = Reviews.Solved(null, day);
         var started = first with { Started = true };
@@ -115,6 +144,21 @@ public static class Verify
                 Written.CheckDiagram(new([new("a", "service", "API", 0, 0), new("b", "database", "Orders", 0, 0)], [new("a", "b", "writes")])) is null &&
                 Written.Describe(new([new("a", "service", "API", 0, 0), new("b", "database", "Orders", 0, 0), new("c", "cache", "Redis", 0, 0)], [new("a", "b", "writes")]))
                     is ["API (service) → Orders (database): writes", "Redis (cache), not connected"]),
+            ("the log file gets messages with their level, and errors with the exception",
+                logText.Contains("INFO  App: Run problem 1: passed") && logText.Contains("ERROR App: Something failed") && logText.Contains("boom")),
+            ("agent setup adds the server to a JSON config, keeps other servers and makes a backup",
+                copilotOk && copilot["mcpServers"]?["interview-practice"]?["type"]?.GetValue<string>() == "http" &&
+                copilot["mcpServers"]?["other"] is not null && Directory.GetFiles(Path.GetDirectoryName(copilotFile)!, "*.bak-*").Length == 1),
+            ("agent setup uses each agent's own keys (Gemini: httpUrl)",
+                geminiOk && gemini["mcpServers"]?["interview-practice"]?["httpUrl"]?.GetValue<string>() == "http://localhost:5190/mcp"),
+            ("Codex setup replaces its own TOML table once and keeps the rest",
+                codex.Split("[mcp_servers.interview-practice]").Length == 2 && !codex.Contains("http://old") && !codex.Contains("args = [\"a\"]") &&
+                codex.Contains("[mcp_servers.other]") && codex.Contains("model = \"x\"") && codex.Contains("url = \"http://localhost:5190/mcp\"")),
+            ("agent setup leaves an invalid config file alone, and Docker can't set up agents",
+                !broken.Ok && File.ReadAllText(brokenFile) == "{ not json" && !dockerSetup.Ok),
+            ("agents without a confirmed format get steps, not automatic setup",
+                agentList.Single(a => a.Id == "cursor") is { CanSetUp: false } cursor && cursor.Steps.Contains("http://localhost:5190/mcp") &&
+                agentList.Single(a => a.Id == "vscode").Configured && agentList.Single(a => a.Id == "claude-desktop").Steps.Contains("/apps/InterviewPractice")),
             ("every problem has at least two interview versions", problems.Values.All(p => p.Variants is { Count: >= 2 } v && v.All(s => s.Contains("In the code:")))),
             ("every trace column has a description", problems.Values.All(p => p.TraceHelp?.Count == p.TraceColumns.Count && p.TraceHelp.All(s => !string.IsNullOrWhiteSpace(s)))),
             ("every problem has at least two hints", problems.Values.All(p => p.Hints is { Count: >= 2 } h && h.All(s => !string.IsNullOrWhiteSpace(s)))),

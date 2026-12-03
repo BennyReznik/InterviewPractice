@@ -10,13 +10,31 @@ RUN dotnet restore
 COPY src/ ./
 RUN dotnet publish -c Release -o /app --no-restore
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0
+# The downloadable version: .NET, the editor, problems and questions in one folder, zipped.
+#   docker build --target release --build-arg RID=win-x64 --output dist .
+# RID: win-x64 or linux-x64. macOS zips are built on a Mac by .github/workflows/release.yml, which signs them.
+FROM build AS publish-release
+ARG RID=win-x64
+RUN apt-get update && apt-get install -y --no-install-recommends zip && rm -rf /var/lib/apt/lists/*
+RUN dotnet publish Practice.csproj -c Release -r $RID --self-contained -o /out/InterviewPractice
+COPY --from=monaco /m/package/min/vs /out/InterviewPractice/wwwroot/vs
+COPY --from=monaco /m/package/LICENSE /out/InterviewPractice/wwwroot/vs/LICENSE
+COPY problems/ /out/InterviewPractice/problems/
+COPY questions/ /out/InterviewPractice/questions/
+COPY README.md AGENTS.md /out/InterviewPractice/
+RUN cd /out && zip -qry InterviewPractice-$RID.zip InterviewPractice
+
+FROM scratch AS release
+COPY --from=publish-release /out/*.zip /
+
+# The Docker version (docker compose up). Last, so it's what a plain "docker build" makes.
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS app
 WORKDIR /app
 COPY --from=build /app ./
 COPY --from=monaco /m/package/min/vs ./wwwroot/vs
 COPY --from=monaco /m/package/LICENSE ./wwwroot/vs/LICENSE
 COPY problems/ ./problems/
 COPY questions/ ./questions/
-ENV ASPNETCORE_URLS=http://+:8080 DOTNET_EnableDiagnostics=0
+ENV ASPNETCORE_HTTP_PORTS=8080 DOTNET_EnableDiagnostics=0
 USER $APP_UID
-ENTRYPOINT ["dotnet", "Practice.dll"]
+ENTRYPOINT ["dotnet", "InterviewPractice.dll"]

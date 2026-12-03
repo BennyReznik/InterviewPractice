@@ -1,0 +1,65 @@
+# Builds the downloadable zips (no Docker or .NET needed to run them) and attaches them to a GitHub release.
+# Runs when a version tag is pushed, for example: git tag v1.0.0 && git push origin v1.0.0
+# Each zip is built on its own system, so the macOS app is signed and allowed to start on Apple Silicon.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - { os: windows-latest, rid: win-x64 }
+          - { os: macos-latest, rid: osx-arm64 }
+          - { os: ubuntu-latest, rid: linux-x64 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Publish
+        shell: bash
+        run: |
+          dotnet publish src/Practice.csproj -c Release -r ${{ matrix.rid }} --self-contained -o out/InterviewPractice
+          npm pack monaco-editor@0.52.2
+          mkdir monaco && tar xzf monaco-editor-0.52.2.tgz -C monaco
+          cp -r monaco/package/min/vs out/InterviewPractice/wwwroot/vs
+          cp monaco/package/LICENSE out/InterviewPractice/wwwroot/vs/LICENSE
+          cp -r problems questions out/InterviewPractice/
+          cp README.md AGENTS.md out/InterviewPractice/
+      - name: Zip (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: Compress-Archive -Path out/InterviewPractice -DestinationPath InterviewPractice-${{ matrix.rid }}.zip
+      - name: Zip (macOS and Linux, keeping file permissions)
+        if: runner.os != 'Windows'
+        run: cd out && zip -qry ../InterviewPractice-${{ matrix.rid }}.zip InterviewPractice
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.rid }}
+          path: InterviewPractice-${{ matrix.rid }}.zip
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/*.zip --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes

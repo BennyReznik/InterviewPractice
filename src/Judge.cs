@@ -107,7 +107,10 @@ public static class Judge
         {
             RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true
         };
-        info.ArgumentList.Add(Path.Combine(AppContext.BaseDirectory, "Practice.dll"));
+        // Started with "dotnet InterviewPractice.dll" (Docker) the process is dotnet, which needs the dll;
+        // the downloaded version is its own executable.
+        if (Path.GetFileNameWithoutExtension(Environment.ProcessPath) == "dotnet")
+            info.ArgumentList.Add(typeof(Judge).Assembly.Location);
         info.ArgumentList.Add("child");
         info.Environment["DOTNET_GCHeapHardLimit"] = "0x10000000"; // 256 MB
 

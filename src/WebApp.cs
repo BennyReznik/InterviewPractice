@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text.Json;
 
 namespace Practice;
@@ -7,27 +8,71 @@ public record Work(string Code, string Time, string Space, string Trace, int Sec
 public record RunInput(Work Work, bool Submit, DateOnly Today);
 public record StartReviewInput(int Revision, DateOnly Today);
 public record DebugInput(Work Work, string Test);
+public record ClientError(string? Message, string? Source, int? Line, string? Stack);
 
 public static class WebApp
 {
-    // Readable files: arrows, quotes and accents as themselves, not \u escapes. They're never put into HTML.
-    static readonly JsonSerializerOptions Pretty = new(Problems.Json)
-    {
-        WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
-    };
+    public const int LocalPort = 5190;
 
-    public static void Run()
+    /// <summary>
+    /// The site. local: one program on this computer that also runs your code, for the downloaded version.
+    /// Otherwise (Docker), code runs in the separate runner container, which has no internet access.
+    /// </summary>
+    public static void Run(bool local, string[] args)
     {
-        var builder = WebApplication.CreateBuilder();
+        var openBrowser = local && !args.Contains("--no-browser");
+        args = args.Where(a => a != "--no-browser").ToArray();
+        var builder = WebApplication.CreateBuilder(new WebApplicationOptions { Args = args, ContentRootPath = AppContext.BaseDirectory });
+        var store = new WorkStore(WorkStore.DefaultRoot(local));
+        // Logs: the console (or docker logs) and a file per day in work/logs. ASP.NET's own messages only
+        // from warnings up, because a line per request is noise (the page checks for feedback every few seconds).
+        var fileLog = new FileLoggerProvider(store.Root);
+        builder.Logging.AddProvider(fileLog);
+        FileLoggerProvider.QuietLibraries(builder.Logging);
+        builder.Logging.AddFilter("Microsoft.Hosting.Lifetime", LogLevel.Information);
+        builder.Services.AddSingleton(store);
         builder.Services.AddHttpClient("runner", c =>
         {
             c.BaseAddress = new Uri(Environment.GetEnvironmentVariable("RUNNER_URL") ?? "http://runner:8080");
             c.Timeout = TimeSpan.FromSeconds(60);
         });
+        // AI agents connect here (Model Context Protocol) to read answers and leave feedback.
+        Tutor.AddMcp(builder.Services).WithHttpTransport(o => o.Stateless = true);
+        var url = $"http://localhost:{LocalPort}";
+        if (local && Environment.GetEnvironmentVariable("ASPNETCORE_URLS") is null && !args.Any(a => a.StartsWith("--urls")))
+            builder.WebHost.UseUrls(url);
         var app = builder.Build();
-        var problems = Problems.Load();
-        var root = Environment.GetEnvironmentVariable("WORK_DIR") ?? "/work";
-        var saveLock = new Lock();
+        var problems = store.Problems;
+        var tracks = store.Tracks;
+        // What happened, never what was written: problem ids, results and timings, not code or answers.
+        var log = app.Services.GetRequiredService<ILoggerFactory>().CreateLogger("App");
+        app.Lifetime.ApplicationStarted.Register(() => log.LogInformation(
+            "Started {Mode}, version {Version}, at {Urls}. Work folder {Root}, logs in {Logs}",
+            local ? "the downloaded version" : "in Docker", typeof(WebApp).Assembly.GetName().Version, string.Join(", ", app.Urls), store.Root, fileLog.Folder));
+        app.Lifetime.ApplicationStopping.Register(() => log.LogInformation("Stopping"));
+
+        // Code runs one test run at a time: in this process when local, otherwise in the runner container.
+        var gate = new SemaphoreSlim(1);
+        async Task<JudgeResult> RunCode(RunRequest r)
+        {
+            if (!local)
+            {
+                var client = app.Services.GetRequiredService<IHttpClientFactory>().CreateClient("runner");
+                var response = await client.PostAsJsonAsync("/run", r, Problems.Json);
+                response.EnsureSuccessStatusCode();
+                return (await response.Content.ReadFromJsonAsync<JudgeResult>(Problems.Json))!;
+            }
+            await gate.WaitAsync();
+            try
+            {
+                var problem = problems[r.ProblemId];
+                return r.DebugTest is { } test ? await Judge.DebugAsync(problem, r.Code, test) : await Judge.RunAsync(problem, r.Code, r.Submit, r.Custom);
+            }
+            finally { gate.Release(); }
+        }
+        var runnerDown = local
+            ? "Your code couldn't be run. Try restarting InterviewPractice."
+            : "The code runner isn't available. Try: docker compose restart runner";
 
         // Only this computer's browser pages may use the API, not other websites.
         app.Use(async (ctx, next) =>
@@ -44,6 +89,7 @@ public static class WebApp
         });
         app.UseDefaultFiles();
         app.UseStaticFiles();
+        app.MapMcp("/mcp");
 
         // Editor help: completion, parameter hints and errors while typing. Analysis only, nothing runs.
         app.MapPost("/api/lang/complete", async (CodePosition p, CancellationToken token) =>
@@ -56,55 +102,33 @@ public static class WebApp
             c.Code.Length > LanguageService.MaxCode ? Results.BadRequest() : Results.Ok(await LanguageService.ClassifyAsync(c, token)));
         _ = LanguageService.WarmUpAsync();
 
-        string Dir(Problem p) => Directory.CreateDirectory(Path.Combine(root, p.Key)).FullName;
-
-        Work LoadWork(Problem p)
+        // Connecting an AI agent, in the "AI tutor" dialog: the agents, and setting one up.
+        // AGENT_SETUP_HOME (for testing) points the setup at another folder instead of the real home folder.
+        AgentSetup Agents(HttpRequest request) => new($"http://{request.Host}/mcp", local ? Environment.ProcessPath : null, local,
+            Environment.GetEnvironmentVariable("AGENT_SETUP_HOME"));
+        app.MapGet("/api/agents", (HttpRequest request) => new { McpUrl = $"http://{request.Host}/mcp", Local = local, Agents = Agents(request).List() });
+        app.MapPost("/api/agents/{id}/setup", (string id, HttpRequest request) =>
         {
-            var notes = Path.Combine(Dir(p), "notes.json");
-            var code = Path.Combine(Dir(p), "Solution.cs");
-            var work = File.Exists(notes)
-                ? JsonSerializer.Deserialize<Work>(File.ReadAllText(notes), Problems.Json)!
-                : new Work("", "", "", "", 0, 0);
-            return work with { Code = File.Exists(code) ? File.ReadAllText(code) : p.Starter };
-        }
+            var (ok, message) = Agents(request).SetUp(id);
+            if (ok) log.LogInformation("Set up agent {Agent}: {Message}", id, message);
+            else log.LogWarning("Couldn't set up agent {Agent}: {Message}", id, message);
+            return Results.Ok(new { ok, message });
+        });
 
-        // Returns null if a newer copy was saved elsewhere, for example in another tab.
-        Work? SaveWork(Problem p, Work work)
+        app.MapGet("/api/feedback/{kind}/{id:int}", (string kind, int id) =>
+            store.LoadFeedback(kind, id) is { } f ? Results.Ok(f) : Results.NoContent());
+
+        // Errors in the page's JavaScript, so they show up in the log too.
+        app.MapPost("/api/client-error", (ClientError e) =>
         {
-            lock (saveLock)
-            {
-                if (LoadWork(p).Revision != work.Revision) return null;
-                var saved = work with { Revision = work.Revision + 1 };
-                Write(Path.Combine(Dir(p), "Solution.cs"), saved.Code);
-                Write(Path.Combine(Dir(p), "notes.json"), JsonSerializer.Serialize(saved with { Code = "" }, Pretty));
-                return saved;
-            }
-        }
-
-        void Write(string path, string text)
-        {
-            File.WriteAllText(path + ".tmp", text);
-            File.Move(path + ".tmp", path, overwrite: true);
-        }
-
-        string ReviewPath(Problem p) => Path.Combine(root, p.Key, "review.json");
-
-        Review? LoadReview(Problem p) => File.Exists(ReviewPath(p))
-            ? Reviews.Resume(JsonSerializer.Deserialize<Review>(File.ReadAllText(ReviewPath(p)), Problems.Json)!,
-                DateOnly.FromDateTime(File.GetLastWriteTime(ReviewPath(p))))
-            : null;
-
-        void SaveReview(Problem p, Review review) => Write(ReviewPath(p), JsonSerializer.Serialize(review, Pretty));
-
-        string StatusOf(Problem p, DateOnly today) => LoadReview(p) switch
-        {
-            { } r when r.Due <= today => "due",
-            not null => "solved",
-            _ => File.Exists(Path.Combine(root, p.Key, "Solution.cs")) ? "started" : "new"
-        };
+            static string Cut(string? s, int max) => s is null ? "" : s.Length <= max ? s : s[..max] + "…";
+            log.LogWarning("Page error: {Message} at {Source}:{Line}{Stack}", Cut(e.Message, 500), Cut(e.Source, 200), e.Line,
+                string.IsNullOrEmpty(e.Stack) ? "" : Environment.NewLine + Cut(e.Stack, 2000));
+            return Results.Ok();
+        });
 
         app.MapGet("/api/problems", (DateOnly today) => problems.Values.OrderBy(p => p.Lesson, StringComparer.Ordinal).ThenBy(p => p.Order).ThenBy(p => p.Id)
-            .Select(p => new { p.Id, p.Title, p.Lesson, Status = StatusOf(p, today), LoadReview(p)?.Due }));
+            .Select(p => new { p.Id, p.Title, p.Lesson, Status = store.StatusOf(p, today), store.LoadReview(p)?.Due }));
 
         app.MapGet("/api/problems/{id:int}", (int id) => !problems.TryGetValue(id, out var p)
             ? Results.NotFound()
@@ -112,86 +136,71 @@ public static class WebApp
                 ExampleInput = string.Join("\n", p.Tests[0].Args.Select(a => a?.ToJsonString() ?? "null")),
                 ExampleAnswer = p.Tests[0].Expected?.ToJsonString() ?? "null",
                 Examples = p.Tests.Where(t => t.Example).Select(t => $"{t.Name}: {string.Join(", ", t.Args.Select(a => a?.ToJsonString()))}"),
-                Review = LoadReview(p), Work = LoadWork(p) }));
+                Review = store.LoadReview(p), Work = store.LoadWork(p) }));
 
         // Opens a blank editor. The old solution and notes are kept in "attempts".
         app.MapPost("/api/problems/{id:int}/start-review", (int id, StartReviewInput input) =>
         {
             if (!problems.TryGetValue(id, out var p)) return Results.NotFound();
-            lock (saveLock)
+            lock (store.SaveLock)
             {
-                if (LoadReview(p) is not { } review || !(review.Due <= input.Today))
+                if (store.LoadReview(p) is not { } review || !(review.Due <= input.Today))
                     return Results.BadRequest(new { error = "This problem is not due for review." });
-                var old = LoadWork(p);
+                var old = store.LoadWork(p);
                 if (old.Revision != input.Revision) return Results.Conflict();
                 if (old.Code != p.Starter)
                 {
-                    var attempts = Directory.CreateDirectory(Path.Combine(Dir(p), "attempts")).FullName;
-                    Write(Path.Combine(attempts, $"{DateTime.UtcNow:yyyyMMdd-HHmmssfff}-before-review.json"), JsonSerializer.Serialize(old, Pretty));
+                    var attempts = Directory.CreateDirectory(Path.Combine(store.Dir(p), "attempts")).FullName;
+                    WorkStore.Write(Path.Combine(attempts, $"{DateTime.UtcNow:yyyyMMdd-HHmmssfff}-before-review.json"), JsonSerializer.Serialize(old, WorkStore.Pretty));
                 }
-                SaveWork(p, new Work(p.Starter, "", "", "", 0, old.Revision, null, old.Custom));
-                SaveReview(p, review with { Started = true });
+                store.SaveWork(p, new Work(p.Starter, "", "", "", 0, old.Revision, null, old.Custom));
+                store.SaveReview(p, review with { Started = true });
             }
+            log.LogInformation("Review started: problem {Id} ({Title})", p.Id, p.Title);
             return Results.Ok();
         });
 
         app.MapPut("/api/problems/{id:int}/work", (int id, Work work) =>
         {
             if (!problems.TryGetValue(id, out var p)) return Results.NotFound();
-            return SaveWork(p, work) is { } saved ? Results.Ok(new { saved.Revision }) : Results.Conflict();
+            if (store.SaveWork(p, work) is { } saved) return Results.Ok(new { saved.Revision });
+            log.LogInformation("Save refused for problem {Id}: it was changed in another tab", id);
+            return Results.Conflict();
         });
 
-        // Written questions, such as AI questions. Answers are saved in work/{track}/{id}.json.
-        var tracks = Written.Load();
-        string AnswerPath(string track, int id) => Path.Combine(Directory.CreateDirectory(Path.Combine(root, track)).FullName, $"{id}.json");
-        WrittenWork LoadAnswer(string track, int id) => File.Exists(AnswerPath(track, id))
-            ? JsonSerializer.Deserialize<WrittenWork>(File.ReadAllText(AnswerPath(track, id)), Problems.Json)!
-            : new WrittenWork("", 0);
-        WrittenItem? FindItem(string track, int id) => tracks.TryGetValue(track, out var t) ? t.Items.FirstOrDefault(i => i.Id == id) : null;
-
+        // Written questions, such as AI and system design questions. Answers are saved in work/{track}/{id}.json.
         app.MapGet("/api/written", () => tracks.Values.Select(t => new { t.Track, t.Title }));
 
         app.MapGet("/api/written/{track}", (string track) => !tracks.TryGetValue(track, out var t)
             ? Results.NotFound()
-            : Results.Ok(new { t.Title, t.Intro, t.Diagram, Items = t.Items.Select(i => new { i.Id, i.Group, i.Question, Answered = LoadAnswer(track, i.Id) is var w && (w.Answer.Trim() != "" || w.Diagram?.Nodes.Count > 0) }) }));
+            : Results.Ok(new { t.Title, t.Intro, t.Diagram, Items = t.Items.Select(i => new { i.Id, i.Group, i.Question, Answered = WorkStore.HasContent(store.LoadAnswer(track, i.Id)) }) }));
 
         app.MapGet("/api/written/{track}/{id:int}", (string track, int id) =>
         {
-            if (FindItem(track, id) is not { } item) return Results.NotFound();
-            var work = LoadAnswer(track, id);
+            if (store.FindItem(track, id) is not { } item) return Results.NotFound();
+            var work = store.LoadAnswer(track, id);
             return Results.Ok(new { item.Id, item.Group, item.Question, item.Points, work.Answer, work.Revision, work.Diagram });
         });
 
         app.MapPut("/api/written/{track}/{id:int}", (string track, int id, WrittenWork work) =>
         {
-            if (FindItem(track, id) is null) return Results.NotFound();
+            if (store.FindItem(track, id) is null) return Results.NotFound();
             if (work.Answer.Length > Written.MaxAnswer) return Results.BadRequest(new { error = "That answer is too long." });
             if (Written.CheckDiagram(work.Diagram) is { } diagramError) return Results.BadRequest(new { error = diagramError });
-            lock (saveLock)
-            {
-                if (LoadAnswer(track, id).Revision != work.Revision) return Results.Conflict();
-                var saved = work with { Revision = work.Revision + 1 };
-                Write(AnswerPath(track, id), JsonSerializer.Serialize(saved, Pretty));
-                return Results.Ok(new { saved.Revision });
-            }
+            return store.SaveAnswer(track, id, work) is { } saved ? Results.Ok(new { saved.Revision }) : Results.Conflict();
         });
 
-        // Puts the saved answer in latest.json, where the AI tutor looks on "review".
+        // Puts the saved answer in latest.json, where an AI tutor looks first.
         app.MapPost("/api/written/{track}/{id:int}/review", (string track, int id) =>
         {
-            if (FindItem(track, id) is not { } item) return Results.NotFound();
-            var work = LoadAnswer(track, id);
-            if (work.Answer.Trim() == "" && !(work.Diagram?.Nodes.Count > 0)) return Results.BadRequest(new { error = "Write an answer first." });
-            Write(Path.Combine(root, "latest.json"), JsonSerializer.Serialize(new
-            {
-                Kind = "written", Track = tracks[track].Title, At = DateTime.UtcNow,
-                item.Group, item.Question, KeyPoints = item.Points, work.Answer,
-                Diagram = tracks[track].Diagram ? Written.Describe(work.Diagram) : null
-            }, Pretty));
+            if (store.FindItem(track, id) is null) return Results.NotFound();
+            if (!WorkStore.HasContent(store.LoadAnswer(track, id))) return Results.BadRequest(new { error = "Write an answer first." });
+            store.SaveLatest(store.DescribeAnswer(track, id));
+            log.LogInformation("Written answer sent for review: {Track} {Id}", track, id);
             return Results.Ok();
         });
 
-        app.MapPost("/api/problems/{id:int}/run", async (int id, RunInput input, IHttpClientFactory http) =>
+        app.MapPost("/api/problems/{id:int}/run", async (int id, RunInput input) =>
         {
             if (!problems.TryGetValue(id, out var p)) return Results.NotFound();
             if (input.Submit && new[] { input.Work.Time, input.Work.Space }.Any(string.IsNullOrWhiteSpace))
@@ -201,38 +210,43 @@ public static class WebApp
                 return Results.BadRequest(new { error = $"Fill in at least {p.TraceRows} complete trace rows before submitting. Use - where a value does not apply." });
             var (custom, customError) = CustomTests.Parse(p, input.Work.Custom);
             if (customError is not null) return Results.BadRequest(new { error = customError });
-            if (SaveWork(p, input.Work) is not { } saved) return Results.Conflict();
+            if (store.SaveWork(p, input.Work) is not { } saved) return Results.Conflict();
 
             JudgeResult result;
+            var timer = Stopwatch.StartNew();
             try
             {
-                var response = await http.CreateClient("runner").PostAsJsonAsync("/run", new RunRequest(id, saved.Code, input.Submit, custom), Problems.Json);
-                response.EnsureSuccessStatusCode();
-                result = (await response.Content.ReadFromJsonAsync<JudgeResult>(Problems.Json))!;
+                result = await RunCode(new RunRequest(id, saved.Code, input.Submit, custom));
             }
-            catch (Exception e) when (e is HttpRequestException or TaskCanceledException)
+            catch (Exception e) when (e is HttpRequestException or TaskCanceledException or System.ComponentModel.Win32Exception)
             {
-                return Results.Json(new { error = "The code runner isn't available. Try: docker compose restart runner", saved.Revision }, statusCode: 503);
+                log.LogWarning(e, "Couldn't run the code for problem {Id}", id);
+                return Results.Json(new { error = runnerDown, saved.Revision }, statusCode: 503);
             }
+            log.LogInformation("{Action} problem {Id} ({Title}): {Status}, {Passed}/{Total} tests, {Ms} ms",
+                input.Submit ? "Submit" : "Run", p.Id, p.Title, result.Status, result.Passed, result.Total, timer.ElapsedMilliseconds);
 
-            var attempt = JsonSerializer.Serialize(new
+            var attempt = new
             {
-                Problem = p.Title, At = DateTime.UtcNow, input.Submit, result.Status, result.Passed, result.Total,
-                saved.Time, saved.Space, p.TraceColumns, saved.Rows,
+                Kind = "coding", ProblemId = p.Id, Problem = p.Title, At = DateTime.UtcNow, input.Submit, result.Status, result.Passed, result.Total,
+                saved.Time, saved.Space, p.TracePrompt, p.TraceColumns, saved.Rows,
                 Questions = (p.Questions ?? []).Select((q, i) => new { Question = q, Answer = saved.Answers?.ElementAtOrDefault(i) ?? "" }),
                 HintsUsed = (p.Hints ?? []).Take(saved.HintsShown),
                 Notes = saved.Trace, saved.Seconds, saved.Code, result.Diagnostics, result.Tests
-            }, Pretty);
-            var attempts = Directory.CreateDirectory(Path.Combine(Dir(p), "attempts")).FullName;
-            if (input.Submit) Write(Path.Combine(attempts, $"{DateTime.UtcNow:yyyyMMdd-HHmmssfff}.json"), attempt);
-            Write(Path.Combine(root, "latest.json"), attempt);
+            };
+            var attempts = Directory.CreateDirectory(Path.Combine(store.Dir(p), "attempts")).FullName;
+            if (input.Submit) WorkStore.Write(Path.Combine(attempts, $"{DateTime.UtcNow:yyyyMMdd-HHmmssfff}.json"), JsonSerializer.Serialize(attempt, WorkStore.Pretty));
+            store.SaveLatest(attempt);
             if (input.Submit && result.Status == "passed")
-                lock (saveLock) SaveReview(p, Reviews.Solved(LoadReview(p), input.Today));
-            return Results.Json(new { saved.Revision, Result = result, Review = LoadReview(p) }, Problems.Json);
+            {
+                lock (store.SaveLock) store.SaveReview(p, Reviews.Solved(store.LoadReview(p), input.Today));
+                log.LogInformation("Problem {Id} solved; next review {Due}", p.Id, store.LoadReview(p)?.Due);
+            }
+            return Results.Json(new { saved.Revision, Result = result, Review = store.LoadReview(p) }, Problems.Json);
         });
 
         // Test ids: "example-0" for the first example, "own-0" for the first own test.
-        app.MapPost("/api/problems/{id:int}/debug", async (int id, DebugInput input, IHttpClientFactory http) =>
+        app.MapPost("/api/problems/{id:int}/debug", async (int id, DebugInput input) =>
         {
             if (!problems.TryGetValue(id, out var p)) return Results.NotFound();
             var (custom, customError) = CustomTests.Parse(p, input.Work.Custom);
@@ -240,22 +254,35 @@ public static class WebApp
             var list = parts[0] == "own" ? custom : p.Tests.Where(t => t.Example).ToList();
             if (parts.Length != 2 || !int.TryParse(parts[1], out int index) || index < 0 || index >= list.Count)
                 return Results.BadRequest(new { error = customError ?? "Choose a test to debug." });
-            if (SaveWork(p, input.Work) is not { } saved) return Results.Conflict();
+            if (store.SaveWork(p, input.Work) is not { } saved) return Results.Conflict();
 
             try
             {
-                var response = await http.CreateClient("runner").PostAsJsonAsync("/run",
-                    new RunRequest(id, saved.Code, false, null, list[index]), Problems.Json);
-                response.EnsureSuccessStatusCode();
-                var result = (await response.Content.ReadFromJsonAsync<JudgeResult>(Problems.Json))!;
+                var result = await RunCode(new RunRequest(id, saved.Code, false, null, list[index]));
+                log.LogInformation("Debug problem {Id}, test {Test}: {Status}", id, input.Test, result.Status);
                 return Results.Json(new { saved.Revision, Result = result }, Problems.Json);
             }
-            catch (Exception e) when (e is HttpRequestException or TaskCanceledException)
+            catch (Exception e) when (e is HttpRequestException or TaskCanceledException or System.ComponentModel.Win32Exception)
             {
-                return Results.Json(new { error = "The code runner isn't available. Try: docker compose restart runner", saved.Revision }, statusCode: 503);
+                log.LogWarning(e, "Couldn't debug the code for problem {Id}", id);
+                return Results.Json(new { error = runnerDown, saved.Revision }, statusCode: 503);
             }
         });
 
+        if (local)
+        {
+            app.Lifetime.ApplicationStarted.Register(() =>
+            {
+                url = app.Urls.FirstOrDefault()?.Replace("127.0.0.1", "localhost") ?? url; // the real address, also with --urls
+                Console.WriteLine($"InterviewPractice is running at {url}");
+                Console.WriteLine($"Your work is saved in {store.Root}");
+                Console.WriteLine("Close this window to stop it.");
+                // Opens the default browser. If that fails, the address above still works.
+                if (openBrowser)
+                    try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); }
+                    catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException or PlatformNotSupportedException) { }
+            });
+        }
         app.Run();
     }
 }

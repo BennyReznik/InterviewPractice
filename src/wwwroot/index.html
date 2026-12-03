@@ -10,6 +10,7 @@
 <body>
   <header>
     <select id="track" aria-label="What to practise"><option value="coding">Coding</option></select>
+    <button id="agentButton" title="Connect an AI agent that reviews your answers">AI tutor</button>
     <div class="coding-only tools">
     <select id="problem" aria-label="Problem"></select>
     <button id="random" title="Open a random problem as an interview story, with its name hidden">Random question</button>
@@ -43,6 +44,7 @@
         <button id="writtenShowPoints" title="Write your answer first, then compare">Show key points</button>
         <span id="writtenStatus" role="status"></span>
       </div>
+      <div id="writtenFeedback" class="feedback" hidden></div>
       <div id="writtenPointsBox" hidden>
         <h3>Key points</h3>
         <p class="note">A good answer covers most of these. Which did you miss?</p>
@@ -56,6 +58,7 @@
       <div id="editor" aria-label="Code editor"></div>
     </section>
     <section id="right">
+      <button id="togglePanel" class="panel-toggle" aria-controls="right" aria-expanded="true">Hide panel ⟩</button>
       <div id="hintArea">
         <div id="hintWarning" class="reminder" role="alertdialog" aria-labelledby="hintWarningText" hidden>
           <span id="hintWarningText"></span>
@@ -64,6 +67,7 @@
         <ol id="hints"></ol>
       </div>
       <div id="results" aria-live="polite"></div>
+      <div id="codingFeedback" class="feedback" hidden></div>
       <div class="pair">
         <label>Time complexity<input id="time" placeholder="O(?)"></label>
         <label>Space complexity<input id="space" placeholder="O(?)"></label>
@@ -93,9 +97,34 @@
       </details>
     </section>
   </main>
+  <dialog id="agentDialog" aria-labelledby="agentTitle">
+    <h2 id="agentTitle">Connect an AI tutor</h2>
+    <p>Any AI agent that supports <b>MCP</b> (Model Context Protocol) can read your answers here and leave feedback,
+      which appears next to your work. It uses your own agent and account; this app sends nothing anywhere.</p>
+    <h3>1. Which agent do you use?</h3>
+    <div id="agentChoices" class="agent-choices" role="radiogroup" aria-label="Your AI agent"></div>
+    <div id="agentDetail" hidden>
+      <h3>2. Connect it</h3>
+      <p id="agentNote" class="note"></p>
+      <div id="agentAuto">
+        <p id="agentDoes"></p>
+        <button id="agentSetUp" class="primary">Set it up</button>
+        <p id="agentResult" role="status"></p>
+      </div>
+      <details id="agentManual">
+        <summary>Do it yourself</summary>
+        <div class="copy-row"><pre id="agentSteps"></pre><button data-copy="agentSteps">Copy</button></div>
+      </details>
+    </div>
+    <h3>3. Ask for a review</h3>
+    <p>Run your code or press <b>Ask for review</b>, then tell your agent: <i>"Review my latest answer in InterviewPractice."</i>
+      Its feedback appears under your results or answer. Keep this app running while the agent works.</p>
+    <form method="dialog"><button class="primary">Close</button></form>
+  </dialog>
   <script src="vs/loader.js"></script>
   <script src="app.js"></script>
   <script src="diagram.js"></script>
   <script src="written.js"></script>
+  <script src="agent.js"></script>
 </body>
 </html>

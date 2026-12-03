@@ -28,7 +28,27 @@ The tutor reviews the diagram's boxes and arrows together with your explanation.
 
 ## Get started
 
-You need [Docker Desktop](https://www.docker.com/products/docker-desktop/) and Git.
+### Download (nothing to install)
+
+1. From [Releases](https://github.com/BennyReznik/InterviewPractice/releases), download the zip for your
+   system: `win-x64` (Windows), `osx-arm64` (Mac with Apple silicon) or `linux-x64`.
+2. Unzip it anywhere you can write to, such as your Documents folder.
+3. Run **InterviewPractice** (`InterviewPractice.exe` on Windows; `./InterviewPractice` in a terminal on Mac and
+   Linux). Your browser opens http://localhost:5190. Keep the window open while you practise; close it to stop.
+
+Everything it needs is inside the folder: .NET, the C# compiler and the editor. It works offline, and your work is
+saved in the `work` folder next to it. To update, unzip the new version and copy your `work` folder into it.
+
+The program isn't signed, so the first time:
+- **Windows** may show "Windows protected your PC": choose **More info → Run anyway**.
+- **macOS** may say it can't be opened: right-click it, choose **Open**, then **Open** again. If that's not offered,
+  run `xattr -dr com.apple.quarantine InterviewPractice` in the folder.
+
+Options: `--no-browser` doesn't open the browser; `--urls http://localhost:6000` uses another port.
+
+### Docker
+
+If you'd rather run your code in an isolated container, you need [Docker Desktop](https://www.docker.com/products/docker-desktop/) and Git:
 
 ```powershell
 git clone https://github.com/BennyReznik/InterviewPractice.git
@@ -37,12 +57,13 @@ docker compose up -d --build
 ```
 
 Open http://localhost:5190. Stop it with `docker compose down`. Your work stays in `work/`, which is never committed.
-
 The first build downloads the .NET and Node images and takes a few minutes. After that the app works offline.
 
 ## Use
 
 - **Run tests** (Ctrl+Enter) runs the visible tests.
+- **Hide panel** folds away the right panel (results, trace, questions) to give the editor more room. Running,
+  debugging or asking for a hint opens it again, because their results appear there.
 - **Submit** also runs edge cases and large inputs. It needs both complexities and a filled-in trace table.
 - Each test has 2 seconds, so an infinite loop shows "Time limit exceeded".
 - Large inputs expose big differences such as O(n) and O(n²). They don't prove a Big-O.
@@ -67,11 +88,35 @@ The first build downloads the .NET and Node images and takes a few minutes. Afte
 
 ## Practise with an AI tutor
 
-Run an AI coding agent, such as Claude Code (`claude`), in this folder next to the app. It reads
-`AGENTS.md` (Claude Code reads it through `CLAUDE.md`) and acts as a tutor:
+Connect your own AI agent and it reviews your work: code, trace table, complexities, follow-up answers, AI
+answers and design diagrams. Its feedback appears in the app next to your work. The app has no AI of its own and
+sends nothing anywhere; the agent uses your own account.
 
-- Type **review** after a run or submit: it checks your code, trace table, complexities and answers.
-- Type **hint** when you're stuck: you get one small hint, not the solution.
+**AI tutor** (top left): choose the agent you use, then **Set it up**. The app is an [MCP](https://modelcontextprotocol.io)
+server, and it registers itself with your agent: it adds an `interview-practice` entry to the agent's MCP settings
+(other entries stay, and a backup of the file is kept) or runs the agent's own setup command. Restart the agent afterwards.
+
+| Agent | What Set it up does |
+|---|---|
+| Claude Code | runs `claude mcp add --transport http --scope user interview-practice http://localhost:5190/mcp` |
+| Claude Desktop | adds the program (`InterviewPractice mcp`) to `claude_desktop_config.json` |
+| VS Code (GitHub Copilot) | adds the address to `~/.copilot/mcp-config.json` |
+| Codex CLI | adds `[mcp_servers.interview-practice]` to `~/.codex/config.toml` |
+| Gemini CLI | adds the address to `~/.gemini/settings.json` |
+| Devin Desktop (formerly Windsurf) | adds the address to Devin's `mcp_config.json` |
+| Cursor, older Windsurf, others | shows the steps: add an MCP server with the address `http://localhost:5190/mcp` |
+
+Automatic setup works in the downloaded version. With Docker the app can't reach your home folder, so it shows the
+steps for every agent. Each "Do it yourself" section shows exactly what would be added.
+
+Then run your code, or press **Ask for review** on a written answer, and tell the agent: *"Review my latest answer
+in InterviewPractice."* It reads your work with `get_latest`, and its review appears under your results or answer.
+
+The tools: `get_review_guide` (how to review), `get_latest`, `list_items`, `get_coding_problem`,
+`get_written_answer`, and `save_feedback`.
+
+**Without MCP:** run an agent such as Claude Code in this folder. It reads `AGENTS.md` (Claude Code reads it
+through `CLAUDE.md`). Type **review** after a run, or **hint** when you're stuck.
 
 `verify/` contains reference solutions. Don't open it if you want to solve the problems yourself.
 
@@ -86,6 +131,8 @@ Run an AI coding agent, such as Claude Code (`claude`), in this folder next to t
 | `work/latest.json` | the latest run, or the written answer you asked to have reviewed |
 | `work/ai/{id}.json` | your answer to an AI question |
 | `work/design/{id}.json` | your design answer and diagram |
+| `work/feedback/` | feedback from your AI tutor |
+| `work/logs/` | a log file per day, kept for 14 days: runs and results, reviews, AI agent calls, warnings and errors (never your code or answers) |
 | `questions/` | written questions and their key points |
 | `problems/` | descriptions, starter code and tests |
 | `verify/` | reference and known-bad solutions |
@@ -105,7 +152,20 @@ docker compose build
 docker compose run --rm verify
 ```
 
+## Make a release
+
+Push a version tag. GitHub Actions builds the zips on Windows, macOS and Linux and attaches them to a release:
+
+```powershell
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+To build a Windows or Linux zip yourself, with only Docker: `docker build --target release --build-arg RID=win-x64 --output dist .`
+
 ## Safety
 
-The site listens only on this computer. Code runs in a container with no internet access, a read-only
-file system, and limited memory, CPU and processes. This is meant for your own code, not for strangers'.
+The site listens only on this computer, and other websites can't use it. Each test runs in a separate process
+with a time and memory limit. In the downloaded version that process runs on your computer like any program you
+start, so it's meant for your own practice code, not code from strangers. With Docker, code runs in a container
+with no internet access, a read-only file system, and limited memory, CPU and processes.

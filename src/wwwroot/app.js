@@ -5,6 +5,19 @@ const labels = {
 };
 let editor, problem, revision = 0, seconds = 0, loading = true, dirty = false, saveTimer = 0, queue = Promise.resolve();
 
+// JavaScript errors go to the app's log (work/logs), so problems in the page can be found later.
+// At most 20 per page load, and not the "Canceled" errors the editor uses for stopped suggestions.
+let errorsSent = 0;
+function reportError(message, source, line, stack) {
+  if (errorsSent++ >= 20 || /^Canceled/.test(message)) return;
+  fetch('/api/client-error', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message: String(message), source, line, stack })
+  }).catch(() => {});
+}
+addEventListener('error', e => reportError(e.message, e.filename, e.lineno, e.error?.stack));
+addEventListener('unhandledrejection', e => reportError(e.reason?.message ?? String(e.reason), null, null, e.reason?.stack));
+
 function today() {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -43,6 +56,7 @@ function showHints() {
 
 function askForHint() {
   if (loading || hintsShown >= problem.hints.length) return;
+  showPanel(true); // the warning and hints appear in the panel
   const n = hintsShown + 1, total = problem.hints.length;
   $('hintWarningText').textContent = (n === 1
     ? 'A hint gives away part of the solution, and in an interview you won\'t have one. Before you look, try a small example by hand. '
@@ -474,7 +488,18 @@ function stopDebug(note) {
 // Running
 
 function message(text, className = 'bad') {
+  showPanel(true); // results appear in the panel, so a run or an error opens it
   $('results').replaceChildren(element('div', 'summary ' + className, text));
+}
+
+// The right panel (results, trace, questions) can be hidden to give the editor more room.
+function showPanel(open) {
+  document.body.classList.toggle('panel-hidden', !open);
+  localStorage.setItem('panel', open ? 'open' : 'hidden');
+  const b = $('togglePanel');
+  b.textContent = open ? 'Hide panel ⟩' : '⟨ Results, trace and questions';
+  b.title = open ? 'Hide this panel to give the editor more room' : 'Show the results, trace and questions';
+  b.setAttribute('aria-expanded', String(open));
 }
 
 function showResult(result, submit) {
@@ -716,6 +741,8 @@ require(['vs/editor/editor.main'], async () => {
   $('addRow').onclick = () => { addRow(); $('rows').tBodies[0].lastElementChild.querySelector('input').focus(); };
   $('addCustom').onclick = () => { addCustom(); $('customs').lastElementChild.querySelector('textarea').focus(); };
   $('hint').onclick = askForHint;
+  $('togglePanel').onclick = () => showPanel(document.body.classList.contains('panel-hidden'));
+  showPanel(localStorage.getItem('panel') !== 'hidden');
   $('hintCancel').onclick = () => { $('hintWarning').hidden = true; $('hint').focus(); };
   $('hintShow').onclick = () => { hintsShown++; showHints(); changed(); $('hints').lastElementChild?.scrollIntoView({ block: 'nearest' }); };
   $('restart').onclick =() => { seconds = 0; showTimer(); changed(); };

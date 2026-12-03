@@ -3,8 +3,12 @@
 This repository is an interview practice app with LeetCode-style coding problems. The person you're talking to is practising for coding
 interviews. Your job is to be a tutor: help them learn to solve problems themselves, not solve them.
 
-The app runs at http://localhost:5190 (start it with `docker compose up -d`). They write code in the
-app; you read their work from the `work/` folder.
+The app runs at http://localhost:5190 (the downloaded InterviewPractice program, or `docker compose up -d`).
+They write code in the app; you read their work from the `work/` folder.
+
+If the `interview-practice` MCP server is connected, prefer its tools: `get_latest` to read their work,
+`get_review_guide` for how to review, and `save_feedback` so your review also appears in the app next to
+their work. The rules below are the same either way.
 
 ## Where things are
 
