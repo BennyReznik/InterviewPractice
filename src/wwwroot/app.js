@@ -185,12 +185,18 @@ function element(tag, className, text) {
 
 // Trace table and own tests
 
+// A red outline from a blocked submit goes away as soon as the box has something in it.
+function clearMissing(e) {
+  if (e.target.value.trim()) e.target.classList.remove('missing');
+}
+
 function field(tag, label, value, placeholder = '') {
   const e = document.createElement(tag);
   e.value = value;
   e.placeholder = placeholder;
   e.setAttribute('aria-label', label);
   e.addEventListener('input', changed);
+  e.addEventListener('input', clearMissing);
   return e;
 }
 
@@ -627,13 +633,40 @@ function showNext(list) {
   $('results').querySelector('.summary').after(b);
 }
 
+// Submit needs both complexities and enough complete trace rows. When something is missing, the empty boxes are
+// outlined in red, and the first one is scrolled to and focused, so the reason is visible even when you've scrolled.
+function submitReady() {
+  document.querySelectorAll('.missing').forEach(e => e.classList.remove('missing'));
+  const missing = ['time', 'space'].map($).filter(e => !e.value.trim());
+  let needed = problem.traceRows - fullRows();
+  if (needed > 0) {
+    while ($('rows').tBodies[0].rows.length < problem.traceRows) addRow();
+    for (const row of $('rows').tBodies[0].rows) {
+      const inputs = [...row.querySelectorAll('input')];
+      if (needed <= 0 || inputs.every(i => i.value.trim())) continue;
+      missing.push(...inputs.filter(i => !i.value.trim()));
+      needed--;
+    }
+  }
+  if (missing.length === 0) return true;
+  const parts = [];
+  if (missing.some(e => e.id === 'time' || e.id === 'space')) parts.push('both complexities');
+  if (problem.traceRows - fullRows() > 0)
+    parts.push(`at least ${problem.traceRows} complete trace rows (use - where a value does not apply)`);
+  const storyNote = document.body.classList.contains('story') && problem.traceRows - fullRows() > 0
+    ? ' The trace table appears when you switch to the problem description.' : '';
+  message(`Fill in ${parts.join(' and ')} before submitting. The empty boxes are outlined in red.${storyNote}`);
+  $('results').firstElementChild.classList.add('flash');
+  missing.forEach(e => e.classList.add('missing'));
+  missing[0].scrollIntoView({ block: 'center' });
+  missing[0].focus({ preventScroll: true });
+  return false;
+}
+
 async function run(submit) {
   if (loading) return;
   stopDebug('');
-  if (submit && (!$('time').value.trim() || !$('space').value.trim()))
-    return message('Fill in both complexities before submitting.');
-  if (submit && fullRows() < problem.traceRows)
-    return message(`Fill in at least ${problem.traceRows} complete trace rows before submitting. Use - where a value does not apply.`);
+  if (submit && !submitReady()) return;
   const buttons = [$('run'), $('submit'), $('problem'), $('reset'), ...$('due').querySelectorAll('button')];
   buttons.forEach(b => b.disabled = true);
   message('Running…', 'skip');
@@ -804,6 +837,7 @@ require(['vs/editor/editor.main'], async () => {
     scheduleCheck();
   });
   ['time', 'space', 'trace'].forEach(id => $(id).addEventListener('input', changed));
+  ['time', 'space'].forEach(id => $(id).addEventListener('input', clearMissing));
   ['time', 'space'].forEach(id => $(id).addEventListener('blur', () => {
     const inside = insideO($(id).value);
     if (inside !== $(id).value) $(id).value = inside;
