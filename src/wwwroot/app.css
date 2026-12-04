@@ -82,13 +82,14 @@ body.panel-hidden .panel-toggle svg { transform: rotate(180deg); }
 /* A fresh attempt starts with the panel masked: blurred and not clickable, until Show details. */
 #right { position: relative; }
 body.details-masked #right { overflow: hidden; }
-body.details-masked #right > :not(#panelMask) { filter: blur(7px); opacity: .45; user-select: none; pointer-events: none; }
-#panelMask { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center;
-  justify-content: center; gap: 10px; padding: 24px; text-align: center; background: rgba(24, 24, 24, .55); }
+/* Hints stay readable above the mask; everything under it is blurred. */
+body.details-masked #right > :not(#panelMask, #hintArea, .panel-top) { filter: blur(7px); opacity: .45; user-select: none; pointer-events: none; }
+#panelMask { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 20px; text-align: center;
+  border: 1px solid #3c3c40; border-radius: 8px; background: #202024; flex-shrink: 0; }
 #panelMask[hidden] { display: none; }
 .panel-top { display: flex; justify-content: flex-end; margin-bottom: -4px; }
 .panel-top button { padding: 2px 10px; font-size: 13px; }
-body.details-masked .panel-top { visibility: hidden; }
+body.details-masked .panel-top { display: none; }
 #panelMask p { max-width: 340px; margin: 0; line-height: 1.45; }
 body.panel-hidden main { grid-template-columns: minmax(0, 1fr) 16px; }
 body.panel-hidden #right { display: none; }

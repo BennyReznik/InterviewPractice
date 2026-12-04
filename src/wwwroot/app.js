@@ -65,8 +65,7 @@ function showHints() {
 
 function askForHint() {
   if (loading || hintsShown >= problem.hints.length) return;
-  showPanel(true); // the warning and hints appear in the panel
-  showDetails();
+  showPanel(true); // the warning and hints appear in the panel, above the mask, so the details stay covered
   const n = hintsShown + 1, total = problem.hints.length;
   $('hintWarningText').textContent = (n === 1
     ? 'A hint gives away part of the solution, and in an interview you won\'t have one. Before you look, try a small example by hand. '
@@ -93,14 +92,14 @@ const attemptMarker = () => problem.review?.started ? 'review ' + problem.review
 
 function hasPanelWork(w) {
   return Boolean(w.time?.trim() || w.space?.trim() || (w.rows || []).some(r => r.some(v => v.trim()))
-    || (w.answers || []).some(a => a.trim()) || (w.custom || []).length || w.hintsShown);
+    || (w.answers || []).some(a => a.trim()) || (w.custom || []).length);
 }
 
 function applyMask() {
   document.body.classList.toggle('details-masked', !detailsShown);
   $('panelMask').hidden = detailsShown;
   for (const child of $('right').children) {
-    if (child.id !== 'panelMask') child.inert = !detailsShown;
+    if (!['panelMask', 'hintArea'].includes(child.id)) child.inert = !detailsShown;
   }
 }
 
