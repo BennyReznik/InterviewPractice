@@ -78,8 +78,8 @@
       <div id="results" aria-live="polite"></div>
       <div id="codingFeedback" class="feedback" hidden></div>
       <div class="pair">
-        <label>Time complexity<input id="time" placeholder="O(?)"></label>
-        <label>Space complexity<input id="space" placeholder="O(?)"></label>
+        <label>Time complexity<span class="big-o"><span aria-hidden="true">O(</span><input id="time" placeholder="?" aria-label="Time complexity, inside O( )"><span aria-hidden="true">)</span></span></label>
+        <label>Space complexity<span class="big-o"><span aria-hidden="true">O(</span><input id="space" placeholder="?" aria-label="Space complexity, inside O( )"><span aria-hidden="true">)</span></span></label>
       </div>
       <p id="traceHidden" class="note">The trace table appears with the original description, because its columns give the method away. Trace an example of your own first.</p>
       <div id="traceLabel"></div>

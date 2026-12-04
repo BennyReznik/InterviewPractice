@@ -105,6 +105,8 @@ button.next { display: block; margin: 6px 0; }
 :focus-visible { outline: 2px solid #3794ff; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .pair input { width: 100%; }
+.big-o { display: flex; align-items: center; gap: 2px; margin-top: 3px; font-family: Consolas, monospace; color: #9cdcfe; }
+.big-o input { flex: 1; min-width: 0; font-family: Consolas, monospace; }
 label { font-size: 13px; }
 .reminder { margin: 6px 0; padding: 6px 10px; background: #3a3217; border: 1px solid #5c4f1f; border-radius: 4px; font-size: 13px; }
 .reminder button { padding: 2px 9px; margin-left: 4px; }

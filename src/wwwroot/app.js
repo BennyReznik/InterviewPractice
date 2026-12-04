@@ -38,9 +38,18 @@ async function api(path, options = {}) {
 }
 
 const work = () => ({
-  code: editor.getValue(), time: $('time').value, space: $('space').value,
+  code: editor.getValue(), time: bigO($('time').value), space: bigO($('space').value),
   trace: $('trace').value, seconds, revision, rows: readRows(), custom: readCustoms(), answers: readAnswers(), hintsShown
 });
+
+// The complexity boxes show a fixed "O(" and ")" around what you type; the saved answer is the whole "O(n)".
+// Typing the O( ) yourself, or an answer saved before this, is unwrapped so it isn't doubled.
+const insideO = value => {
+  const v = (value || '').trim();
+  const m = v.match(/^O\s*\((.*)\)\s*$/is) || v.match(/^O\s*\((.*)$/is);
+  return m ? m[1].trim() : v;
+};
+const bigO = value => insideO(value) ? `O(${insideO(value)})` : '';
 
 // Hints: one at a time, each only after a warning. The count is saved and sent with each attempt.
 let hintsShown = 0;
@@ -398,8 +407,8 @@ async function load(id) {
     story = problem.variants.length ? problem.variants[Math.floor(Math.random() * problem.variants.length)] : '';
     showDescription();
     $('traceLabel').textContent = `${problem.tracePrompt} (at least ${problem.traceRows} rows)`;
-    $('time').value = problem.work.time;
-    $('space').value = problem.work.space;
+    $('time').value = insideO(problem.work.time);
+    $('space').value = insideO(problem.work.space);
     $('trace').value = problem.work.trace;
     showRows(problem.work.rows || []);
     $('customs').replaceChildren();
@@ -796,6 +805,10 @@ require(['vs/editor/editor.main'], async () => {
     scheduleCheck();
   });
   ['time', 'space', 'trace'].forEach(id => $(id).addEventListener('input', changed));
+  ['time', 'space'].forEach(id => $(id).addEventListener('blur', () => {
+    const inside = insideO($(id).value);
+    if (inside !== $(id).value) $(id).value = inside;
+  }));
 
   $('run').onclick = () => run(false);
   $('submit').onclick = () => run(true);
