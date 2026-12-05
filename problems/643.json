@@ -4,9 +4,9 @@
   "variants": ["A weather station records one reading a day. Find the highest average temperature over any k days in a row.\n\nIn the code: nums are the readings and k is the number of days. Return the average.", "A shop wants to advertise its best k-day streak: the highest average daily sales over k consecutive days.\n\nIn the code: nums are the daily sales and k is the number of days. Return the average."],
   "method": "FindMaxAverage", "compare": "close",
   "starter": "public double FindMaxAverage(int[] nums, int k)\n{\n    \n}\n",
-  "tracePrompt": "Trace of [1, 12, -5, -6, 50, 3], k = 4: one row per full window",
-  "traceColumns": ["right", "added", "removed", "window sum", "best sum"], "traceRows": 3,
-  "traceHelp": ["the index of the number coming in", "the number that comes in", "the number that leaves: nums[right - k]", "the sum of the window after this step", "the largest window sum so far"],
+  "tracePrompt": "Trace of [1, 12, -5, -6, 50, 3], k = 4. The first window, 1 + 12 - 5 - 6, sums to 2, which is also the best so far. Start from there: one row per slide",
+  "traceColumns": ["right", "added", "removed", "window sum", "best sum"], "traceRows": 2,
+  "traceHelp": ["the index of the number coming in on this slide", "the number that comes in: nums[right]", "the number that leaves: nums[right - k]", "the sum of the window after this step", "the largest window sum so far"],
   "questions": ["Why update the sum with nums[right] - nums[right - k] instead of adding up each window again?", "Why compare sums and divide by k only once, at the end?", "What is the first window, and at which index does the loop start after it?"],
   "hints": ["Adding up each window from scratch is O(n·k). What changes between one window and the next?", "When the window moves one step, one number comes in and one leaves.", "Sum the first k numbers. Then for right from k: sum += nums[right] - nums[right - k], and keep the best sum. Divide by k once at the end."],
   "tests": [
