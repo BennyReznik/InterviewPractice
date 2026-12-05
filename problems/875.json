@@ -1,0 +1,23 @@
+{
+  "id": 875, "slug": "koko-eating-bananas", "title": "Koko Eating Bananas", "lesson": "5. Binary search", "order": 4,
+  "description": "piles[i] is the number of bananas in pile i. Each hour Koko picks one pile and eats up to k bananas from it; if the pile has fewer, she finishes it and waits for the next hour. Return the smallest whole number k that lets her eat every banana within h hours. h is at least the number of piles.\n\npiles = [3, 6, 7, 11], h = 8 → 4\npiles = [30, 11, 23, 4, 20], h = 5 → 30\npiles = [30, 11, 23, 4, 20], h = 6 → 23",
+  "variants": ["A printer has several print jobs, each with a number of pages. Each minute it works on one job and prints up to k pages of it, and never two jobs in the same minute. What's the slowest speed k that finishes every job within h minutes?\n\nIn the code: piles are the page counts and h is the minutes. Return k.", "A courier has parcels waiting at several depots. Each trip goes to one depot and carries up to k parcels. What's the smallest van size k that clears every depot in at most h trips?\n\nIn the code: piles are the parcels at each depot and h is the number of trips. Return k."],
+  "method": "MinEatingSpeed", "compare": "exact",
+  "starter": "public int MinEatingSpeed(int[] piles, int h)\n{\n    \n}\n",
+  "tracePrompt": "Trace of piles = [3, 6, 7, 11], h = 8, searching speeds from 1 to 11: one row per speed you try",
+  "traceColumns": ["low", "high", "speed", "hours", "action"], "traceRows": 4,
+  "traceHelp": ["the smallest speed still possible", "the largest speed still possible", "the speed you try: the middle of low and high", "the hours that speed needs: each pile takes pile / speed hours, rounded up", "what the code does next: high = speed (fast enough) or low = speed + 1 (too slow)"],
+  "questions": ["You're not searching an array here. What are you binary searching over, and why is it 'sorted'?", "Why are 1 and the largest pile the right bounds for the speed?", "Why is the loop while (low < high) with high = speed, and not low <= high with high = speed - 1 as in Binary Search?", "How do you round pile / speed up without using double? And why can adding up the hours overflow an int?", "What does the whole thing cost, for n piles and a largest pile of m?"],
+  "hints": ["Is there a speed that always works? If speed k is fast enough, is k + 1 fast enough too?", "The answers form a line: too slow, too slow, ..., fast enough, fast enough. Binary search the speeds from 1 to the largest pile for the first one that's fast enough. Checking one speed costs one pass over the piles.", "low = 1, high = max pile. while (low < high): speed = low + (high - low) / 2; add up (pile + speed - 1) / speed for every pile in a long. If the total is <= h, high = speed; otherwise low = speed + 1. Return low."],
+  "tests": [
+    { "name": "Example", "args": [[3, 6, 7, 11], 8], "expected": 4, "example": true },
+    { "name": "One hour per pile", "args": [[30, 11, 23, 4, 20], 5], "expected": 30, "example": true },
+    { "name": "One spare hour", "args": [[30, 11, 23, 4, 20], 6], "expected": 23 },
+    { "name": "One pile", "args": [[10], 3], "expected": 4 },
+    { "name": "Plenty of time", "args": [[5, 5, 5], 100], "expected": 1 },
+    { "name": "Piles of one", "args": [[1, 1, 1, 1], 4], "expected": 1 },
+    { "name": "Hours past int's limit", "args": [[1000000000, 1000000000, 1000000000], 2000000000], "expected": 2 },
+    { "name": "Big pile, one hour", "args": [[1000000000], 1], "expected": 1000000000 }
+  ],
+  "generated": ["koko-large"]
+}

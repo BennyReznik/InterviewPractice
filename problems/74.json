@@ -1,0 +1,24 @@
+{
+  "id": 74, "slug": "search-a-2d-matrix", "title": "Search a 2D Matrix", "lesson": "5. Binary search", "order": 3,
+  "description": "Each row of matrix is sorted from left to right, and each row's first number is larger than the previous row's last number. Return whether target is in matrix. Aim for O(log(m·n)) for m rows and n columns.\n\nmatrix = [[1, 3, 5, 7], [10, 11, 16, 20], [23, 30, 34, 60]], target = 3 → true\nsame matrix, target = 13 → false",
+  "variants": ["A cinema prints its seat numbers row by row, each row continuing where the last one stopped, all in increasing order. Check whether a seat number exists, without reading every seat.\n\nIn the code: matrix holds the seat numbers row by row, and target is the seat. Return true or false.", "A warehouse stores item codes on shelves: each shelf is sorted, and every code on a shelf is larger than every code on the shelf above. Decide whether a code is in stock in about log(total items) steps.\n\nIn the code: matrix is the shelves and target is the code. Return true or false."],
+  "method": "SearchMatrix", "compare": "exact",
+  "starter": "public bool SearchMatrix(int[][] matrix, int target)\n{\n    \n}\n",
+  "tracePrompt": "Trace of [[1, 3, 5, 7], [10, 11, 16, 20], [23, 30, 34, 60]], target = 16: one row per number you check",
+  "traceColumns": ["left", "right", "mid", "row", "col", "value", "action"], "traceRows": 3,
+  "traceHelp": ["the first position still possible, counting all numbers from 0 to m·n - 1", "the last position still possible", "the middle position between them", "the matrix row of mid", "the matrix column of mid", "matrix[row][col]", "what the code does next: found, left = mid + 1, or right = mid - 1"],
+  "questions": ["How do you turn a position from 0 to m·n - 1 into a row and a column? Why divide by the number of columns, not rows?", "Another way is to binary search for the row first, then inside the row. What does each approach cost?", "What if only each row and each column were sorted, but a row could start below the previous row's end? Would this still work?"],
+  "hints": ["Read the matrix row by row. Is the whole thing one sorted list?", "Treat it as one sorted array of m·n numbers and binary search positions 0 to m·n - 1. You only need to turn a position into a row and a column.", "With n columns, position p is at row p / n and column p % n. Run the usual binary search over p, reading matrix[p / n][p % n]."],
+  "tests": [
+    { "name": "Found", "args": [[[1, 3, 5, 7], [10, 11, 16, 20], [23, 30, 34, 60]], 3], "expected": true, "example": true },
+    { "name": "Not there", "args": [[[1, 3, 5, 7], [10, 11, 16, 20], [23, 30, 34, 60]], 13], "expected": false, "example": true },
+    { "name": "Last number", "args": [[[1, 3, 5, 7], [10, 11, 16, 20], [23, 30, 34, 60]], 60], "expected": true },
+    { "name": "First number of a row", "args": [[[1, 3, 5, 7], [10, 11, 16, 20], [23, 30, 34, 60]], 23], "expected": true },
+    { "name": "One cell, found", "args": [[[1]], 1], "expected": true },
+    { "name": "One cell, not there", "args": [[[1]], 2], "expected": false },
+    { "name": "One column", "args": [[[1], [3], [5], [8]], 5], "expected": true },
+    { "name": "One row", "args": [[[2, 4, 6, 8, 10]], 9], "expected": false },
+    { "name": "More rows than columns", "args": [[[1, 2], [4, 5], [7, 8], [9, 12], [15, 20]], 12], "expected": true },
+    { "name": "Smaller than everything", "args": [[[5, 6], [7, 8]], 1], "expected": false }
+  ]
+}

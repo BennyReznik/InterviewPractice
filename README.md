@@ -12,8 +12,11 @@ answered in your own words; and system design questions, answered with a diagram
 | 2. Two pointers | Valid Palindrome, Two Sum II, Move Zeroes, 3Sum, Container With Most Water |
 | 3. Sliding window | Maximum Average Subarray I, Best Time to Buy and Sell Stock, Longest Substring Without Repeating Characters, Minimum Size Subarray Sum, Longest Repeating Character Replacement, Permutation in String |
 | 4. Prefix sum | Running Sum, Range Sum Queries, Find Pivot Index, Product of Array Except Self, Subarray Sum Equals K, Contiguous Array |
+| 5. Binary search | Binary Search, Search Insert Position, Search a 2D Matrix, Koko Eating Bananas, Find Minimum in Rotated Sorted Array, Search in Rotated Sorted Array |
 
-Each problem has edge cases and a large input that is too slow for a brute-force solution.
+Each problem has edge cases, and most have a large input that is too slow for a brute-force solution. In the
+binary search lesson only Koko Eating Bananas has one: a single search that reads every number still takes well
+under a millisecond, so tests can't tell O(n) from O(log n) there. Your complexity answer and the review can.
 
 **AI questions** (choose them in the list at the top left): 38 questions in eight subjects: using AI at work,
 how LLMs work, building with LLMs, designing AI features, safety and risk, your experience with AI, agents,

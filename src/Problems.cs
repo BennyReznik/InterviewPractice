@@ -68,6 +68,7 @@ public static class Generators
         "product-large" => Product(200_000),
         "subarray-sum-large" => SubarraySum(200_000, 7),
         "contiguous-large" => Contiguous(200_000),
+        "koko-large" => Koko(100_000),
         _ => throw new InvalidDataException($"Unknown generator '{name}'")
     };
 
@@ -213,6 +214,22 @@ public static class Generators
             seen[sum] = seen.GetValueOrDefault(sum) + 1;
         }
         return Case("Large input: trying every start and end is too slow", checked((int)count), nums, k);
+    }
+
+    static TestCase Koko(int n)
+    {
+        var random = new Random(16);
+        var piles = Enumerable.Range(0, n).Select(_ => random.Next(1, 1_000_000_001)).ToArray();
+        int h = n + n / 2;
+        long Hours(int speed) => piles.Sum(p => (p + (long)speed - 1) / speed);
+        int low = 1, high = piles.Max();
+        while (low < high)
+        {
+            int speed = low + (high - low) / 2;
+            if (Hours(speed) <= h) high = speed;
+            else low = speed + 1;
+        }
+        return Case("Large input: trying every speed is too slow", low, piles, h);
     }
 
     static TestCase Contiguous(int n)

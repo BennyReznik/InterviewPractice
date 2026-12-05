@@ -1,0 +1,23 @@
+{
+  "id": 153, "slug": "find-minimum-in-rotated-sorted-array", "title": "Find Minimum in Rotated Sorted Array", "lesson": "5. Binary search", "order": 5,
+  "description": "nums was sorted from smallest to largest, with no repeats, then rotated: some numbers from the end were moved to the front, keeping their order. It may not be rotated at all. Return the smallest number. Aim for O(log n).\n\n[3, 4, 5, 1, 2] → 1\n[4, 5, 6, 7, 0, 1, 2] → 0\n[11, 13, 15, 17] → 11",
+  "variants": ["A circular log stores readings in increasing order, but the writer wrapped around, so the newest readings sit at the front and the oldest wrapped part follows. Find the smallest reading without scanning the whole log.\n\nIn the code: nums are the readings. Return the smallest.", "A shift schedule lists start times in increasing order but starts mid-day, so the times wrap around midnight once. Find the earliest start time in fewer than n steps.\n\nIn the code: nums are the start times as numbers. Return the smallest."],
+  "method": "FindMin", "compare": "exact",
+  "starter": "public int FindMin(int[] nums)\n{\n    \n}\n",
+  "tracePrompt": "Trace of [4, 5, 6, 7, 0, 1, 2]: one row per check",
+  "traceColumns": ["left", "right", "mid", "nums[mid]", "nums[right]", "action"], "traceRows": 3,
+  "traceHelp": ["the first index that could still be the smallest", "the last index that could still be the smallest", "the middle index between them", "the number at mid", "the number at right, which you compare with", "what the code does next: left = mid + 1 (the drop is to the right of mid) or right = mid (mid could be the smallest)"],
+  "questions": ["Why compare nums[mid] with nums[right], and not with nums[left]? Try both on an array that isn't rotated.", "Why right = mid and not right = mid - 1?", "Why does the loop run while left < right, and what is nums[left] when it stops?", "What would break if the array could contain repeated numbers, such as [3, 3, 1, 3]?"],
+  "hints": ["A rotated sorted array is two sorted runs. The smallest number is where the second run starts. How can one comparison with mid tell you which run mid is in?", "If nums[mid] > nums[right], the drop is somewhere to the right of mid. Otherwise mid is in the second run, so the smallest is mid or to its left.", "while (left < right): mid = (left + right) / 2; if nums[mid] > nums[right], left = mid + 1; else right = mid. Return nums[left]."],
+  "tests": [
+    { "name": "Example", "args": [[3, 4, 5, 1, 2]], "expected": 1, "example": true },
+    { "name": "Rotated by four", "args": [[4, 5, 6, 7, 0, 1, 2]], "expected": 0, "example": true },
+    { "name": "Not rotated", "args": [[11, 13, 15, 17]], "expected": 11 },
+    { "name": "One number", "args": [[7]], "expected": 7 },
+    { "name": "Two numbers, rotated", "args": [[2, 1]], "expected": 1 },
+    { "name": "Two numbers, not rotated", "args": [[1, 2]], "expected": 1 },
+    { "name": "Smallest in the middle", "args": [[3, 1, 2]], "expected": 1 },
+    { "name": "Smallest last", "args": [[2, 3, 4, 5, 1]], "expected": 1 },
+    { "name": "Negative numbers", "args": [[5, 9, -7, -2, 0]], "expected": -7 }
+  ]
+}

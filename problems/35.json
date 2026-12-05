@@ -1,0 +1,22 @@
+{
+  "id": 35, "slug": "search-insert-position", "title": "Search Insert Position", "lesson": "5. Binary search", "order": 2,
+  "description": "nums is sorted from smallest to largest, with no repeats. Return the index of target if it's there. If not, return the index where it would go to keep nums sorted. Aim for O(log n).\n\nnums = [1, 3, 5, 6], target = 5 → 2\nnums = [1, 3, 5, 6], target = 2 → 1\nnums = [1, 3, 5, 6], target = 7 → 4",
+  "variants": ["A calendar keeps its meeting start times sorted, in minutes after midnight. A new meeting comes in: at which position does it go, so the list stays sorted? If a meeting already starts then, return that position.\n\nIn the code: nums are the start times and target is the new one. Return the position.", "A shop lists its price points in increasing order. For a new price, say where it belongs in the list, or where it already is, without checking every price.\n\nIn the code: nums are the prices and target is the new price. Return the index."],
+  "method": "SearchInsert", "compare": "exact",
+  "starter": "public int SearchInsert(int[] nums, int target)\n{\n    \n}\n",
+  "tracePrompt": "Trace of [1, 3, 5, 6], target = 7: one row per number you check",
+  "traceColumns": ["left", "right", "mid", "nums[mid]", "action"], "traceRows": 3,
+  "traceHelp": ["the first index still possible", "the last index still possible", "the middle index between them", "the number at mid", "what the code does next: found, left = mid + 1, or right = mid - 1"],
+  "questions": ["When target isn't there, the loop ends with left = right + 1. Why is left then the index where target belongs?", "What changes compared with Binary Search (704)? Which line is different?", "What should happen when target is larger than every number? Check that your code returns nums.Length."],
+  "hints": ["Start from Binary Search. The only new part is what to return when target isn't found.", "When the loop ends without finding target, left and right have crossed. Every number before left is smaller than target, and every number from left on is larger.", "Use the same loop as Binary Search (left <= right, left = mid + 1, right = mid - 1), and return left instead of -1 after the loop."],
+  "tests": [
+    { "name": "Found", "args": [[1, 3, 5, 6], 5], "expected": 2, "example": true },
+    { "name": "Goes in the middle", "args": [[1, 3, 5, 6], 2], "expected": 1, "example": true },
+    { "name": "Goes at the end", "args": [[1, 3, 5, 6], 7], "expected": 4 },
+    { "name": "Goes at the start", "args": [[1, 3, 5, 6], 0], "expected": 0 },
+    { "name": "One number, smaller target", "args": [[4], 2], "expected": 0 },
+    { "name": "One number, larger target", "args": [[4], 9], "expected": 1 },
+    { "name": "One number, found", "args": [[4], 4], "expected": 0 },
+    { "name": "Negative numbers", "args": [[-8, -3, 0, 4, 10], -4], "expected": 1 }
+  ]
+}
