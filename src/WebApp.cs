@@ -115,6 +115,9 @@ public static class WebApp
             return Results.Ok(new { ok, message });
         });
 
+        // Whether an agent has used the tutor tools yet; until then the page points at the "AI tutor" button.
+        app.MapGet("/api/agent-status", () => new { Connected = store.AgentConnected });
+
         app.MapGet("/api/feedback/{kind}/{id:int}", (string kind, int id) =>
             store.LoadFeedback(kind, id) is { } f ? Results.Ok(f) : Results.NoContent());
 

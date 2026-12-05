@@ -80,6 +80,7 @@ public sealed class TutorTools
     [McpServerTool(Name = "get_latest"), Description("What the user most recently ran, submitted, or asked to have reviewed. For code: problem, code, complexities, trace, test results and follow-up answers. For a written question: question, key points, answer and diagram. kind and problemId (or trackId and id) say what to pass to save_feedback.")]
     public static string GetLatest(WorkStore store, ILogger<TutorTools> log)
     {
+        store.AgentUsed();
         log.LogInformation("Agent read the latest work");
         return store.Latest() ?? "Nothing yet. Ask the user to run their code, or to press \"Ask for review\" on a written answer.";
     }
@@ -87,6 +88,7 @@ public sealed class TutorTools
     [McpServerTool(Name = "list_items"), Description("Everything in the app: coding problems with their status (new, started, solved, due for review) and written questions with whether they've been answered.")]
     public static string ListItems(WorkStore store)
     {
+        store.AgentUsed();
         var today = DateOnly.FromDateTime(DateTime.Now);
         return JsonSerializer.Serialize(new
         {
@@ -103,6 +105,7 @@ public sealed class TutorTools
     [McpServerTool(Name = "get_coding_problem"), Description("One coding problem: description, the user's current code, complexities, trace table, follow-up answers, hints used, and their newest submission with test results.")]
     public static string GetCodingProblem(WorkStore store, ILogger<TutorTools> log, [Description("The problem id, such as 1 for Two Sum")] int problemId)
     {
+        store.AgentUsed();
         // Mistakes in the arguments get a plain answer, not an exception, so the log keeps errors for real failures.
         if (!store.Problems.TryGetValue(problemId, out var p)) return $"Not found: there's no coding problem {problemId}. Call list_items to see them.";
         log.LogInformation("Agent read coding problem {Id}", problemId);
@@ -123,6 +126,7 @@ public sealed class TutorTools
         [Description("The track: \"ai\" for AI questions or \"design\" for system design")] string track,
         [Description("The question id within the track")] int id)
     {
+        store.AgentUsed();
         if (store.FindItem(track, id) is null) return $"Not found: there's no question {id} in \"{track}\". Call list_items to see them.";
         log.LogInformation("Agent read written answer {Track} {Id}", track, id);
         return JsonSerializer.Serialize(store.DescribeAnswer(track, id), WorkStore.Pretty);
@@ -135,6 +139,7 @@ public sealed class TutorTools
         [Description("Your feedback for the user")] string feedback,
         [Description("Your name, such as Claude, shown with the feedback")] string? agent = null)
     {
+        store.AgentUsed();
         var problem = !store.IsKnown(kind, id) ? $"There's nothing called {kind} {id}. Use the kind and id from get_latest or list_items."
             : string.IsNullOrWhiteSpace(feedback) ? "The feedback is empty."
             : feedback.Length > WorkStore.MaxFeedback ? "The feedback is too long."

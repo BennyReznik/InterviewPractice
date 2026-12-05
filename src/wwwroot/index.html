@@ -10,7 +10,15 @@
 <body>
   <header>
     <select id="track" aria-label="What to practise"><option value="coding">Coding</option></select>
-    <button id="agentButton" title="Connect an AI agent that reviews your answers">AI tutor</button>
+    <span class="hint-anchor">
+      <button id="agentButton" title="Connect an AI agent that reviews your answers">AI tutor</button>
+      <div id="agentHint" class="agent-hint" role="note" hidden>
+        <strong>Start here: connect your AI tutor</strong>
+        <p>Use Claude, Copilot, Codex or another AI agent you already have. It reviews your code, trace table and
+          answers, and its feedback appears here next to your work. It takes a minute, with no API key.</p>
+        <div class="hint-actions"><button id="agentHintConnect" class="primary">Connect now</button><button id="agentHintLater">Not now</button></div>
+      </div>
+    </span>
     <div class="coding-only tools">
     <select id="problem" aria-label="Problem"></select>
     <button id="random" title="Open a random problem as an interview story, with its name hidden">Random question</button>

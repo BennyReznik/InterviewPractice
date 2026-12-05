@@ -4,6 +4,31 @@ body { display: flex; flex-direction: column; background: #181818; color: #dcdcd
 header { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 8px 12px; border-bottom: 1px solid #333; }
 #problem { flex: 0 1 340px; min-width: 160px; }
 #saved { color: #a0a0a0; font-size: 13px; }
+/* Until an agent has used the app: a pulsing dot on "AI tutor" and a box pointing at it. */
+.hint-anchor { position: relative; display: inline-flex; }
+button.nudge { position: relative; border-color: #4f8cff; }
+button.nudge::after {
+  content: ''; position: absolute; top: -4px; right: -4px; width: 10px; height: 10px; border-radius: 50%;
+  background: #4f8cff; box-shadow: 0 0 0 2px #181818; animation: nudge 1.8s ease-out infinite;
+}
+@keyframes nudge {
+  0% { box-shadow: 0 0 0 2px #181818, 0 0 0 2px rgb(79 140 255 / 0.6); }
+  100% { box-shadow: 0 0 0 2px #181818, 0 0 0 12px rgb(79 140 255 / 0); }
+}
+.agent-hint {
+  position: absolute; top: calc(100% + 12px); left: 0; z-index: 20; width: min(330px, calc(100vw - 24px));
+  padding: 14px 16px; border-radius: 10px; background: #1f1f1f; border: 1px solid #4f8cff;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.45); white-space: normal;
+}
+.agent-hint[hidden] { display: none; }
+.agent-hint::before {
+  content: ''; position: absolute; top: -7px; left: 28px; width: 12px; height: 12px; rotate: 45deg;
+  background: #1f1f1f; border-left: 1px solid #4f8cff; border-top: 1px solid #4f8cff;
+}
+.agent-hint strong { font-size: 15px; }
+.agent-hint p { margin: 6px 0 12px; font-size: 13.5px; line-height: 1.45; color: #a0a0a0; }
+.hint-actions { display: flex; gap: 8px; }
+@media (prefers-reduced-motion: reduce) { button.nudge::after { animation: none; } }
 /* Coding and written questions share the page; one is shown at a time. */
 .tools { display: contents; }
 body.written .coding-only { display: none !important; }

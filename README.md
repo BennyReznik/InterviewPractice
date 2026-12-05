@@ -101,7 +101,8 @@ Connect your own AI agent and it reviews your work: code, trace table, complexit
 answers and design diagrams. Its feedback appears in the app next to your work. The app has no AI of its own and
 sends nothing anywhere; the agent uses your own account.
 
-**AI tutor** (top left): choose the agent you use, then **Set it up**. The app is an [MCP](https://modelcontextprotocol.io)
+Until an agent has used the app, the **AI tutor** button has a blue dot, and a box under it says what it's for
+(**Not now** hides the box). **AI tutor** (top left): choose the agent you use, then **Set it up**. The app is an [MCP](https://modelcontextprotocol.io)
 server, and it registers itself with your agent: it adds an `interview-practice` entry to the agent's MCP settings
 (other entries stay, and a backup of the file is kept) or runs the agent's own setup command. Restart the agent afterwards.
 
@@ -141,6 +142,7 @@ through `CLAUDE.md`). Type **review** after a run, or **hint** when you're stuck
 | `work/ai/{id}.json` | your answer to an AI question |
 | `work/design/{id}.json` | your design answer and diagram |
 | `work/feedback/` | feedback from your AI tutor |
+| `work/agent.json` | when an AI agent first used the app; until then the **AI tutor** button is pointed out |
 | `work/logs/` | a log file per day, kept for 14 days: runs and results, reviews, AI agent calls, warnings and errors (never your code or answers) |
 | `questions/` | written questions and their key points |
 | `problems/` | descriptions, starter code and tests |

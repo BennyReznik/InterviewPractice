@@ -139,4 +139,17 @@ public class WorkStore(string root)
 
     public void SaveFeedback(string kind, int id, Feedback feedback) =>
         Write(FeedbackPath(kind, id), JsonSerializer.Serialize(feedback, Pretty));
+
+    // When an AI agent first used the tutor tools, so the page stops pointing at the "AI tutor" button.
+    // A file, not memory, because agents such as Claude Desktop run the tools in their own process.
+
+    string AgentPath => Path.Combine(Root, "agent.json");
+
+    public bool AgentConnected => File.Exists(AgentPath);
+
+    public void AgentUsed()
+    {
+        if (!File.Exists(AgentPath))
+            Write(AgentPath, JsonSerializer.Serialize(new { FirstUsed = DateTime.UtcNow }, Pretty));
+    }
 }

@@ -102,7 +102,31 @@ async function setUpAgent() {
   }
 }
 
-$('agentButton').onclick = openAgentDialog;
+// Points new users at "AI tutor": a dot on the button until an agent has used the tools, and a box saying what
+// it's for until then too, unless they chose "Not now".
+async function updateAgentHint() {
+  let connected;
+  try {
+    connected = (await fetch('/api/agent-status').then(r => r.json())).connected;
+  } catch {
+    return; // the app is restarting, or an older version: no hint
+  }
+  const show = !connected && localStorage.getItem('agentHint') !== 'dismissed' && !$('agentDialog').open;
+  $('agentButton').classList.toggle('nudge', !connected);
+  $('agentHint').hidden = !show;
+  if (show) $('agentButton').setAttribute('aria-describedby', 'agentHint');
+  else $('agentButton').removeAttribute('aria-describedby');
+}
+
+$('agentButton').onclick = () => { $('agentHint').hidden = true; openAgentDialog(); };
+$('agentHintConnect').onclick = $('agentButton').onclick;
+$('agentHintLater').onclick = () => {
+  localStorage.setItem('agentHint', 'dismissed');
+  updateAgentHint();
+};
+$('agentDialog').addEventListener('close', updateAgentHint);
+window.addEventListener('focus', updateAgentHint);
+updateAgentHint();
 $('agentSetUp').onclick = setUpAgent;
 document.querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => {
   try {
