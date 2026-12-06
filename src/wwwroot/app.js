@@ -790,6 +790,29 @@ require(['vs/editor/editor.main'], async () => {
       };
     }
   });
+  // Rename (F2, or Ctrl+R Ctrl+R as in Visual Studio): changes a variable, parameter or method of yours everywhere
+  // it's used, by meaning, so another variable with the same name elsewhere is left alone. Not tied to the
+  // Suggestions checkbox, because it helps edit the code, not solve the problem.
+  const renameRange = ([line, column, length]) => new monaco.Range(line + 1, column + 1, line + 1, column + 1 + length);
+  monaco.languages.registerRenameProvider('csharp', {
+    async resolveRenameLocation(model, position, token) {
+      const result = await lang('rename', { code: model.getValue(), line: position.lineNumber, column: position.column }, token);
+      const here = new monaco.Range(position.lineNumber, position.column, position.lineNumber, position.column);
+      if (!result) return { range: here, text: '', rejectReason: 'The app is not responding, so it can\'t rename now.' };
+      if (result.error) return { range: here, text: '', rejectReason: result.error };
+      if (problem && result.name === problem.method)
+        return { range: here, text: '', rejectReason: `The tests call ${problem.method} by name, so it keeps its name.` };
+      const range = result.ranges.map(renameRange).find(r => r.containsPosition(position)) ?? renameRange(result.ranges[0]);
+      return { range, text: result.name };
+    },
+    async provideRenameEdits(model, position, newName, token) {
+      const result = await lang('rename', { code: model.getValue(), line: position.lineNumber, column: position.column, newName }, token);
+      if (!result || result.error) return { edits: [], rejectReason: result?.error ?? 'The app is not responding, so it can\'t rename now.' };
+      return {
+        edits: result.ranges.map(r => ({ resource: model.uri, versionId: model.getVersionId(), textEdit: { range: renameRange(r), text: newName } }))
+      };
+    }
+  });
   monaco.languages.registerSignatureHelpProvider('csharp', {
     signatureHelpTriggerCharacters: ['(', ','],
     signatureHelpRetriggerCharacters: [','],
@@ -856,6 +879,8 @@ require(['vs/editor/editor.main'], async () => {
   });
   debugLine = editor.createDecorationsCollection();
   editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => run(false));
+  editor.addCommand(monaco.KeyMod.chord(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyR, monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyR),
+    () => editor.trigger('keyboard', 'editor.action.rename', null)); // Visual Studio's rename keys; F2 works too
   editor.onDidChangeModelContent(() => {
     // Bracket closing needs up-to-date tokens; Monaco updates them in the background, too late for fast typing.
     const model = editor.getModel();

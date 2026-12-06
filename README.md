@@ -94,6 +94,10 @@ The first build downloads the .NET and Node images and takes a few minutes. Afte
 - **Timer** counts while the tab is open; **Pause** stops it.
 - **Suggestions** come from the C# compiler: members of the right type after a dot, parameter hints after `(`, and errors underlined as you type. Turn the checkbox off to practise without help, as in most interviews.
 - **Snippets**, as in Visual Studio: type `fo`, pick `for` and press Tab (or type `for` and press Tab) to get the whole loop, then Tab moves between the parts to fill in. There are `for`, `forr` (from the end), `foreach`, `while`, `do`, `if`, `else` and `cw` (`Console.WriteLine`). They're off with the Suggestions checkbox.
+- **Rename**, as in Visual Studio: put the cursor on a variable, parameter or method of yours and press **F2** (or
+  Ctrl+R, Ctrl+R), type the new name and press Enter. Every use changes, and a different variable with the same
+  name elsewhere, such as a second loop's `i`, is left alone. Names from .NET such as `Math`, the method the tests
+  call, and a new name that's already in use are refused, with the reason.
 - `Console.WriteLine` output is shown under each test.
 
 ## Practise with an AI tutor

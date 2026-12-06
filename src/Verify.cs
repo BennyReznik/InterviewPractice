@@ -112,6 +112,10 @@ public static class Verify
         var hint = await LanguageService.SignatureAsync(new("public int F(string s)\n{\n    var d = new Dictionary<string, int>();\n    d.TryGetValue(s, \n}", 4, 22), default);
         var errors = LanguageService.Check("public int F(string s)\n{\n    int x = \"a\";\n    return 0;\n}");
         var clean = LanguageService.Check("public int F(string s)\n{\n    return s.Length;\n}");
+        var renameCode = "public int F(int[] nums)\n{\n    int sum = 0;\n    for (int i = 0; i < nums.Length; i++) sum += nums[i];\n    for (int i = 0; i < 2; i++) { }\n    return sum + Math.Max(1, 2);\n}\n";
+        var renamedI = await LanguageService.RenameAsync(new(renameCode, 4, 14, "j"), default);
+        var renamedMath = await LanguageService.RenameAsync(new(renameCode, 6, 20, null), default);
+        var renamedClash = await LanguageService.RenameAsync(new(renameCode, 3, 10, "nums"), default);
         return
         [
             ("completion after a dot shows the members of that type", dictionary.Contains("ContainsKey") && dictionary.Contains("TryGetValue") && !dictionary.Contains("Length")),
@@ -173,7 +177,10 @@ public static class Verify
             ("own test with bad JSON is refused", badJson is not null),
             ("own test with a missing parameter is refused", badCount is not null),
             ("own test needs a prediction", noGuess is not null),
-            ("a wrong prediction doesn't fail the solution", judged.Status == "passed" && judged.Tests[^1] is { Custom: true, Status: "wrong-answer" })
+            ("a wrong prediction doesn't fail the solution", judged.Status == "passed" && judged.Tests[^1] is { Custom: true, Status: "wrong-answer" }),
+            ("rename changes one loop's i, not the other loop's", renamedI.Error is null && renamedI.Ranges.Count == 4 && renamedI.Ranges.All(r => r[0] == 3)),
+            ("rename refuses names from .NET, such as Math", renamedMath.Error is not null),
+            ("rename refuses a name that's already used", renamedClash.Error is not null)
         ];
     }
 }

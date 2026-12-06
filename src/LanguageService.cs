@@ -15,6 +15,8 @@ public record CompletionEntry(string Label, string Insert, string Kind, string? 
 public record Completions(bool Incomplete, List<CompletionEntry> Items);
 public record SignatureEntry(string Label, List<int[]> Parameters);
 public record Signatures(List<SignatureEntry> Items, int ActiveSignature, int ActiveParameter);
+public record RenameRequest(string Code, int Line, int Column, string? NewName);
+public record RenameResult(string? Error, string? Name, List<int[]> Ranges);
 
 /// <summary>
 /// Editor help from Roslyn: completion, parameter hints and errors. It only analyzes the code and never
@@ -274,6 +276,58 @@ public static class LanguageService
             lastStart = span.TextSpan.Start;
         }
         return tokens;
+    }
+
+    /// <summary>
+    /// Renaming a name everywhere it's used, as F2 does in Visual Studio. Only names declared in the user's code
+    /// (variables, parameters, their own methods) can be renamed, not List or Math. With no NewName it only checks
+    /// whether the name at the position can be renamed. Ranges are [line, column, length], 0-based.
+    /// </summary>
+    public static async Task<RenameResult> RenameAsync(RenameRequest r, CancellationToken token)
+    {
+        var (source, start) = Judge.Wrap(r.Code);
+        var document = Workspace.CurrentSolution.WithDocumentText(DocumentId, SourceText.From(source)).GetDocument(DocumentId)!;
+        int position = start + Offset(r.Code, r.Line, r.Column);
+        var model = (await document.GetSemanticModelAsync(token))!;
+        var root = await document.GetSyntaxRootAsync(token);
+        var at = root!.FindToken(position);
+        if (!at.IsKind(SyntaxKind.IdentifierToken) && position > 0) at = root.FindToken(position - 1); // the cursor just after a name
+        if (!at.IsKind(SyntaxKind.IdentifierToken)) return new("Put the cursor on a name to rename it.", null, []);
+
+        var symbol = model.GetDeclaredSymbol(at.Parent!, token) ?? model.GetSymbolInfo(at.Parent!, token).Symbol;
+        if (symbol is IMethodSymbol { MethodKind: MethodKind.Constructor }) symbol = symbol.ContainingType;
+        bool inUserCode(Location l) => l.IsInSource && l.SourceSpan.Start >= start && l.SourceSpan.End <= start + r.Code.Length;
+        if (symbol is null || symbol.Locations.Length == 0 || !symbol.Locations.All(inUserCode))
+            return new($"\"{at.ValueText}\" isn't declared in your code, so it can't be renamed here.", null, []);
+        symbol = symbol.OriginalDefinition;
+
+        // Every identifier that means the same thing: declarations and uses.
+        var spans = root.DescendantTokens()
+            .Where(t => t.IsKind(SyntaxKind.IdentifierToken) && t.ValueText == symbol.Name && t.SpanStart >= start && t.Span.End <= start + r.Code.Length)
+            .Where(t =>
+            {
+                var s = model.GetDeclaredSymbol(t.Parent!, token) ?? model.GetSymbolInfo(t.Parent!, token).Symbol;
+                if (s is IMethodSymbol { MethodKind: MethodKind.Constructor }) s = s.ContainingType;
+                return s is not null && SymbolEqualityComparer.Default.Equals(s.OriginalDefinition, symbol);
+            })
+            .Select(t => t.Span).ToList();
+
+        if (r.NewName is { } name)
+        {
+            if (!SyntaxFacts.IsValidIdentifier(name) || SyntaxFacts.GetKeywordKind(name) != SyntaxKind.None)
+                return new($"\"{name}\" isn't a valid C# name.", null, []);
+            if (name != symbol.Name && spans.Any(s => model.LookupSymbols(s.Start, name: name).Any(found => found.Locations.Any(inUserCode) || found.Kind != SymbolKind.Namespace && found.Kind != SymbolKind.NamedType)))
+                return new($"\"{name}\" is already used here, so renaming would change what the code means.", null, []);
+        }
+
+        var lineStarts = new List<int> { 0 };
+        for (int i = 0; i < r.Code.Length; i++) if (r.Code[i] == '\n') lineStarts.Add(i + 1);
+        var ranges = spans.Select(s =>
+        {
+            int offset = s.Start - start, found = lineStarts.BinarySearch(offset), line = found >= 0 ? found : ~found - 1;
+            return new[] { line, offset - lineStarts[line], s.Length };
+        }).ToList();
+        return new(null, symbol.Name, ranges);
     }
 
     public static List<Diagnostic> Check(string code) =>

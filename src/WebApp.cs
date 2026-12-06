@@ -100,6 +100,8 @@ public static class WebApp
             c.Code.Length > LanguageService.MaxCode ? Results.BadRequest() : Results.Ok(LanguageService.Check(c.Code)));
         app.MapPost("/api/lang/classify", async (CodeText c, CancellationToken token) =>
             c.Code.Length > LanguageService.MaxCode ? Results.BadRequest() : Results.Ok(await LanguageService.ClassifyAsync(c, token)));
+        app.MapPost("/api/lang/rename", async (RenameRequest r, CancellationToken token) =>
+            r.Code.Length > LanguageService.MaxCode ? Results.BadRequest() : Results.Ok(await LanguageService.RenameAsync(r, token)));
         _ = LanguageService.WarmUpAsync();
 
         // Connecting an AI agent, in the "AI tutor" dialog: the agents, and setting one up.
