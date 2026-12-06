@@ -119,7 +119,16 @@ body.details-masked .panel-top { display: none; }
 body.panel-hidden main { grid-template-columns: minmax(0, 1fr) 16px; }
 body.panel-hidden #right { display: none; }
 #description { padding: 10px 14px; white-space: pre-wrap; max-height: 30vh; overflow: auto; }
+.editor-wrap { flex: 1; min-height: 260px; position: relative; display: flex; flex-direction: column; }
 #editor { flex: 1; min-height: 260px; }
+/* Until the attempt starts, the editor is covered and the timer waits. The description above stays readable. */
+body.editor-masked #editor { filter: blur(6px); opacity: .35; pointer-events: none; }
+#editorMask { position: absolute; top: 40px; left: 50%; translate: -50% 0; width: min(420px, calc(100% - 32px));
+  display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 20px; text-align: center;
+  border: 1px solid #3c3c40; border-radius: 8px; background: #202024; box-shadow: 0 12px 32px rgb(0 0 0 / .45); }
+#editorMask[hidden] { display: none; }
+#editorMask p { margin: 0; line-height: 1.45; }
+#timer.waiting { opacity: .5; }
 select, input, textarea, button { font: inherit; color: #dcdcdc; background: #2d2d30; border: 1px solid #4a4a4f; border-radius: 5px; padding: 5px 9px; }
 button { cursor: pointer; }
 button:hover { background: #3e3e42; }

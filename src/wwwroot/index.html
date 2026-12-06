@@ -63,7 +63,14 @@
   <main class="coding-only">
     <section id="left">
       <div id="description"></div>
-      <div id="editor" aria-label="Code editor"></div>
+      <div class="editor-wrap">
+        <div id="editor" aria-label="Code editor"></div>
+        <div id="editorMask" hidden>
+          <p><b>Read the problem first.</b> Ask your questions, name the pattern and plan your approach, as you would
+            in the interview. The timer starts when you start solving.</p>
+          <button id="startSolving" class="primary">Start solving</button>
+        </div>
+      </div>
     </section>
     <button id="togglePanel" class="panel-toggle" aria-controls="right" aria-expanded="true" aria-label="Hide the panel">
       <svg viewBox="0 0 10 16" width="10" height="16" aria-hidden="true"><path d="M2 2l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>

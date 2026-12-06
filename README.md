@@ -64,6 +64,9 @@ The first build downloads the .NET and Node images and takes a few minutes. Afte
 
 ## Use
 
+- **The editor starts covered** on a new problem or a review, so you read the problem and plan first, as in an
+  interview. **Start solving** uncovers it and starts the timer; until then the timer waits, and Run, Submit and
+  Debug are off. It stays uncovered for that attempt, and an attempt that already has code starts uncovered.
 - **Run tests** (Ctrl+Enter) runs the visible tests.
 - **The right panel starts masked** on a new problem or a review, because the trace prompt, the column guide and the
   follow-up questions can give the method away. **Show details** uncovers it; so does running your code or feedback
@@ -91,7 +94,7 @@ The first build downloads the .NET and Node images and takes a few minutes. Afte
 - **Own tests** run your inputs and compare the result with your prediction. They never decide whether a solution passes.
 - **Reviews** come back with growing gaps: 3 days after the first solve, then 4, 10, 20 and 30 days after each review, then every 60 days. Opening a due problem gives you a blank editor; the old solution is kept in `attempts/`.
 - **Next problem** appears after a passing submit and opens the next unsolved problem in lesson order.
-- **Timer** counts while the tab is open; **Pause** stops it.
+- **Timer** counts while the tab is open, from **Start solving** on; **Pause** stops it.
 - **Suggestions** come from the C# compiler: members of the right type after a dot, parameter hints after `(`, and errors underlined as you type. Turn the checkbox off to practise without help, as in most interviews.
 - **Snippets**, as in Visual Studio: type `fo`, pick `for` and press Tab (or type `for` and press Tab) to get the whole loop, then Tab moves between the parts to fill in. There are `for`, `forr` (from the end), `foreach`, `while`, `do`, `if`, `else` and `cw` (`Console.WriteLine`). They're off with the Suggestions checkbox.
 - **Rename**, as in Visual Studio: put the cursor on a variable, parameter or method of yours and press **F2** (or

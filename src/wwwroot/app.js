@@ -90,9 +90,10 @@ let detailsShown = true;
 const attemptKey = () => 'details:' + problem.id;
 const attemptMarker = () => problem.review?.started ? 'review ' + problem.review.due : 'first';
 
+// Own tests don't count: a review keeps them from the earlier attempt, but starts with blank code and answers.
 function hasPanelWork(w) {
   return Boolean(w.time?.trim() || w.space?.trim() || (w.rows || []).some(r => r.some(v => v.trim()))
-    || (w.answers || []).some(a => a.trim()) || (w.custom || []).length);
+    || (w.answers || []).some(a => a.trim()));
 }
 
 function applyMask() {
@@ -123,6 +124,33 @@ function detailsShownOnLoad() {
   if (stored === attemptMarker()) return true;
   if (stored === 'hidden ' + attemptMarker()) return false;
   return hasPanelWork(problem.work);
+}
+
+// The editor starts covered too, on a fresh attempt: read the problem and plan first, then "Start solving".
+// The timer runs only after that, and running, submitting and debugging wait for it. Remembered for the attempt;
+// an attempt that already has code or panel work counts as started.
+let solving = true;
+const solvingKey = () => 'solving:' + problem.id;
+
+function applyEditorMask() {
+  document.body.classList.toggle('editor-masked', !solving);
+  $('editorMask').hidden = solving;
+  $('editor').inert = !solving;
+  ['run', 'submit', 'debug', 'reset', 'pause', 'restart'].forEach(id => $(id).disabled = !solving);
+  $('timer').classList.toggle('waiting', !solving);
+  $('timer').title = solving ? '' : 'Starts when you press Start solving';
+}
+
+function startSolving() {
+  solving = true;
+  localStorage.setItem(solvingKey(), attemptMarker());
+  applyEditorMask();
+  editor.focus();
+}
+
+function solvingOnLoad() {
+  return localStorage.getItem(solvingKey()) === attemptMarker()
+    || problem.work.code.trim() !== problem.starter.trim() || hasPanelWork(problem.work);
 }
 
 // The arrow bar's color says how much of the panel is filled in: complexities, trace rows and follow-up answers.
@@ -434,6 +462,8 @@ async function load(id) {
     showTimer();
     detailsShown = detailsShownOnLoad();
     applyMask();
+    solving = solvingOnLoad();
+    applyEditorMask();
     updateProgress();
     dirty = false;
   } finally {
@@ -909,6 +939,7 @@ require(['vs/editor/editor.main'], async () => {
   $('addCustom').onclick = () => { addCustom(); $('customs').lastElementChild.querySelector('textarea').focus(); };
   $('hint').onclick = askForHint;
   $('showDetails').onclick = showDetails;
+  $('startSolving').onclick = startSolving;
   $('hideDetails').onclick = hideDetails;
   $('togglePanel').onclick = () => showPanel(document.body.classList.contains('panel-hidden'));
   showPanel(localStorage.getItem('panel') !== 'hidden');
@@ -937,7 +968,7 @@ require(['vs/editor/editor.main'], async () => {
   };
   $('problem').onchange = e => { if (e.target.value !== 'mystery') choose(e.target.value); };
   $('random').onclick = () => randomQuestion().catch(e => message(e.message));
-  setInterval(() => { if (!loading && !paused && !document.hidden) { seconds++; showTimer(); } }, 1000);
+  setInterval(() => { if (!loading && solving && !paused && !document.hidden) { seconds++; showTimer(); } }, 1000);
   addEventListener('focus', () => { if (!loading) loadList().catch(() => {}); }); // picks up reviews that became due
   addEventListener('beforeunload', e => { if (dirty) { save().catch(() => {}); e.preventDefault(); } });
 
