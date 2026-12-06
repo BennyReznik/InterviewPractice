@@ -93,6 +93,7 @@ The first build downloads the .NET and Node images and takes a few minutes. Afte
 - **Next problem** appears after a passing submit and opens the next unsolved problem in lesson order.
 - **Timer** counts while the tab is open; **Pause** stops it.
 - **Suggestions** come from the C# compiler: members of the right type after a dot, parameter hints after `(`, and errors underlined as you type. Turn the checkbox off to practise without help, as in most interviews.
+- **Snippets**, as in Visual Studio: type `fo`, pick `for` and press Tab (or type `for` and press Tab) to get the whole loop, then Tab moves between the parts to fill in. There are `for`, `forr` (from the end), `foreach`, `while`, `do`, `if`, `else` and `cw` (`Console.WriteLine`). They're off with the Suggestions checkbox.
 - `Console.WriteLine` output is shown under each test.
 
 ## Practise with an AI tutor

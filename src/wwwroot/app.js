@@ -762,6 +762,34 @@ require(['vs/editor/editor.main'], async () => {
       };
     }
   });
+  // Code snippets, as in Visual Studio: type "fo", pick "for" and press Tab (or type "for" and press Tab) to get
+  // the whole loop. Tab then moves between the parts to fill in. Off with the Suggestions checkbox, like the rest.
+  const snippets = [
+    ['for', 'for loop', 'for (int ${1:i} = 0; ${1:i} < ${2:length}; ${1:i}++)\n{\n\t$0\n}'],
+    ['forr', 'for loop, from the end to the start', 'for (int ${1:i} = ${2:length} - 1; ${1:i} >= 0; ${1:i}--)\n{\n\t$0\n}'],
+    ['foreach', 'foreach loop', 'foreach (var ${1:item} in ${2:collection})\n{\n\t$0\n}'],
+    ['while', 'while loop', 'while (${1:true})\n{\n\t$0\n}'],
+    ['do', 'do...while loop', 'do\n{\n\t$0\n} while (${1:true});'],
+    ['if', 'if statement', 'if (${1:true})\n{\n\t$0\n}'],
+    ['else', 'else block', 'else\n{\n\t$0\n}'],
+    ['cw', 'Console.WriteLine', 'Console.WriteLine($0);']
+  ];
+  monaco.languages.registerCompletionItemProvider('csharp', {
+    provideCompletionItems(model, position) {
+      if (!suggestionsOn()) return { suggestions: [] };
+      const word = model.getWordUntilPosition(position);
+      const before = model.getLineContent(position.lineNumber).slice(0, word.startColumn - 1);
+      if (/\.\s*$/.test(before) || /^\s*\/\//.test(before)) return { suggestions: [] }; // not after a dot or in a comment
+      const range = { startLineNumber: position.lineNumber, endLineNumber: position.lineNumber, startColumn: word.startColumn, endColumn: word.endColumn };
+      return {
+        suggestions: snippets.map(([label, detail, body]) => ({
+          label, detail: `${detail} (snippet)`, kind: kinds.Snippet, insertText: body,
+          insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+          documentation: { value: '```csharp\n' + body.replace(/\$\{\d+:([^}]*)\}/g, '$1').replace(/\$\d/g, '') + '\n```' }, range
+        }))
+      };
+    }
+  });
   monaco.languages.registerSignatureHelpProvider('csharp', {
     signatureHelpTriggerCharacters: ['(', ','],
     signatureHelpRetriggerCharacters: [','],
@@ -812,7 +840,7 @@ require(['vs/editor/editor.main'], async () => {
   editor = monaco.editor.create($('editor'), {
     language: 'csharp', theme: 'practice-dark', 'semanticHighlighting.enabled': true, automaticLayout: true, minimap: { enabled: false },
     fontSize: 14, tabSize: 4, glyphMargin: true, insertSpaces: true, scrollBeyondLastLine: false, wordBasedSuggestions: 'off',
-    autoClosingBrackets: 'always', autoIndent: 'full', fixedOverflowWidgets: true
+    autoClosingBrackets: 'always', autoIndent: 'full', fixedOverflowWidgets: true, snippetSuggestions: 'top'
   });
 
   // Close "<" only after a type name, so "i < n" is left alone.
@@ -867,7 +895,7 @@ require(['vs/editor/editor.main'], async () => {
   const applySuggest = () => {
     const on = $('suggest').checked;
     localStorage.setItem('suggest', on ? 'on' : 'off');
-    editor.updateOptions({ quickSuggestions: on, suggestOnTriggerCharacters: on, parameterHints: { enabled: on } });
+    editor.updateOptions({ quickSuggestions: on, suggestOnTriggerCharacters: on, parameterHints: { enabled: on }, tabCompletion: on ? 'on' : 'off' });
     scheduleCheck();
   };
   $('suggest').onchange = applySuggest;
