@@ -118,7 +118,7 @@ public static class Verify
         var renamedClash = await LanguageService.RenameAsync(new(renameCode, 3, 10, "nums"), default);
         return
         [
-            ("completion after a dot shows the members of that type", dictionary.Contains("ContainsKey") && dictionary.Contains("TryGetValue") && !dictionary.Contains("Length")),
+            ("completion after a dot shows the members of that type", dictionary.Contains("ContainsKey") && dictionary.Contains("TryGetValue") && dictionary.Contains("GetValueOrDefault") && !dictionary.Contains("Length")),
             ("completion keeps common LINQ and drops rare LINQ and plumbing",
                 listMembers.Any(i => i.Insert == "Where") && listMembers.All(i => i.Insert is not ("Aggregate" or "AsParallel" or "GetHashCode" or "EnsureCapacity"))),
             ("completion shows Count and Max once, not also the LINQ copies", listMembers.Count(i => i.Insert == "Count") == 1 && listMembers.Count(i => i.Insert == "Max") == 1),

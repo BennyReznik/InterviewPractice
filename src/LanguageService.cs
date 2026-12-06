@@ -114,7 +114,9 @@ public static class LanguageService
         "All", "Any", "Average", "Concat", "Contains", "Count", "Distinct", "ElementAt", "First", "FirstOrDefault",
         "GroupBy", "Last", "LastOrDefault", "Max", "MaxBy", "Min", "MinBy", "OrderBy", "OrderByDescending", "Reverse",
         "Select", "SequenceEqual", "Skip", "Sum", "Take", "ThenBy", "ToArray", "ToDictionary", "ToHashSet", "ToList",
-        "Where", "Zip"
+        "Where", "Zip",
+        // not LINQ, but the same kind of extension: dictionary.GetValueOrDefault(key)
+        "GetValueOrDefault"
     ];
     static readonly HashSet<string> Plumbing =
     [
