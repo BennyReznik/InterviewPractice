@@ -1,6 +1,7 @@
 # Builds the downloadable zips (no Docker or .NET needed to run them) and attaches them to a GitHub release.
 # Runs when a version tag is pushed, for example: git tag v1.0.0 && git push origin v1.0.0
 # Each zip is built on its own system, so the macOS app is signed and allowed to start on Apple Silicon.
+# The checks (checks.yml) run first: if any fails, nothing is built or published.
 name: Release
 
 on:
@@ -12,7 +13,13 @@ permissions:
   contents: write
 
 jobs:
+  checks:
+    uses: ./.github/workflows/checks.yml
+    permissions:
+      contents: read
+
   build:
+    needs: checks
     strategy:
       matrix:
         include:

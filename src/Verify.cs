@@ -10,17 +10,35 @@ public static class Verify
     {
         var problems = Problems.Load();
         var withReference = new HashSet<int>();
+        var withBad = new HashSet<int>();
+        string[] statuses = ["passed", "wrong-answer", "time-limit", "runtime-error", "compile-error"];
         int failures = 0;
 
         foreach (var file in Directory.GetFiles(dir, "*.cs").Order())
         {
             var parts = Path.GetFileNameWithoutExtension(file).Split('.');
-            int id = int.Parse(parts[0]);
+            if (parts.Length < 3 || !int.TryParse(parts[0], out int id) || !problems.ContainsKey(id) || !statuses.Contains(parts[^1]))
+            {
+                failures++;
+                Console.WriteLine($"FAIL {Path.GetFileName(file)}: name it {{problem id}}.{{label}}.{{{string.Join("|", statuses)}}}.cs, for a problem that exists");
+                continue;
+            }
             var expected = parts[^1];
-            var result = await Judge.RunAsync(problems[id], File.ReadAllText(file), submit: true);
+            JudgeResult result;
+            try
+            {
+                result = await Judge.RunAsync(problems[id], File.ReadAllText(file), submit: true);
+            }
+            catch (Exception e)
+            {
+                failures++;
+                Console.WriteLine($"FAIL {Path.GetFileName(file)}: the judge crashed: {e}");
+                continue;
+            }
             bool ok = result.Status == expected;
             if (!ok) failures++;
             if (ok && expected == "passed") withReference.Add(id);
+            if (ok && expected != "passed") withBad.Add(id);
 
             var slowest = result.Tests.Count == 0 ? 0 : result.Tests.Max(t => t.Ms);
             Console.WriteLine($"{(ok ? "OK  " : "FAIL")} {Path.GetFileName(file)}: {result.Status}, {result.Passed}/{result.Total} passed, slowest {slowest} ms");
@@ -35,7 +53,22 @@ public static class Verify
             failures++;
             Console.WriteLine($"FAIL {p.Title} has no passing reference solution");
         }
-        foreach (var (name, ok) in await UnitChecks(problems))
+        // A known-bad solution that the tests catch shows the tests can fail at all.
+        foreach (var p in problems.Values.Where(p => !withBad.Contains(p.Id)))
+        {
+            failures++;
+            Console.WriteLine($"FAIL {p.Title} has no known-bad solution that its tests catch");
+        }
+        List<(string, bool)> checks;
+        try
+        {
+            checks = [.. await UnitChecks(problems), .. await WebChecks.RunAsync()];
+        }
+        catch (Exception e)
+        {
+            checks = [($"the unit checks ran without crashing: {e}", false)];
+        }
+        foreach (var (name, ok) in checks)
         {
             if (!ok) failures++;
             Console.WriteLine($"{(ok ? "OK  " : "FAIL")} {name}");
@@ -162,7 +195,7 @@ public static class Verify
             """{"type":"result","subtype":"success","is_error":false,"result":"Saved."}""",
         }.SelectMany(stream.Read).ToList();
         var signedOut = new ClaudeStream().Read("""{"type":"result","is_error":true,"result":"Not logged in · Please run /login"}""").ToList();
-        return
+        List<(string, bool)> results =
         [
             ("chat runs the agent's command with the prompt on standard input and its tools off",
                 chatOk && chatReply.Contains("args: -p --output-format stream-json --verbose --include-partial-messages --tools  --strict-mcp-config") && chatReply.Contains("prompt: Why does it fail?")),
@@ -237,5 +270,8 @@ public static class Verify
             ("rename refuses names from .NET, such as Math", renamedMath.Error is not null),
             ("rename refuses a name that's already used", renamedClash.Error is not null)
         ];
+        foreach (var scratch in new[] { logRoot, fakeHome })
+            try { Directory.Delete(scratch, recursive: true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+        return results;
     }
 }

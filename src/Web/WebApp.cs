@@ -16,6 +16,33 @@ public static class WebApp
     /// <returns>The exit code: 1 when the site couldn't start because its address is in use.</returns>
     public static int Run(bool local, string[] args)
     {
+        var (app, url) = Build(local, args);
+        try
+        {
+            app.Run();
+            return 0;
+        }
+        catch (IOException e) when (local && e.InnerException is Microsoft.AspNetCore.Connections.AddressInUseException)
+        {
+            // Usually InterviewPractice is already running in another window.
+            Console.WriteLine($"""
+
+                InterviewPractice couldn't start: {url} is already in use.
+                Is InterviewPractice already running? Use that window, or close it and start this one again.
+                Or start it on another port: InterviewPractice --urls http://localhost:5192
+                """);
+            if (!Console.IsInputRedirected)
+            {
+                Console.WriteLine("Press any key to close this window.");
+                Console.ReadKey(intercept: true);
+            }
+            return 1;
+        }
+    }
+
+    /// <summary>The site, ready to start. The checks start it themselves, on a free port with a scratch work folder.</summary>
+    public static (WebApplication App, string Url) Build(bool local, string[] args)
+    {
         var openBrowser = local && !args.Contains("--no-browser");
         args = args.Where(a => a != "--no-browser").ToArray();
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions { Args = args, ContentRootPath = AppContext.BaseDirectory });
@@ -249,26 +276,6 @@ public static class WebApp
                     catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException or PlatformNotSupportedException) { }
             });
         }
-        try
-        {
-            app.Run();
-            return 0;
-        }
-        catch (IOException e) when (local && e.InnerException is Microsoft.AspNetCore.Connections.AddressInUseException)
-        {
-            // Usually InterviewPractice is already running in another window.
-            Console.WriteLine($"""
-
-                InterviewPractice couldn't start: {url} is already in use.
-                Is InterviewPractice already running? Use that window, or close it and start this one again.
-                Or start it on another port: InterviewPractice --urls http://localhost:5192
-                """);
-            if (!Console.IsInputRedirected)
-            {
-                Console.WriteLine("Press any key to close this window.");
-                Console.ReadKey(intercept: true);
-            }
-            return 1;
-        }
+        return (app, url);
     }
 }

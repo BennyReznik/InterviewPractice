@@ -1,0 +1,50 @@
+# Runs every check on each push to main and each pull request, and before a release (release.yml calls it).
+# The same checks as on your computer: docker compose run --rm verify
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build
+        run: docker compose build
+
+      # Reference and known-bad solutions, the unit checks, and the website and MCP tools in one process.
+      # In the same locked-down container as on your computer: no network, read-only, limited memory.
+      - name: Verify
+        run: docker compose run --rm verify
+
+      # The Docker version as you run it: the site in one container, your code in the runner container.
+      - name: Docker version runs a solution
+        run: |
+          # The site runs as a non-root user: a work folder Docker created would belong to root.
+          mkdir -m 777 work
+          docker compose up -d
+          for i in $(seq 1 60); do curl -sf http://localhost:5190/api/agent-status > /dev/null && break; sleep 1; done
+          curl -sf http://localhost:5190/api/problems/1 \
+            | jq --rawfile code verify/1.reference.passed.cs '{work: (.work + {code: $code}), submit: false, today: (now | strftime("%Y-%m-%d"))}' \
+            > run.json
+          curl -sf -X POST http://localhost:5190/api/problems/1/run -H 'Content-Type: application/json' --data @run.json > result.json
+          jq -e '.result.status == "passed" and .revision == 1' result.json
+          echo "The runner container ran Two Sum: $(jq -r '"\(.result.passed)/\(.result.total) tests passed"' result.json)"
+
+      - name: Logs, if something failed
+        if: failure()
+        run: docker compose logs --no-color --tail 200
+
+      - name: Stop
+        if: always()
+        run: docker compose down

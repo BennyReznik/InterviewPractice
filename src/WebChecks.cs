@@ -1,0 +1,186 @@
+using System.Net;
+using System.Text;
+using System.Text.Json.Nodes;
+
+namespace Practice;
+
+/// <summary>
+/// Checks the website the way the page and an AI app use it: starts the downloaded version in this process, on a
+/// free port with a scratch work folder, and calls its endpoints and MCP tools over HTTP. Part of verify.
+/// </summary>
+public static class WebChecks
+{
+    const string TwoSum = """
+        public int[] TwoSum(int[] nums, int target)
+        {
+            var seen = new Dictionary<int, int>();
+            for (int i = 0; i < nums.Length; i++)
+            {
+                if (seen.TryGetValue(target - nums[i], out int j)) return new[] { j, i };
+                seen[nums[i]] = i;
+            }
+            return new int[0];
+        }
+        """;
+
+    public static async Task<List<(string Name, bool Ok)>> RunAsync()
+    {
+        var work = Directory.CreateTempSubdirectory("web-check-").FullName;
+        var saved = new[] { "WORK_DIR", "Logging__Console__LogLevel__Default" }.ToDictionary(n => n, Environment.GetEnvironmentVariable);
+        Environment.SetEnvironmentVariable("WORK_DIR", work);
+        Environment.SetEnvironmentVariable("Logging__Console__LogLevel__Default", "None"); // the log file still gets it
+        WebApplication? app = null;
+        try
+        {
+            (app, _) = WebApp.Build(local: true, ["--no-browser", "--urls", "http://127.0.0.1:0"]);
+            await app.StartAsync();
+            using var http = new HttpClient { BaseAddress = new Uri(app.Urls.First()), Timeout = TimeSpan.FromSeconds(90) };
+            return await ChecksAsync(http, work);
+        }
+        catch (Exception e)
+        {
+            return [($"the website starts ({e.GetType().Name}: {e.Message})", false)];
+        }
+        finally
+        {
+            if (app is not null) { await app.StopAsync(); await app.DisposeAsync(); }
+            foreach (var (name, value) in saved) Environment.SetEnvironmentVariable(name, value);
+            try { Directory.Delete(work, recursive: true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+        }
+    }
+
+    static async Task<List<(string, bool)>> ChecksAsync(HttpClient http, string work)
+    {
+        var checks = new List<(string, bool)>();
+        // Each check on its own: one that throws is reported as failed, with why, and the rest still run.
+        async Task Check(string name, Func<Task<bool>> test)
+        {
+            try { checks.Add((name, await test())); }
+            catch (Exception e) { checks.Add(($"{name} ({e.GetType().Name}: {e.Message})", false)); }
+        }
+        var today = DateTime.Today.ToString("yyyy-MM-dd");
+        JsonObject problem = new();
+        JsonObject Work(int revision, string code, bool complete = false)
+        {
+            var w = problem["work"]!.DeepClone().AsObject();
+            w["revision"] = revision;
+            w["code"] = code;
+            if (complete)
+            {
+                w["time"] = "O(n)";
+                w["space"] = "O(n)";
+                var columns = problem["traceColumns"]!.AsArray().Count;
+                w["rows"] = new JsonArray(Enumerable.Range(0, problem["traceRows"]!.GetValue<int>())
+                    .Select(_ => (JsonNode)new JsonArray(Enumerable.Range(0, columns).Select(_ => (JsonNode?)JsonValue.Create("-")).ToArray())).ToArray());
+            }
+            return w;
+        }
+        Task<HttpResponseMessage> Post(string url, JsonNode body) =>
+            http.PostAsync(url, new StringContent(body.ToJsonString(), Encoding.UTF8, "application/json"));
+        Task<HttpResponseMessage> Put(string url, JsonNode body) =>
+            http.PutAsync(url, new StringContent(body.ToJsonString(), Encoding.UTF8, "application/json"));
+        static async Task<JsonNode> Json(HttpResponseMessage r) => JsonNode.Parse(await r.Content.ReadAsStringAsync())!;
+        // The saved revision now, so each check starts from the real state, whatever the ones before it did.
+        async Task<int> Revision() => (await Json(await http.GetAsync("/api/problems/1")))["work"]!["revision"]!.GetValue<int>();
+        JsonNode Latest() => JsonNode.Parse(File.ReadAllText(Path.Combine(work, "latest.json")))!;
+
+        await Check("site: the page, the problem list and a problem load", async () =>
+        {
+            var page = await http.GetStringAsync("/");
+            var list = (await Json(await http.GetAsync($"/api/problems?today={today}"))).AsArray();
+            problem = (await Json(await http.GetAsync("/api/problems/1"))).AsObject();
+            return page.Contains("chatPanel") && list.Count > 20 && problem["title"]!.GetValue<string>() == "Two Sum"
+                && problem["work"]!["revision"]!.GetValue<int>() == 0;
+        });
+        await Check("site: an unknown problem is not found", async () =>
+            (await http.GetAsync("/api/problems/999999")).StatusCode == HttpStatusCode.NotFound);
+        await Check("site: requests from other websites are refused", async () =>
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, "/api/agent-status");
+            request.Headers.Add("Origin", "http://evil.example");
+            return (await http.SendAsync(request)).StatusCode == HttpStatusCode.Forbidden;
+        });
+        await Check("site: run saves the work, runs the tests and writes latest.json", async () =>
+        {
+            var r = await Post("/api/problems/1/run", new JsonObject { ["work"] = Work(0, TwoSum), ["submit"] = false, ["today"] = today });
+            var body = await Json(r);
+            return r.StatusCode == HttpStatusCode.OK && body["revision"]!.GetValue<int>() == 1 && body["result"]!["status"]!.GetValue<string>() == "passed"
+                && Latest()["problemId"]!.GetValue<int>() == 1 && File.ReadAllText(Path.Combine(work, "1-two-sum", "Solution.cs")).Contains("seen");
+        });
+        await Check("site: saving over a newer copy (another tab) is refused", async () =>
+            (await Post("/api/problems/1/run", new JsonObject { ["work"] = Work(0, TwoSum), ["submit"] = false, ["today"] = today })).StatusCode == HttpStatusCode.Conflict);
+        await Check("site: submit needs the complexities", async () =>
+        {
+            var r = await Post("/api/problems/1/run", new JsonObject { ["work"] = Work(await Revision(), TwoSum), ["submit"] = true, ["today"] = today });
+            return r.StatusCode == HttpStatusCode.BadRequest && (await Json(r))["error"]!.GetValue<string>().Contains("complexities");
+        });
+        await Check("site: a passing submit is kept in attempts and schedules a review in 3 days", async () =>
+        {
+            var r = await Post("/api/problems/1/run", new JsonObject { ["work"] = Work(await Revision(), TwoSum, complete: true), ["submit"] = true, ["today"] = today });
+            var body = await Json(r);
+            return r.StatusCode == HttpStatusCode.OK && body["result"]!["status"]!.GetValue<string>() == "passed"
+                && body["review"]!["due"]!.GetValue<string>() == DateTime.Today.AddDays(3).ToString("yyyy-MM-dd")
+                && Directory.GetFiles(Path.Combine(work, "1-two-sum", "attempts"), "*.json").Length == 1;
+        });
+        await Check("site: debug steps through an example, and refuses a test that doesn't exist", async () =>
+        {
+            var r = await Post("/api/problems/1/debug", new JsonObject { ["work"] = Work(await Revision(), TwoSum), ["test"] = "example-0" });
+            var body = await Json(r);
+            var missing = await Post("/api/problems/1/debug", new JsonObject { ["work"] = Work(await Revision(), TwoSum), ["test"] = "own-5" });
+            return r.StatusCode == HttpStatusCode.OK && body["result"]!["tests"]!.AsArray().Count == 1 && missing.StatusCode == HttpStatusCode.BadRequest;
+        });
+        await Check("site: a review can't start before it's due", async () =>
+        {
+            var r = await Post("/api/problems/1/start-review", new JsonObject { ["revision"] = await Revision(), ["today"] = today });
+            return r.StatusCode == HttpStatusCode.BadRequest && (await Json(r))["error"]!.GetValue<string>().Contains("not due");
+        });
+        await Check("site: a written answer is saved and sent for review", async () =>
+        {
+            var empty = await http.PostAsync("/api/written/ai/2/review", null);
+            var saved = await Put("/api/written/ai/1", new JsonObject { ["answer"] = "Embeddings map text to vectors.", ["revision"] = 0 });
+            var review = await http.PostAsync("/api/written/ai/1/review", null);
+            return empty.StatusCode == HttpStatusCode.BadRequest && saved.StatusCode == HttpStatusCode.OK && review.StatusCode == HttpStatusCode.OK
+                && Latest()["kind"]!.GetValue<string>() == "written" && Latest()["answer"]!.GetValue<string>().Contains("vectors");
+        });
+        await Check("chat: an empty message and an unknown problem are refused before any agent runs", async () =>
+        {
+            var empty = await Post("/api/chat", new JsonObject { ["agent"] = "claude-code", ["message"] = " ", ["kind"] = "coding", ["id"] = 1 });
+            var unknown = await Post("/api/chat", new JsonObject { ["agent"] = "claude-code", ["message"] = "Hi", ["kind"] = "coding", ["id"] = 999999 });
+            return empty.StatusCode == HttpStatusCode.BadRequest && unknown.StatusCode == HttpStatusCode.BadRequest
+                && (await Json(unknown))["error"]!.GetValue<string>().Contains("Open a problem");
+        });
+        await Check("MCP: an AI app lists the tutor tools, and its saved feedback shows next to the work", async () =>
+        {
+            var before = (await Json(await http.GetAsync("/api/agent-status")))["connected"]!.GetValue<bool>();
+            var tools = await Mcp(http, "tools/list", new JsonObject());
+            var saved = await Mcp(http, "tools/call", new JsonObject
+            {
+                ["name"] = "save_feedback",
+                ["arguments"] = new JsonObject { ["kind"] = "coding", ["id"] = 1, ["feedback"] = "**Good:** one pass with a dictionary.", ["agent"] = "Check" }
+            });
+            var feedback = await Json(await http.GetAsync("/api/feedback/coding/1"));
+            var after = (await Json(await http.GetAsync("/api/agent-status")))["connected"]!.GetValue<bool>();
+            var names = tools["result"]!["tools"]!.AsArray().Select(t => t!["name"]!.GetValue<string>()).ToList();
+            return new[] { "get_latest", "get_coding_problem", "get_written_answer", "save_feedback" }.All(names.Contains)
+                && saved["result"] is not null && feedback["agent"]!.GetValue<string>() == "Check" && feedback["text"]!.GetValue<string>().Contains("one pass")
+                && !before && after;
+        });
+        return checks;
+    }
+
+    // One MCP request over HTTP. The answer comes as JSON, or as server-sent events with the JSON in a data line.
+    static async Task<JsonNode> Mcp(HttpClient http, string method, JsonObject parameters)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/mcp")
+        {
+            Content = new StringContent(new JsonObject { ["jsonrpc"] = "2.0", ["id"] = 1, ["method"] = method, ["params"] = parameters }.ToJsonString(),
+                Encoding.UTF8, "application/json")
+        };
+        request.Headers.Add("Accept", "application/json, text/event-stream");
+        var response = await http.SendAsync(request);
+        var text = await response.Content.ReadAsStringAsync();
+        var json = text.TrimStart().StartsWith('{') ? text
+            : text.Split('\n').Where(l => l.StartsWith("data:")).Select(l => l[5..].Trim()).Last();
+        return JsonNode.Parse(json)!;
+    }
+}

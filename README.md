@@ -191,7 +191,8 @@ through `CLAUDE.md`). Type **review** after a run, or **hint** when you're stuck
    For problems that change an argument in place, set `resultArg` to its position. Give each trace column a description in `traceHelp`. Add at least two interview `variants`: the same problem as a story,
    ending with "In the code:" and what the parameters mean. Add at least two follow-up `questions` and two `hints`, from a small nudge to the main idea.
 2. For a large input, add a generator in `src/Coding/Problems.cs` and list it under `generated`.
-3. Add `verify/{id}.reference.passed.cs`, and bad solutions named for the status they should get.
+3. Add `verify/{id}.reference.passed.cs`, and at least one bad solution named for the status it should get
+   (`wrong-answer`, `time-limit`, `runtime-error` or `compile-error`), so the checks know the tests can catch mistakes.
 4. Check everything:
 
 ```powershell
@@ -199,9 +200,24 @@ docker compose build
 docker compose run --rm verify
 ```
 
+## Checks
+
+`docker compose run --rm verify` runs every check, in a container with no network, read-only files and limited memory:
+
+- each solution in `verify/` gets the status in its name, every problem has a passing reference and a known-bad solution
+- unit checks: review schedules, own tests, editor help, agent setup, the chat's agent commands
+- the website as the page uses it: it starts in the same process, on a free port with a scratch work folder, and the
+  checks run, submit, debug, save answers, start reviews, call the MCP tools and refuse other websites' requests
+
+A check that crashes is reported as failed, with why, and the rest still run.
+
+GitHub Actions runs them on every push to `main` and every pull request (`.github/workflows/checks.yml`). It also
+starts the Docker version and runs a solution through the runner container.
+
 ## Make a release
 
-Push a version tag. GitHub Actions builds the zips on Windows, macOS and Linux and attaches them to a release:
+Push a version tag. GitHub Actions runs the checks, and only if they pass builds the zips on Windows, macOS and
+Linux and attaches them to a release:
 
 ```powershell
 git tag v1.0.0
