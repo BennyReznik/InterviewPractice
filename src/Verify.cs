@@ -46,7 +46,7 @@ public static class Verify
 
     // A stand-in for the claude command that prints its arguments and the last line of its input. It runs through
     // /bin/sh, because /tmp doesn't allow running files in the verify container. Only shell built-ins are used.
-    static async Task<(bool Ok, string Reply, (bool Ok, string Text) Missing)> ChatWithStandIn()
+    static async Task<(bool Ok, string Reply, string WithTools, (bool Ok, string Text) Missing)> ChatWithStandIn()
     {
         var bin = Directory.CreateTempSubdirectory("chat-bin-").FullName;
         var script = Path.Combine(bin, "claude");
@@ -65,7 +65,8 @@ public static class Verify
             // Found through PATH but not runnable (no execute permission): a message, not a crash.
             var blocked = await Chat.AskAsync("claude-code", "Hello", default);
             var missing = await Chat.AskAsync("codex", "Hello", default);
-            return (ok && !blocked.Ok && blocked.Text.Contains("couldn't be started"), reply, missing);
+            var (_, withTools) = await Chat.AskAsync("claude-code", "Hello", default, ["/bin/sh", script], "http://localhost:5191/mcp");
+            return (ok && !blocked.Ok && blocked.Text.Contains("couldn't be started"), reply, withTools, missing);
         }
         finally
         {
@@ -146,11 +147,31 @@ public static class Verify
         var renamedI = await LanguageService.RenameAsync(new(renameCode, 4, 14, "j"), default);
         var renamedMath = await LanguageService.RenameAsync(new(renameCode, 6, 20, null), default);
         var renamedClash = await LanguageService.RenameAsync(new(renameCode, 3, 10, "nums"), default);
-        var (chatOk, chatReply, chatMissing) = await ChatWithStandIn();
+        var (chatOk, chatReply, chatTools, chatMissing) = await ChatWithStandIn();
+        // Claude Code's stream: text in pieces, a tool call, more text after it, then the result.
+        var stream = new ClaudeStream();
+        var streamed = new[]
+        {
+            """{"type":"system","subtype":"init","session_id":"s"}""",
+            """{"type":"stream_event","event":{"type":"content_block_start","content_block":{"type":"text","text":""}}}""",
+            """{"type":"stream_event","event":{"type":"content_block_delta","delta":{"type":"text_delta","text":"Line 3 "}}}""",
+            """{"type":"stream_event","event":{"type":"content_block_delta","delta":{"type":"text_delta","text":"is off by one."}}}""",
+            """{"type":"stream_event","event":{"type":"content_block_start","content_block":{"type":"tool_use","name":"mcp__interview-practice__save_feedback"}}}""",
+            """{"type":"stream_event","event":{"type":"content_block_start","content_block":{"type":"text","text":""}}}""",
+            """{"type":"stream_event","event":{"type":"content_block_delta","delta":{"type":"text_delta","text":"Saved."}}}""",
+            """{"type":"result","subtype":"success","is_error":false,"result":"Saved."}""",
+        }.SelectMany(stream.Read).ToList();
+        var signedOut = new ClaudeStream().Read("""{"type":"result","is_error":true,"result":"Not logged in · Please run /login"}""").ToList();
         return
         [
             ("chat runs the agent's command with the prompt on standard input and its tools off",
-                chatOk && chatReply.Contains("args: -p --output-format text --tools  --strict-mcp-config") && chatReply.Contains("prompt: Why does it fail?")),
+                chatOk && chatReply.Contains("args: -p --output-format stream-json --verbose --include-partial-messages --tools  --strict-mcp-config") && chatReply.Contains("prompt: Why does it fail?")),
+            ("chat gives Claude Code this app's tutor tools and no others",
+                chatTools.Contains("--tools  --strict-mcp-config --mcp-config ") && chatTools.Contains("--allowedTools mcp__interview-practice")),
+            ("chat streams Claude Code's reply, says which tool it uses, and starts a new paragraph after it",
+                string.Concat(streamed.Where(e => e.Type == "text").Select(e => e.Text)) == "Line 3 is off by one.\n\nSaved." &&
+                streamed.Any(e => e is { Type: "tool", Text: "Saving the review next to your work" }) && streamed[^1].Type == "done" && stream.Finished),
+            ("chat tells you to sign in when Claude Code isn't signed in", signedOut is [{ Type: "error" } signIn] && signIn.Text!.Contains("run claude and sign in")),
             ("chat says when the agent's command isn't installed", !chatMissing.Ok && chatMissing.Text.Contains("codex command wasn't found")),
             ("completion after a dot shows the members of that type", dictionary.Contains("ContainsKey") && dictionary.Contains("TryGetValue") && dictionary.Contains("GetValueOrDefault") && !dictionary.Contains("Length")),
             ("completion keeps common LINQ and drops rare LINQ and plumbing",

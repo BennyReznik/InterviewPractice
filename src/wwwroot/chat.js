@@ -1,8 +1,8 @@
 // The chat window at the bottom right: ask your AI tutor about the problem or question that's open.
 // The server runs your agent's own command-line tool (Claude Code, Codex or Gemini) with your work in the
-// message, and returns its answer. Each problem or question keeps its own conversation in this browser.
-// Uses $ and element() from app.js, openItem(), openAgentDialog() and updateAgentHint() from agent.js, save() from app.js and saveAnswer() from written.js.
-const chat = { agents: [], local: true, busy: false, key: '' };
+// message, and streams its answer back. Each problem or question keeps its own conversation in this browser.
+// Uses $ and element() from app.js, openItem(), openAgentDialog() and updateAgentHint() from agent.js, markdown() from markdown.js, save() from app.js and saveAnswer() from written.js.
+const chat = { agents: [], local: true, busy: false, key: '', live: {}, stop: null };
 const chatKey = item => `chat:${item.kind}-${item.id}`;
 const MaxKept = 40;
 
@@ -20,8 +20,12 @@ function chatSubject() {
   return problem ? `${problem.title} (${problem.id})` : '';
 }
 
+// The tutor's messages are Markdown; yours and errors are shown as written.
 function bubble(from, text, extra = '') {
-  return element('div', `chat-msg ${from} ${extra}`.trim(), text);
+  if (from !== 'ai' || extra) return element('div', `chat-msg ${from} ${extra}`.trim(), text);
+  const b = element('div', 'chat-msg ai');
+  b.append(markdown(text));
+  return b;
 }
 
 // "Connect another AI app": for people who'd rather use their AI app's own window, over MCP.
@@ -88,11 +92,19 @@ function showChat() {
     const history = chatHistory(item);
     log.replaceChildren(...(history.length ? history.map(m => bubble(m.from, m.text)) : [chatWelcome(item)]));
   }
-  if (chat.busy) log.append(bubble('ai', `${agentName()} is thinking. This can take a little while…`, 'waiting'));
+  // The reply as it arrives, and what the agent is doing meanwhile.
+  if (chat.busy && chat.live.key === chat.key) {
+    if (chat.live.text) log.append(bubble('ai', chat.live.text));
+    log.append(bubble('ai', `${chat.live.activity || agentName() + ' is thinking'}…`, 'waiting'));
+  }
   log.scrollTop = log.scrollHeight;
   const ready = available && item && !chat.busy;
-  $('chatInput').disabled = $('chatSend').disabled = !ready;
+  $('chatInput').disabled = !ready;
   document.querySelectorAll('.chat-example').forEach(b => b.disabled = !ready);
+  // While it answers, Send becomes Stop.
+  $('chatSend').textContent = chat.busy ? 'Stop' : 'Send';
+  $('chatSend').classList.toggle('primary', !chat.busy);
+  $('chatSend').disabled = !chat.busy && !ready;
 }
 
 const agentName = () => chat.agents.find(a => a.id === $('chatAgent').value)?.name ?? 'Your agent';
@@ -125,6 +137,24 @@ async function openChat(open) {
   $('chatInput').focus();
 }
 
+// Reads server-sent events: "data: {json}" blocks separated by a blank line.
+async function* chatEvents(body) {
+  const reader = body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    let end;
+    while ((end = buffer.indexOf('\n\n')) >= 0) {
+      const data = buffer.slice(0, end).split('\n').filter(l => l.startsWith('data:')).map(l => l.slice(5).trimStart()).join('\n');
+      buffer = buffer.slice(end + 2);
+      if (data) yield JSON.parse(data);
+    }
+  }
+}
+
 async function sendChat() {
   const item = openItem();
   const message = $('chatInput').value.trim();
@@ -133,31 +163,41 @@ async function sendChat() {
   keepChat(item, [...history, { from: 'you', text: message }]);
   $('chatInput').value = '';
   chat.busy = true;
+  chat.live = { key: chatKey(item), text: '', activity: '' };
+  chat.stop = new AbortController();
   showChat();
+  let error = null;
   try {
     // Save first, so the agent sees what's on the screen now.
     if (item.kind === 'coding') await save().catch(() => {});
     else await saveAnswer().catch(() => {});
     const response = await fetch('/api/chat', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: chat.stop.signal,
       body: JSON.stringify({ agent: $('chatAgent').value, message, history, kind: item.kind, id: item.id })
     });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error || `The chat failed (${response.status}).`);
-    keepChat(item, [...chatHistory(item), { from: 'ai', text: data.reply }]);
-    chat.busy = false;
-    showChat();
-    updateAgentHint();
+    if (!response.ok || !response.body) {
+      const data = await response.json().catch(() => ({}));
+      throw new Error(data.error || `The chat failed (${response.status}).`);
+    }
+    for await (const e of chatEvents(response.body)) {
+      if (e.type === 'text') { chat.live.text += e.text; chat.live.activity = ''; }
+      else if (e.type === 'tool') chat.live.activity = e.text;
+      else if (e.type === 'error') error = e.text;
+      if (!$('chatPanel').hidden && chat.key === chat.live.key) showChat();
+    }
   } catch (e) {
-    chat.busy = false;
-    showChat();
-    // Errors aren't kept: they'd be sent to the agent as part of the conversation next time.
-    const sameItem = chatKey(item) === chat.key;
-    if (sameItem) { $('chatLog').append(bubble('error', e.message)); $('chatLog').scrollTop = $('chatLog').scrollHeight; }
+    if (e.name !== 'AbortError') error = e.message;
   }
+  const stopped = chat.stop.signal.aborted;
+  const text = chat.live.text.trim();
+  chat.busy = false;
+  // The reply is kept, also a part of one. Errors aren't: they'd be sent to the agent as part of the conversation next time.
+  if (text) keepChat(item, [...chatHistory(item), { from: 'ai', text: stopped ? text + ' (stopped)' : text }]);
+  if (!$('chatPanel').hidden) showChat();
+  if (error && chat.key === chatKey(item)) { $('chatLog').append(bubble('error', error)); $('chatLog').scrollTop = $('chatLog').scrollHeight; }
+  if (!error && !stopped) updateAgentHint();
   if (!$('chatPanel').hidden) $('chatInput').focus();
 }
-
 addEventListener('DOMContentLoaded', () => {
   $('chatButton').onclick = () => openChat(true);
   $('chatClose').onclick = () => openChat(false);
@@ -167,7 +207,7 @@ addEventListener('DOMContentLoaded', () => {
     if (item && !chat.busy) { localStorage.removeItem(chatKey(item)); showChat(); }
   };
   $('chatAgent').onchange = () => localStorage.setItem('chatAgent', $('chatAgent').value);
-  $('chatForm').onsubmit = e => { e.preventDefault(); sendChat(); };
+  $('chatForm').onsubmit = e => { e.preventDefault(); if (chat.busy) chat.stop?.abort(); else sendChat(); };
   $('chatInput').addEventListener('keydown', e => {
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendChat(); }
   });

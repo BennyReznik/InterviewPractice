@@ -1,6 +1,6 @@
 // The AI tutor: the hint pointing at the chat, connecting another AI app over MCP, and the feedback an agent
 // leaves, shown next to your work. openChat() is in chat.js.
-// Uses $, element(), problem and showPanel() from app.js, and written from written.js.
+// Uses $, element(), problem and showPanel() from app.js, written from written.js and markdown() from markdown.js.
 const feedbackShown = { key: '', at: '' };
 
 // What's open now: a coding problem, or a written question.
@@ -34,7 +34,7 @@ async function refreshFeedback() {
   Object.assign(feedbackShown, { key, at: feedback.at });
   const head = element('div', 'feedback-head', `AI tutor feedback${feedback.agent ? ' from ' + feedback.agent : ''} · ${new Date(feedback.at).toLocaleString()}`);
   if (arrivedNow) head.append(element('span', 'feedback-new', 'New'));
-  box.replaceChildren(head, element('div', 'feedback-text', feedback.text));
+  box.replaceChildren(head, markdown(feedback.text, 'feedback-text'));
   box.hidden = false;
   if (arrivedNow) {
     if (item.kind === 'coding') { showPanel(true); showDetails(); }

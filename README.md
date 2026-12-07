@@ -119,10 +119,16 @@ Gemini CLI (`gemini`). Install one and sign in to it once in a terminal; the cha
 none. If you have more than one, choose in the chat's list.
 
 Your work goes into each message: the problem, your code, your newest run, your complexities, trace and
-answers (or your written answer and diagram). So the agent needs no tools: it runs in an empty folder with its
-tools off (Claude Code: `--tools ""`; Codex: a read-only sandbox; Gemini: nothing runs without approval).
-Each problem keeps its own conversation in your browser; **Clear** starts a new one. An answer can take a few
-seconds, because each message starts the agent afresh. The chat works in the downloaded version, not in Docker.
+answers (or your written answer and diagram). The agent runs in an empty folder.
+
+- **Claude Code** answers word by word, and the chat shows what it's doing. It gets this app's tutor tools and
+  no others (`--tools ""`, only this app's MCP server): when it reviews your solution or answer, it also saves the
+  review next to your work.
+- **Codex** (a read-only sandbox) and **Gemini** (nothing runs without approval) answer in one piece, without tools.
+
+**Stop** ends an answer early. Each problem keeps its own conversation in your browser; **Clear** starts a new
+one. An answer can take a few seconds, because each message starts the agent afresh. The chat works in the
+downloaded version, not in Docker.
 
 ### Connect another AI app
 

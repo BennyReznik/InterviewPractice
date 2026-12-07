@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Text.Json;
 
 namespace Practice;
 
@@ -104,16 +105,45 @@ public static class WebApp
 
         // The chat window: your message goes to an agent's command-line tool on this computer (not in Docker).
         app.MapGet("/api/chat/agents", () => new { Local = local, Agents = Chat.Agents(local) });
-        app.MapPost("/api/chat", async (ChatRequest r, CancellationToken token) =>
+        // The reply comes as server-sent events (see ChatEvent), so it appears as it's written.
+        app.MapPost("/api/chat", async (ChatRequest r, HttpContext ctx) =>
         {
-            if (!local) return Results.BadRequest(new { error = "The chat needs the downloaded version: Docker can't run the AI agents on your computer." });
-            if (string.IsNullOrWhiteSpace(r.Message) || r.Message.Length > Chat.MaxMessage) return Results.BadRequest(new { error = "Write a message of up to 4,000 characters." });
-            if (!store.IsKnown(r.Kind, r.Id)) return Results.BadRequest(new { error = "Open a problem or question first." });
+            var problem = !local ? "The chat needs the downloaded version: Docker can't run the AI agents on your computer."
+                : string.IsNullOrWhiteSpace(r.Message) || r.Message.Length > Chat.MaxMessage ? "Write a message of up to 4,000 characters."
+                : !store.IsKnown(r.Kind, r.Id) ? "Open a problem or question first."
+                : null;
+            if (problem is not null)
+            {
+                ctx.Response.StatusCode = 400;
+                await ctx.Response.WriteAsJsonAsync(new { error = problem });
+                return;
+            }
             log.LogInformation("Chat with {Agent} about {Kind} {Id}", r.Agent, r.Kind, r.Id);
-            var (ok, text) = await Chat.AskAsync(r.Agent, Chat.Prompt(store, r), token);
-            if (ok) store.AgentUsed(); // the "Start here" box has done its job
-            else log.LogWarning("Chat with {Agent} failed: {Reason}", r.Agent, text);
-            return ok ? Results.Ok(new { reply = text }) : Results.BadRequest(new { error = text });
+            ctx.Response.ContentType = "text/event-stream";
+            var timer = Stopwatch.StartNew();
+            string? failed = null;
+            async Task Emit(ChatEvent e)
+            {
+                if (e.Type == "error") failed = e.Text;
+                if (e.Type == "tool") log.LogInformation("Chat: {Agent} is {Doing}", r.Agent, e.Text?.ToLowerInvariant());
+                await ctx.Response.WriteAsync($"data: {JsonSerializer.Serialize(e, Problems.Json)}\n\n", ctx.RequestAborted);
+                await ctx.Response.Body.FlushAsync(ctx.RequestAborted);
+            }
+            try
+            {
+                await Chat.StreamAsync(r.Agent, Chat.Prompt(store, r, tools: Chat.UsesTools(r.Agent)), $"http://{ctx.Request.Host}/mcp", Emit, ctx.RequestAborted);
+            }
+            catch (OperationCanceledException)
+            {
+                log.LogInformation("Chat with {Agent} stopped after {Seconds} s", r.Agent, timer.Elapsed.TotalSeconds.ToString("0"));
+                return;
+            }
+            if (failed is null)
+            {
+                store.AgentUsed(); // the "Start here" box has done its job
+                log.LogInformation("Chat with {Agent} answered in {Seconds} s", r.Agent, timer.Elapsed.TotalSeconds.ToString("0"));
+            }
+            else log.LogWarning("Chat with {Agent} failed: {Reason}", r.Agent, failed);
         });
 
         // Whether an AI has answered in the chat or used the tutor tools yet; until then the page points at the chat.
