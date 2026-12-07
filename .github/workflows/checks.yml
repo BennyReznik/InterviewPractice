@@ -32,7 +32,7 @@ jobs:
         run: |
           # No work folder yet, as in a fresh clone: Docker creates it, owned by root, and the site must still start.
           docker compose up -d
-          for i in $(seq 1 60); do curl -sf http://localhost:5190/api/agent-status > /dev/null && break; sleep 1; done
+          for _ in $(seq 1 60); do curl -sf http://localhost:5190/api/agent-status > /dev/null && break; sleep 1; done
           curl -sf http://localhost:5190/api/problems/1 \
             | jq --rawfile code verify/1.reference.passed.cs '{work: (.work + {code: $code}), submit: false, today: (now | strftime("%Y-%m-%d"))}' \
             > run.json

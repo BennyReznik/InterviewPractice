@@ -230,6 +230,35 @@ git push origin v1.0.0
 
 To build a Windows or Linux zip yourself, with only Docker: `docker build --target release --build-arg RID=win-x64 --output dist .`
 
+The version number in the program comes from the tag (`v1.2.1` gives 1.2.1). The Windows program is signed
+through SignPath once it's set up: the release then waits until an approver approves the signing request on
+SignPath. Until the repository has the `SIGNPATH_ORGANIZATION_ID` variable, the release isn't signed. Setting it
+up: [.signpath/README.md](.signpath/README.md).
+
+## Code signing policy
+
+The Windows download is being set up for free code signing (waiting for approval from SignPath Foundation).
+Once approved: Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by
+[SignPath Foundation](https://signpath.org).
+
+- Committers and reviewers: [the repository's contributors](https://github.com/BennyReznik/InterviewPractice/graphs/contributors).
+  It's a one-person project: every change is made and reviewed by the maintainer.
+- Approvers: the repository's owner, [BennyReznik](https://github.com/BennyReznik).
+
+Only programs built by GitHub Actions from this repository's source are signed, and each release is approved by
+hand before it's signed.
+
+**Privacy:** This program will not transfer any information to other networked systems unless specifically
+requested by the user or the person installing or operating it. It listens only on your own computer. When you
+use the chat, your message and the open work go to the AI tool you chose (Claude Code, Codex CLI or Gemini CLI),
+which runs with your own account under its own privacy policy. An AI app you connect yourself over MCP can read
+your work the same way.
+
+## License
+
+[MIT](LICENSE). It uses the [Monaco editor](https://github.com/microsoft/monaco-editor), [Roslyn](https://github.com/dotnet/roslyn)
+and the [MCP C# SDK](https://github.com/modelcontextprotocol/csharp-sdk), which have their own open-source licenses.
+
 ## Safety
 
 The site listens only on this computer, and other websites can't use it. Each test runs in a separate process

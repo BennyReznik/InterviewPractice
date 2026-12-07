@@ -4,6 +4,9 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>InterviewPractice</AssemblyName>
+    <!-- File details in Windows. A release sets Version from its tag (release.yml). -->
+    <Product>InterviewPractice</Product>
+    <Version>1.0.0</Version>
     <RootNamespace>Practice</RootNamespace>
     <InvariantGlobalization>true</InvariantGlobalization>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>

@@ -29,7 +29,7 @@ jobs:
           - { os: macos-latest, rid: osx-arm64 }
           - { os: ubuntu-latest, rid: linux-x64 }
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 90 # the Windows build waits for the signing request to be approved
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -41,13 +41,49 @@ jobs:
       - name: Publish
         shell: bash
         run: |
-          dotnet publish src/Practice.csproj -c Release -r ${{ matrix.rid }} --self-contained -o out/InterviewPractice
+          # The program's version is the tag's (v1.2.1 gives 1.2.1); other runs keep the project's 1.0.0.
+          version=()
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then version=("-p:Version=${GITHUB_REF_NAME#v}"); fi
+          dotnet publish src/Practice.csproj -c Release -r ${{ matrix.rid }} --self-contained -o out/InterviewPractice "${version[@]}"
           npm pack monaco-editor@0.52.2
           mkdir monaco && tar xzf monaco-editor-0.52.2.tgz -C monaco
           cp -r monaco/package/min/vs out/InterviewPractice/wwwroot/vs
           cp monaco/package/LICENSE out/InterviewPractice/wwwroot/vs/LICENSE
           cp -r problems questions out/InterviewPractice/
-          cp README.md AGENTS.md out/InterviewPractice/
+          cp README.md AGENTS.md LICENSE out/InterviewPractice/
+
+      # Windows: SignPath signs InterviewPractice.exe and .dll (see .signpath/), once the repository has the
+      # SIGNPATH_ORGANIZATION_ID variable and the SIGNPATH_API_TOKEN secret. Until then the zip isn't signed.
+      # The request waits for an approver to approve it on SignPath.
+      - name: Upload for signing (Windows)
+        id: unsigned
+        if: runner.os == 'Windows' && vars.SIGNPATH_ORGANIZATION_ID != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-${{ matrix.rid }}
+          path: out/InterviewPractice
+      - name: Sign (Windows)
+        if: steps.unsigned.outcome == 'success'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'InterviewPractice' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG || 'release-signing' }}
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: signed
+      - name: Use the signed files (Windows)
+        if: steps.unsigned.outcome == 'success'
+        shell: pwsh
+        run: |
+          Remove-Item -Recurse out/InterviewPractice
+          Move-Item signed out/InterviewPractice
+          $sig = Get-AuthenticodeSignature out/InterviewPractice/InterviewPractice.exe
+          if ($sig.Status -ne 'Valid') { throw "InterviewPractice.exe isn't signed: $($sig.Status)" }
+          "Signed by: $($sig.SignerCertificate.Subject)"
+
       - name: Zip (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
@@ -57,7 +93,7 @@ jobs:
         run: cd out && zip -qry ../InterviewPractice-${{ matrix.rid }}.zip InterviewPractice
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.rid }}
+          name: zip-${{ matrix.rid }}
           path: InterviewPractice-${{ matrix.rid }}.zip
 
   # Publishes once the checks passed, even if the macOS build failed or never got a machine (GitHub's macOS
@@ -70,6 +106,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           path: dist
+          pattern: zip-* # not the unsigned files uploaded for signing
           merge-multiple: true
       - name: Create the release
         env:
@@ -78,9 +115,9 @@ jobs:
           for rid in win-x64 linux-x64; do
             [ -f "dist/InterviewPractice-$rid.zip" ] || { echo "The $rid build is missing, so nothing is published."; exit 1; }
           done
-          notes=""
+          notes="[Code signing policy](https://github.com/$GITHUB_REPOSITORY#code-signing-policy)"
           if [ ! -f dist/InterviewPractice-osx-arm64.zip ]; then
             echo "::warning::The macOS build failed or didn't run, so this release has no macOS zip."
-            notes="The macOS download is missing from this release: its build didn't finish."
+            notes="$notes"$'\n\n'"The macOS download is missing from this release: its build didn't finish."
           fi
           gh release create "$GITHUB_REF_NAME" dist/*.zip --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes --notes "$notes"
