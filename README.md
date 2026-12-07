@@ -4,12 +4,18 @@ A local app for practising for technical interviews: LeetCode-style coding probl
 solution, run it against tests, explain its complexity and review it again later; written questions about AI,
 answered in your own words; and system design questions, answered with a diagram and an explanation.
 
-## Guide ##
+## Video guide
 
+Under 3 minutes:
+- downloading and starting the app, including the warning Windows shows the first time
+- choosing your AI tutor
+- one problem from start to finish: read, solve, run, trace, submit and debug
+- hints, reviews, the AI questions and a system design diagram
 
 https://github.com/user-attachments/assets/263bc8ea-59f9-49ce-a753-ca8551b4a13c
 
-
+The tutor's answer in the video is an example. The unzipping and the Windows warning are drawn to show the
+steps; everything else is the app itself.
 
 ## What's inside
 
