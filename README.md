@@ -45,8 +45,8 @@ saved in the `work` folder next to it. To update, unzip the new version and copy
 
 The program isn't signed, so the first time:
 - **Windows** may show "Windows protected your PC": choose **More info → Run anyway**.
-- **macOS** may say it can't be opened: right-click it, choose **Open**, then **Open** again. If that's not offered,
-  run `xattr -dr com.apple.quarantine InterviewPractice` in the folder.
+- **macOS** may say it can't be opened: go to **System Settings → Privacy & Security** and choose **Open Anyway**.
+  Or run `xattr -dr com.apple.quarantine InterviewPractice` in the folder.
 
 Options: `--no-browser` doesn't open the browser (and keeps running until you close the window); `--keep-running`
 keeps it running after you close the page, for example while an AI app uses the tutor tools; `--urls http://localhost:6000` uses another port.
@@ -237,9 +237,9 @@ up: [.signpath/README.md](.signpath/README.md).
 
 ## Code signing policy
 
-The Windows download is being set up for free code signing (waiting for approval from SignPath Foundation).
-Once approved: Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by
-[SignPath Foundation](https://signpath.org).
+The downloads aren't signed yet. The release is ready to sign the Windows program with free code signing from
+SignPath Foundation; once that's set up: Free code signing provided by [SignPath.io](https://about.signpath.io),
+certificate by [SignPath Foundation](https://signpath.org).
 
 - Committers and reviewers: [the repository's contributors](https://github.com/BennyReznik/InterviewPractice/graphs/contributors).
   It's a one-person project: every change is made and reviewed by the maintainer.
