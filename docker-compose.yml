@@ -3,6 +3,8 @@ services:
     build: .
     image: interview-practice
     command: web
+    # Starts as root only to make ./work writable, then runs as the folder's owner (docker-entrypoint.sh).
+    user: root
     restart: unless-stopped
     ports:
       - "127.0.0.1:5190:8080"   # this computer only

@@ -36,5 +36,7 @@ COPY --from=monaco /m/package/LICENSE ./wwwroot/vs/LICENSE
 COPY problems/ ./problems/
 COPY questions/ ./questions/
 ENV ASPNETCORE_HTTP_PORTS=8080 DOTNET_EnableDiagnostics=0
+# Settles the work folder's owner for the site, then runs the app (see the script).
+COPY --chmod=755 docker-entrypoint.sh /usr/local/bin/
 USER $APP_UID
-ENTRYPOINT ["dotnet", "InterviewPractice.dll"]
+ENTRYPOINT ["docker-entrypoint.sh"]

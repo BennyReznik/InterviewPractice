@@ -30,8 +30,7 @@ jobs:
       # The Docker version as you run it: the site in one container, your code in the runner container.
       - name: Docker version runs a solution
         run: |
-          # The site runs as a non-root user: a work folder Docker created would belong to root.
-          mkdir -m 777 work
+          # No work folder yet, as in a fresh clone: Docker creates it, owned by root, and the site must still start.
           docker compose up -d
           for i in $(seq 1 60); do curl -sf http://localhost:5190/api/agent-status > /dev/null && break; sleep 1; done
           curl -sf http://localhost:5190/api/problems/1 \
