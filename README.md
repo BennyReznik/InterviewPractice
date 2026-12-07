@@ -4,6 +4,9 @@ A local app for practising for technical interviews: LeetCode-style coding probl
 solution, run it against tests, explain its complexity and review it again later; written questions about AI,
 answered in your own words; and system design questions, answered with a diagram and an explanation.
 
+▶️ **[Watch the video guide here](https://github.com/user-attachments/assets/263bc8ea-59f9-49ce-a753-ca8551b4a13c)** (under 3 minutes): downloading and starting
+the app, choosing your AI tutor, solving a problem from start to finish, and the AI and system design questions.
+
 ## Video guide
 
 Under 3 minutes:
