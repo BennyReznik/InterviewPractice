@@ -2,7 +2,8 @@
 // The server runs your agent's own command-line tool (Claude Code, Codex or Gemini) with your work in the
 // message, and streams its answer back. Each problem or question keeps its own conversation in this browser.
 // Uses $ and element() from app.js, openItem(), openAgentDialog() and updateAgentHint() from agent.js, markdown() from markdown.js, save() from app.js and saveAnswer() from written.js.
-const chat = { agents: [], local: true, busy: false, key: '', live: {}, stop: null };
+// agentId: the AI that answers; picking: its list is open (after Switch).
+const chat = { agents: [], agentId: null, picking: false, local: true, busy: false, key: '', live: {}, stop: null };
 const chatKey = item => `chat:${item.kind}-${item.id}`;
 const MaxKept = 40;
 
@@ -60,7 +61,15 @@ function chatWelcome(item) {
   return box;
 }
 
-function chatSetup() {
+// Text with `code` parts, such as a command to run.
+function withCode(tag, text) {
+  const el = element(tag, '');
+  text.split('`').forEach((part, i) => el.append(i % 2 ? element('code', '', part) : part));
+  return el;
+}
+
+// How to set up the chosen AI when it isn't installed (or, in Docker, that the chat needs the downloaded version).
+function chatSetup(agent) {
   const box = element('div', 'chat-empty chat-setup');
   if (!chat.local) {
     box.append(element('strong', '', 'The chat needs the downloaded version'),
@@ -69,23 +78,70 @@ function chatSetup() {
     return box;
   }
   const steps = element('ol', '');
-  steps.append(element('li', '', 'Install Claude Code (claude.com/claude-code), Codex CLI or Gemini CLI.'),
-    element('li', '', 'Open a terminal, run it once (for example: claude) and sign in.'),
-    element('li', '', 'Close this chat and open it again.'));
-  box.append(element('strong', '', 'The chat needs an AI tool on this computer'),
-    element('p', '', 'It uses your own account, with no API key. Set it up once:'), steps,
-    otherAppLink('Use Claude Desktop, Copilot, Cursor or another AI app instead?'));
+  steps.append(...agent.setup.map(s => withCode('li', s)), element('li', '', 'Come back here and press Check again.'));
+  const again = element('button', '', 'Check again');
+  again.type = 'button';
+  again.onclick = async () => { await loadChatAgents(); showChat(); };
+  box.append(element('strong', '', `${agent.name} isn't installed on this computer`),
+    element('p', '', `The chat runs ${agent.name}'s command-line tool on this computer, with your own account and no API key. Set it up once:`),
+    steps, again, otherAppLink('Use Claude Desktop, Copilot, Cursor or another AI app instead?'));
   return box;
+}
+
+const chosenAgent = () => chat.agents.find(a => a.id === chat.agentId);
+
+// The AI that answers. Once a working one is chosen: its name and a Switch button. Until then, or after
+// Switch: all of them, with the ones that aren't installed marked (choosing one shows how to set it up).
+function showAgents() {
+  const row = $('chatAgents');
+  row.hidden = !chat.local || !chat.agents.length;
+  const current = chosenAgent();
+  row.replaceChildren(element('span', 'chat-agents-label', 'AI:'));
+  if (current?.available && !chat.picking) {
+    row.removeAttribute('role');
+    const change = element('button', 'chat-switch', 'Switch');
+    change.type = 'button';
+    change.title = 'Choose another AI';
+    change.onclick = () => { chat.picking = true; showChat(); };
+    row.append(element('strong', '', current.name), change);
+    return;
+  }
+  row.setAttribute('role', 'radiogroup');
+  row.setAttribute('aria-label', 'The AI that answers');
+  for (const a of chat.agents) {
+    const b = element('button', a.id === chat.agentId ? 'chat-agent selected' : 'chat-agent', a.name);
+    b.type = 'button';
+    b.setAttribute('role', 'radio');
+    b.setAttribute('aria-checked', String(a.id === chat.agentId));
+    b.title = a.available ? `Chat with ${a.name}` : `${a.name} isn't installed on this computer. Choose it to see how to set it up.`;
+    if (!a.available) b.append(element('span', 'chat-badge', 'not installed'));
+    b.onclick = () => chooseAgent(a);
+    row.append(b);
+  }
+}
+
+function chooseAgent(agent) {
+  chat.agentId = agent.id;
+  localStorage.setItem('chatAgent', agent.id);
+  chat.picking = !agent.available; // a working AI closes the list; one that isn't installed keeps it open
+  showChat();
+  if (agent.available) $('chatInput').focus();
 }
 
 function showChat() {
   const item = openItem();
   chat.key = item ? chatKey(item) : '';
   $('chatAbout').textContent = item ? 'About: ' + chatSubject() : '';
+  showAgents();
   const log = $('chatLog');
-  const available = chat.local && chat.agents.some(a => a.available);
-  if (!available) {
-    log.replaceChildren(chatSetup());
+  const agent = chosenAgent();
+  const available = chat.local && !!agent?.available;
+  if (!chat.local) {
+    log.replaceChildren(chatSetup(null));
+  } else if (!agent) {
+    log.replaceChildren(element('p', 'chat-empty', 'InterviewPractice is not responding. Close the chat and open it again.'));
+  } else if (!agent.available) {
+    log.replaceChildren(chatSetup(agent));
   } else if (!item) {
     log.replaceChildren(element('p', 'chat-empty', 'Open a problem or question first.'));
   } else {
@@ -107,8 +163,10 @@ function showChat() {
   $('chatSend').disabled = !chat.busy && !ready;
 }
 
-const agentName = () => chat.agents.find(a => a.id === $('chatAgent').value)?.name ?? 'Your agent';
+const agentName = () => chosenAgent()?.name ?? 'Your agent';
 
+// Which AIs are installed. The first time: your last choice if it's installed, else the first installed one,
+// else your last choice (or the first) so its setup shows. A choice made in this page is kept.
 async function loadChatAgents() {
   try {
     const data = await (await fetch('/api/chat/agents')).json();
@@ -117,11 +175,10 @@ async function loadChatAgents() {
   } catch {
     chat.agents = [];
   }
-  const usable = chat.agents.filter(a => a.available);
-  $('chatAgent').replaceChildren(...usable.map(a => new Option(a.name, a.id)));
-  const saved = localStorage.getItem('chatAgent');
-  if (usable.some(a => a.id === saved)) $('chatAgent').value = saved;
-  $('chatAgent').hidden = usable.length < 2;
+  if (!chat.agents.some(a => a.id === chat.agentId)) {
+    const saved = chat.agents.find(a => a.id === localStorage.getItem('chatAgent'));
+    chat.agentId = (saved?.available ? saved : chat.agents.find(a => a.available) ?? saved ?? chat.agents[0])?.id ?? null;
+  }
 }
 
 // Pinned: the chat runs across the bottom of the page at full width, and the page above it gets shorter.
@@ -205,7 +262,7 @@ async function sendChat() {
     else await saveAnswer().catch(() => {});
     const response = await fetch('/api/chat', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: chat.stop.signal,
-      body: JSON.stringify({ agent: $('chatAgent').value, message, history, kind: item.kind, id: item.id })
+      body: JSON.stringify({ agent: chat.agentId, message, history, kind: item.kind, id: item.id })
     });
     if (!response.ok || !response.body) {
       const data = await response.json().catch(() => ({}));
@@ -242,7 +299,6 @@ addEventListener('DOMContentLoaded', () => {
     const item = openItem();
     if (item && !chat.busy) { localStorage.removeItem(chatKey(item)); showChat(); }
   };
-  $('chatAgent').onchange = () => localStorage.setItem('chatAgent', $('chatAgent').value);
   $('chatForm').onsubmit = e => { e.preventDefault(); if (chat.busy) chat.stop?.abort(); else sendChat(); };
   $('chatInput').addEventListener('keydown', e => {
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendChat(); }

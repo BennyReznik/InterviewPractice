@@ -6,7 +6,8 @@ namespace Practice;
 
 public record ChatTurn(string From, string Text);
 public record ChatRequest(string Agent, string Message, List<ChatTurn>? History, string Kind, int Id);
-public record ChatAgent(string Id, string Name, bool Available);
+/// <param name="Setup">How to install it and sign in, shown when it isn't installed. `code` marks commands.</param>
+public record ChatAgent(string Id, string Name, bool Available, string[] Setup);
 
 /// <summary>
 /// What the chat window receives while the agent answers, sent to the page as server-sent events.
@@ -28,15 +29,27 @@ public static class Chat
     const int MaxHistory = 12;
     static readonly TimeSpan Limit = TimeSpan.FromMinutes(5);
 
-    static readonly (string Id, string Name, string Command)[] Known =
+    static readonly (string Id, string Name, string Command, string[] Setup)[] Known =
     [
-        ("claude-code", "Claude Code", "claude"),
-        ("codex", "Codex CLI", "codex"),
-        ("gemini", "Gemini CLI", "gemini"),
+        ("claude-code", "Claude Code", "claude",
+        [
+            "Install Claude Code: see claude.com/claude-code, or with Node.js run `npm install -g @anthropic-ai/claude-code`.",
+            "Open a terminal, run `claude` and sign in with your Claude account.",
+        ]),
+        ("codex", "Codex CLI", "codex",
+        [
+            "Install Codex CLI: with Node.js run `npm install -g @openai/codex`.",
+            "Open a terminal, run `codex` and sign in with your ChatGPT account.",
+        ]),
+        ("gemini", "Gemini CLI", "gemini",
+        [
+            "Install Gemini CLI: with Node.js run `npm install -g @google/gemini-cli`.",
+            "Open a terminal, run `gemini` and sign in with your Google account.",
+        ]),
     ];
 
     public static List<ChatAgent> Agents(bool local) =>
-        Known.Select(k => new ChatAgent(k.Id, k.Name, local && AgentSetup.FindOnPath(k.Command) is not null)).ToList();
+        Known.Select(k => new ChatAgent(k.Id, k.Name, local && AgentSetup.FindOnPath(k.Command) is not null, k.Setup)).ToList();
 
     const string Instructions = """
         You are an interview tutor inside InterviewPractice, an app for practising coding interviews in C#
@@ -173,7 +186,7 @@ public static class Chat
         new[] { "Not logged in", "/login", "Authentication required", "not authenticated", "Invalid API key", "Please log in", "sign in" }
             .Any(s => text.Contains(s, StringComparison.OrdinalIgnoreCase));
 
-    static string SignIn((string Id, string Name, string Command) agent) =>
+    static string SignIn((string Id, string Name, string Command, string[] Setup) agent) =>
         $"{agent.Name} isn't signed in on this computer. Open a terminal, run {agent.Command} and sign in, then send your message again.";
 
     static string Tail(string text) => text.Length > 600 ? "…" + text[^600..] : text.Trim();

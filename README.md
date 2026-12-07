@@ -119,8 +119,9 @@ once, the button has a blue dot and a **Start here** box points at it (**Not now
 top edge to change its height. The app remembers both.
 
 The app runs your AI's own command-line tool on your computer: Claude Code (`claude`), Codex CLI (`codex`) or
-Gemini CLI (`gemini`). Install one and sign in to it once in a terminal; the chat shows these steps when it finds
-none. If you have more than one, choose in the chat's list.
+Gemini CLI (`gemini`). Choose yours at the top of the chat: one that isn't installed yet is marked, and choosing it
+shows how to install it and sign in once in a terminal (then **Check again**). Once it works, the chat shows its
+name; **Switch** chooses another.
 
 Your work goes into each message: the problem, your code, your newest run, your complexities, trace and
 answers (or your written answer and diagram). The agent runs in an empty folder.
