@@ -181,7 +181,7 @@ public class AgentSetup(string mcpUrl, string? executable, bool local, string? t
         return (process.ExitCode, output.Result + error.Result);
     }
 
-    static string? FindOnPath(string name)
+    internal static string? FindOnPath(string name)
     {
         var extensions = OperatingSystem.IsWindows() ? new[] { ".exe", ".cmd", ".bat" } : [""];
         foreach (var dir in (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))

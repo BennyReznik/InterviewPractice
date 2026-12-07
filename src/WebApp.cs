@@ -117,6 +117,19 @@ public static class WebApp
             return Results.Ok(new { ok, message });
         });
 
+        // The chat window: your message goes to an agent's command-line tool on this computer (not in Docker).
+        app.MapGet("/api/chat/agents", () => new { Local = local, Agents = Chat.Agents(local) });
+        app.MapPost("/api/chat", async (ChatRequest r, ILogger<TutorTools> tutorLog, CancellationToken token) =>
+        {
+            if (!local) return Results.BadRequest(new { error = "The chat needs the downloaded version: Docker can't run the AI agents on your computer." });
+            if (string.IsNullOrWhiteSpace(r.Message) || r.Message.Length > Chat.MaxMessage) return Results.BadRequest(new { error = "Write a message of up to 4,000 characters." });
+            if (!store.IsKnown(r.Kind, r.Id)) return Results.BadRequest(new { error = "Open a problem or question first." });
+            log.LogInformation("Chat with {Agent} about {Kind} {Id}", r.Agent, r.Kind, r.Id);
+            var (ok, text) = await Chat.AskAsync(r.Agent, Chat.Prompt(store, tutorLog, r), token);
+            if (!ok) log.LogWarning("Chat with {Agent} failed: {Reason}", r.Agent, text);
+            return ok ? Results.Ok(new { reply = text }) : Results.BadRequest(new { error = text });
+        });
+
         // Whether an agent has used the tutor tools yet; until then the page points at the "AI tutor" button.
         app.MapGet("/api/agent-status", () => new { Connected = store.AgentConnected });
 

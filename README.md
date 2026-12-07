@@ -133,6 +133,20 @@ in InterviewPractice."* It reads your work with `get_latest`, and its review app
 The tools: `get_review_guide` (how to review), `get_latest`, `list_items`, `get_coding_problem`,
 `get_written_answer`, and `save_feedback`.
 
+### Chat with your tutor in the app
+
+**Ask your tutor**, at the bottom right, opens a chat about the problem or question that's open: ask for a hint,
+why a test fails, or "check my solution". The app runs your agent's own command-line tool on your computer,
+with your account and no API key: Claude Code (`claude`), Codex CLI (`codex`) or Gemini CLI (`gemini`). Install
+one and sign in to it once in a terminal; if you have more than one, choose in the chat's list.
+
+Your work goes into each message: the problem, your code, your newest run, your complexities, trace and
+answers (or your written answer and diagram). So the agent needs no tools: it runs in an empty folder with its
+tools off (Claude Code: `--tools ""`; Codex: a read-only sandbox; Gemini: nothing runs without approval).
+Each problem keeps its own conversation in your browser; **Clear** starts a new one. An answer can take a few
+seconds, because each message starts the agent afresh. The chat works in the downloaded version, not in Docker,
+and not with agents that have no command-line tool, such as Claude Desktop or Copilot in VS Code.
+
 **Without MCP:** run an agent such as Claude Code in this folder. It reads `AGENTS.md` (Claude Code reads it
 through `CLAUDE.md`). Type **review** after a run, or **hint** when you're stuck.
 

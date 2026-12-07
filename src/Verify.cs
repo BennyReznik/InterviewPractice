@@ -44,6 +44,36 @@ public static class Verify
         return failures == 0 ? 0 : 1;
     }
 
+    // A stand-in for the claude command that prints its arguments and the last line of its input. It runs through
+    // /bin/sh, because /tmp doesn't allow running files in the verify container. Only shell built-ins are used.
+    static async Task<(bool Ok, string Reply, (bool Ok, string Text) Missing)> ChatWithStandIn()
+    {
+        var bin = Directory.CreateTempSubdirectory("chat-bin-").FullName;
+        var script = Path.Combine(bin, "claude");
+        File.WriteAllText(script, """
+            #!/bin/sh
+            printf 'args: %s\n' "$*"
+            while IFS= read -r line || [ -n "$line" ]; do last=$line; done
+            printf 'prompt: %s\n' "$last"
+
+            """);
+        var path = Environment.GetEnvironmentVariable("PATH");
+        Environment.SetEnvironmentVariable("PATH", bin);
+        try
+        {
+            var (ok, reply) = await Chat.AskAsync("claude-code", "Instructions\n\n## The user's new message\nWhy does it fail?", default, ["/bin/sh", script]);
+            // Found through PATH but not runnable (no execute permission): a message, not a crash.
+            var blocked = await Chat.AskAsync("claude-code", "Hello", default);
+            var missing = await Chat.AskAsync("codex", "Hello", default);
+            return (ok && !blocked.Ok && blocked.Text.Contains("couldn't be started"), reply, missing);
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("PATH", path);
+            Directory.Delete(bin, recursive: true);
+        }
+    }
+
     static async Task<List<(string, bool)>> UnitChecks(Dictionary<int, Problem> problems)
     {
         var logRoot = Path.Combine(Path.GetTempPath(), "log-check-" + Guid.NewGuid().ToString("N"));
@@ -116,8 +146,12 @@ public static class Verify
         var renamedI = await LanguageService.RenameAsync(new(renameCode, 4, 14, "j"), default);
         var renamedMath = await LanguageService.RenameAsync(new(renameCode, 6, 20, null), default);
         var renamedClash = await LanguageService.RenameAsync(new(renameCode, 3, 10, "nums"), default);
+        var (chatOk, chatReply, chatMissing) = await ChatWithStandIn();
         return
         [
+            ("chat runs the agent's command with the prompt on standard input and its tools off",
+                chatOk && chatReply.Contains("args: -p --output-format text --tools  --strict-mcp-config") && chatReply.Contains("prompt: Why does it fail?")),
+            ("chat says when the agent's command isn't installed", !chatMissing.Ok && chatMissing.Text.Contains("codex command wasn't found")),
             ("completion after a dot shows the members of that type", dictionary.Contains("ContainsKey") && dictionary.Contains("TryGetValue") && dictionary.Contains("GetValueOrDefault") && !dictionary.Contains("Length")),
             ("completion keeps common LINQ and drops rare LINQ and plumbing",
                 listMembers.Any(i => i.Insert == "Where") && listMembers.All(i => i.Insert is not ("Aggregate" or "AsParallel" or "GetHashCode" or "EnsureCapacity"))),
