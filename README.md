@@ -6,19 +6,7 @@ answered in your own words; and system design questions, answered with a diagram
 
 ▶️ **[Watch the video guide here](https://github.com/user-attachments/assets/263bc8ea-59f9-49ce-a753-ca8551b4a13c)** (under 3 minutes): downloading and starting
 the app, choosing your AI tutor, solving a problem from start to finish, and the AI and system design questions.
-
-## Video guide
-
-Under 3 minutes:
-- downloading and starting the app, including the warning Windows shows the first time
-- choosing your AI tutor
-- one problem from start to finish: read, solve, run, trace, submit and debug
-- hints, reviews, the AI questions and a system design diagram
-
-https://github.com/user-attachments/assets/263bc8ea-59f9-49ce-a753-ca8551b4a13c
-
-The tutor's answer in the video is an example. The unzipping and the Windows warning are drawn to show the
-steps; everything else is the app itself.
+The tutor's answer in it is an example, and the unzipping and the Windows warning are drawn to show the steps.
 
 ## What's inside
 
