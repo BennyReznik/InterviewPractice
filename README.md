@@ -37,7 +37,7 @@ The tutor reviews the diagram's boxes and arrows together with your explanation.
    system: `win-x64` (Windows), `osx-arm64` (Mac with Apple silicon) or `linux-x64`.
 2. Unzip it anywhere you can write to, such as your Documents folder.
 3. Run **InterviewPractice** (`InterviewPractice.exe` on Windows; `./InterviewPractice` in a terminal on Mac and
-   Linux). Your browser opens http://localhost:5190. Keep the window open while you practise; close it to stop.
+   Linux). Your browser opens http://localhost:5191. Keep the window open while you practise; close it to stop.
 
 Everything it needs is inside the folder: .NET, the C# compiler and the editor. It works offline, and your work is
 saved in the `work` folder next to it. To update, unzip the new version and copy your `work` folder into it.
@@ -59,7 +59,7 @@ cd InterviewPractice
 docker compose up -d --build
 ```
 
-Open http://localhost:5190. Stop it with `docker compose down`. Your work stays in `work/`, which is never committed.
+Open http://localhost:5190 (the downloaded version uses 5191, so both can run at once). Stop it with `docker compose down`. Your work stays in `work/`, which is never committed.
 The first build downloads the .NET and Node images and takes a few minutes. After that the app works offline.
 
 ## Use
@@ -116,13 +116,13 @@ server, and it registers itself with your agent: it adds an `interview-practice`
 
 | Agent | What Set it up does |
 |---|---|
-| Claude Code | runs `claude mcp add --transport http --scope user interview-practice http://localhost:5190/mcp` |
+| Claude Code | runs `claude mcp add --transport http --scope user interview-practice http://localhost:5191/mcp` (5190 with Docker) |
 | Claude Desktop | adds the program (`InterviewPractice mcp`) to `claude_desktop_config.json` |
 | VS Code (GitHub Copilot) | adds the address to `~/.copilot/mcp-config.json` |
 | Codex CLI | adds `[mcp_servers.interview-practice]` to `~/.codex/config.toml` |
 | Gemini CLI | adds the address to `~/.gemini/settings.json` |
 | Devin Desktop (formerly Windsurf) | adds the address to Devin's `mcp_config.json` |
-| Cursor, older Windsurf, others | shows the steps: add an MCP server with the address `http://localhost:5190/mcp` |
+| Cursor, older Windsurf, others | shows the steps: add an MCP server with the address `http://localhost:5191/mcp` (`5190` with Docker) |
 
 Automatic setup works in the downloaded version. With Docker the app can't reach your home folder, so it shows the
 steps for every agent. Each "Do it yourself" section shows exactly what would be added.

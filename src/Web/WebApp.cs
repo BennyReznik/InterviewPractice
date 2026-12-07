@@ -6,7 +6,7 @@ public record ClientError(string? Message, string? Source, int? Line, string? St
 
 public static class WebApp
 {
-    public const int LocalPort = 5190;
+    public const int LocalPort = 5191; // Docker uses 5190, so both can run at once
 
     /// <summary>
     /// The site. local: one program on this computer that also runs your code, for the downloaded version.
@@ -225,12 +225,12 @@ public static class WebApp
         }
         catch (IOException e) when (local && e.InnerException is Microsoft.AspNetCore.Connections.AddressInUseException)
         {
-            // Usually InterviewPractice is already running: another window, or the Docker version.
+            // Usually InterviewPractice is already running in another window.
             Console.WriteLine($"""
 
                 InterviewPractice couldn't start: {url} is already in use.
-                Is InterviewPractice already running? Close its other window, or stop the Docker version with: docker compose down
-                Or start it on another port: InterviewPractice --urls http://localhost:5191
+                Is InterviewPractice already running? Use that window, or close it and start this one again.
+                Or start it on another port: InterviewPractice --urls http://localhost:5192
                 """);
             if (!Console.IsInputRedirected)
             {
