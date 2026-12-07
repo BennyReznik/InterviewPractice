@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using System.Text;
-using System.Text.Json;
 
 namespace Practice;
 
@@ -42,12 +41,9 @@ public static class Chat
         """;
 
     /// <summary>The whole prompt: instructions, the open problem or question with the user's work, the chat so far, and the message.</summary>
-    public static string Prompt(WorkStore store, ILogger<TutorTools> log, ChatRequest r)
+    public static string Prompt(WorkStore store, ChatRequest r)
     {
-        var context = r.Kind == "coding"
-            ? TutorTools.GetCodingProblem(store, log, r.Id) + LatestRun(store, r.Id)
-            : TutorTools.GetWrittenAnswer(store, log, r.Kind, r.Id);
-        var text = new StringBuilder(Instructions).Append("\n\n## The user's current work\n").Append(context).Append("\n\n");
+        var text = new StringBuilder(Instructions).Append("\n\n## The user's current work\n").Append(WorkSummary.ForChat(store, r.Kind, r.Id)).Append("\n\n");
         var history = (r.History ?? []).TakeLast(MaxHistory).ToList();
         if (history.Count > 0)
         {
@@ -55,22 +51,6 @@ public static class Chat
             foreach (var turn in history) text.Append(turn.From == "you" ? "User: " : "Tutor: ").Append(turn.Text).Append("\n\n");
         }
         return text.Append("## The user's new message\n").Append(r.Message).ToString();
-    }
-
-    // The newest run (not only submissions), when it's for this problem.
-    static string LatestRun(WorkStore store, int id)
-    {
-        if (store.Latest() is not { } latest) return "";
-        try
-        {
-            using var doc = JsonDocument.Parse(latest);
-            var root = doc.RootElement;
-            if (!root.TryGetProperty("problemId", out var pid) || pid.GetInt32() != id) return "";
-            var tests = root.TryGetProperty("tests", out var t) ? t.ToString() : "[]";
-            return $"\n\nTheir newest run ({(root.TryGetProperty("submit", out var s) && s.GetBoolean() ? "submit" : "run")}, " +
-                $"status {root.GetProperty("status")}): tests {tests}";
-        }
-        catch (Exception e) when (e is JsonException or KeyNotFoundException or InvalidOperationException) { return ""; }
     }
 
     /// <summary>Runs the agent's command with the prompt on standard input and returns its answer.</summary>

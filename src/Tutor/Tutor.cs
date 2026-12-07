@@ -109,16 +109,8 @@ public sealed class TutorTools
         // Mistakes in the arguments get a plain answer, not an exception, so the log keeps errors for real failures.
         if (!store.Problems.TryGetValue(problemId, out var p)) return $"Not found: there's no coding problem {problemId}. Call list_items to see them.";
         log.LogInformation("Agent read coding problem {Id}", problemId);
-        var work = store.LoadWork(p);
-        return JsonSerializer.Serialize(new
-        {
-            Kind = "coding", ProblemId = p.Id, p.Title, p.Lesson, p.Description, work.Code, work.Time, work.Space,
-            p.TracePrompt, p.TraceColumns, TraceRows = work.Rows,
-            Questions = (p.Questions ?? []).Select((q, i) => new { Question = q, Answer = work.Answers?.ElementAtOrDefault(i) ?? "" }),
-            HintsUsed = (p.Hints ?? []).Take(work.HintsShown),
-            Review = store.LoadReview(p),
-            LastSubmission = store.LastAttempt(p) is { } attempt ? JsonDocument.Parse(attempt).RootElement : (JsonElement?)null
-        }, WorkStore.Pretty);
+        return JsonSerializer.Serialize(WorkSummary.Coding(store, p), WorkStore.Pretty);
+
     }
 
     [McpServerTool(Name = "get_written_answer"), Description("One written answer: the question, the key points of a good answer, the user's answer, and for system design the diagram as a list of arrows.")]
@@ -129,7 +121,7 @@ public sealed class TutorTools
         store.AgentUsed();
         if (store.FindItem(track, id) is null) return $"Not found: there's no question {id} in \"{track}\". Call list_items to see them.";
         log.LogInformation("Agent read written answer {Track} {Id}", track, id);
-        return JsonSerializer.Serialize(store.DescribeAnswer(track, id), WorkStore.Pretty);
+        return JsonSerializer.Serialize(WorkSummary.Written(store, track, id), WorkStore.Pretty);
     }
 
     [McpServerTool(Name = "save_feedback"), Description("Save your review so the user sees it in the app, next to that problem or answer. It replaces any earlier feedback on the same item. Plain text or simple Markdown.")]

@@ -38,7 +38,7 @@ public class WorkStore(string root)
 
     // Coding problems
 
-    public string Dir(Problem p) => Directory.CreateDirectory(Path.Combine(Root, p.Key)).FullName;
+    string Dir(Problem p) => Directory.CreateDirectory(Path.Combine(Root, p.Key)).FullName;
 
     public Work LoadWork(Problem p)
     {
@@ -79,6 +79,13 @@ public class WorkStore(string root)
         _ => File.Exists(Path.Combine(Root, p.Key, "Solution.cs")) ? "started" : "new"
     };
 
+    /// <summary>Keeps a submission, or (beforeReview) the old work when a review starts with a blank editor.</summary>
+    public void SaveAttempt(Problem p, object value, bool beforeReview = false)
+    {
+        var dir = Directory.CreateDirectory(Path.Combine(Dir(p), "attempts")).FullName;
+        Write(Path.Combine(dir, $"{DateTime.UtcNow:yyyyMMdd-HHmmssfff}{(beforeReview ? "-before-review" : "")}.json"), JsonSerializer.Serialize(value, Pretty));
+    }
+
     /// <summary>The newest submission for a problem, as saved in its attempts folder.</summary>
     public string? LastAttempt(Problem p)
     {
@@ -111,19 +118,6 @@ public class WorkStore(string root)
             Write(AnswerPath(track, id), JsonSerializer.Serialize(saved, Pretty));
             return saved;
         }
-    }
-
-    /// <summary>A written answer as the tutor sees it: the question, key points, answer and diagram.</summary>
-    public object DescribeAnswer(string track, int id)
-    {
-        var item = FindItem(track, id)!;
-        var work = LoadAnswer(track, id);
-        return new
-        {
-            Kind = "written", TrackId = track, Track = Tracks[track].Title, item.Id, item.Group, item.Question,
-            KeyPoints = item.Points, work.Answer,
-            Diagram = Tracks[track].Diagram ? Written.Describe(work.Diagram) : null
-        };
     }
 
     // Feedback from an AI agent. kind is "coding" (id = problem id) or a written track such as "ai".

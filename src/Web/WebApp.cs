@@ -1,13 +1,7 @@
 using System.Diagnostics;
-using System.Text.Json;
 
 namespace Practice;
 
-public record Work(string Code, string Time, string Space, string Trace, int Seconds, int Revision,
-    List<List<string>>? Rows = null, List<CustomTest>? Custom = null, List<string>? Answers = null, int HintsShown = 0);
-public record RunInput(Work Work, bool Submit, DateOnly Today);
-public record StartReviewInput(int Revision, DateOnly Today);
-public record DebugInput(Work Work, string Test);
 public record ClientError(string? Message, string? Source, int? Line, string? Stack);
 
 public static class WebApp
@@ -18,7 +12,8 @@ public static class WebApp
     /// The site. local: one program on this computer that also runs your code, for the downloaded version.
     /// Otherwise (Docker), code runs in the separate runner container, which has no internet access.
     /// </summary>
-    public static void Run(bool local, string[] args)
+    /// <returns>The exit code: 1 when the site couldn't start because its address is in use.</returns>
+    public static int Run(bool local, string[] args)
     {
         var openBrowser = local && !args.Contains("--no-browser");
         args = args.Where(a => a != "--no-browser").ToArray();
@@ -36,6 +31,9 @@ public static class WebApp
             c.BaseAddress = new Uri(Environment.GetEnvironmentVariable("RUNNER_URL") ?? "http://runner:8080");
             c.Timeout = TimeSpan.FromSeconds(60);
         });
+        // Code runs one test run at a time: in this process when local, otherwise in the runner container.
+        builder.Services.AddSingleton(sp => new CodeRunner(local, store.Problems, sp.GetRequiredService<IHttpClientFactory>()));
+        builder.Services.AddSingleton<CodingPractice>();
         // AI agents connect here (Model Context Protocol) to read answers and leave feedback.
         Tutor.AddMcp(builder.Services).WithHttpTransport(o => o.Stateless = true);
         var url = $"http://localhost:{LocalPort}";
@@ -51,28 +49,15 @@ public static class WebApp
             local ? "the downloaded version" : "in Docker", typeof(WebApp).Assembly.GetName().Version, string.Join(", ", app.Urls), store.Root, fileLog.Folder));
         app.Lifetime.ApplicationStopping.Register(() => log.LogInformation("Stopping"));
 
-        // Code runs one test run at a time: in this process when local, otherwise in the runner container.
-        var gate = new SemaphoreSlim(1);
-        async Task<JudgeResult> RunCode(RunRequest r)
+        var practice = app.Services.GetRequiredService<CodingPractice>();
+        // A practice action that didn't go through, as the page expects it: 400 with a message, 409 when the
+        // work was changed in another tab, 503 when the code couldn't be run (the work is saved, so its revision).
+        static IResult NotDone(RunOutcome o) => o.Outcome switch
         {
-            if (!local)
-            {
-                var client = app.Services.GetRequiredService<IHttpClientFactory>().CreateClient("runner");
-                var response = await client.PostAsJsonAsync("/run", r, Problems.Json);
-                response.EnsureSuccessStatusCode();
-                return (await response.Content.ReadFromJsonAsync<JudgeResult>(Problems.Json))!;
-            }
-            await gate.WaitAsync();
-            try
-            {
-                var problem = problems[r.ProblemId];
-                return r.DebugTest is { } test ? await Judge.DebugAsync(problem, r.Code, test) : await Judge.RunAsync(problem, r.Code, r.Submit, r.Custom);
-            }
-            finally { gate.Release(); }
-        }
-        var runnerDown = local
-            ? "Your code couldn't be run. Try restarting InterviewPractice."
-            : "The code runner isn't available. Try: docker compose restart runner";
+            Outcome.Conflict => Results.Conflict(),
+            Outcome.RunnerDown => Results.Json(new { error = o.Error, o.Revision }, statusCode: 503),
+            _ => Results.BadRequest(new { error = o.Error })
+        };
 
         // Only this computer's browser pages may use the API, not other websites.
         app.Use(async (ctx, next) =>
@@ -119,13 +104,13 @@ public static class WebApp
 
         // The chat window: your message goes to an agent's command-line tool on this computer (not in Docker).
         app.MapGet("/api/chat/agents", () => new { Local = local, Agents = Chat.Agents(local) });
-        app.MapPost("/api/chat", async (ChatRequest r, ILogger<TutorTools> tutorLog, CancellationToken token) =>
+        app.MapPost("/api/chat", async (ChatRequest r, CancellationToken token) =>
         {
             if (!local) return Results.BadRequest(new { error = "The chat needs the downloaded version: Docker can't run the AI agents on your computer." });
             if (string.IsNullOrWhiteSpace(r.Message) || r.Message.Length > Chat.MaxMessage) return Results.BadRequest(new { error = "Write a message of up to 4,000 characters." });
             if (!store.IsKnown(r.Kind, r.Id)) return Results.BadRequest(new { error = "Open a problem or question first." });
             log.LogInformation("Chat with {Agent} about {Kind} {Id}", r.Agent, r.Kind, r.Id);
-            var (ok, text) = await Chat.AskAsync(r.Agent, Chat.Prompt(store, tutorLog, r), token);
+            var (ok, text) = await Chat.AskAsync(r.Agent, Chat.Prompt(store, r), token);
             if (!ok) log.LogWarning("Chat with {Agent} failed: {Reason}", r.Agent, text);
             return ok ? Results.Ok(new { reply = text }) : Results.BadRequest(new { error = text });
         });
@@ -160,22 +145,8 @@ public static class WebApp
         app.MapPost("/api/problems/{id:int}/start-review", (int id, StartReviewInput input) =>
         {
             if (!problems.TryGetValue(id, out var p)) return Results.NotFound();
-            lock (store.SaveLock)
-            {
-                if (store.LoadReview(p) is not { } review || !(review.Due <= input.Today))
-                    return Results.BadRequest(new { error = "This problem is not due for review." });
-                var old = store.LoadWork(p);
-                if (old.Revision != input.Revision) return Results.Conflict();
-                if (old.Code != p.Starter)
-                {
-                    var attempts = Directory.CreateDirectory(Path.Combine(store.Dir(p), "attempts")).FullName;
-                    WorkStore.Write(Path.Combine(attempts, $"{DateTime.UtcNow:yyyyMMdd-HHmmssfff}-before-review.json"), JsonSerializer.Serialize(old, WorkStore.Pretty));
-                }
-                store.SaveWork(p, new Work(p.Starter, "", "", "", 0, old.Revision, null, old.Custom));
-                store.SaveReview(p, review with { Started = true });
-            }
-            log.LogInformation("Review started: problem {Id} ({Title})", p.Id, p.Title);
-            return Results.Ok();
+            var o = practice.StartReview(p, input);
+            return o.Outcome == Outcome.Ok ? Results.Ok() : NotDone(o);
         });
 
         app.MapPut("/api/problems/{id:int}/work", (int id, Work work) =>
@@ -213,7 +184,7 @@ public static class WebApp
         {
             if (store.FindItem(track, id) is null) return Results.NotFound();
             if (!WorkStore.HasContent(store.LoadAnswer(track, id))) return Results.BadRequest(new { error = "Write an answer first." });
-            store.SaveLatest(store.DescribeAnswer(track, id));
+            store.SaveLatest(WorkSummary.Written(store, track, id));
             log.LogInformation("Written answer sent for review: {Track} {Id}", track, id);
             return Results.Ok();
         });
@@ -221,70 +192,16 @@ public static class WebApp
         app.MapPost("/api/problems/{id:int}/run", async (int id, RunInput input) =>
         {
             if (!problems.TryGetValue(id, out var p)) return Results.NotFound();
-            if (input.Submit && new[] { input.Work.Time, input.Work.Space }.Any(string.IsNullOrWhiteSpace))
-                return Results.BadRequest(new { error = "Fill in both complexities before submitting." });
-            var fullRows = (input.Work.Rows ?? []).Count(r => r.Count == p.TraceColumns.Count && r.All(c => !string.IsNullOrWhiteSpace(c)));
-            if (input.Submit && fullRows < p.TraceRows)
-                return Results.BadRequest(new { error = $"Fill in at least {p.TraceRows} complete trace rows before submitting. Use - where a value does not apply." });
-            var (custom, customError) = CustomTests.Parse(p, input.Work.Custom);
-            if (customError is not null) return Results.BadRequest(new { error = customError });
-            if (store.SaveWork(p, input.Work) is not { } saved) return Results.Conflict();
-
-            JudgeResult result;
-            var timer = Stopwatch.StartNew();
-            try
-            {
-                result = await RunCode(new RunRequest(id, saved.Code, input.Submit, custom));
-            }
-            catch (Exception e) when (e is HttpRequestException or TaskCanceledException or System.ComponentModel.Win32Exception)
-            {
-                log.LogWarning(e, "Couldn't run the code for problem {Id}", id);
-                return Results.Json(new { error = runnerDown, saved.Revision }, statusCode: 503);
-            }
-            log.LogInformation("{Action} problem {Id} ({Title}): {Status}, {Passed}/{Total} tests, {Ms} ms",
-                input.Submit ? "Submit" : "Run", p.Id, p.Title, result.Status, result.Passed, result.Total, timer.ElapsedMilliseconds);
-
-            var attempt = new
-            {
-                Kind = "coding", ProblemId = p.Id, Problem = p.Title, At = DateTime.UtcNow, input.Submit, result.Status, result.Passed, result.Total,
-                saved.Time, saved.Space, p.TracePrompt, p.TraceColumns, saved.Rows,
-                Questions = (p.Questions ?? []).Select((q, i) => new { Question = q, Answer = saved.Answers?.ElementAtOrDefault(i) ?? "" }),
-                HintsUsed = (p.Hints ?? []).Take(saved.HintsShown),
-                Notes = saved.Trace, saved.Seconds, saved.Code, result.Diagnostics, result.Tests
-            };
-            var attempts = Directory.CreateDirectory(Path.Combine(store.Dir(p), "attempts")).FullName;
-            if (input.Submit) WorkStore.Write(Path.Combine(attempts, $"{DateTime.UtcNow:yyyyMMdd-HHmmssfff}.json"), JsonSerializer.Serialize(attempt, WorkStore.Pretty));
-            store.SaveLatest(attempt);
-            if (input.Submit && result.Status == "passed")
-            {
-                lock (store.SaveLock) store.SaveReview(p, Reviews.Solved(store.LoadReview(p), input.Today));
-                log.LogInformation("Problem {Id} solved; next review {Due}", p.Id, store.LoadReview(p)?.Due);
-            }
-            return Results.Json(new { saved.Revision, Result = result, Review = store.LoadReview(p) }, Problems.Json);
+            var o = await practice.RunAsync(p, input);
+            return o.Outcome == Outcome.Ok ? Results.Json(new { o.Revision, o.Result, o.Review }, Problems.Json) : NotDone(o);
         });
 
         // Test ids: "example-0" for the first example, "own-0" for the first own test.
         app.MapPost("/api/problems/{id:int}/debug", async (int id, DebugInput input) =>
         {
             if (!problems.TryGetValue(id, out var p)) return Results.NotFound();
-            var (custom, customError) = CustomTests.Parse(p, input.Work.Custom);
-            var parts = input.Test.Split('-');
-            var list = parts[0] == "own" ? custom : p.Tests.Where(t => t.Example).ToList();
-            if (parts.Length != 2 || !int.TryParse(parts[1], out int index) || index < 0 || index >= list.Count)
-                return Results.BadRequest(new { error = customError ?? "Choose a test to debug." });
-            if (store.SaveWork(p, input.Work) is not { } saved) return Results.Conflict();
-
-            try
-            {
-                var result = await RunCode(new RunRequest(id, saved.Code, false, null, list[index]));
-                log.LogInformation("Debug problem {Id}, test {Test}: {Status}", id, input.Test, result.Status);
-                return Results.Json(new { saved.Revision, Result = result }, Problems.Json);
-            }
-            catch (Exception e) when (e is HttpRequestException or TaskCanceledException or System.ComponentModel.Win32Exception)
-            {
-                log.LogWarning(e, "Couldn't debug the code for problem {Id}", id);
-                return Results.Json(new { error = runnerDown, saved.Revision }, statusCode: 503);
-            }
+            var o = await practice.DebugAsync(p, input);
+            return o.Outcome == Outcome.Ok ? Results.Json(new { o.Revision, o.Result }, Problems.Json) : NotDone(o);
         });
 
         if (local)
@@ -301,6 +218,26 @@ public static class WebApp
                     catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException or PlatformNotSupportedException) { }
             });
         }
-        app.Run();
+        try
+        {
+            app.Run();
+            return 0;
+        }
+        catch (IOException e) when (local && e.InnerException is Microsoft.AspNetCore.Connections.AddressInUseException)
+        {
+            // Usually InterviewPractice is already running: another window, or the Docker version.
+            Console.WriteLine($"""
+
+                InterviewPractice couldn't start: {url} is already in use.
+                Is InterviewPractice already running? Close its other window, or stop the Docker version with: docker compose down
+                Or start it on another port: InterviewPractice --urls http://localhost:5191
+                """);
+            if (!Console.IsInputRedirected)
+            {
+                Console.WriteLine("Press any key to close this window.");
+                Console.ReadKey(intercept: true);
+            }
+            return 1;
+        }
     }
 }

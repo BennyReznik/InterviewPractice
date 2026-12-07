@@ -169,14 +169,19 @@ through `CLAUDE.md`). Type **review** after a run, or **hint** when you're stuck
 | `questions/` | written questions and their key points |
 | `problems/` | descriptions, starter code and tests |
 | `verify/` | reference and known-bad solutions |
-| `src/` | the app |
+| `src/Web/` | the website's endpoints |
+| `src/Coding/` | coding problems: running and judging code, the debugger, editor help, review schedules |
+| `src/Written/` | written questions and diagrams |
+| `src/Tutor/` | the AI tutor: MCP tools, agent setup, the chat window |
+| `src/Storage/` | the work folder and the log files |
+| `src/Program.cs`, `src/Verify.cs` | how the app starts, and the checks (`docker compose run --rm verify`) |
 
 ## Add a problem
 
 1. Add `problems/{id}.json`, copying an existing one. `order` sets its place within the lesson. `compare` is `exact`, `unordered`, `unordered-groups`, or `close` (numbers within 0.00001, for averages).
    For problems that change an argument in place, set `resultArg` to its position. Give each trace column a description in `traceHelp`. Add at least two interview `variants`: the same problem as a story,
    ending with "In the code:" and what the parameters mean. Add at least two follow-up `questions` and two `hints`, from a small nudge to the main idea.
-2. For a large input, add a generator in `src/Problems.cs` and list it under `generated`.
+2. For a large input, add a generator in `src/Coding/Problems.cs` and list it under `generated`.
 3. Add `verify/{id}.reference.passed.cs`, and bad solutions named for the status they should get.
 4. Check everything:
 
