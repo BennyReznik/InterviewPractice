@@ -126,8 +126,8 @@ Your work goes into each message: the problem, your code, your newest run, your 
 answers (or your written answer and diagram). The agent runs in an empty folder.
 
 - **Claude Code** answers word by word, and the chat shows what it's doing. It gets this app's tutor tools and
-  no others (`--tools ""`, only this app's MCP server): when it reviews your solution or answer, it also saves the
-  review next to your work.
+  no others (`--tools ""`, only this app's MCP server), except `save_feedback`: its review stays in the chat, so
+  it doesn't show twice.
 - **Codex** (a read-only sandbox) and **Gemini** (nothing runs without approval) answer in one piece, without tools.
 
 **Stop** ends an answer early. Each problem keeps its own conversation in your browser; **Clear** starts a new

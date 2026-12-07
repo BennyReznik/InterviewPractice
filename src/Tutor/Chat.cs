@@ -19,7 +19,7 @@ public record ChatEvent(string Type, string? Text = null);
 /// The chat window: sends your message to an AI agent's own command-line tool (Claude Code, Codex or Gemini),
 /// which runs with your own account. The app has no AI of its own and needs no API key.
 /// Your current work (problem, code, results, trace, answers) goes into the message. Claude Code streams its
-/// reply and can also use this app's tutor tools (for example to save its review next to your work), and no
+/// reply and can also read through this app's tutor tools (not save_feedback: its review stays in the chat), and no
 /// other tools. Codex and Gemini answer in one piece, without tools. Each runs in an empty folder.
 /// </summary>
 public static class Chat
@@ -51,8 +51,7 @@ public static class Chat
 
     const string WithTools = """
         - You have the interview-practice tools and no others. Everything about the open item is below, so you
-          rarely need them. When you've reviewed their solution or answer, also save the review with save_feedback
-          (kind and id as in their work below, agent "Claude"), so it appears in the app next to their work.
+          rarely need them. Your review goes in your reply: the chat is where they read it.
         """;
 
     const string WithoutTools = "- No tools are available; everything you need is below.";
@@ -120,7 +119,9 @@ public static class Chat
                     {
                         mcpServers = new Dictionary<string, object> { ["interview-practice"] = new { type = "http", url = mcpUrl } }
                     }), token);
-                    args = [.. args, "--mcp-config", config, "--allowedTools", "mcp__interview-practice"];
+                    // Not save_feedback: the review is already in the chat, so it would show twice.
+                    args = [.. args, "--mcp-config", config, "--allowedTools", "mcp__interview-practice",
+                        "--disallowedTools", "mcp__interview-practice__save_feedback"];
                 }
             }
             else args = agentId switch

@@ -214,8 +214,9 @@ public static class Verify
             ("page ids are short letters, digits and dashes", PageWatch.IsValidId(Guid.NewGuid().ToString()) && !PageWatch.IsValidId("../x") && !PageWatch.IsValidId(new string('a', 65))),
             ("chat runs the agent's command with the prompt on standard input and its tools off",
                 chatOk && chatReply.Contains("args: -p --output-format stream-json --verbose --include-partial-messages --tools  --strict-mcp-config") && chatReply.Contains("prompt: Why does it fail?")),
-            ("chat gives Claude Code this app's tutor tools and no others",
-                chatTools.Contains("--tools  --strict-mcp-config --mcp-config ") && chatTools.Contains("--allowedTools mcp__interview-practice")),
+            ("chat gives Claude Code this app's tutor tools and no others, but not save_feedback (its review is in the chat)",
+                chatTools.Contains("--tools  --strict-mcp-config --mcp-config ") && chatTools.Contains("--allowedTools mcp__interview-practice")
+                && chatTools.Contains("--disallowedTools mcp__interview-practice__save_feedback")),
             ("chat streams Claude Code's reply, says which tool it uses, and starts a new paragraph after it",
                 string.Concat(streamed.Where(e => e.Type == "text").Select(e => e.Text)) == "Line 3 is off by one.\n\nSaved." &&
                 streamed.Any(e => e is { Type: "tool", Text: "Saving the review next to your work" }) && streamed[^1].Type == "done" && stream.Finished),
