@@ -4,6 +4,13 @@ A local app for practising for technical interviews: LeetCode-style coding probl
 solution, run it against tests, explain its complexity and review it again later; written questions about AI,
 answered in your own words; and system design questions, answered with a diagram and an explanation.
 
+## Guide ##
+
+
+https://github.com/user-attachments/assets/263bc8ea-59f9-49ce-a753-ca8551b4a13c
+
+
+
 ## What's inside
 
 | Lesson | Problems |
