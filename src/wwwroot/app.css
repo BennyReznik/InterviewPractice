@@ -4,7 +4,7 @@ body { display: flex; flex-direction: column; background: #181818; color: #dcdcd
 header { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 8px 12px; border-bottom: 1px solid #333; }
 #problem { flex: 0 1 340px; min-width: 160px; }
 #saved { color: #a0a0a0; font-size: 13px; }
-/* Until an agent has used the app: a pulsing dot on "AI tutor" and a box pointing at it. */
+/* Until an AI has answered in the chat or used the tutor tools: a pulsing dot on "Ask your tutor" and a box pointing at it. */
 .hint-anchor { position: relative; display: inline-flex; }
 button.nudge { position: relative; border-color: #4f8cff; }
 button.nudge::after {
@@ -46,7 +46,15 @@ button.nudge::after {
 .chat-msg.ai { align-self: flex-start; background: #2a2a2a; }
 .chat-msg.error { align-self: stretch; max-width: none; background: #3a2020; border: 1px solid #7a3a3a; }
 .chat-msg.waiting { color: #a0a0a0; font-style: italic; }
-.chat-empty { color: #8a8a8a; font-size: 13px; }
+.chat-empty { color: #a0a0a0; font-size: 13px; }
+.chat-empty p { margin: 0 0 8px; }
+.chat-empty ol { margin: 6px 0 10px; padding-left: 20px; }
+.chat-setup strong { color: #dcdcdc; }
+.chat-example { display: block; width: 100%; margin: 6px 0; text-align: left; }
+.chat-other { margin-top: 12px !important; }
+.chat-link { border: 0; background: none; padding: 0; color: #4f8cff; text-decoration: underline; }
+.chat-link:hover { background: none; color: #7aa7ff; }
+button.active { background: #0e639c; border-color: #0e639c; color: #fff; }
 #chatForm { display: flex; gap: 6px; padding: 8px 10px; border-top: 1px solid #333; }
 #chatInput { flex: 1; resize: none; font: inherit; }
 body.chat-open .chat-button { display: none; }

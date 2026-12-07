@@ -1,4 +1,5 @@
-// The AI tutor: how to connect an agent over MCP, and the feedback it leaves, shown next to your work.
+// The AI tutor: the hint pointing at the chat, connecting another AI app over MCP, and the feedback an agent
+// leaves, shown next to your work. openChat() is in chat.js.
 // Uses $, element(), problem and showPanel() from app.js, and written from written.js.
 const feedbackShown = { key: '', at: '' };
 
@@ -102,8 +103,8 @@ async function setUpAgent() {
   }
 }
 
-// Points new users at "AI tutor": a dot on the button until an agent has used the tools, and a box saying what
-// it's for until then too, unless they chose "Not now".
+// Points new users at the chat: a dot on "Ask your tutor" until an AI has answered in the chat or used the tutor
+// tools, and a box saying what it's for until then too, unless they chose "Not now".
 async function updateAgentHint() {
   let connected;
   try {
@@ -111,20 +112,19 @@ async function updateAgentHint() {
   } catch {
     return; // the app is restarting, or an older version: no hint
   }
-  const show = !connected && localStorage.getItem('agentHint') !== 'dismissed' && !$('agentDialog').open;
-  $('agentButton').classList.toggle('nudge', !connected);
+  const show = !connected && localStorage.getItem('agentHint') !== 'dismissed' && !$('agentDialog').open && $('chatPanel').hidden;
+  $('tutorButton').classList.toggle('nudge', !connected);
   $('agentHint').hidden = !show;
-  if (show) $('agentButton').setAttribute('aria-describedby', 'agentHint');
-  else $('agentButton').removeAttribute('aria-describedby');
+  if (show) $('tutorButton').setAttribute('aria-describedby', 'agentHint');
+  else $('tutorButton').removeAttribute('aria-describedby');
 }
 
-$('agentButton').onclick = () => { $('agentHint').hidden = true; openAgentDialog(); };
-$('agentHintConnect').onclick = $('agentButton').onclick;
+$('tutorButton').onclick = () => { $('agentHint').hidden = true; openChat($('chatPanel').hidden); };
+$('agentHintOpen').onclick = () => { $('agentHint').hidden = true; openChat(true); };
 $('agentHintLater').onclick = () => {
   localStorage.setItem('agentHint', 'dismissed');
   updateAgentHint();
-};
-$('agentDialog').addEventListener('close', updateAgentHint);
+};$('agentDialog').addEventListener('close', updateAgentHint);
 window.addEventListener('focus', updateAgentHint);
 updateAgentHint();
 $('agentSetUp').onclick = setUpAgent;

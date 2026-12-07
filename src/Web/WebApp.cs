@@ -89,7 +89,7 @@ public static class WebApp
             r.Code.Length > LanguageService.MaxCode ? Results.BadRequest() : Results.Ok(await LanguageService.RenameAsync(r, token)));
         _ = LanguageService.WarmUpAsync();
 
-        // Connecting an AI agent, in the "AI tutor" dialog: the agents, and setting one up.
+        // Connecting another AI app over MCP, in the "Connect another AI app" dialog: the agents, and setting one up.
         // AGENT_SETUP_HOME (for testing) points the setup at another folder instead of the real home folder.
         AgentSetup Agents(HttpRequest request) => new($"http://{request.Host}/mcp", local ? Environment.ProcessPath : null, local,
             Environment.GetEnvironmentVariable("AGENT_SETUP_HOME"));
@@ -111,11 +111,12 @@ public static class WebApp
             if (!store.IsKnown(r.Kind, r.Id)) return Results.BadRequest(new { error = "Open a problem or question first." });
             log.LogInformation("Chat with {Agent} about {Kind} {Id}", r.Agent, r.Kind, r.Id);
             var (ok, text) = await Chat.AskAsync(r.Agent, Chat.Prompt(store, r), token);
-            if (!ok) log.LogWarning("Chat with {Agent} failed: {Reason}", r.Agent, text);
+            if (ok) store.AgentUsed(); // the "Start here" box has done its job
+            else log.LogWarning("Chat with {Agent} failed: {Reason}", r.Agent, text);
             return ok ? Results.Ok(new { reply = text }) : Results.BadRequest(new { error = text });
         });
 
-        // Whether an agent has used the tutor tools yet; until then the page points at the "AI tutor" button.
+        // Whether an AI has answered in the chat or used the tutor tools yet; until then the page points at the chat.
         app.MapGet("/api/agent-status", () => new { Connected = store.AgentConnected });
 
         app.MapGet("/api/feedback/{kind}/{id:int}", (string kind, int id) =>

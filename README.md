@@ -105,12 +105,29 @@ The first build downloads the .NET and Node images and takes a few minutes. Afte
 
 ## Practise with an AI tutor
 
-Connect your own AI agent and it reviews your work: code, trace table, complexities, follow-up answers, AI
-answers and design diagrams. Its feedback appears in the app next to your work. The app has no AI of its own and
-sends nothing anywhere; the agent uses your own account.
+Your AI tutor reviews your work: code, trace table, complexities, follow-up answers, AI answers and design
+diagrams. The app has no AI of its own and needs no API key: it uses an AI tool you already have, with your own account.
 
-Until an agent has used the app, the **AI tutor** button has a blue dot, and a box under it says what it's for
-(**Not now** hides the box). **AI tutor** (top left): choose the agent you use, then **Set it up**. The app is an [MCP](https://modelcontextprotocol.io)
+### Chat with your tutor in the app
+
+**Ask your tutor** (top left, or at the bottom right) opens a chat about the problem or question that's open: ask
+for a hint, why a test fails, or "check my solution", or press one of the examples. Until the tutor has answered
+once, the button has a blue dot and a **Start here** box points at it (**Not now** hides the box).
+
+The app runs your AI's own command-line tool on your computer: Claude Code (`claude`), Codex CLI (`codex`) or
+Gemini CLI (`gemini`). Install one and sign in to it once in a terminal; the chat shows these steps when it finds
+none. If you have more than one, choose in the chat's list.
+
+Your work goes into each message: the problem, your code, your newest run, your complexities, trace and
+answers (or your written answer and diagram). So the agent needs no tools: it runs in an empty folder with its
+tools off (Claude Code: `--tools ""`; Codex: a read-only sandbox; Gemini: nothing runs without approval).
+Each problem keeps its own conversation in your browser; **Clear** starts a new one. An answer can take a few
+seconds, because each message starts the agent afresh. The chat works in the downloaded version, not in Docker.
+
+### Connect another AI app
+
+To use your AI app's own window instead, such as Claude Desktop, Copilot in VS Code or Cursor, press **Connect
+another AI app** in the chat. Choose the app you use, then **Set it up**. The app is an [MCP](https://modelcontextprotocol.io)
 server, and it registers itself with your agent: it adds an `interview-practice` entry to the agent's MCP settings
 (other entries stay, and a backup of the file is kept) or runs the agent's own setup command. Restart the agent afterwards.
 
@@ -133,20 +150,6 @@ in InterviewPractice."* It reads your work with `get_latest`, and its review app
 The tools: `get_review_guide` (how to review), `get_latest`, `list_items`, `get_coding_problem`,
 `get_written_answer`, and `save_feedback`.
 
-### Chat with your tutor in the app
-
-**Ask your tutor**, at the bottom right, opens a chat about the problem or question that's open: ask for a hint,
-why a test fails, or "check my solution". The app runs your agent's own command-line tool on your computer,
-with your account and no API key: Claude Code (`claude`), Codex CLI (`codex`) or Gemini CLI (`gemini`). Install
-one and sign in to it once in a terminal; if you have more than one, choose in the chat's list.
-
-Your work goes into each message: the problem, your code, your newest run, your complexities, trace and
-answers (or your written answer and diagram). So the agent needs no tools: it runs in an empty folder with its
-tools off (Claude Code: `--tools ""`; Codex: a read-only sandbox; Gemini: nothing runs without approval).
-Each problem keeps its own conversation in your browser; **Clear** starts a new one. An answer can take a few
-seconds, because each message starts the agent afresh. The chat works in the downloaded version, not in Docker,
-and not with agents that have no command-line tool, such as Claude Desktop or Copilot in VS Code.
-
 **Without MCP:** run an agent such as Claude Code in this folder. It reads `AGENTS.md` (Claude Code reads it
 through `CLAUDE.md`). Type **review** after a run, or **hint** when you're stuck.
 
@@ -164,7 +167,7 @@ through `CLAUDE.md`). Type **review** after a run, or **hint** when you're stuck
 | `work/ai/{id}.json` | your answer to an AI question |
 | `work/design/{id}.json` | your design answer and diagram |
 | `work/feedback/` | feedback from your AI tutor |
-| `work/agent.json` | when an AI agent first used the app; until then the **AI tutor** button is pointed out |
+| `work/agent.json` | when your AI tutor first answered; until then **Ask your tutor** is pointed out |
 | `work/logs/` | a log file per day, kept for 14 days: runs and results, reviews, AI agent calls, warnings and errors (never your code or answers) |
 | `questions/` | written questions and their key points |
 | `problems/` | descriptions, starter code and tests |

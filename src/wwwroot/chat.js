@@ -1,7 +1,7 @@
 // The chat window at the bottom right: ask your AI tutor about the problem or question that's open.
 // The server runs your agent's own command-line tool (Claude Code, Codex or Gemini) with your work in the
 // message, and returns its answer. Each problem or question keeps its own conversation in this browser.
-// Uses $ and element() from app.js, openItem() from agent.js, save() from app.js and saveAnswer() from written.js.
+// Uses $ and element() from app.js, openItem(), openAgentDialog() and updateAgentHint() from agent.js, save() from app.js and saveAnswer() from written.js.
 const chat = { agents: [], local: true, busy: false, key: '' };
 const chatKey = item => `chat:${item.kind}-${item.id}`;
 const MaxKept = 40;
@@ -24,26 +24,75 @@ function bubble(from, text, extra = '') {
   return element('div', `chat-msg ${from} ${extra}`.trim(), text);
 }
 
+// "Connect another AI app": for people who'd rather use their AI app's own window, over MCP.
+function otherAppLink(text) {
+  const p = element('p', 'chat-other', text + ' ');
+  const b = element('button', 'chat-link', 'Connect another AI app');
+  b.type = 'button';
+  // The dialog first, so closing the chat doesn't bring back the "Start here" box behind it.
+  b.onclick = async () => { await openAgentDialog(); openChat(false); };
+  p.append(b);
+  return p;
+}
+
+// Ready-made messages for an empty conversation.
+const examples = {
+  coding: ['Check my solution', 'Give me a hint', 'Why does my code fail a test?', 'Is my trace table right?'],
+  written: ['Review my answer', 'What key points am I missing?', 'Ask me a follow-up question']
+};
+
+function chatWelcome(item) {
+  const box = element('div', 'chat-empty');
+  box.append(element('p', '', item.kind === 'coding'
+    ? 'Ask for a hint, ask why a test fails, or have your solution checked. Your tutor sees your code, results, trace table and answers.'
+    : 'Have your answer reviewed or ask about the question. Your tutor sees the question, its key points and your answer.'));
+  for (const text of examples[item.kind === 'coding' ? 'coding' : 'written']) {
+    const b = element('button', 'chat-example', text);
+    b.type = 'button';
+    b.onclick = () => { $('chatInput').value = text; sendChat(); };
+    box.append(b);
+  }
+  box.append(otherAppLink('Prefer your own AI app?'));
+  return box;
+}
+
+function chatSetup() {
+  const box = element('div', 'chat-empty chat-setup');
+  if (!chat.local) {
+    box.append(element('strong', '', 'The chat needs the downloaded version'),
+      element('p', '', "InterviewPractice is running in Docker, which can't run the AI tools on your computer. Use the downloaded InterviewPractice for the chat, or connect your AI app instead."),
+      otherAppLink(''));
+    return box;
+  }
+  const steps = element('ol', '');
+  steps.append(element('li', '', 'Install Claude Code (claude.com/claude-code), Codex CLI or Gemini CLI.'),
+    element('li', '', 'Open a terminal, run it once (for example: claude) and sign in.'),
+    element('li', '', 'Close this chat and open it again.'));
+  box.append(element('strong', '', 'The chat needs an AI tool on this computer'),
+    element('p', '', 'It uses your own account, with no API key. Set it up once:'), steps,
+    otherAppLink('Use Claude Desktop, Copilot, Cursor or another AI app instead?'));
+  return box;
+}
+
 function showChat() {
   const item = openItem();
   chat.key = item ? chatKey(item) : '';
   $('chatAbout').textContent = item ? 'About: ' + chatSubject() : '';
   const log = $('chatLog');
-  if (!chat.local) {
-    log.replaceChildren(element('p', 'chat-empty', "The chat needs the downloaded version: in Docker the app can't run the AI agents on your computer. Use your agent's own window, as described under AI tutor."));
-  } else if (!chat.agents.some(a => a.available)) {
-    log.replaceChildren(element('p', 'chat-empty', "No agent to chat with was found. Install Claude Code, Codex CLI or Gemini CLI, sign in to it once in a terminal, then reopen the chat."));
+  const available = chat.local && chat.agents.some(a => a.available);
+  if (!available) {
+    log.replaceChildren(chatSetup());
   } else if (!item) {
     log.replaceChildren(element('p', 'chat-empty', 'Open a problem or question first.'));
   } else {
     const history = chatHistory(item);
-    log.replaceChildren(...(history.length ? history.map(m => bubble(m.from, m.text))
-      : [element('p', 'chat-empty', 'Ask for a hint, ask why your code fails a test, or say "check my solution". Your agent sees your code, results, trace and answers.')]));
+    log.replaceChildren(...(history.length ? history.map(m => bubble(m.from, m.text)) : [chatWelcome(item)]));
   }
   if (chat.busy) log.append(bubble('ai', `${agentName()} is thinking. This can take a little while…`, 'waiting'));
   log.scrollTop = log.scrollHeight;
-  const ready = chat.local && chat.agents.some(a => a.available) && item && !chat.busy;
+  const ready = available && item && !chat.busy;
   $('chatInput').disabled = $('chatSend').disabled = !ready;
+  document.querySelectorAll('.chat-example').forEach(b => b.disabled = !ready);
 }
 
 const agentName = () => chat.agents.find(a => a.id === $('chatAgent').value)?.name ?? 'Your agent';
@@ -66,8 +115,11 @@ async function loadChatAgents() {
 async function openChat(open) {
   $('chatPanel').hidden = !open;
   $('chatButton').setAttribute('aria-expanded', String(open));
+  $('tutorButton').setAttribute('aria-expanded', String(open));
+  $('tutorButton').classList.toggle('active', open);
+  if (open) $('agentHint').hidden = true;
   document.body.classList.toggle('chat-open', open);
-  if (!open) return $('chatButton').focus();
+  if (!open) { $('chatButton').focus(); return updateAgentHint(); }
   await loadChatAgents();
   showChat();
   $('chatInput').focus();
@@ -95,6 +147,7 @@ async function sendChat() {
     keepChat(item, [...chatHistory(item), { from: 'ai', text: data.reply }]);
     chat.busy = false;
     showChat();
+    updateAgentHint();
   } catch (e) {
     chat.busy = false;
     showChat();

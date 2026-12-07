@@ -11,12 +11,12 @@
   <header>
     <select id="track" aria-label="What to practise"><option value="coding">Coding</option></select>
     <span class="hint-anchor">
-      <button id="agentButton" title="Connect an AI agent that reviews your answers">AI tutor</button>
+      <button id="tutorButton" aria-controls="chatPanel" title="Chat with your AI tutor about what's open">💬 Ask your tutor</button>
       <div id="agentHint" class="agent-hint" role="note" hidden>
-        <strong>Start here: connect your AI tutor</strong>
-        <p>Use Claude, Copilot, Codex or another AI agent you already have. It reviews your code, trace table and
-          answers, and its feedback appears here next to your work. It takes a minute, with no API key.</p>
-        <div class="hint-actions"><button id="agentHintConnect" class="primary">Connect now</button><button id="agentHintLater">Not now</button></div>
+        <strong>Start here: ask your tutor in the chat</strong>
+        <p>Ask for a hint, ask why a test fails, or say "check my solution". Your tutor sees your code, results,
+          trace table and answers. It uses Claude Code, Codex or Gemini on this computer, with your own account and no API key.</p>
+        <div class="hint-actions"><button id="agentHintOpen" class="primary">Open the chat</button><button id="agentHintLater">Not now</button></div>
       </div>
     </span>
     <div class="coding-only tools">
@@ -137,9 +137,8 @@
     </form>
   </section>
   <dialog id="agentDialog" aria-labelledby="agentTitle">
-    <h2 id="agentTitle">Connect an AI tutor</h2>
-    <p>Any AI agent that supports <b>MCP</b> (Model Context Protocol) can read your answers here and leave feedback,
-      which appears next to your work. It uses your own agent and account; this app sends nothing anywhere.</p>
+    <h2 id="agentTitle">Connect another AI app</h2>
+
     <h3>1. Which agent do you use?</h3>
     <div id="agentChoices" class="agent-choices" role="radiogroup" aria-label="Your AI agent"></div>
     <div id="agentDetail" hidden>

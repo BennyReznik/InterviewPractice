@@ -181,10 +181,20 @@ public class AgentSetup(string mcpUrl, string? executable, bool local, string? t
         return (process.ExitCode, output.Result + error.Result);
     }
 
+    /// <summary>
+    /// Finds a program on the PATH, or in the folders installers usually put it in: a program started from the
+    /// desktop doesn't always get the PATH a terminal has, for example right after installing Claude Code.
+    /// </summary>
     internal static string? FindOnPath(string name)
     {
         var extensions = OperatingSystem.IsWindows() ? new[] { ".exe", ".cmd", ".bat" } : [""];
-        foreach (var dir in (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
+        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        var usual = OperatingSystem.IsWindows()
+            ? new[] { Path.Combine(home, ".local", "bin"), Path.Combine(home, ".claude", "local"), Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "npm") }
+            : [Path.Combine(home, ".local", "bin"), Path.Combine(home, ".claude", "local"), "/usr/local/bin", "/opt/homebrew/bin"];
+        var dirs = (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries)
+            .Select(d => d.Trim('"')).Concat(home == "" ? [] : usual);
+        foreach (var dir in dirs)
             foreach (var ext in extensions)
                 if (File.Exists(Path.Combine(dir, name + ext))) return Path.Combine(dir, name + ext);
         return null;
