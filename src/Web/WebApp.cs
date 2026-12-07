@@ -44,7 +44,9 @@ public static class WebApp
     public static (WebApplication App, string Url) Build(bool local, string[] args)
     {
         var openBrowser = local && !args.Contains("--no-browser");
-        args = args.Where(a => a != "--no-browser").ToArray();
+        // When it opened the page itself, the downloaded version stops when you close that page (unless --keep-running).
+        var watch = openBrowser && !args.Contains("--keep-running") ? new PageWatch(TimeSpan.FromSeconds(10)) : null;
+        args = args.Where(a => a is not ("--no-browser" or "--keep-running")).ToArray();
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions { Args = args, ContentRootPath = AppContext.BaseDirectory });
         var store = new WorkStore(WorkStore.DefaultRoot(local));
         // Logs: the console (or docker logs) and a file per day in work/logs. ASP.NET's own messages only
@@ -176,6 +178,15 @@ public static class WebApp
         // Whether an AI has answered in the chat or used the tutor tools yet; until then the page points at the chat.
         app.MapGet("/api/agent-status", () => new { Connected = store.AgentConnected });
 
+        // Each page says when it opens and closes, so the downloaded version can stop when its last page is closed.
+        app.MapPost("/api/page/{id}/{state:regex(^(open|closed)$)}", (string id, string state) =>
+        {
+            if (!PageWatch.IsValidId(id)) return Results.BadRequest();
+            if (state == "open") watch?.Opened(id, DateTime.UtcNow);
+            else watch?.Closed(id, DateTime.UtcNow);
+            return Results.Ok();
+        });
+
         app.MapGet("/api/feedback/{kind}/{id:int}", (string kind, int id) =>
             store.LoadFeedback(kind, id) is { } f ? Results.Ok(f) : Results.NoContent());
 
@@ -234,17 +245,10 @@ public static class WebApp
             if (store.FindItem(track, id) is null) return Results.NotFound();
             if (work.Answer.Length > Written.MaxAnswer) return Results.BadRequest(new { error = "That answer is too long." });
             if (Written.CheckDiagram(work.Diagram) is { } diagramError) return Results.BadRequest(new { error = diagramError });
-            return store.SaveAnswer(track, id, work) is { } saved ? Results.Ok(new { saved.Revision }) : Results.Conflict();
-        });
-
-        // Puts the saved answer in latest.json, where an AI tutor looks first.
-        app.MapPost("/api/written/{track}/{id:int}/review", (string track, int id) =>
-        {
-            if (store.FindItem(track, id) is null) return Results.NotFound();
-            if (!WorkStore.HasContent(store.LoadAnswer(track, id))) return Results.BadRequest(new { error = "Write an answer first." });
-            store.SaveLatest(WorkSummary.Written(store, track, id));
-            log.LogInformation("Written answer sent for review: {Track} {Id}", track, id);
-            return Results.Ok();
+            if (store.SaveAnswer(track, id, work) is not { } saved) return Results.Conflict();
+            // The answer becomes the latest work, where another AI app connected over MCP looks first.
+            if (WorkStore.HasContent(saved)) store.SaveLatest(WorkSummary.Written(store, track, id));
+            return Results.Ok(new { saved.Revision });
         });
 
         app.MapPost("/api/problems/{id:int}/run", async (int id, RunInput input) =>
@@ -269,12 +273,23 @@ public static class WebApp
                 url = app.Urls.FirstOrDefault()?.Replace("127.0.0.1", "localhost") ?? url; // the real address, also with --urls
                 Console.WriteLine($"InterviewPractice is running at {url}");
                 Console.WriteLine($"Your work is saved in {store.Root}");
-                Console.WriteLine("Close this window to stop it.");
+                Console.WriteLine(watch is null ? "Close this window to stop it." : "It stops when you close its page in the browser, or this window.");
                 // Opens the default browser. If that fails, the address above still works.
                 if (openBrowser)
                     try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); }
                     catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException or PlatformNotSupportedException) { }
             });
+            if (watch is not null)
+            {
+                var check = new Timer(_ =>
+                {
+                    if (!watch.ShouldStop(DateTime.UtcNow)) return;
+                    log.LogInformation("Its page was closed, so the app stops");
+                    Console.WriteLine("The page was closed, so InterviewPractice stopped.");
+                    app.Lifetime.StopApplication();
+                }, null, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1));
+                app.Lifetime.ApplicationStopping.Register(() => check.Dispose());
+            }
         }
         return (app, url);
     }

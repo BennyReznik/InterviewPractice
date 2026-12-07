@@ -134,12 +134,10 @@ public static class WebChecks
             var r = await Post("/api/problems/1/start-review", new JsonObject { ["revision"] = await Revision(), ["today"] = today });
             return r.StatusCode == HttpStatusCode.BadRequest && (await Json(r))["error"]!.GetValue<string>().Contains("not due");
         });
-        await Check("site: a written answer is saved and sent for review", async () =>
+        await Check("site: a saved written answer becomes the latest work for the AI tutor", async () =>
         {
-            var empty = await http.PostAsync("/api/written/ai/2/review", null);
             var saved = await Put("/api/written/ai/1", new JsonObject { ["answer"] = "Embeddings map text to vectors.", ["revision"] = 0 });
-            var review = await http.PostAsync("/api/written/ai/1/review", null);
-            return empty.StatusCode == HttpStatusCode.BadRequest && saved.StatusCode == HttpStatusCode.OK && review.StatusCode == HttpStatusCode.OK
+            return saved.StatusCode == HttpStatusCode.OK
                 && Latest()["kind"]!.GetValue<string>() == "written" && Latest()["answer"]!.GetValue<string>().Contains("vectors");
         });
         await Check("chat: an empty message and an unknown problem are refused before any agent runs", async () =>

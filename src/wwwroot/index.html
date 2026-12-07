@@ -48,7 +48,6 @@
       <div id="diagramBox" hidden></div>
       <textarea id="writtenAnswer" aria-label="Your answer" placeholder="Your answer, as you would say it in the interview: short and concrete, with an example from your own work if you have one."></textarea>
       <div class="written-actions">
-        <button id="writtenReview" class="primary">Ask for review</button>
         <button id="writtenShowPoints" title="Write your answer first, then compare">Show key points</button>
         <span id="writtenStatus" role="status"></span>
       </div>
@@ -123,9 +122,11 @@
   </main>
   <button id="chatButton" class="chat-button" aria-controls="chatPanel" aria-expanded="false" title="Chat with your AI tutor about what's open">Ask your tutor</button>
   <section id="chatPanel" class="chat-panel" aria-labelledby="chatTitle" hidden>
+    <div id="chatResize" class="chat-resize" title="Drag to change the chat's height"></div>
     <div class="chat-head">
       <strong id="chatTitle">Ask your tutor</strong>
       <select id="chatAgent" aria-label="Which agent answers"></select>
+      <button id="chatPin" aria-pressed="false"></button>
       <button id="chatClear" title="Start a new conversation about this problem">Clear</button>
       <button id="chatClose" aria-label="Close the chat">×</button>
     </div>
@@ -155,7 +156,7 @@
       </details>
     </div>
     <h3>3. Ask for a review</h3>
-    <p>Run your code or press <b>Ask for review</b>, then tell your agent: <i>"Review my latest answer in InterviewPractice."</i>
+    <p>Run your code or write your answer, then tell your agent: <i>"Review my latest answer in InterviewPractice."</i>
       Its feedback appears under your results or answer. Keep this app running while the agent works.</p>
     <form method="dialog"><button class="primary">Close</button></form>
   </dialog>

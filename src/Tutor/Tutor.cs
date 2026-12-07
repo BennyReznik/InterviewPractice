@@ -15,7 +15,7 @@ public static class Tutor
     const string Instructions = """
         You are a tutor for someone practising for technical interviews with the InterviewPractice app.
         Help them learn to solve problems themselves; don't solve problems for them.
-        To review: call get_latest for what they last ran or asked to have reviewed, read it, then call
+        To review: call get_latest for what they last ran or wrote, read it, then call
         save_feedback so the feedback appears in the app. Call get_review_guide for how to review.
         """;
 
@@ -77,12 +77,12 @@ public sealed class TutorTools
     [McpServerTool(Name = "get_review_guide"), Description("How to review the user's work as a tutor: what to check for code, traces, complexity, written answers and design diagrams. Read it before your first review.")]
     public static string GetReviewGuide() => Guide;
 
-    [McpServerTool(Name = "get_latest"), Description("What the user most recently ran, submitted, or asked to have reviewed. For code: problem, code, complexities, trace, test results and follow-up answers. For a written question: question, key points, answer and diagram. kind and problemId (or trackId and id) say what to pass to save_feedback.")]
+    [McpServerTool(Name = "get_latest"), Description("What the user most recently ran, submitted, or wrote. For code: problem, code, complexities, trace, test results and follow-up answers. For a written question: question, key points, answer and diagram. kind and problemId (or trackId and id) say what to pass to save_feedback.")]
     public static string GetLatest(WorkStore store, ILogger<TutorTools> log)
     {
         store.AgentUsed();
         log.LogInformation("Agent read the latest work");
-        return store.Latest() ?? "Nothing yet. Ask the user to run their code, or to press \"Ask for review\" on a written answer.";
+        return store.Latest() ?? "Nothing yet. Ask the user to run their code, or to write an answer to a written question.";
     }
 
     [McpServerTool(Name = "list_items"), Description("Everything in the app: coding problems with their status (new, started, solved, due for review) and written questions with whether they've been answered.")]

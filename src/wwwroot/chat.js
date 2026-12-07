@@ -124,6 +124,38 @@ async function loadChatAgents() {
   $('chatAgent').hidden = usable.length < 2;
 }
 
+// Pinned: the chat runs across the bottom of the page at full width, and the page above it gets shorter.
+// The bar on its top edge changes its height. Both are remembered.
+function pinChat(pinned) {
+  document.body.classList.toggle('chat-pinned', pinned);
+  $('chatPin').setAttribute('aria-pressed', String(pinned));
+  $('chatPin').textContent = pinned ? 'Unpin' : 'Pin to bottom';
+  $('chatPin').title = pinned ? 'Show the chat as a small window again' : 'Pin the chat across the bottom of the page, full width';
+  localStorage.setItem('chatPinned', pinned ? '1' : '');
+}
+
+function chatHeight(px) {
+  const height = Math.round(Math.min(Math.max(px, 160), innerHeight - 160));
+  $('chatPanel').style.setProperty('--chat-height', height + 'px');
+  return height;
+}
+
+function resizeChat(e) {
+  if (!document.body.classList.contains('chat-pinned')) return;
+  e.preventDefault();
+  const bar = $('chatResize');
+  bar.setPointerCapture(e.pointerId);
+  let height = 0;
+  const move = m => { height = chatHeight(innerHeight - m.clientY); };
+  const done = () => {
+    bar.removeEventListener('pointermove', move);
+    if (height) localStorage.setItem('chatHeight', String(height));
+  };
+  bar.addEventListener('pointermove', move);
+  bar.addEventListener('pointerup', done, { once: true });
+  bar.addEventListener('pointercancel', done, { once: true });
+}
+
 async function openChat(open) {
   $('chatPanel').hidden = !open;
   $('chatButton').setAttribute('aria-expanded', String(open));
@@ -201,6 +233,10 @@ async function sendChat() {
 addEventListener('DOMContentLoaded', () => {
   $('chatButton').onclick = () => openChat(true);
   $('chatClose').onclick = () => openChat(false);
+  pinChat(localStorage.getItem('chatPinned') === '1');
+  if (Number(localStorage.getItem('chatHeight'))) chatHeight(Number(localStorage.getItem('chatHeight')));
+  $('chatPin').onclick = () => { pinChat(!document.body.classList.contains('chat-pinned')); $('chatInput').focus(); };
+  $('chatResize').addEventListener('pointerdown', resizeChat);
   $('chatPanel').addEventListener('keydown', e => { if (e.key === 'Escape') openChat(false); });
   $('chatClear').onclick = () => {
     const item = openItem();

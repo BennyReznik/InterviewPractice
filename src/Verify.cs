@@ -195,8 +195,23 @@ public static class Verify
             """{"type":"result","subtype":"success","is_error":false,"result":"Saved."}""",
         }.SelectMany(stream.Read).ToList();
         var signedOut = new ClaudeStream().Read("""{"type":"result","is_error":true,"result":"Not logged in · Please run /login"}""").ToList();
+        // Closing the page: a clock that only moves when the check says so.
+        var t0 = new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
+        var never = new PageWatch(TimeSpan.FromSeconds(10));
+        var reload = new PageWatch(TimeSpan.FromSeconds(10));
+        reload.Opened("a", t0); reload.Closed("a", t0); reload.Opened("b", t0.AddSeconds(2));
+        var twoTabs = new PageWatch(TimeSpan.FromSeconds(10));
+        twoTabs.Opened("a", t0); twoTabs.Opened("b", t0); twoTabs.Closed("a", t0);
+        var closed = new PageWatch(TimeSpan.FromSeconds(10));
+        closed.Opened("a", t0); closed.Closed("a", t0.AddSeconds(5));
         List<(string, bool)> results =
         [
+            ("the app keeps running until a page has opened", !never.ShouldStop(t0.AddHours(1))),
+            ("the app keeps running through a reload, and while another tab is open",
+                !reload.ShouldStop(t0.AddMinutes(5)) && !twoTabs.ShouldStop(t0.AddMinutes(5))),
+            ("the app stops 10 seconds after its last page closed",
+                !closed.ShouldStop(t0.AddSeconds(14)) && closed.ShouldStop(t0.AddSeconds(15))),
+            ("page ids are short letters, digits and dashes", PageWatch.IsValidId(Guid.NewGuid().ToString()) && !PageWatch.IsValidId("../x") && !PageWatch.IsValidId(new string('a', 65))),
             ("chat runs the agent's command with the prompt on standard input and its tools off",
                 chatOk && chatReply.Contains("args: -p --output-format stream-json --verbose --include-partial-messages --tools  --strict-mcp-config") && chatReply.Contains("prompt: Why does it fail?")),
             ("chat gives Claude Code this app's tutor tools and no others",

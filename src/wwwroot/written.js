@@ -1,5 +1,5 @@
 // Written questions, such as AI and system design questions: answer in words (and, for design, with a diagram),
-// compare with the key points, and ask the AI tutor for a review. Uses $ and element() from app.js and
+// compare with the key points, and ask the AI tutor in the chat for a review. Uses $ and element() from app.js and
 // createDiagram() from diagram.js.
 const written = { track: null, items: [], current: null, revision: 0, timer: 0, dirty: false, queue: Promise.resolve(), hasDiagram: false, editor: null };
 
@@ -162,21 +162,9 @@ function togglePoints() {
   $('writtenShowPoints').textContent = box.hidden ? 'Show key points' : 'Hide key points';
 }
 
-async function askForReview() {
-  if (!hasContent()) return writtenStatus('Write your answer first.');
-  try {
-    await saveAnswer();
-    await writtenApi(`/${written.track}/${written.current.id}/review`, { method: 'POST' });
-    writtenStatus('Ready. Ask your AI tutor: "Review my latest answer." (AI tutor, at the top, shows how to connect one.)');
-  } catch (e) {
-    writtenStatus(e.message);
-  }
-}
-
 (async () => {
   $('writtenAnswer').addEventListener('input', answerChanged);
   $('writtenShowPoints').onclick = togglePoints;
-  $('writtenReview').onclick = askForReview;
   $('track').onchange = e => showTrack(e.target.value);
   $('writtenSubject').onchange = () => chooseSubject().catch(e => writtenStatus(e.message));
   addEventListener('beforeunload', e => { if (written.dirty) { saveAnswer().catch(() => {}); e.preventDefault(); } });

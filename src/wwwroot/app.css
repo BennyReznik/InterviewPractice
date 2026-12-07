@@ -72,6 +72,15 @@ button.active { background: #0e639c; border-color: #0e639c; color: #fff; }
 #chatForm { display: flex; gap: 6px; padding: 8px 10px; border-top: 1px solid #333; }
 #chatInput { flex: 1; resize: none; font: inherit; }
 body.chat-open .chat-button { display: none; }
+/* Pinned to the bottom (chat.js pinChat): full width, below the page instead of over it. */
+.chat-resize { display: none; }
+body.chat-pinned .chat-panel {
+  position: static; flex: none; width: auto; height: var(--chat-height, 40vh); min-height: 160px; max-height: calc(100vh - 160px);
+  border-width: 1px 0 0; border-radius: 0; box-shadow: none;
+}
+body.chat-pinned .chat-resize { display: block; flex: none; height: 6px; cursor: ns-resize; touch-action: none; }
+body.chat-pinned .chat-resize:hover { background: #4f8cff; }
+body.chat-pinned .chat-msg { max-width: min(88%, 1000px); }
 /* Coding and written questions share the page; one is shown at a time. */
 .tools { display: contents; }
 body.written .coding-only { display: none !important; }

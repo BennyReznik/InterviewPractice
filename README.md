@@ -21,7 +21,7 @@ under a millisecond, so tests can't tell O(n) from O(log n) there. Your complexi
 **AI questions** (choose them in the list at the top left): 38 questions in eight subjects: using AI at work,
 how LLMs work, building with LLMs, designing AI features, safety and risk, your experience with AI, agents,
 and AI in production. **Subject** narrows the list to one of them. Write your answer, then **Show key points**
-to compare, and **Ask for review** to have the AI tutor check it.
+to compare, and ask your tutor in the chat to check it.
 
 **System design**: 10 questions, such as a URL shortener, a rate limiter, checkout with payments, and a
 logging pipeline. Each answer has a **diagram**: add typed boxes (client, load balancer, service, database,
@@ -37,7 +37,8 @@ The tutor reviews the diagram's boxes and arrows together with your explanation.
    system: `win-x64` (Windows), `osx-arm64` (Mac with Apple silicon) or `linux-x64`.
 2. Unzip it anywhere you can write to, such as your Documents folder.
 3. Run **InterviewPractice** (`InterviewPractice.exe` on Windows; `./InterviewPractice` in a terminal on Mac and
-   Linux). Your browser opens http://localhost:5191. Keep the window open while you practise; close it to stop.
+   Linux). Your browser opens http://localhost:5191. When you close that page, InterviewPractice stops by itself (after
+   10 seconds, so reloading the page or opening a second tab is fine). Closing its window stops it too.
 
 Everything it needs is inside the folder: .NET, the C# compiler and the editor. It works offline, and your work is
 saved in the `work` folder next to it. To update, unzip the new version and copy your `work` folder into it.
@@ -47,7 +48,8 @@ The program isn't signed, so the first time:
 - **macOS** may say it can't be opened: right-click it, choose **Open**, then **Open** again. If that's not offered,
   run `xattr -dr com.apple.quarantine InterviewPractice` in the folder.
 
-Options: `--no-browser` doesn't open the browser; `--urls http://localhost:6000` uses another port.
+Options: `--no-browser` doesn't open the browser (and keeps running until you close the window); `--keep-running`
+keeps it running after you close the page, for example while an AI app uses the tutor tools; `--urls http://localhost:6000` uses another port.
 
 ### Docker
 
@@ -113,6 +115,8 @@ diagrams. The app has no AI of its own and needs no API key: it uses an AI tool 
 **Ask your tutor** (top left, or at the bottom right) opens a chat about the problem or question that's open: ask
 for a hint, why a test fails, or "check my solution", or press one of the examples. Until the tutor has answered
 once, the button has a blue dot and a **Start here** box points at it (**Not now** hides the box).
+**Pin to bottom** moves the chat below the page at full width, which is easier for reading long reviews; drag its
+top edge to change its height. The app remembers both.
 
 The app runs your AI's own command-line tool on your computer: Claude Code (`claude`), Codex CLI (`codex`) or
 Gemini CLI (`gemini`). Install one and sign in to it once in a terminal; the chat shows these steps when it finds
@@ -150,7 +154,7 @@ server, and it registers itself with your agent: it adds an `interview-practice`
 Automatic setup works in the downloaded version. With Docker the app can't reach your home folder, so it shows the
 steps for every agent. Each "Do it yourself" section shows exactly what would be added.
 
-Then run your code, or press **Ask for review** on a written answer, and tell the agent: *"Review my latest answer
+Then run your code, or write an answer to a written question, and tell the agent: *"Review my latest answer
 in InterviewPractice."* It reads your work with `get_latest`, and its review appears under your results or answer.
 
 The tools: `get_review_guide` (how to review), `get_latest`, `list_items`, `get_coding_problem`,
@@ -169,7 +173,7 @@ through `CLAUDE.md`). Type **review** after a run, or **hint** when you're stuck
 | `work/{problem}/notes.json` | your complexities, trace table, answers, own tests and time |
 | `work/{problem}/review.json` | when the problem is due for review |
 | `work/{problem}/attempts/` | every submission with its results |
-| `work/latest.json` | the latest run, or the written answer you asked to have reviewed |
+| `work/latest.json` | the latest run, or the latest written answer you saved |
 | `work/ai/{id}.json` | your answer to an AI question |
 | `work/design/{id}.json` | your design answer and diagram |
 | `work/feedback/` | feedback from your AI tutor |

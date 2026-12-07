@@ -983,3 +983,11 @@ require(['vs/editor/editor.main'], async () => {
     message(e.message);
   }
 });
+
+// The downloaded version stops when its last page is closed: tell it when this page opens and closes.
+// A page kept in the back-forward cache counts as closed until you come back to it.
+const pageId = crypto.randomUUID?.() ?? String(Math.random()).slice(2);
+const pageState = state => navigator.sendBeacon(`/api/page/${pageId}/${state}`);
+pageState('open');
+addEventListener('pagehide', () => pageState('closed'));
+addEventListener('pageshow', e => { if (e.persisted) pageState('open'); });
