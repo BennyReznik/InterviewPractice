@@ -45,7 +45,12 @@ The tutor reviews the diagram's boxes and arrows together with your explanation.
    10 seconds, so reloading the page or opening a second tab is fine). Closing its window stops it too.
 
 Everything it needs is inside the folder: .NET, the C# compiler and the editor. It works offline, and your work is
-saved in the `work` folder next to it. To update, unzip the new version and copy your `work` folder into it.
+saved in the `work` folder next to it.
+
+**Updating:** when a new version is out, the page says so at the top, with a link to download it. (Each time it starts,
+the app asks GitHub for the latest release; nothing about you or your work is sent. Offline, there's simply no
+notice.) To update, close the app, unzip the new version, and copy your `work` folder into the new folder, so you
+keep your progress. Then start the new one; you can delete the old folder.
 
 The program isn't signed, so the first time:
 - **Windows** may show "Windows protected your PC": choose **More info → Run anyway**.
