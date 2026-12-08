@@ -204,8 +204,15 @@ public static class Verify
         twoTabs.Opened("a", t0); twoTabs.Opened("b", t0); twoTabs.Closed("a", t0);
         var closed = new PageWatch(TimeSpan.FromSeconds(10));
         closed.Opened("a", t0); closed.Closed("a", t0.AddSeconds(5));
+        // The pattern guide: a pattern for each lesson, and the problems it names are in that lesson.
+        var guide = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "wwwroot", "patterns.json")))!["patterns"]!.AsArray();
+        var guideLessons = guide.Select(p => p!["lesson"]!.GetValue<string>()).ToList();
+        var guideProblemsKnown = guide.All(p => p!["variations"]!.AsArray().All(v => problems.Values.Any(q =>
+            q.Lesson == p["lesson"]!.GetValue<string>() && q.Title.StartsWith(v![2]!.GetValue<string>()))));
         List<(string, bool)> results =
         [
+            ("pattern guide: every lesson has a pattern, in the lessons' order", guideLessons.SequenceEqual(problems.Values.Select(p => p.Lesson).Distinct().Order(StringComparer.Ordinal))),
+            ("pattern guide: each problem it names is in that lesson", guideProblemsKnown),
             ("the app keeps running until a page has opened", !never.ShouldStop(t0.AddHours(1))),
             ("the app keeps running through a reload, and while another tab is open",
                 !reload.ShouldStop(t0.AddMinutes(5)) && !twoTabs.ShouldStop(t0.AddMinutes(5))),

@@ -1,0 +1,150 @@
+{
+  "intro": "How to recognise each pattern and the steps to get from the question to the code. Read it before a lesson, or when you're stuck on how to start. It explains the method; the code templates stay hidden until you open them, because they can give a problem away.",
+  "patterns": [
+    {
+      "lesson": "1. Arrays, strings and hashing",
+      "summary": "\"Have I seen this before?\" in O(1): a hash set or a dictionary.",
+      "spot": [
+        "The slow version compares every pair (two loops), and you need O(n).",
+        "You need to find a partner, a duplicate or a group: \"is there an x such that…?\"",
+        "Order doesn't matter, but counts or membership do (anagrams, frequencies)."
+      ],
+      "steps": [
+        "Write the slow version in one sentence: \"for each x, look for y\". The inner look-up is what a dictionary replaces.",
+        "Decide what to look up: the partner (target − x), a key that is the same for a whole group (sorted letters, letter counts), or the number itself.",
+        "Decide what to store with it: nothing (a set), an index, a count, or a list of items.",
+        "Walk the input once. Look up first, then store, so an item can't pair with itself."
+      ],
+      "template": "var seen = new Dictionary<int, int>(); // value -> index\nfor (int i = 0; i < nums.Length; i++)\n{\n    if (seen.TryGetValue(target - nums[i], out int j)) return [j, i];\n    seen[nums[i]] = i;\n}",
+      "variations": [
+        ["Find a pair that adds up to a target", "Look up target − x, store x → index", "Two Sum"],
+        ["Same letters, any order", "Compare letter counts (int[26])", "Valid Anagram"],
+        ["Put items into groups", "A key the whole group shares → list", "Group Anagrams"],
+        ["Longest run of consecutive numbers", "A set; only start counting at x when x − 1 isn't in it", "Longest Consecutive Sequence"]
+      ],
+      "mistakes": [
+        "Storing before looking up, so x pairs with itself.",
+        "Sorting when the question needs O(n): sorting is O(n log n).",
+        "Building a new string or list for every key without counting that in the time and space."
+      ]
+    },
+    {
+      "lesson": "2. Two pointers",
+      "summary": "Two indexes that move towards each other (or one after the other), each step ruling out answers you no longer need.",
+      "spot": [
+        "The input is sorted, or sorting it is allowed and helps.",
+        "You compare items from both ends (palindromes, pairs, widths).",
+        "You rearrange an array in place, keeping some items and moving others."
+      ],
+      "steps": [
+        "Choose where they start: both ends (left = 0, right = n − 1), or both at the start (a slow writer and a fast reader).",
+        "Write what you check at each step, such as the sum of the two, or whether the item is kept.",
+        "For each outcome, say which pointer moves and why the answers it skips can't be better. That reason is the invariant.",
+        "Stop when they meet (left < right), or when the fast one reaches the end."
+      ],
+      "template": "int left = 0, right = nums.Length - 1;\nwhile (left < right)\n{\n    int sum = nums[left] + nums[right];\n    if (sum == target) return [left, right];\n    if (sum < target) left++;   // need bigger: everything with this left is too small\n    else right--;               // need smaller: everything with this right is too big\n}",
+      "variations": [
+        ["Compare the two ends", "Skip what doesn't count, then compare and move both", "Valid Palindrome"],
+        ["Pair with a target in a sorted array", "Move the side that brings the sum closer", "Two Sum II"],
+        ["Keep some items in order, in place", "A slow writer and a fast reader", "Move Zeroes"],
+        ["Triples", "Sort, fix one number, two pointers on the rest; skip duplicates", "3Sum"],
+        ["Best area or width", "Move the shorter side: the taller one can't do better with it", "Container With Most Water"]
+      ],
+      "mistakes": [
+        "Moving a pointer without being able to say why the skipped answers are worse.",
+        "<= instead of < (or the other way round), so the pointers cross or the middle is missed.",
+        "Forgetting to skip duplicates when the answers must be unique."
+      ]
+    },
+    {
+      "lesson": "3. Sliding window",
+      "summary": "A run of the array that grows on the right and shrinks on the left, with what's inside it kept up to date.",
+      "spot": [
+        "The question asks about a contiguous run: the longest, the shortest, or one of fixed size k.",
+        "Adding one item on the right and removing one on the left changes the answer by a small, known amount.",
+        "The slow version tries every start and every end: O(n²)."
+      ],
+      "steps": [
+        "Decide what the window has to know: a sum, letter counts, the last index of each letter.",
+        "Write the rule for when the window is valid (or too big).",
+        "Grow: add nums[right] to what the window knows.",
+        "Shrink: while it isn't valid, remove nums[left] and move left forward.",
+        "Update the answer where the window is valid: after shrinking for \"longest\", while shrinking for \"shortest\"."
+      ],
+      "template": "int left = 0, best = 0;\nfor (int right = 0; right < s.Length; right++)\n{\n    // add s[right] to the window\n    while (/* the window isn't valid */)\n    {\n        // remove s[left] from the window\n        left++;\n    }\n    best = Math.Max(best, right - left + 1);\n}",
+      "variations": [
+        ["Fixed size k", "Add the new item and remove the one k back, every step", "Maximum Average Subarray I"],
+        ["Best pair, buy before sell", "Keep the lowest price so far; the window is from it to today", "Best Time to Buy and Sell Stock"],
+        ["Longest with no repeats", "Shrink until the new letter isn't in the window", "Longest Substring Without Repeating Characters"],
+        ["Shortest with sum ≥ target", "Shrink while it's still valid, and record the length as you go", "Minimum Size Subarray Sum"],
+        ["Longest with up to k changes", "Valid while length − most common count ≤ k", "Longest Repeating Character Replacement"],
+        ["Contains an anagram", "Fixed size; compare counts or keep a count of matching letters", "Permutation in String"]
+      ],
+      "mistakes": [
+        "Updating the answer before the window is valid again.",
+        "The length is right − left + 1, not right − left.",
+        "Forgetting to remove the left item from the counts before moving left."
+      ]
+    },
+    {
+      "lesson": "4. Prefix sum",
+      "summary": "Contiguous run → prefix sums. Make the condition a sum. The same prefix twice means the run between them works.",
+      "spot": [
+        "The question is about a contiguous subarray and a sum, a count or a balance.",
+        "Sums of many ranges are asked, or each index needs everything to its left and right.",
+        "Negative numbers are allowed, so a sliding window can't tell when to shrink."
+      ],
+      "steps": [
+        "The sum of any run is one subtraction: sum(j+1..i) = prefix[i] − prefix[j].",
+        "If the condition isn't a sum yet, make it one. For example, count 0 as −1, so \"as many 0s as 1s\" becomes \"adds up to 0\".",
+        "Turn \"the run adds up to k\" into a look-up: which earlier prefix do I need? prefix[j] = prefix[i] − k.",
+        "\"Have I seen it before?\" means a dictionary from prefix to what you need to know about it.",
+        "What it stores depends on the question: the longest run needs the first index (never overwrite it), how many runs needs a count.",
+        "Put the empty prefix in first, so a run can start at index 0: {0: −1} for an index, {0: 1} for a count."
+      ],
+      "template": "var seen = new Dictionary<int, int> { [0] = 1 }; // prefix -> how many times (or [0] = -1 for the first index)\nint prefix = 0, count = 0;\nforeach (int x in nums)\n{\n    prefix += x;\n    count += seen.GetValueOrDefault(prefix - k);\n    seen[prefix] = seen.GetValueOrDefault(prefix) + 1;\n}",
+      "variations": [
+        ["Running totals", "prefix[i] = prefix[i − 1] + nums[i]", "Running Sum of 1d Array"],
+        ["Many range sums", "One extra slot: sum(l..r) = prefix[r + 1] − prefix[l]", "Range Sum Queries"],
+        ["Left side equals right side", "right = total − left − nums[i]; no inner loop", "Find Pivot Index"],
+        ["Everything except this index", "Left products in the answer, right products in one variable", "Product of Array Except Self"],
+        ["How many runs add up to k", "Look up prefix − k; store how many times each prefix appeared", "Subarray Sum Equals K"],
+        ["Longest balanced run", "0 counts as −1; look up the same prefix; store the first index", "Contiguous Array"]
+      ],
+      "mistakes": [
+        "Forgetting the empty prefix ({0: 1} or {0: −1}), so runs that start at index 0 are missed.",
+        "Storing the prefix before looking it up, so a run of length 0 is counted.",
+        "Overwriting the first index when the question asks for the longest run."
+      ]
+    },
+    {
+      "lesson": "5. Binary search",
+      "summary": "Halve the range each step by asking a yes/no question that is false, false, … then true, true.",
+      "spot": [
+        "The input is sorted, or sorted in parts (rotated).",
+        "You're asked for the smallest or largest value that works (a speed, a capacity), and checking one value is easy.",
+        "The expected time is O(log n), or O(n log m) for \"try a value, check it\"."
+      ],
+      "steps": [
+        "Write the yes/no question, such as \"is nums[mid] ≥ target?\" or \"can she finish at this speed?\". It must switch from no to yes only once.",
+        "Choose the range lo..hi so the answer is surely inside it.",
+        "mid = lo + (hi − lo) / 2. If the answer is yes, the answer is mid or to its left: hi = mid. If no: lo = mid + 1.",
+        "Loop while lo < hi. When it ends, lo is the first yes. Check that it really is one if there might be none."
+      ],
+      "template": "int lo = 0, hi = nums.Length; // hi = n: the answer can be \"after the end\"\nwhile (lo < hi)\n{\n    int mid = lo + (hi - lo) / 2;\n    if (nums[mid] >= target) hi = mid;  // yes: mid or to its left\n    else lo = mid + 1;                  // no: to the right of mid\n}\nreturn lo; // the first index where the answer is yes",
+      "variations": [
+        ["Find a value", "Return as soon as nums[mid] == target", "Binary Search"],
+        ["Where would it go", "The first index with nums[i] ≥ target", "Search Insert Position"],
+        ["A sorted 2D grid", "Treat it as one list: row = mid / cols, col = mid % cols", "Search a 2D Matrix"],
+        ["The smallest value that works", "Binary search the answer (the speed), not the array", "Koko Eating Bananas"],
+        ["Rotated: the smallest", "Compare nums[mid] with nums[hi] to know which half is sorted", "Find Minimum in Rotated Sorted Array"],
+        ["Rotated: find a value", "Find the sorted half, then check whether the target is in it", "Search in Rotated Sorted Array"]
+      ],
+      "mistakes": [
+        "A loop that never ends: lo = mid instead of lo = mid + 1.",
+        "(lo + hi) / 2 can overflow; use lo + (hi − lo) / 2.",
+        "Mixing two styles: lo <= hi goes with hi = mid − 1, and lo < hi goes with hi = mid."
+      ]
+    }
+  ]
+}

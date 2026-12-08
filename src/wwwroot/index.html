@@ -9,7 +9,7 @@
 </head>
 <body>
   <header>
-    <select id="track" aria-label="What to practise"><option value="coding">Coding</option></select>
+    <select id="track" aria-label="What to practise"><option value="coding">Coding</option><option value="patterns">Pattern guide</option></select>
     <span class="hint-anchor">
       <button id="tutorButton" aria-controls="chatPanel" title="Chat with your AI tutor about what's open">💬 Ask your tutor</button>
       <div id="agentHint" class="agent-hint" role="note" hidden>
@@ -63,6 +63,13 @@
         <ul id="writtenPoints"></ul>
       </div>
     </div>
+  </section>
+  <section id="guideView" aria-label="Pattern guide">
+    <nav>
+      <p id="guideIntro" class="note"></p>
+      <div id="guideNav"></div>
+    </nav>
+    <article id="guideMain"></article>
   </section>
   <main class="coding-only">
     <section id="left">
@@ -169,6 +176,7 @@
   <script src="app.js"></script>
   <script src="diagram.js"></script>
   <script src="written.js"></script>
+  <script src="patterns.js"></script>
   <script src="markdown.js"></script>
   <script src="agent.js"></script>
   <script src="chat.js"></script>
