@@ -211,6 +211,13 @@ public static class Verify
                 !reload.ShouldStop(t0.AddMinutes(5)) && !twoTabs.ShouldStop(t0.AddMinutes(5))),
             ("the app stops 10 seconds after its last page closed",
                 !closed.ShouldStop(t0.AddSeconds(14)) && closed.ShouldStop(t0.AddSeconds(15))),
+            ("updates: a newer GitHub release is offered, the same or an older one isn't",
+                Updates.Newer("""{"tag_name":"v1.4.0","html_url":"https://github.com/BennyReznik/InterviewPractice/releases/tag/v1.4.0"}""", new Version(1, 3, 0, 0)) is { Version: "1.4.0" }
+                && Updates.Newer("""{"tag_name":"v1.3","html_url":"https://github.com/x"}""", new Version(1, 3, 0, 0)) is null
+                && Updates.Newer("""{"tag_name":"v1.2.2","html_url":"https://github.com/x"}""", new Version(1, 3, 0)) is null),
+            ("updates: an odd tag or a link outside GitHub isn't offered",
+                Updates.Newer("""{"tag_name":"latest","html_url":"https://github.com/x"}""", new Version(1, 3, 0)) is null
+                && Updates.Newer("""{"tag_name":"v9.0.0","html_url":"https://example.com/x"}""", new Version(1, 3, 0)) is null),
             ("page ids are short letters, digits and dashes", PageWatch.IsValidId(Guid.NewGuid().ToString()) && !PageWatch.IsValidId("../x") && !PageWatch.IsValidId(new string('a', 65))),
             ("chat runs the agent's command with the prompt on standard input and its tools off",
                 chatOk && chatReply.Contains("args: -p --output-format stream-json --verbose --include-partial-messages --tools  --strict-mcp-config") && chatReply.Contains("prompt: Why does it fail?")),

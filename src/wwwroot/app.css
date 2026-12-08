@@ -242,6 +242,9 @@ input.missing, textarea.missing { border-color: #e5534b; box-shadow: 0 0 0 1px #
 .link { border: 0; background: none; color: #f48771; padding: 2px 0; text-align: left; display: block; }
 #due { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 6px 12px; background: #3a3217; border-bottom: 1px solid #5c4f1f; }
 #due[hidden] { display: none; }
+#update { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 6px 12px; background: #17324a; border-bottom: 1px solid #1f4c70; }
+#update[hidden] { display: none; }
+#update a { color: #8cc8ff; font-weight: 600; }
 #traceLabel, .note { font-size: 13px; }
 .note { color: #a0a0a0; margin: 6px 0; }
 .scroll { overflow-x: auto; flex-shrink: 0; }

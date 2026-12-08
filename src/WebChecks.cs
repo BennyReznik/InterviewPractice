@@ -92,6 +92,8 @@ public static class WebChecks
             return page.Contains("chatPanel") && list.Count > 20 && problem["title"]!.GetValue<string>() == "Two Sum"
                 && problem["work"]!["revision"]!.GetValue<int>() == 0;
         });
+        await Check("site: a build that isn't a release doesn't ask GitHub for a new version", async () =>
+            (await http.GetAsync("/api/update")).StatusCode == System.Net.HttpStatusCode.NoContent);
         await Check("site: an unknown problem is not found", async () =>
             (await http.GetAsync("/api/problems/999999")).StatusCode == HttpStatusCode.NotFound);
         await Check("site: requests from other websites are refused", async () =>

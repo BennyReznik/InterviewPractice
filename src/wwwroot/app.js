@@ -984,6 +984,19 @@ require(['vs/editor/editor.main'], async () => {
   }
 });
 
+// A newer release on GitHub (the downloaded version asks once per start). "Later" hides it until the next release.
+(async () => {
+  const r = await fetch('/api/update').catch(() => null);
+  if (r?.status !== 200) return;
+  const update = await r.json();
+  if (localStorage.getItem('updateLater') === update.version) return;
+  $('updateText').textContent = `InterviewPractice ${update.version} is out (you have ${update.current}). ` +
+    'Unzip the new version and copy your work folder into it, to keep your progress.';
+  $('updateLink').href = update.url;
+  $('updateLater').onclick = () => { localStorage.setItem('updateLater', update.version); $('update').hidden = true; };
+  $('update').hidden = false;
+})();
+
 // The downloaded version stops when its last page is closed: tell it when this page opens and closes.
 // A page kept in the back-forward cache counts as closed until you come back to it.
 const pageId = crypto.randomUUID?.() ?? String(Math.random()).slice(2);
