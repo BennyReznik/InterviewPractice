@@ -130,6 +130,29 @@ svg.diagram:focus-visible { outline: 2px solid #3794ff; }
 .edge-label { fill: #e6e6e6; font-size: 13px; stroke: #1e1e1e; stroke-width: 4; paint-order: stroke; pointer-events: none; }
 #writtenPointsBox h3 { margin: 4px 0; font-size: 15px; }
 #writtenPoints li { margin-bottom: 4px; }
+/* The pattern guide: lessons on the left, the chosen pattern on the right. */
+body.guide .coding-only { display: none !important; }
+#guideView { display: none; }
+body.guide #guideView { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(220px, 1fr) minmax(0, 3fr); }
+#guideView nav { overflow: auto; padding: 10px 12px; border-right: 1px solid #333; }
+#guideMain { overflow: auto; padding: 14px 22px 30px; line-height: 1.55; max-width: 1000px; }
+#guideMain h2 { margin: 0 0 4px; }
+.guide-summary { font-size: 16px; color: #d7ba7d; margin: 0 0 8px; }
+.guide-section h3 { font-size: 15px; margin: 18px 0 6px; }
+.guide-section ul, .guide-section ol { margin: 0; padding-left: 22px; }
+.guide-section li { margin-bottom: 4px; }
+.guide-table { border-collapse: collapse; width: 100%; }
+.guide-table th, .guide-table td { border: 1px solid #3c3c3c; padding: 5px 8px; text-align: left; vertical-align: top; }
+.guide-table th { background: #2a2a2a; font-weight: 600; }
+.guide-code { background: #1e1e1e; border: 1px solid #3c3c3c; border-radius: 6px; padding: 10px 12px; overflow-x: auto; font-family: Consolas, "Courier New", monospace; font-size: 13px; }
+.guide-section summary { cursor: pointer; color: #8cc8ff; }
+button.link { background: none; border: 0; padding: 0; color: #8cc8ff; text-decoration: underline; cursor: pointer; font: inherit; text-align: left; }
+.guide-problems { list-style: none; padding-left: 0 !important; }
+.guide-status { margin-left: 10px; font-size: 12px; color: #a0a0a0; }
+.guide-status.solved { color: #7ec97e; }
+.guide-status.due { color: #d7ba7d; }
+.pattern-link { margin-top: 8px; }
+@media (max-width: 800px) { body.guide #guideView { display: block; } #guideView nav { border-right: 0; border-bottom: 1px solid #333; } }
 @media (max-width: 800px) { body.written #writtenView { display: block; } #writtenNav { border-right: 0; border-bottom: 1px solid #333; } }
 main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 3fr) 16px minmax(280px, 2fr); }
 #left, #right { display: flex; flex-direction: column; min-height: 0; min-width: 0; }

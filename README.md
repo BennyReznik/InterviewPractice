@@ -22,6 +22,10 @@ Each problem has edge cases, and most have a large input that is too slow for a 
 binary search lesson only Koko Eating Bananas has one: a single search that reads every number still takes well
 under a millisecond, so tests can't tell O(n) from O(log n) there. Your complexity answer and the review can.
 
+**Pattern guide** (in the same list at the top left): for each lesson, how to spot the pattern, the steps from
+the question to the code, how it changes from problem to problem, common mistakes, and a code template (hidden
+until you open it). Each problem links to its lesson's guide, except while it's told as an interview story.
+
 **AI questions** (choose them in the list at the top left): 38 questions in eight subjects: using AI at work,
 how LLMs work, building with LLMs, designing AI features, safety and risk, your experience with AI, agents,
 and AI in production. **Subject** narrows the list to one of them. Write your answer, then **Show key points**
@@ -204,6 +208,7 @@ through `CLAUDE.md`). Type **review** after a run, or **hint** when you're stuck
 1. Add `problems/{id}.json`, copying an existing one. `order` sets its place within the lesson. `compare` is `exact`, `unordered`, `unordered-groups`, or `close` (numbers within 0.00001, for averages).
    For problems that change an argument in place, set `resultArg` to its position. Give each trace column a description in `traceHelp`. Add at least two interview `variants`: the same problem as a story,
    ending with "In the code:" and what the parameters mean. Add at least two follow-up `questions` and two `hints`, from a small nudge to the main idea.
+   For a new lesson, add its pattern to `src/wwwroot/patterns.json`; a new problem can get a row in its lesson's `variations`.
 2. For a large input, add a generator in `src/Coding/Problems.cs` and list it under `generated`.
 3. Add `verify/{id}.reference.passed.cs`, and at least one bad solution named for the status it should get
    (`wrong-answer`, `time-limit`, `runtime-error` or `compile-error`), so the checks know the tests can catch mistakes.

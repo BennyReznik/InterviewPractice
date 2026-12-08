@@ -376,6 +376,14 @@ function showDescription() {
       : mystery ? element('div', 'interview-bar', `Pattern: ${problem.lesson.replace(/^\d+\.\s*/, '')}.`) : '';
     box.replaceChildren(views, note, asStory ? story : problem.description);
   }
+  // A link to the lesson's pattern guide, except while the story hides which pattern it is.
+  if (!asStory) {
+    const link = element('button', 'link', `📘 Pattern guide: ${problem.lesson.replace(/^\d+\.\s*/, '')}`);
+    link.title = 'How to spot this pattern and the steps from the question to the code';
+    link.onclick = () => showTrack('patterns', problem.lesson);
+    box.append(element('div', 'pattern-link', ''));
+    box.lastChild.append(link);
+  }
   // The trace prompt and columns name the method (such as "dictionary after"), so they wait until the original is shown.
   document.body.classList.toggle('story', Boolean(asStory));
   showProblemName();
