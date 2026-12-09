@@ -24,7 +24,7 @@ public class WorkStore(string root)
     public Lock SaveLock { get; } = new();
 
     public static string DefaultRoot(bool local) => Environment.GetEnvironmentVariable("WORK_DIR")
-        ?? (local ? Path.Combine(AppContext.BaseDirectory, "work") : "/work");
+        ?? (local ? WorkFolder.Prepare() : "/work"); // the downloaded version: see WorkFolder
 
     public static void Write(string path, string text)
     {

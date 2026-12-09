@@ -1013,7 +1013,7 @@ require(['vs/editor/editor.main'], async () => {
   const update = await r.json();
   if (localStorage.getItem('updateLater') === update.version) return;
   $('updateText').textContent = `InterviewPractice ${update.version} is out (you have ${update.current}). ` +
-    'Unzip the new version and copy your work folder into it, to keep your progress.';
+    'Close this app, then unzip the new version and start it: your progress comes with it.';
   $('updateLink').href = update.url;
   $('updateLater').onclick = () => { localStorage.setItem('updateLater', update.version); $('update').hidden = true; };
   $('update').hidden = false;
