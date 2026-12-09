@@ -865,6 +865,13 @@ require(['vs/editor/editor.main'], async () => {
       };
     }
   });
+  // Format the code as Visual Studio does (Ctrl+K Ctrl+D, or Shift+Alt+F): Roslyn lays it out on the server.
+  monaco.languages.registerDocumentFormattingEditProvider('csharp', {
+    async provideDocumentFormattingEdits(model, options, token) {
+      const result = await lang('format', { code: model.getValue() }, token);
+      return result ? [{ range: model.getFullModelRange(), text: result.code }] : [];
+    }
+  });
   monaco.languages.registerSignatureHelpProvider('csharp', {
     signatureHelpTriggerCharacters: ['(', ','],
     signatureHelpRetriggerCharacters: [','],
@@ -933,6 +940,8 @@ require(['vs/editor/editor.main'], async () => {
   editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => run(false));
   editor.addCommand(monaco.KeyMod.chord(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyR, monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyR),
     () => editor.trigger('keyboard', 'editor.action.rename', null)); // Visual Studio's rename keys; F2 works too
+  editor.addCommand(monaco.KeyMod.chord(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyK, monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyD),
+    () => editor.trigger('keyboard', 'editor.action.formatDocument', null)); // Visual Studio's format keys; Shift+Alt+F works too
   editor.onDidChangeModelContent(() => {
     // Bracket closing needs up-to-date tokens; Monaco updates them in the background, too late for fast typing.
     const model = editor.getModel();

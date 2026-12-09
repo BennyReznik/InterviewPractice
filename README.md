@@ -122,6 +122,8 @@ The first build downloads the .NET and Node images and takes a few minutes. Afte
   Ctrl+R, Ctrl+R), type the new name and press Enter. Every use changes, and a different variable with the same
   name elsewhere, such as a second loop's `i`, is left alone. Names from .NET such as `Math`, the method the tests
   call, and a new name that's already in use are refused, with the reason.
+- **Format the code**, as in Visual Studio: **Ctrl+K, Ctrl+D** (or Shift+Alt+F) fixes the indentation, puts braces on
+  their own lines and adds spaces around operators, the way Visual Studio lays out C#. Ctrl+Z undoes it.
 - `Console.WriteLine` output is shown under each test.
 
 ## Practise with an AI tutor

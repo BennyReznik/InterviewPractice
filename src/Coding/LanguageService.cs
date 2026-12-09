@@ -332,6 +332,29 @@ public static class LanguageService
         return new(null, symbol.Name, ranges);
     }
 
+    /// <summary>
+    /// The code laid out as Visual Studio does it (Ctrl+K Ctrl+D): indentation, braces on their own lines, spaces
+    /// around operators. Methods written without a class are formatted inside one and moved back out.
+    /// </summary>
+    public static async Task<string> FormatAsync(CodeText c, CancellationToken token)
+    {
+        const string start = "//<format-start>", end = "//<format-end>";
+        bool hasClass = CSharpSyntaxTree.ParseText(c.Code, cancellationToken: token).GetCompilationUnitRoot(token).Members
+            .OfType<TypeDeclarationSyntax>().Any();
+        var source = hasClass ? c.Code : $"public class Solution\n{{\n{start}\n{c.Code}\n{end}\n}}\n";
+        var document = Workspace.CurrentSolution.WithDocumentText(DocumentId, SourceText.From(source)).GetDocument(DocumentId)!;
+        var formatted = await Microsoft.CodeAnalysis.Formatting.Formatter.FormatAsync(document, cancellationToken: token);
+        var text = (await formatted.GetTextAsync(token)).ToString().Replace("\r\n", "\n");
+        if (hasClass) return text;
+
+        // Back out of the class: the lines between the markers, one level (4 spaces) less indented.
+        var lines = text.Split('\n');
+        int from = Array.FindIndex(lines, l => l.Trim() == start), to = Array.FindIndex(lines, l => l.Trim() == end);
+        if (from < 0 || to < from) return c.Code; // the code closed the class early, say: leave it as it was
+        var inner = lines[(from + 1)..to].Select(l => l.StartsWith("    ") ? l[4..] : l.TrimStart());
+        return string.Join("\n", inner).Trim('\n') + "\n";
+    }
+
     public static List<Diagnostic> Check(string code) =>
         Judge.Errors(Judge.CompilationFor(CSharpSyntaxTree.ParseText(Judge.Wrap(code).Source)).GetDiagnostics(), code);
 
