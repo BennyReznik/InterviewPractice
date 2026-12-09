@@ -272,7 +272,9 @@ Only programs built by GitHub Actions from this repository's source are signed, 
 hand before it's signed.
 
 **Privacy:** This program will not transfer any information to other networked systems unless specifically
-requested by the user or the person installing or operating it. It listens only on your own computer. When you
+requested by the user or the person installing or operating it, with one exception: each time it starts, the
+downloaded program asks GitHub (api.github.com) whether a newer release is out. That request carries nothing about
+you or your work; GitHub sees your IP address, as with any web request. It listens only on your own computer. When you
 use the chat, your message and the open work go to the AI tool you chose (Claude Code, Codex CLI or Gemini CLI),
 which runs with your own account under its own privacy policy. An AI app you connect yourself over MCP can read
 your work the same way.
