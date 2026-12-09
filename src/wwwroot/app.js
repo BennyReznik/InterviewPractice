@@ -204,6 +204,20 @@ function showTimer() {
   $('timer').textContent = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
 }
 
+// The trace prompt with its example in bold: arrays (also nested), "strings" and values such as target = 7.
+// An index such as prefix[0] isn't an array, so brackets right after a name stay plain.
+function traceLabelParts(prompt) {
+  const example = /(?<![\w\]])\[(?:[^[\]]|\[[^[\]]*\])*\]|"[^"]*"|\b(?:target|k|h)(?: =)? -?\d+/g;
+  const parts = [];
+  let last = 0;
+  for (const m of prompt.matchAll(example)) {
+    parts.push(prompt.slice(last, m.index), element('b', '', m[0]));
+    last = m.index + m[0].length;
+  }
+  parts.push(prompt.slice(last));
+  return parts;
+}
+
 function element(tag, className, text) {
   const e = document.createElement(tag);
   e.className = className;
@@ -447,7 +461,7 @@ async function load(id) {
     revealed = false;
     story = problem.variants.length ? problem.variants[Math.floor(Math.random() * problem.variants.length)] : '';
     showDescription();
-    $('traceLabel').textContent = `${problem.tracePrompt} (at least ${problem.traceRows} rows)`;
+    $('traceLabel').replaceChildren(...traceLabelParts(problem.tracePrompt), element('span', 'trace-rows', ` (at least ${problem.traceRows} rows)`));
     $('time').value = insideO(problem.work.time);
     $('space').value = insideO(problem.work.space);
     $('trace').value = problem.work.trace;
