@@ -120,6 +120,8 @@ public static class WebApp
             c.Code.Length > LanguageService.MaxCode ? Results.BadRequest() : Results.Ok(await LanguageService.ClassifyAsync(c, token)));
         app.MapPost("/api/lang/rename", async (RenameRequest r, CancellationToken token) =>
             r.Code.Length > LanguageService.MaxCode ? Results.BadRequest() : Results.Ok(await LanguageService.RenameAsync(r, token)));
+        app.MapPost("/api/lang/format", async (CodeText c, CancellationToken token) =>
+            c.Code.Length > LanguageService.MaxCode ? Results.BadRequest() : Results.Ok(new { Code = await LanguageService.FormatAsync(c, token) }));
         _ = LanguageService.WarmUpAsync();
 
         // Connecting another AI app over MCP, in the "Connect another AI app" dialog: the agents, and setting one up.

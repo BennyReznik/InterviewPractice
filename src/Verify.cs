@@ -166,6 +166,8 @@ public static class Verify
         var colorCode = "public int F(int[] a)\n{\n    IList<int> list = new List<int>();\n    Array.Sort(a);\n    return list.Count;\n}";
         var colors = (await LanguageService.ClassifyAsync(new(colorCode), default))
             .ToDictionary(t => colorCode.Split('\n')[t[0]].Substring(t[1], t[2]) + "@" + t[0], t => LanguageService.TokenTypes[t[3]]);
+        var messy = await LanguageService.FormatAsync(new("public int F(int a){\n  if(a>0)\n{\nreturn a+1;\n        }\nreturn 0;}\n"), default);
+        var classMessy = await LanguageService.FormatAsync(new("public class Solution{\npublic int F(int a){return a*2;}\n}"), default);
         var dictionaryCode = "public int F(string s)\n{\n    var d = new Dictionary<string, int>();\n    d.\n}";
         var dictionary = (await LanguageService.CompleteAsync(new(dictionaryCode, 4, 7), default)).Items.Select(i => i.Insert).ToList();
         var text = (await LanguageService.CompleteAsync(new("public int F(string s)\n{\n    return s.Le\n}", 3, 16), default)).Items.Select(i => i.Insert).ToList();
@@ -233,6 +235,10 @@ public static class Verify
             q.Lesson == p["lesson"]!.GetValue<string>() && q.Title.StartsWith(v![2]!.GetValue<string>()))));
         List<(string, bool)> results =
         [
+            ("format (Ctrl+K Ctrl+D) lays out a method as Visual Studio does, without adding a class around it",
+                messy == "public int F(int a)\n{\n    if (a > 0)\n    {\n        return a + 1;\n    }\n    return 0;\n}\n"),
+            ("format leaves a class that you wrote in place, and formats inside it",
+                classMessy == "public class Solution\n{\n    public int F(int a) { return a * 2; }\n}"),
             ("work folder: an update finds the newest older copy of the app and copies its work, without the logs",
                 foundOld == newest && File.Exists(Path.Combine(copiedTo, "latest.json")) && !Directory.Exists(Path.Combine(copiedTo, "logs"))
                 && File.Exists(Path.Combine(newest, "latest.json"))),
