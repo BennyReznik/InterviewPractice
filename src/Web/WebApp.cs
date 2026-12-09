@@ -74,9 +74,12 @@ public static class WebApp
         var tracks = store.Tracks;
         // What happened, never what was written: problem ids, results and timings, not code or answers.
         var log = app.Services.GetRequiredService<ILoggerFactory>().CreateLogger("App");
-        app.Lifetime.ApplicationStarted.Register(() => log.LogInformation(
-            "Started {Mode}, version {Version}, at {Urls}. Work folder {Root}, logs in {Logs}",
-            local ? "the downloaded version" : "in Docker", typeof(WebApp).Assembly.GetName().Version, string.Join(", ", app.Urls), store.Root, fileLog.Folder));
+        app.Lifetime.ApplicationStarted.Register(() =>
+        {
+            log.LogInformation("Started {Mode}, version {Version}, at {Urls}. Work folder {Root}, logs in {Logs}",
+                local ? "the downloaded version" : "in Docker", typeof(WebApp).Assembly.GetName().Version, string.Join(", ", app.Urls), store.Root, fileLog.Folder);
+            if (WorkFolder.CopiedFrom is { } from) log.LogInformation("Copied the work from an older copy of the app in {From}", from);
+        });
         app.Lifetime.ApplicationStopping.Register(() => log.LogInformation("Stopping"));
 
         var practice = app.Services.GetRequiredService<CodingPractice>();
@@ -279,6 +282,8 @@ public static class WebApp
                 url = app.Urls.FirstOrDefault()?.Replace("127.0.0.1", "localhost") ?? url; // the real address, also with --urls
                 Console.WriteLine($"InterviewPractice is running at {url}");
                 Console.WriteLine($"Your work is saved in {store.Root}");
+                if (WorkFolder.CopiedFrom is { } from)
+                    Console.WriteLine($"Your work from the older copy in {from} was copied there. That copy is unchanged; you can delete it.");
                 Console.WriteLine(watch is null ? "Close this window to stop it." : "It stops when you close its page in the browser, or this window.");
                 // Opens the default browser. If that fails, the address above still works.
                 if (openBrowser)

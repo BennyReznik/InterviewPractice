@@ -48,13 +48,19 @@ The tutor reviews the diagram's boxes and arrows together with your explanation.
    Linux). Your browser opens http://localhost:5191. When you close that page, InterviewPractice stops by itself (after
    10 seconds, so reloading the page or opening a second tab is fine). Closing its window stops it too.
 
-Everything it needs is inside the folder: .NET, the C# compiler and the editor. It works offline, and your work is
-saved in the `work` folder next to it.
+Everything it needs is inside the folder: .NET, the C# compiler and the editor. It works offline. Your work is
+saved outside the app's folder, so every version finds it: **Documents\InterviewPractice** on Windows and
+**~/InterviewPractice** on Mac and Linux. The window shows where when it starts.
 
 **Updating:** when a new version is out, the page says so at the top, with a link to download it. (Each time it starts,
 the app asks GitHub for the latest release; nothing about you or your work is sent. Offline, there's simply no
-notice.) To update, close the app, unzip the new version, and copy your `work` folder into the new folder, so you
-keep your progress. Then start the new one; you can delete the old folder.
+notice.) To update, close the app, unzip the new version and start it: your progress is already there. You can
+delete the old folder.
+
+Coming from version 1.5 or older, which kept the work in a `work` folder next to the program? The first start of the
+new version looks for that folder nearby (next to it, in the folders around it and, on Windows, in Downloads, Desktop
+and Documents) and copies the newest one it finds. The old copy is left as it was. If it can't find it, copy the
+contents of the old `work` folder into the folder above yourself, with the app closed.
 
 The program isn't signed, so the first time:
 - **Windows** may show "Windows protected your PC": choose **More info → Run anyway**.

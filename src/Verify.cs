@@ -204,6 +204,28 @@ public static class Verify
         twoTabs.Opened("a", t0); twoTabs.Opened("b", t0); twoTabs.Closed("a", t0);
         var closed = new PageWatch(TimeSpan.FromSeconds(10));
         closed.Opened("a", t0); closed.Closed("a", t0.AddSeconds(5));
+        // Updating the downloaded version: two older copies in Downloads, and a "work" folder that isn't the app's.
+        var downloads = Directory.CreateTempSubdirectory("old-copies-").FullName;
+        string OldCopy(string folder, string file, DateTime changed)
+        {
+            var app = Directory.CreateDirectory(Path.Combine(downloads, folder, "InterviewPractice")).FullName;
+            File.WriteAllText(Path.Combine(app, "InterviewPractice.exe"), "");
+            var path = Path.Combine(app, "work", file);
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            File.WriteAllText(path, file);
+            File.SetLastWriteTimeUtc(path, changed);
+            return Path.Combine(app, "work");
+        }
+        OldCopy("InterviewPractice-win-x64", Path.Combine("1-two-sum", "Solution.cs"), t0);
+        var newest = OldCopy("InterviewPractice-win-x64 (1)", "latest.json", t0.AddDays(2));
+        Directory.CreateDirectory(Path.Combine(newest, "logs"));
+        File.WriteAllText(Path.Combine(newest, "logs", "a.log"), "log");
+        Directory.CreateDirectory(Path.Combine(downloads, "notes", "work"));
+        File.WriteAllText(Path.Combine(downloads, "notes", "work", "x.txt"), "not the app's");
+        var foundOld = WorkFolder.FindOld([downloads], depth: 3);
+        var copiedTo = Path.Combine(downloads, "fixed");
+        if (foundOld is not null) WorkFolder.Copy(foundOld, copiedTo);
+        var onlyLogs = Directory.CreateDirectory(Path.Combine(downloads, "only-logs", "logs")).Parent!.FullName;
         // The pattern guide: a pattern for each lesson, and the problems it names are in that lesson.
         var guide = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "wwwroot", "patterns.json")))!["patterns"]!.AsArray();
         var guideLessons = guide.Select(p => p!["lesson"]!.GetValue<string>()).ToList();
@@ -211,6 +233,11 @@ public static class Verify
             q.Lesson == p["lesson"]!.GetValue<string>() && q.Title.StartsWith(v![2]!.GetValue<string>()))));
         List<(string, bool)> results =
         [
+            ("work folder: an update finds the newest older copy of the app and copies its work, without the logs",
+                foundOld == newest && File.Exists(Path.Combine(copiedTo, "latest.json")) && !Directory.Exists(Path.Combine(copiedTo, "logs"))
+                && File.Exists(Path.Combine(newest, "latest.json"))),
+            ("work folder: a folder with only logs isn't saved work, and nothing is found where no copy is",
+                !WorkFolder.HasWork(onlyLogs) && WorkFolder.FindOld([Path.Combine(downloads, "notes")], depth: 3) is null),
             ("pattern guide: every lesson has a pattern, in the lessons' order", guideLessons.SequenceEqual(problems.Values.Select(p => p.Lesson).Distinct().Order(StringComparer.Ordinal))),
             ("pattern guide: each problem it names is in that lesson", guideProblemsKnown),
             ("the app keeps running until a page has opened", !never.ShouldStop(t0.AddHours(1))),
