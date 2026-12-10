@@ -4,9 +4,13 @@ A local app for practising for technical interviews: LeetCode-style coding probl
 solution, run it against tests, explain its complexity and review it again later; written questions about AI,
 answered in your own words; and system design questions, answered with a diagram and an explanation.
 
-▶️ **[Watch the video guide here](https://github.com/user-attachments/assets/263bc8ea-59f9-49ce-a753-ca8551b4a13c)** (under 3 minutes): downloading and starting
-the app, choosing your AI tutor, solving a problem from start to finish, and the AI and system design questions.
-The tutor's answer in it is an example, and the unzipping and the Windows warning are drawn to show the steps.
+**Free and open source (MIT) · Windows, Mac and Linux · nothing to install · [Download](https://github.com/BennyReznik/InterviewPractice/releases/latest)** ([how to start it](#get-started))
+
+The video guide (under 3 minutes): downloading and starting the app, choosing your AI tutor, solving a problem from
+start to finish, and the AI and system design questions. The tutor's answer in it is an example, and the unzipping
+and the Windows warning are drawn to show the steps.
+
+https://github.com/user-attachments/assets/263bc8ea-59f9-49ce-a753-ca8551b4a13c
 
 ## What's inside
 
@@ -42,7 +46,8 @@ The tutor reviews the diagram's boxes and arrows together with your explanation.
 ### Download (nothing to install)
 
 1. From [Releases](https://github.com/BennyReznik/InterviewPractice/releases), download the zip for your
-   system: `win-x64` (Windows), `osx-arm64` (Mac with Apple silicon) or `linux-x64`.
+   system: `win-x64` (Windows), `osx-arm64` (Mac with Apple silicon) or `linux-x64`. There's no download for
+   Intel Macs yet; use [Docker](#docker) there.
 2. Unzip it anywhere you can write to, such as your Documents folder.
 3. Run **InterviewPractice** (`InterviewPractice.exe` on Windows; `./InterviewPractice` in a terminal on Mac and
    Linux). Your browser opens http://localhost:5191. When you close that page, InterviewPractice stops by itself (after
@@ -55,12 +60,7 @@ saved outside the app's folder, so every version finds it: **Documents\Interview
 **Updating:** when a new version is out, the page says so at the top, with a link to download it. (Each time it starts,
 the app asks GitHub for the latest release; nothing about you or your work is sent. Offline, there's simply no
 notice.) To update, close the app, unzip the new version and start it: your progress is already there. You can
-delete the old folder.
-
-Coming from version 1.5 or older, which kept the work in a `work` folder next to the program? The first start of the
-new version looks for that folder nearby (next to it, in the folders around it and, on Windows, in Downloads, Desktop
-and Documents) and copies the newest one it finds. The old copy is left as it was. If it can't find it, copy the
-contents of the old `work` folder into the folder above yourself, with the app closed.
+delete the old folder. Coming from version 1.5 or older? See [Coming from an older version](#coming-from-an-older-version).
 
 The program isn't signed, so the first time:
 - **Windows** may show "Windows protected your PC": choose **More info → Run anyway**.
@@ -130,6 +130,8 @@ The first build downloads the .NET and Node images and takes a few minutes. Afte
 
 Your AI tutor reviews your work: code, trace table, complexities, follow-up answers, AI answers and design
 diagrams. The app has no AI of its own and needs no API key: it uses an AI tool you already have, with your own account.
+Claude Code needs a paid Claude plan and Codex CLI a ChatGPT plan; Gemini CLI has a free tier with a Google account,
+so it's the easiest way to try the tutor. **The tutor is optional:** everything else works without it.
 
 ### Chat with your tutor in the app
 
@@ -186,6 +188,13 @@ The tools: `get_review_guide` (how to review), `get_latest`, `list_items`, `get_
 through `CLAUDE.md`). Type **review** after a run, or **hint** when you're stuck.
 
 `verify/` contains reference solutions. Don't open it if you want to solve the problems yourself.
+
+## Coming from an older version
+
+Version 1.5 or older kept the work in a `work` folder next to the program. The first start of a newer version looks
+for that folder nearby (next to it, in the folders around it and, on Windows, in Downloads, Desktop and Documents)
+and copies the newest one it finds. The old copy is left as it was. If it can't find it, copy the contents of the
+old `work` folder into the work folder (see [Download](#download-nothing-to-install)) yourself, with the app closed.
 
 ## Files
 
