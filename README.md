@@ -21,10 +21,12 @@ https://github.com/user-attachments/assets/263bc8ea-59f9-49ce-a753-ca8551b4a13c
 | 3. Sliding window | Maximum Average Subarray I, Best Time to Buy and Sell Stock, Longest Substring Without Repeating Characters, Minimum Size Subarray Sum, Longest Repeating Character Replacement, Permutation in String |
 | 4. Prefix sum | Running Sum, Range Sum Queries, Find Pivot Index, Product of Array Except Self, Subarray Sum Equals K, Contiguous Array |
 | 5. Binary search | Binary Search, Search Insert Position, Search a 2D Matrix, Koko Eating Bananas, Find Minimum in Rotated Sorted Array, Search in Rotated Sorted Array |
+| 6. Stack | Valid Parentheses, Min Stack, Evaluate Reverse Polish Notation, Daily Temperatures, Car Fleet |
 
 Each problem has edge cases, and most have a large input that is too slow for a brute-force solution. In the
 binary search lesson only Koko Eating Bananas has one: a single search that reads every number still takes well
 under a millisecond, so tests can't tell O(n) from O(log n) there. Your complexity answer and the review can.
+Car Fleet has none either: sorting is needed anyway, and the rest is one pass.
 
 **Pattern guide** (in the same list at the top left): for each lesson, how to spot the pattern, the steps from
 the question to the code, how it changes from problem to problem, common mistakes, and a code template (hidden

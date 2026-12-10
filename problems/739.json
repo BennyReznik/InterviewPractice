@@ -1,0 +1,23 @@
+{
+  "id": 739, "slug": "daily-temperatures", "title": "Daily Temperatures", "lesson": "6. Stack", "order": 4,
+  "description": "temperatures[i] is the temperature on day i. For each day, return how many days you have to wait for a warmer day (strictly warmer). If no later day is warmer, return 0 for that day.\n\ntemperatures = [73, 74, 75, 71, 69, 72, 76, 73] → [1, 1, 4, 2, 1, 1, 0, 0]\ntemperatures = [30, 40, 50, 60] → [1, 1, 1, 0]",
+  "variants": ["A stock app shows, for each trading day, how many days until the price was higher than that day's price. If it never was, it shows 0.\n\nIn the code: temperatures are the daily prices. Return the waits, one per day.", "A building has a row of towers, from left to right. For each tower, how many towers to the right is the first one that is taller? 0 if none is.\n\nIn the code: temperatures are the heights. Return the distances, one per tower."],
+  "method": "DailyTemperatures", "compare": "exact",
+  "starter": "public int[] DailyTemperatures(int[] temperatures)\n{\n    \n}\n",
+  "tracePrompt": "Trace of [73, 74, 75, 71, 69, 72, 76, 73]: one row per day",
+  "traceColumns": ["i", "temperatures[i]", "answers set (day: wait)", "stack after (days)"], "traceRows": 8,
+  "traceHelp": ["the day you're on", "the temperature that day", "the waiting days that day i answers, each as day: i - day, or blank", "the days still waiting for a warmer day, as indexes, from bottom to top"],
+  "questions": ["What does the stack hold, and why are its temperatures always falling from bottom to top?", "Why keep indexes on the stack, not temperatures?", "There's a while loop inside the for loop. Why is the whole thing still O(n)?", "Why pop only while the new temperature is strictly higher (>), not >=? Try [70, 70, 71]."],
+  "hints": ["Checking every later day for each day is O(n²). On a given day, which earlier days are still waiting for a warmer one?", "Keep the waiting days on a stack. A warmer day answers every waiting day on top that is colder than it.", "For each i: while the stack isn't empty and temperatures[i] > temperatures[stack.Peek()]: j = Pop(), answer[j] = i - j. Then push i. Days left on the stack keep 0."],
+  "tests": [
+    { "name": "Example", "args": [[73, 74, 75, 71, 69, 72, 76, 73]], "expected": [1, 1, 4, 2, 1, 1, 0, 0], "example": true },
+    { "name": "Getting warmer", "args": [[30, 40, 50, 60]], "expected": [1, 1, 1, 0], "example": true },
+    { "name": "Three days", "args": [[30, 60, 90]], "expected": [1, 1, 0] },
+    { "name": "One day", "args": [[50]], "expected": [0] },
+    { "name": "Same temperature", "args": [[70, 70, 70]], "expected": [0, 0, 0] },
+    { "name": "Getting colder", "args": [[5, 4, 3, 2]], "expected": [0, 0, 0, 0] },
+    { "name": "Equal, then warmer", "args": [[70, 70, 71]], "expected": [2, 1, 0] },
+    { "name": "One warm day answers several", "args": [[50, 40, 30, 60]], "expected": [3, 2, 1, 0] }
+  ],
+  "generated": ["temperatures-large"]
+}
