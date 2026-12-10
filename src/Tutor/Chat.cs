@@ -52,7 +52,7 @@ public static class Chat
         Known.Select(k => new ChatAgent(k.Id, k.Name, local && AgentSetup.FindOnPath(k.Command) is not null, k.Setup)).ToList();
 
     const string Instructions = """
-        You are an interview tutor inside InterviewPractice, an app for practising coding interviews in C#
+        You are an interview tutor inside InterviewPractice, an app for practicing coding interviews in C#
         (LeetCode-style problems) and written questions about AI and system design.
         The user's current work is below, followed by your conversation so far and their new message.
         - Answer their new message. Be short and concrete, as a tutor in a chat window would be.

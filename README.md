@@ -1,6 +1,6 @@
 # InterviewPractice
 
-A local app for practising for technical interviews: LeetCode-style coding problems in C#, where you write a
+A local app for practicing for technical interviews: LeetCode-style coding problems in C#, where you write a
 solution, run it against tests, explain its complexity and review it again later; written questions about AI,
 answered in your own words; and system design questions, answered with a diagram and an explanation.
 
@@ -116,7 +116,7 @@ The first build downloads the .NET and Node images and takes a few minutes. Afte
 - **Reviews** come back with growing gaps: 3 days after the first solve, then 4, 10, 20 and 30 days after each review, then every 60 days. Opening a due problem gives you a blank editor; the old solution is kept in `attempts/`.
 - **Next problem** appears after a passing submit and opens the next unsolved problem in lesson order.
 - **Timer** counts while the tab is open, from **Start solving** on; **Pause** stops it.
-- **Suggestions** come from the C# compiler: members of the right type after a dot, parameter hints after `(`, and errors underlined as you type. Turn the checkbox off to practise without help, as in most interviews.
+- **Suggestions** come from the C# compiler: members of the right type after a dot, parameter hints after `(`, and errors underlined as you type. Turn the checkbox off to practice without help, as in most interviews.
 - **Snippets**, as in Visual Studio: type `fo`, pick `for` and press Tab (or type `for` and press Tab) to get the whole loop, then Tab moves between the parts to fill in. There are `for`, `forr` (from the end), `foreach`, `while`, `do`, `if`, `else` and `cw` (`Console.WriteLine`). They're off with the Suggestions checkbox.
 - **Rename**, as in Visual Studio: put the cursor on a variable, parameter or method of yours and press **F2** (or
   Ctrl+R, Ctrl+R), type the new name and press Enter. Every use changes, and a different variable with the same
@@ -126,7 +126,7 @@ The first build downloads the .NET and Node images and takes a few minutes. Afte
   their own lines and adds spaces around operators, the way Visual Studio lays out C#. Ctrl+Z undoes it.
 - `Console.WriteLine` output is shown under each test.
 
-## Practise with an AI tutor
+## Practice with an AI tutor
 
 Your AI tutor reviews your work: code, trace table, complexities, follow-up answers, AI answers and design
 diagrams. The app has no AI of its own and needs no API key: it uses an AI tool you already have, with your own account.

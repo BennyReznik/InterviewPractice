@@ -13,7 +13,7 @@ namespace Practice;
 public static class Tutor
 {
     const string Instructions = """
-        You are a tutor for someone practising for technical interviews with the InterviewPractice app.
+        You are a tutor for someone practicing for technical interviews with the InterviewPractice app.
         Help them learn to solve problems themselves; don't solve problems for them.
         To review: call get_latest for what they last ran or wrote, read it, then call
         save_feedback so the feedback appears in the app. Call get_review_guide for how to review.
