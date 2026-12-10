@@ -1022,8 +1022,13 @@ require(['vs/editor/editor.main'], async () => {
   const update = await r.json();
   if (localStorage.getItem('updateLater') === update.version) return;
   $('updateText').textContent = `InterviewPractice ${update.version} is out (you have ${update.current}). ` +
-    'Close this app, then unzip the new version and start it: your progress comes with it.';
-  $('updateLink').href = update.url;
+    (update.download ? 'Download it, close this app, then unzip the new version and start it: your progress comes with it.'
+      : 'Close this app, then unzip the new version and start it: your progress comes with it.');
+  // The zip for this computer downloads straight away; without one, the link opens the release page.
+  $('updateLink').href = update.download ?? update.url;
+  if (update.download) $('updateLink').removeAttribute('target');
+  $('updateNotes').href = update.url;
+  $('updateNotes').hidden = !update.download;
   $('updateLater').onclick = () => { localStorage.setItem('updateLater', update.version); $('update').hidden = true; };
   $('update').hidden = false;
 })();

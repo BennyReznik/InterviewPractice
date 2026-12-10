@@ -180,10 +180,11 @@ public static class WebApp
             else log.LogWarning("Chat with {Agent} failed: {Reason}", r.Agent, failed);
         });
 
-        // A newer release on GitHub, for the downloaded version: 200 with its version and page, or 204.
-        var updates = local ? new Updates(new HttpClient { Timeout = TimeSpan.FromSeconds(5) }, typeof(WebApp).Assembly.GetName().Version!) : null;
+        // A newer release on GitHub, for the downloaded version: 200 with its version, page and zip, or 204.
+        var updates = local ? new Updates(new HttpClient { Timeout = TimeSpan.FromSeconds(5) }, typeof(WebApp).Assembly.GetName().Version!,
+            System.Runtime.InteropServices.RuntimeInformation.RuntimeIdentifier) : null;
         app.MapGet("/api/update", async () => updates is not null && await updates.CheckAsync() is { } newer
-            ? Results.Ok(new { newer.Version, newer.Url, Current = typeof(WebApp).Assembly.GetName().Version!.ToString(3) })
+            ? Results.Ok(new { newer.Version, newer.Url, newer.Download, Current = typeof(WebApp).Assembly.GetName().Version!.ToString(3) })
             : Results.NoContent());
 
         // Whether an AI has answered in the chat or used the tutor tools yet; until then the page points at the chat.

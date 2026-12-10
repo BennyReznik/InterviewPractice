@@ -6,6 +6,13 @@ namespace Practice;
 /// </summary>
 public static class Verify
 {
+    // A release as GitHub describes it: a Mac zip on GitHub, a Linux zip somewhere else (never offered), no Intel Mac zip.
+    const string ReleaseWithZips = """
+        {"tag_name":"v1.4.0","html_url":"https://github.com/o/r/releases/tag/v1.4.0","assets":[
+          {"name":"InterviewPractice-osx-arm64.zip","browser_download_url":"https://github.com/o/r/releases/download/v1.4.0/InterviewPractice-osx-arm64.zip"},
+          {"name":"InterviewPractice-linux-x64.zip","browser_download_url":"https://example.com/InterviewPractice-linux-x64.zip"}]}
+        """;
+
     public static async Task<int> RunAsync(string dir)
     {
         var problems = Problems.Load();
@@ -252,12 +259,16 @@ public static class Verify
             ("the app stops 10 seconds after its last page closed",
                 !closed.ShouldStop(t0.AddSeconds(14)) && closed.ShouldStop(t0.AddSeconds(15))),
             ("updates: a newer GitHub release is offered, the same or an older one isn't",
-                Updates.Newer("""{"tag_name":"v1.4.0","html_url":"https://github.com/BennyReznik/InterviewPractice/releases/tag/v1.4.0"}""", new Version(1, 3, 0, 0)) is { Version: "1.4.0" }
-                && Updates.Newer("""{"tag_name":"v1.3","html_url":"https://github.com/x"}""", new Version(1, 3, 0, 0)) is null
-                && Updates.Newer("""{"tag_name":"v1.2.2","html_url":"https://github.com/x"}""", new Version(1, 3, 0)) is null),
+                Updates.Newer("""{"tag_name":"v1.4.0","html_url":"https://github.com/BennyReznik/InterviewPractice/releases/tag/v1.4.0"}""", new Version(1, 3, 0, 0), "win-x64") is { Version: "1.4.0" }
+                && Updates.Newer("""{"tag_name":"v1.3","html_url":"https://github.com/x"}""", new Version(1, 3, 0, 0), "win-x64") is null
+                && Updates.Newer("""{"tag_name":"v1.2.2","html_url":"https://github.com/x"}""", new Version(1, 3, 0), "win-x64") is null),
             ("updates: an odd tag or a link outside GitHub isn't offered",
-                Updates.Newer("""{"tag_name":"latest","html_url":"https://github.com/x"}""", new Version(1, 3, 0)) is null
-                && Updates.Newer("""{"tag_name":"v9.0.0","html_url":"https://example.com/x"}""", new Version(1, 3, 0)) is null),
+                Updates.Newer("""{"tag_name":"latest","html_url":"https://github.com/x"}""", new Version(1, 3, 0), "win-x64") is null
+                && Updates.Newer("""{"tag_name":"v9.0.0","html_url":"https://example.com/x"}""", new Version(1, 3, 0), "win-x64") is null),
+            ("updates: the download is this computer's zip, straight from GitHub; none if the release lacks it",
+                Updates.Newer(ReleaseWithZips, new Version(1, 3, 0), "osx-arm64") is { Download: "https://github.com/o/r/releases/download/v1.4.0/InterviewPractice-osx-arm64.zip" }
+                && Updates.Newer(ReleaseWithZips, new Version(1, 3, 0), "osx-x64") is { Download: null }
+                && Updates.Newer(ReleaseWithZips, new Version(1, 3, 0), "linux-x64") is { Download: null }),
             ("page ids are short letters, digits and dashes", PageWatch.IsValidId(Guid.NewGuid().ToString()) && !PageWatch.IsValidId("../x") && !PageWatch.IsValidId(new string('a', 65))),
             ("chat runs the agent's command with the prompt on standard input and its tools off",
                 chatOk && chatReply.Contains("args: -p --output-format stream-json --verbose --include-partial-messages --tools  --strict-mcp-config") && chatReply.Contains("prompt: Why does it fail?")),
