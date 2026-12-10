@@ -69,6 +69,10 @@ public static class Generators
         "subarray-sum-large" => SubarraySum(200_000, 7),
         "contiguous-large" => Contiguous(200_000),
         "koko-large" => Koko(100_000),
+        "parentheses-large" => Parentheses(100_000),
+        "min-stack-large" => MinStack(200_000),
+        "rpn-large" => Rpn(100_000),
+        "temperatures-large" => Temperatures(100_000),
         _ => throw new InvalidDataException($"Unknown generator '{name}'")
     };
 
@@ -214,6 +218,55 @@ public static class Generators
             seen[sum] = seen.GetValueOrDefault(sum) + 1;
         }
         return Case("Large input: trying every start and end is too slow", checked((int)count), nums, k);
+    }
+
+    // Deeply nested, so removing one innermost pair per pass ("()" → "") takes n passes.
+    static TestCase Parentheses(int n)
+    {
+        var s = new char[2 * n];
+        for (int i = 0; i < n; i++)
+        {
+            s[i] = "([{"[i % 3];
+            s[2 * n - 1 - i] = ")]}"[i % 3];
+        }
+        return Case("Large input: removing one pair per pass is too slow", true, new string(s));
+    }
+
+    // n pushes, then getMin and pop in turn: scanning the stack for each getMin is O(n²).
+    static TestCase MinStack(int n)
+    {
+        var random = new Random(17);
+        var ops = new List<string>();
+        var values = new List<int>();
+        var mins = new Stack<int>();
+        var answers = new List<int>();
+        for (int i = 0; i < n; i++)
+        {
+            int v = random.Next(-1_000_000, 1_000_001);
+            ops.Add("push"); values.Add(v);
+            mins.Push(mins.Count == 0 ? v : Math.Min(v, mins.Peek()));
+        }
+        for (int i = 0; i < n; i++)
+        {
+            ops.Add("getMin"); values.Add(0); answers.Add(mins.Peek());
+            ops.Add("pop"); values.Add(0); mins.Pop();
+        }
+        return Case("Large input: scanning the stack for each getMin is too slow", answers, ops, values);
+    }
+
+    static TestCase Rpn(int n)
+    {
+        var tokens = new List<string> { "1" };
+        for (int i = 0; i < n; i++) tokens.AddRange(["1", "+"]);
+        return Case("Large input: a long chain of additions", n + 1, tokens);
+    }
+
+    // Falling all the way, then one warm day at the end: checking every later day is O(n²).
+    static TestCase Temperatures(int n)
+    {
+        var temps = Enumerable.Range(0, n).Select(i => n - i).Append(n + 1).ToArray();
+        var expected = Enumerable.Range(0, n).Select(i => n - i).Append(0).ToArray();
+        return Case("Large input: checking every later day is too slow", expected, temps);
     }
 
     static TestCase Koko(int n)

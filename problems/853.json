@@ -1,0 +1,22 @@
+{
+  "id": 853, "slug": "car-fleet", "title": "Car Fleet", "lesson": "6. Stack", "order": 5,
+  "description": "Cars drive along a one-lane road toward target. Car i starts at position[i] (all different, all below target) and drives at speed[i]. A car can't pass the car ahead: when it catches up, it slows down and they drive on together as one fleet, at the slower speed. A car that catches up exactly at target joins that fleet too. Return how many fleets reach target.\n\ntarget = 12, position = [10, 8, 0, 5, 3], speed = [2, 4, 1, 1, 3] → 3\ntarget = 100, position = [0, 2, 4], speed = [4, 2, 1] → 1",
+  "variants": ["Hikers walk a narrow trail toward a hut, each at their own pace, and nobody can overtake. A faster hiker who catches up walks behind the slower one from then on. How many separate groups arrive at the hut?\n\nIn the code: target is the hut's distance, position is where each hiker starts and speed is each one's pace. Return the number of groups.", "Trucks leave different depots on a single-lane road to the same port. A faster truck that catches a slower one stays behind it. How many convoys arrive at the port?\n\nIn the code: target is the port, position is each truck's start and speed is its speed. Return the number of convoys."],
+  "method": "CarFleet", "compare": "exact",
+  "starter": "public int CarFleet(int target, int[] position, int[] speed)\n{\n    \n}\n",
+  "tracePrompt": "Trace of target = 12, position = [10, 8, 0, 5, 3], speed = [2, 4, 1, 1, 3], from the car nearest target: one row per car",
+  "traceColumns": ["position", "speed", "time to target", "stack after (times)"], "traceRows": 5,
+  "traceHelp": ["where this car starts", "its speed", "(target - position) / speed: when it would arrive if the road were empty", "the arrival time of each fleet so far, from bottom to top"],
+  "questions": ["Why go from the car nearest target backwards, and not in the order the cars are given?", "A car that would arrive no later than the fleet ahead joins it. Why doesn't its own time matter after that?", "Why compare the times as double, and not with int division? Try target = 10, position = [0, 4], speed = [3, 2].", "What does the sort cost, and what does the rest cost?"],
+  "hints": ["A car can never pass the car ahead. Work out when each car would reach target if the road were empty.", "Sort the cars by position, nearest target first. A car that would arrive no later than the fleet just ahead of it catches up and joins it.", "time = (target - position) / (double)speed. Going from nearest to farthest, push a time only if it's bigger than the time on top (a new, slower fleet). Return the stack's size."],
+  "tests": [
+    { "name": "Example", "args": [12, [10, 8, 0, 5, 3], [2, 4, 1, 1, 3]], "expected": 3, "example": true },
+    { "name": "Everyone catches up", "args": [100, [0, 2, 4], [4, 2, 1]], "expected": 1, "example": true },
+    { "name": "One car", "args": [10, [3], [3]], "expected": 1 },
+    { "name": "Catches up exactly at target", "args": [10, [0, 5], [2, 1]], "expected": 1 },
+    { "name": "Never catches up", "args": [10, [0, 5], [1, 2]], "expected": 2 },
+    { "name": "Times less than an hour apart", "args": [10, [0, 4], [3, 2]], "expected": 2 },
+    { "name": "Same speed", "args": [10, [0, 1, 2], [1, 1, 1]], "expected": 3 },
+    { "name": "Given out of order", "args": [10, [6, 8, 0], [3, 1, 5]], "expected": 1 }
+  ]
+}

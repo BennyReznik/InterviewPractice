@@ -1,0 +1,23 @@
+{
+  "id": 155, "slug": "min-stack", "title": "Min Stack", "lesson": "6. Stack", "order": 2,
+  "description": "Write the class MinStack: Push(val) adds a number, Pop() removes the top number, Top() returns the top number, and GetMin() returns the smallest number on the stack. Each of the four must take O(1) time. Pop, Top and GetMin are only called when the stack isn't empty.\n\nThe Run method under the class is done for you: the tests call it with a list of operations and the values to push, and it returns what Top and GetMin answered, in order.\n\npush -2, push 0, push -3, getMin, pop, top, getMin → [-3, 0, -2]",
+  "variants": ["A trading screen keeps a stack of recent price quotes: new quotes go on top, and the trader can undo the last one. The screen must show the lowest quote still on the stack at all times, without scanning it.\n\nIn the code: Push adds a quote, Pop undoes the last one, Top is the last quote and GetMin is the lowest one. Each must be O(1).", "A text editor keeps an undo stack of document versions, each with a size. Besides undo, it must show the smallest size among the versions still on the stack, instantly, after every edit or undo.\n\nIn the code: Push adds a size, Pop is undo, Top is the newest size and GetMin is the smallest. Each must be O(1)."],
+  "method": "Run", "compare": "exact",
+  "starter": "public class MinStack\n{\n    public void Push(int val)\n    {\n        \n    }\n\n    public void Pop()\n    {\n        \n    }\n\n    public int Top()\n    {\n        return 0;\n    }\n\n    public int GetMin()\n    {\n        return 0;\n    }\n}\n\n// Done for you: the tests call this. values[i] is used when ops[i] is \"push\".\npublic int[] Run(string[] ops, int[] values)\n{\n    var stack = new MinStack();\n    var answers = new List<int>();\n    for (int i = 0; i < ops.Length; i++)\n    {\n        if (ops[i] == \"push\") stack.Push(values[i]);\n        else if (ops[i] == \"pop\") stack.Pop();\n        else if (ops[i] == \"top\") answers.Add(stack.Top());\n        else answers.Add(stack.GetMin());\n    }\n    return answers.ToArray();\n}\n",
+  "tracePrompt": "Trace of push 3, push 5, push 1, getMin, pop, getMin: one row per operation",
+  "traceColumns": ["operation", "stack", "minimums", "answer"], "traceRows": 6,
+  "traceHelp": ["the operation, such as push 3 or getMin", "the values on the stack after it, from bottom to top", "what you keep to know the minimum after it: the min stack, or the minimum stored with each value", "what Top or GetMin returns, or blank for push and pop"],
+  "questions": ["Why isn't one min variable enough? What happens to it when you pop the smallest number?", "If each entry keeps the minimum of itself and everything below it, why is that still right after any number of pops?", "With a separate min stack that you push to only when the new value is smaller (<), what goes wrong with push 1, push 1, pop, getMin? How does <= fix it?", "What do Push, Pop, Top and GetMin each cost, and how much extra space does keeping the minimum take?"],
+  "hints": ["After a pop, the minimum must go back to what it was before that push. Where could you have saved that?", "Save, with each value, the minimum at the moment it was pushed: in a second stack, or as pairs (value, minimum so far).", "Push: min = stack is empty ? val : Math.Min(val, the min on top); push (val, min). Pop: pop. Top: the value on top. GetMin: the min on top."],
+  "tests": [
+    { "name": "Example", "args": [["push", "push", "push", "getMin", "pop", "top", "getMin"], [-2, 0, -3, 0, 0, 0, 0]], "expected": [-3, 0, -2], "example": true },
+    { "name": "The minimum is popped", "args": [["push", "push", "getMin", "pop", "getMin"], [2, 1, 0, 0, 0]], "expected": [1, 2], "example": true },
+    { "name": "One value", "args": [["push", "top", "getMin"], [7, 0, 0]], "expected": [7, 7] },
+    { "name": "The same minimum twice", "args": [["push", "push", "pop", "getMin"], [1, 1, 0, 0]], "expected": [1] },
+    { "name": "Increasing pushes", "args": [["push", "push", "push", "getMin", "pop", "pop", "getMin", "top"], [1, 2, 3, 0, 0, 0, 0, 0]], "expected": [1, 1, 1] },
+    { "name": "Negative and positive", "args": [["push", "push", "push", "getMin", "pop", "getMin", "pop", "getMin"], [5, -5, 0, 0, 0, 0, 0, 0]], "expected": [-5, -5, 5] },
+    { "name": "Pushed again after emptying", "args": [["push", "pop", "push", "getMin", "top"], [4, 0, 9, 0, 0]], "expected": [9, 9] },
+    { "name": "A bigger number after the minimum was popped", "args": [["push", "push", "pop", "push", "getMin"], [3, 1, 0, 2, 0]], "expected": [2] }
+  ],
+  "generated": ["min-stack-large"]
+}

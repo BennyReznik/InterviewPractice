@@ -1,0 +1,25 @@
+{
+  "id": 20, "slug": "valid-parentheses", "title": "Valid Parentheses", "lesson": "6. Stack", "order": 1,
+  "description": "s contains only the characters ( ) [ ] { }. Return true if every bracket is closed by a bracket of the same kind, and they close in the right order: the bracket opened last closes first. Otherwise return false.\n\ns = \"()[]{}\" → true\ns = \"{[]}\" → true\ns = \"(]\" → false\ns = \"([)]\" → false",
+  "variants": ["A code editor highlights a line in red when its brackets don't match. Write the check: given the brackets on a line, are they all closed by the right kind, in the right order?\n\nIn the code: s is the brackets on the line. Return true if they match.", "A config file uses three kinds of nested blocks, each with its own open and close marker. Before loading it, check that every block that is opened is closed, and that blocks don't overlap.\n\nIn the code: s is the markers, written as ( ) [ ] { }. Return true if the nesting is valid."],
+  "method": "IsValid", "compare": "exact",
+  "starter": "public bool IsValid(string s)\n{\n    \n}\n",
+  "tracePrompt": "Trace of \"{[]}\": one row per character",
+  "traceColumns": ["i", "s[i]", "action", "stack after"], "traceRows": 4,
+  "traceHelp": ["the index you're on", "the character at that index", "what the code does: push it (an opening bracket), or check the top and pop (a closing bracket)", "the stack after this step, from bottom to top"],
+  "questions": ["Why does a stack fit here? What about brackets makes the one opened last the one that must close first?", "Why isn't counting each kind of bracket enough? Try \"([)]\".", "A closing bracket needs two checks before you pop. What are they? And what must be true of the stack at the end?", "What are the time and space costs, and which input makes the stack as big as it can get?"],
+  "hints": ["Read from left to right. When you meet a closing bracket, which opening bracket must it match?", "Keep the opening brackets that aren't closed yet. The newest one is the one that must close next: that's a stack.", "Push each opening bracket. For a closing one: if the stack is empty, or its top isn't the matching opener, return false; otherwise pop. At the end, return stack.Count == 0."],
+  "tests": [
+    { "name": "Example", "args": ["()[]{}"], "expected": true, "example": true },
+    { "name": "Wrong kind", "args": ["(]"], "expected": false, "example": true },
+    { "name": "Nested", "args": ["{[]}"], "expected": true },
+    { "name": "Closed in the wrong order", "args": ["([)]"], "expected": false },
+    { "name": "Only an opening bracket", "args": ["("], "expected": false },
+    { "name": "Starts with a closing bracket", "args": [")"], "expected": false },
+    { "name": "Opened but never closed", "args": ["(()"], "expected": false },
+    { "name": "Closes more than it opens", "args": ["())"], "expected": false },
+    { "name": "Right counts, wrong kinds", "args": ["(}{)"], "expected": false },
+    { "name": "Long and valid", "args": ["([]{[()]})"], "expected": true }
+  ],
+  "generated": ["parentheses-large"]
+}

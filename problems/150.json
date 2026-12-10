@@ -1,0 +1,24 @@
+{
+  "id": 150, "slug": "evaluate-reverse-polish-notation", "title": "Evaluate Reverse Polish Notation", "lesson": "6. Stack", "order": 3,
+  "description": "tokens is an arithmetic expression in Reverse Polish Notation: each operator comes after its two numbers, so \"3 4 +\" means 3 + 4. The operators are + - * /, and division rounds toward zero. Numbers can be negative, such as \"-11\". The expression is always valid, and no step divides by zero or goes outside int. Return its value.\n\ntokens = [\"2\", \"1\", \"+\", \"3\", \"*\"] → 9, because (2 + 1) * 3\ntokens = [\"4\", \"13\", \"5\", \"/\", \"+\"] → 6, because 4 + 13 / 5",
+  "variants": ["An old pocket calculator has no brackets: you type the numbers first and then the operation, so 2, 1, +, 3, * gives 9. Given the keys someone pressed, work out what the screen shows at the end.\n\nIn the code: tokens are the keys, as strings. Return the result.", "A spreadsheet stores each formula in postfix form, so it can be worked out without brackets: \"a b +\" means a + b. Write the part that evaluates one formula.\n\nIn the code: tokens are the formula's numbers and operators. Return its value; / rounds toward zero."],
+  "method": "EvalRPN", "compare": "exact",
+  "starter": "public int EvalRPN(string[] tokens)\n{\n    \n}\n",
+  "tracePrompt": "Trace of [\"2\", \"1\", \"+\", \"3\", \"*\"]: one row per token",
+  "traceColumns": ["token", "action", "stack after"], "traceRows": 5,
+  "traceHelp": ["the token you're on", "what the code does: push the number, or pop two numbers, work them out and push the result", "the stack after this step, from bottom to top"],
+  "questions": ["Why does a stack fit postfix? When you meet an operator, where are its two numbers?", "For - and / the order matters. Which popped number goes first, and why?", "How does your code tell the number \"-2\" from the operator \"-\"?", "What are the time and space costs? Which input makes the stack biggest?"],
+  "hints": ["Read the tokens from left to right. When you meet an operator, which numbers does it work on?", "Keep the numbers on a stack until an operator needs them. An operator takes the top two, works them out and puts the result back.", "For each token: if it's + - * or /, b = Pop(), a = Pop(), push a op b; otherwise push int.Parse(token). At the end, return the one number left."],
+  "tests": [
+    { "name": "Example", "args": [["2", "1", "+", "3", "*"]], "expected": 9, "example": true },
+    { "name": "Division", "args": [["4", "13", "5", "/", "+"]], "expected": 6, "example": true },
+    { "name": "Longer", "args": [["10", "6", "9", "3", "+", "-11", "*", "/", "*", "17", "+", "5", "+"]], "expected": 22 },
+    { "name": "One number", "args": [["42"]], "expected": 42 },
+    { "name": "Subtraction order", "args": [["5", "3", "-"]], "expected": 2 },
+    { "name": "Division order", "args": [["12", "4", "/"]], "expected": 3 },
+    { "name": "Negative number", "args": [["4", "-2", "*"]], "expected": -8 },
+    { "name": "Division rounds toward zero", "args": [["-7", "2", "/"]], "expected": -3 },
+    { "name": "Two groups", "args": [["1", "2", "+", "3", "4", "+", "*"]], "expected": 21 }
+  ],
+  "generated": ["rpn-large"]
+}

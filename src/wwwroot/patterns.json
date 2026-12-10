@@ -145,6 +145,35 @@
         "(lo + hi) / 2 can overflow; use lo + (hi − lo) / 2.",
         "Mixing two styles: lo <= hi goes with hi = mid − 1, and lo < hi goes with hi = mid."
       ]
+    },
+    {
+      "lesson": "6. Stack",
+      "summary": "Keep the things that are still waiting, newest on top: the next step only ever needs the most recent one.",
+      "spot": [
+        "Things open and close in nested order: brackets, tags, function calls, undo.",
+        "An operator or a later item works on the most recent items you've seen.",
+        "For each item you want the next (or previous) bigger or smaller one, and the slow version checks every later item."
+      ],
+      "steps": [
+        "Ask what is waiting: an opening bracket for its close, a number for its operator, a day for a warmer day.",
+        "Read the input once, from left to right (or from the end, if the answer comes from that side).",
+        "For each item, first settle the waiting ones it answers: pop while the top matches (or is smaller), and use each popped one.",
+        "Then push the item, if it now waits too. Whatever is left at the end never got an answer."
+      ],
+      "template": "var stack = new Stack<int>(); // indexes still waiting for an answer\nfor (int i = 0; i < nums.Length; i++)\n{\n    while (stack.Count > 0 && nums[i] > nums[stack.Peek()])\n    {\n        int j = stack.Pop();\n        answer[j] = i - j; // i answers j\n    }\n    stack.Push(i);\n}",
+      "variations": [
+        ["Matching pairs", "Push openers; a closer must match the top, then pop it", "Valid Parentheses"],
+        ["Remember the minimum", "Store the minimum so far with each value, so a pop restores it", "Min Stack"],
+        ["Postfix expressions", "Numbers wait on the stack; an operator pops two and pushes the result", "Evaluate Reverse Polish Notation"],
+        ["The next warmer (greater) item", "A monotonic stack of indexes still waiting for an answer", "Daily Temperatures"],
+        ["Merging into groups", "Sort, then push only when the item can't join the group ahead", "Car Fleet"]
+      ],
+      "mistakes": [
+        "Popping or peeking an empty stack: check stack.Count first.",
+        "Forgetting what's left on the stack at the end (an unclosed bracket still means false).",
+        "Popping in the wrong order for - and /: the first pop is the right-hand number.",
+        "Storing values when you need indexes (to work out a distance)."
+      ]
     }
   ]
 }
