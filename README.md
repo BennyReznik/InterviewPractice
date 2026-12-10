@@ -66,8 +66,9 @@ Everything it needs is inside the folder: .NET, the C# compiler and the editor. 
 saved outside the app's folder, so every version finds it: **Documents\InterviewPractice** on Windows and
 **~/InterviewPractice** on Mac and Linux. The page says where the first time it opens.
 
-**Updating:** when a new version is out, the page says so at the top. (Each time it starts, the app asks GitHub for
-the latest release; nothing about you or your work is sent. Offline, there's simply no notice.) Press **Update now**:
+**Updating:** when a new version is out, the page says so at the top. (When it starts, and every 6 hours while it
+runs, the app asks GitHub for the latest release; nothing about you or your work is sent. Offline, there's simply
+no notice.) Press **Update now**:
 the app downloads the new version, checks it against the SHA-256 that GitHub lists for the file, unzips it next to
 the current one (as `InterviewPractice-{version}`), and starts it. The page reloads into the new version with your
 progress, and the old version's folder goes to the Recycle Bin (Windows) or the Trash (Mac), or is deleted (Linux).

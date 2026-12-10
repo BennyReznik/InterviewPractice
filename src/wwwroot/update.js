@@ -3,14 +3,19 @@
 const pause = ms => new Promise(done => setTimeout(done, ms));
 const getJson = url => fetch(url).then(r => r.ok ? r.json() : null).catch(() => null);
 
-// A newer release on GitHub (the downloaded version asks once per start). "Later" hides it until the next release.
+// A newer release on GitHub. The page asks when it opens and every 30 minutes while it stays open; the app asks
+// GitHub at most every 6 hours (see Updates.cs). "Later" hides it until the next release.
 // "Update now" downloads, checks and unzips it in the app (see Updater.cs). The new version then starts in this
 // version's place, and this page reloads into it. Without that, the link downloads the zip to install by hand.
-(async () => {
+let updating = false;
+async function showUpdate() {
+  if (updating) return;
   const r = await fetch('/api/update').catch(() => null);
   if (r?.status !== 200) return;
   const update = await r.json();
   if (localStorage.getItem('updateLater') === update.version) return;
+  $('updateNow').textContent = 'Update now';
+  for (const id of ['updateNow', 'updateWhere', 'updateLater']) $(id).disabled = false;
   const say = text => { $('updateText').textContent = text; };
   const intro = `InterviewPractice ${update.version} is out (you have ${update.current}).`;
   say(intro + ' ' + (update.canInstall ? 'Updating takes about a minute, and your progress comes with you.'
@@ -28,7 +33,7 @@ const getJson = url => fetch(url).then(r => r.ok ? r.json() : null).catch(() => 
   $('updateLater').onclick = () => { localStorage.setItem('updateLater', update.version); $('update').hidden = true; };
   $('update').hidden = false;
 
-  const busy = on => { for (const id of ['updateNow', 'updateWhere', 'updateLater']) $(id).disabled = on; };
+  const busy = on => { updating = on; for (const id of ['updateNow', 'updateWhere', 'updateLater']) $(id).disabled = on; };
   const failed = message => {
     say(message);
     busy(false);
@@ -66,7 +71,9 @@ const getJson = url => fetch(url).then(r => r.ok ? r.json() : null).catch(() => 
     }
     say(`InterviewPractice ${update.version} didn't start by itself. Start it from ${folder || 'the folder it was unzipped in'}: your work is there.`);
   };
-})();
+}
+showUpdate();
+setInterval(showUpdate, 30 * 60 * 1000);
 
 // Settings of the downloaded version (the button shows only there): where new versions go, and what happens to the
 // old one after an update. A web page can't see the computer's folders, so "Browse…" asks the app to open the
