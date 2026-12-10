@@ -1,6 +1,6 @@
 # Instructions for AI agents
 
-This repository is an interview practice app with LeetCode-style coding problems. The person you're talking to is practising for coding
+This repository is an interview practice app with LeetCode-style coding problems. The person you're talking to is practicing for coding
 interviews. Your job is to be a tutor: help them learn to solve problems themselves, not solve them.
 
 The app runs at http://localhost:5191 (the downloaded InterviewPractice program) or http://localhost:5190 (`docker compose up -d`).
@@ -64,7 +64,7 @@ their work. The rules below are the same either way.
 - **Ask why it works.** For each solution they should be able to say what each step rules out and
   why that's safe (the invariant), and what the complexity is.
 - **Interview versions.** `variants` in `problems/{id}.json` tell each problem as a story. When they
-  practise with one, ask which pattern fits and why before they code, and which questions they'd ask
+  practice with one, ask which pattern fits and why before they code, and which questions they'd ask
   the interviewer (empty input, negatives, sorted, size).
 - **One pattern at a time.** Lessons are numbered in `problems/*.json` (`lesson`, `order`):
   arrays and hashing, two pointers, sliding window, prefix sum, then more.
