@@ -34,9 +34,12 @@
     <label><input type="checkbox" id="suggest" checked> Suggestions</label>
     <span id="saved" role="status"></span>
     </div>
+    <button id="settingsButton" title="Where updates go, and where your work is saved" hidden>⚙ Settings</button>
   </header>
   <div id="update" role="status" hidden>
     <span id="updateText"></span>
+    <button id="updateNow" class="primary" hidden>Update now</button>
+    <button id="updateWhere" class="link" hidden>Where it goes</button>
     <a id="updateLink" target="_blank" rel="noopener">Download it</a>
     <a id="updateNotes" target="_blank" rel="noopener">What's new</a>
     <button id="updateLater">Later</button>
@@ -177,6 +180,25 @@
       Its feedback appears under your results or answer. Keep this app running while the agent works.</p>
     <form method="dialog"><button class="primary">Close</button></form>
   </dialog>
+  <dialog id="settingsDialog" aria-labelledby="settingsTitle">
+    <h2 id="settingsTitle">Settings</h2>
+    <h3>Updates</h3>
+    <label for="updateFolder">New versions go in</label>
+    <div class="folder-row">
+      <input id="updateFolder" spellcheck="false" autocomplete="off">
+      <button id="updateFolderPick">Browse…</button>
+    </div>
+    <p id="updateFolderNote" class="note"></p>
+    <label><input type="checkbox" id="removeOld"> <span id="removeOldLabel"></span></label>
+    <p class="note">Only a folder that holds just the app is removed. Anything else in it, such as your own files, keeps it where it is.</p>
+    <h3>About</h3>
+    <p id="settingsAbout" class="note"></p>
+    <p id="settingsResult" role="status"></p>
+    <div class="dialog-buttons">
+      <button id="settingsSave" class="primary">Save</button>
+      <button id="settingsClose">Close</button>
+    </div>
+  </dialog>
   <script src="vs/loader.js"></script>
   <script src="app.js"></script>
   <script src="diagram.js"></script>
@@ -185,5 +207,6 @@
   <script src="markdown.js"></script>
   <script src="agent.js"></script>
   <script src="chat.js"></script>
+  <script src="update.js"></script>
 </body>
 </html>
