@@ -171,7 +171,7 @@ public class AgentSetup(string mcpUrl, string? executable, bool local, string? t
         // .cmd and .bat files (how npm installs commands on Windows) run through cmd.exe.
         var viaCmd = OperatingSystem.IsWindows() &&
             (program.EndsWith(".cmd", StringComparison.OrdinalIgnoreCase) || program.EndsWith(".bat", StringComparison.OrdinalIgnoreCase));
-        var info = new ProcessStartInfo(viaCmd ? "cmd.exe" : program) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
+        var info = new ProcessStartInfo(viaCmd ? "cmd.exe" : program) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false, CreateNoWindow = true };
         if (viaCmd) { info.ArgumentList.Add("/c"); info.ArgumentList.Add(program); }
         foreach (var a in args) info.ArgumentList.Add(a);
         using var process = Process.Start(info)!;

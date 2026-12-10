@@ -16,7 +16,15 @@ public static class WebApp
     /// <returns>The exit code: 1 when the site couldn't start because its address is in use.</returns>
     public static int Run(bool local, string[] args)
     {
-        var (app, url) = Build(local, args);
+        WebApplication app;
+        string url;
+        try { (app, url) = Build(local, args); }
+        catch (Exception e) when (local)
+        {
+            // Without a window (see DesktopWindow.cs) nothing would say why it didn't start.
+            DesktopWindow.Tell($"InterviewPractice couldn't start: {e.Message}");
+            return 1;
+        }
         try
         {
             app.Run();
@@ -24,20 +32,36 @@ public static class WebApp
         }
         catch (IOException e) when (local && e.InnerException is Microsoft.AspNetCore.Connections.AddressInUseException)
         {
-            // Usually InterviewPractice is already running in another window.
-            Console.WriteLine($"""
-
-                InterviewPractice couldn't start: {url} is already in use.
-                Is InterviewPractice already running? Use that window, or close it and start this one again.
-                Or start it on another port: InterviewPractice --urls http://localhost:5192
-                """);
-            if (!Console.IsInputRedirected)
+            // Usually InterviewPractice is already running, for example after a second double-click: open it.
+            if (IsInterviewPractice(url))
             {
-                Console.WriteLine("Press any key to close this window.");
-                Console.ReadKey(intercept: true);
+                if (args.Contains("--no-browser")) Console.WriteLine($"InterviewPractice is already running at {url}.");
+                else
+                {
+                    Console.WriteLine($"InterviewPractice is already running at {url}, so it opens there.");
+                    DesktopWindow.OpenBrowser(url);
+                }
+                return 0;
             }
+            DesktopWindow.Tell($"""
+                InterviewPractice couldn't start: {url} is already in use by another program.
+                Close that program, or start InterviewPractice on another port from a terminal:
+                InterviewPractice --urls http://localhost:5192
+                """);
             return 1;
         }
+    }
+
+    /// <summary>Whether the address answers as InterviewPractice (see /api/app).</summary>
+    static bool IsInterviewPractice(string url)
+    {
+        try
+        {
+            using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(3) };
+            var json = http.GetStringAsync($"{url.TrimEnd('/')}/api/app").GetAwaiter().GetResult();
+            return System.Text.Json.Nodes.JsonNode.Parse(json)?["name"]?.GetValue<string>() == "InterviewPractice";
+        }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException or JsonException or InvalidOperationException) { return false; }
     }
 
     /// <summary>The site, ready to start. The checks start it themselves, on a free port with a scratch work folder.</summary>
@@ -69,6 +93,8 @@ public static class WebApp
         var url = $"http://localhost:{LocalPort}";
         if (local && Environment.GetEnvironmentVariable("ASPNETCORE_URLS") is null && !args.Any(a => a.StartsWith("--urls")))
             builder.WebHost.UseUrls(url);
+        else if (builder.Configuration["urls"]?.Split(';').FirstOrDefault() is { Length: > 0 } given)
+            url = given.Replace("0.0.0.0", "localhost").Replace("127.0.0.1", "localhost"); // the address it will use
         var app = builder.Build();
         var problems = store.Problems;
         var tracks = store.Tracks;
@@ -187,6 +213,15 @@ public static class WebApp
             ? Results.Ok(new { newer.Version, newer.Url, newer.Download, Current = typeof(WebApp).Assembly.GetName().Version!.ToString(3) })
             : Results.NoContent());
 
+        // Which app this is, so a second copy can tell it's already running; and for the downloaded version, where the
+        // work is saved and whether it was copied from an older copy. The page says that once, as there's no window.
+        app.MapGet("/api/app", () => new
+        {
+            Name = "InterviewPractice",
+            WorkFolder = local ? store.Root : null,
+            CopiedFrom = local ? WorkFolder.CopiedFrom : null,
+        });
+
         // Whether an AI has answered in the chat or used the tutor tools yet; until then the page points at the chat.
         app.MapGet("/api/agent-status", () => new { Connected = store.AgentConnected });
 
@@ -287,11 +322,9 @@ public static class WebApp
                 Console.WriteLine($"Your work is saved in {store.Root}");
                 if (WorkFolder.CopiedFrom is { } from)
                     Console.WriteLine($"Your work from the older copy in {from} was copied there. That copy is unchanged; you can delete it.");
-                Console.WriteLine(watch is null ? "Close this window to stop it." : "It stops when you close its page in the browser, or this window.");
+                Console.WriteLine(watch is null ? "Close this window to stop it." : "It stops when you close its page in the browser.");
                 // Opens the default browser. If that fails, the address above still works.
-                if (openBrowser)
-                    try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); }
-                    catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException or PlatformNotSupportedException) { }
+                if (openBrowser) DesktopWindow.OpenBrowser(url);
             });
             if (watch is not null)
             {

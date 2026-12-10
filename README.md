@@ -51,11 +51,12 @@ The tutor reviews the diagram's boxes and arrows together with your explanation.
 2. Unzip it anywhere you can write to, such as your Documents folder.
 3. Run **InterviewPractice** (`InterviewPractice.exe` on Windows; `./InterviewPractice` in a terminal on Mac and
    Linux). Your browser opens http://localhost:5191. When you close that page, InterviewPractice stops by itself (after
-   10 seconds, so reloading the page or opening a second tab is fine). Closing its window stops it too.
+   10 seconds, so reloading the page or opening a second tab is fine). On Windows no other window opens; starting it
+   again while it runs just opens its page.
 
 Everything it needs is inside the folder: .NET, the C# compiler and the editor. It works offline. Your work is
 saved outside the app's folder, so every version finds it: **Documents\InterviewPractice** on Windows and
-**~/InterviewPractice** on Mac and Linux. The window shows where when it starts.
+**~/InterviewPractice** on Mac and Linux. The page says where the first time it opens.
 
 **Updating:** when a new version is out, the page says so at the top, with a link to download it. (Each time it starts,
 the app asks GitHub for the latest release; nothing about you or your work is sent. Offline, there's simply no
@@ -67,7 +68,8 @@ The program isn't signed, so the first time:
 - **macOS** may say it can't be opened: go to **System Settings → Privacy & Security** and choose **Open Anyway**.
   Or run `xattr -dr com.apple.quarantine InterviewPractice` in the folder.
 
-Options: `--no-browser` doesn't open the browser (and keeps running until you close the window); `--keep-running`
+Options: `--no-browser` doesn't open the browser (and keeps running until you close the window it opens on Windows, or
+press Ctrl+C); `--keep-running`
 keeps it running after you close the page, for example while an AI app uses the tutor tools; `--urls http://localhost:6000` uses another port.
 
 ### Docker
