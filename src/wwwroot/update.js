@@ -79,16 +79,19 @@ setInterval(showUpdate, 30 * 60 * 1000);
 // old one after an update. A web page can't see the computer's folders, so "Browse…" asks the app to open the
 // system's folder window.
 (async () => {
-  const s = await getJson('/api/settings');
+  // The version you have, at the right of the header: a release's number, or in Docker the release and commit it
+  // was built from (see WebApp.Label). Where there are settings (the downloaded version), it opens them.
+  const [app, s] = await Promise.all([getJson('/api/app'), getJson('/api/settings')]);
+  if (app?.label) {
+    $('appVersion').textContent = app.label;
+    $('appVersion').title = s ? app.labelTitle : app.labelTitle.replace(' Opens Settings.', '');
+    $('appVersion').classList.toggle('static', !s);
+    if (s) $('appVersion').onclick = openSettings;
+    $('appVersion').hidden = false;
+  }
   if (!s) return;
   $('settingsButton').hidden = false;
   $('settingsButton').onclick = openSettings;
-  // The version you have, next to Settings. Builds that aren't releases (1.0.0) have no version worth showing.
-  if (s.version !== '1.0.0') {
-    $('appVersion').textContent = `v${s.version}`;
-    $('appVersion').onclick = openSettings;
-    $('appVersion').hidden = false;
-  }
 })();
 
 async function openSettings() {

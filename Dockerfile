@@ -29,6 +29,18 @@ RUN cd /out && zip -qry InterviewPractice-$RID.zip InterviewPractice
 FROM scratch AS release
 COPY --from=publish-release /out/*.zip /
 
+# Which release and commit this is, for the page's header. docker compose passes the repository's .git folder as
+# "gitdir" (see docker-compose.yml), so only this small step sees the history; a plain docker build gets the empty
+# stage below instead, and the header shows no version. build.txt: the latest v* tag, commits since it, and the commit ("-" when unknown).
+FROM scratch AS gitdir
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS buildinfo
+COPY --from=gitdir / /repo.git/
+RUN g="git --git-dir=/repo.git"; \
+    tag=$($g tag --merged HEAD --sort=-v:refname --list 'v*' 2>/dev/null | head -n 1); \
+    commit=$($g rev-parse --short=7 HEAD 2>/dev/null); \
+    after=0; if [ -n "$tag" ]; then after=$($g rev-list --count "$tag..HEAD" 2>/dev/null || echo 0); fi; \
+    echo "${tag:--} $after ${commit:--}" > /build.txt
+
 # The Docker version (docker compose up). Last, so it's what a plain "docker build" makes.
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS app
 WORKDIR /app
@@ -37,6 +49,7 @@ COPY --from=monaco /m/package/min/vs ./wwwroot/vs
 COPY --from=monaco /m/package/LICENSE ./wwwroot/vs/LICENSE
 COPY problems/ ./problems/
 COPY questions/ ./questions/
+COPY --from=buildinfo /build.txt ./build.txt
 ENV ASPNETCORE_HTTP_PORTS=8080 DOTNET_EnableDiagnostics=0
 # Settles the work folder's owner for the site, then runs the app (see the script).
 COPY --chmod=755 docker-entrypoint.sh /usr/local/bin/
