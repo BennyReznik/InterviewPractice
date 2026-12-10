@@ -308,3 +308,7 @@ summary { cursor: pointer; }
 #settingsResult { min-height: 1.4em; color: #9cc7f0; }
 .dialog-buttons { display: flex; gap: 8px; margin-top: 10px; }
 #update button.link[hidden], #update button[hidden] { display: none; }
+/* The version you have, in the header next to Settings: quiet, and opens Settings. */
+button.link.version { color: #9a9a9a; text-decoration: none; font-size: 12px; margin-left: auto; }
+button.link.version:hover { color: #dcdcdc; text-decoration: underline; background: none; }
+button.link.version[hidden] { display: none; }

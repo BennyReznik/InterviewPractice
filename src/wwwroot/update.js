@@ -79,9 +79,16 @@ setInterval(showUpdate, 30 * 60 * 1000);
 // old one after an update. A web page can't see the computer's folders, so "Browse…" asks the app to open the
 // system's folder window.
 (async () => {
-  if (!await getJson('/api/settings')) return;
+  const s = await getJson('/api/settings');
+  if (!s) return;
   $('settingsButton').hidden = false;
   $('settingsButton').onclick = openSettings;
+  // The version you have, next to Settings. Builds that aren't releases (1.0.0) have no version worth showing.
+  if (s.version !== '1.0.0') {
+    $('appVersion').textContent = `v${s.version}`;
+    $('appVersion').onclick = openSettings;
+    $('appVersion').hidden = false;
+  }
 })();
 
 async function openSettings() {
