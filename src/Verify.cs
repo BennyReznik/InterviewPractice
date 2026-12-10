@@ -115,6 +115,19 @@ public static class Verify
         }
     }
 
+    /// <summary>GitHub's latest-release answer, v1.9.1, without the internet; counts the requests.</summary>
+    class StubGitHub(Action asked) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
+        {
+            asked();
+            return Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.OK)
+            {
+                Content = new StringContent("""{"tag_name":"v1.9.1","html_url":"https://github.com/o/r/releases/tag/v1.9.1","assets":[]}""")
+            });
+        }
+    }
+
     /// <summary>
     /// The in-app update, with files only (no download or new process): a release zip checked and unzipped, which old
     /// folders may be removed after an update, and the options the new version gets.
@@ -315,6 +328,16 @@ public static class Verify
         if (foundOld is not null) WorkFolder.Copy(foundOld, copiedTo);
         var onlyLogs = Directory.CreateDirectory(Path.Combine(downloads, "only-logs", "logs")).Parent!.FullName;
         var (inApp, removal, handOver) = InAppUpdate(downloads);
+        // An app left running: GitHub is asked on the first check, not again within 6 hours, and again after.
+        var githubAsked = 0;
+        var clockNow = t0;
+        var stayingUp = new Updates(new HttpClient(new StubGitHub(() => githubAsked++)), new Version(1, 9, 0), "win-x64", () => clockNow);
+        var firstCheck = await stayingUp.CheckAsync();
+        clockNow = t0.AddHours(5);
+        await stayingUp.CheckAsync();
+        var askedWithin6Hours = githubAsked;
+        clockNow = t0.AddHours(6);
+        var laterCheck = await stayingUp.CheckAsync();
         // The pattern guide: a pattern for each lesson, and the problems it names are in that lesson.
         var guide = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "wwwroot", "patterns.json")))!["patterns"]!.AsArray();
         var guideLessons = guide.Select(p => p!["lesson"]!.GetValue<string>()).ToList();
@@ -356,6 +379,8 @@ public static class Verify
                     new Version(1, 3, 0), "osx-arm64") is { Sha256: null }),
             .. inApp,
             .. removal,
+            ("updates: an app left running asks GitHub again after 6 hours, not on every page load",
+                firstCheck is { Version: "1.9.1" } && askedWithin6Hours == 1 && githubAsked == 2 && laterCheck is { Version: "1.9.1" }),
             ("updates: the new version gets the old folder, process and removal choice, and the other options stay",
                 handOver.HandOver == new HandOver("/old/InterviewPractice", 42, true) && handOver.Options.SequenceEqual(["--keep-running"])),
             ("page ids are short letters, digits and dashes", PageWatch.IsValidId(Guid.NewGuid().ToString()) && !PageWatch.IsValidId("../x") && !PageWatch.IsValidId(new string('a', 65))),
