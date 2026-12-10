@@ -12,11 +12,13 @@ RUN dotnet publish -c Release -o /app --no-restore
 
 # The downloadable version: .NET, the editor, problems and questions in one folder, zipped.
 #   docker build --target release --build-arg RID=win-x64 --output dist .
+# VERSION sets the program's version, for example to try an update between two builds (releases set it from the tag).
 # RID: win-x64 or linux-x64. macOS zips are built on a Mac by .github/workflows/release.yml, which signs them.
 FROM build AS publish-release
 ARG RID=win-x64
+ARG VERSION=1.0.0
 RUN apt-get update && apt-get install -y --no-install-recommends zip && rm -rf /var/lib/apt/lists/*
-RUN dotnet publish Practice.csproj -c Release -r $RID --self-contained -o /out/InterviewPractice
+RUN dotnet publish Practice.csproj -c Release -r $RID --self-contained -p:Version=$VERSION -o /out/InterviewPractice
 COPY --from=monaco /m/package/min/vs /out/InterviewPractice/wwwroot/vs
 COPY --from=monaco /m/package/LICENSE /out/InterviewPractice/wwwroot/vs/LICENSE
 COPY problems/ /out/InterviewPractice/problems/

@@ -115,6 +115,82 @@ public static class Verify
         }
     }
 
+    /// <summary>
+    /// The in-app update, with files only (no download or new process): a release zip checked and unzipped, which old
+    /// folders may be removed after an update, and the options the new version gets.
+    /// </summary>
+    static (List<(string, bool)> InApp, List<(string, bool)> Removal, (HandOver HandOver, string[] Options) HandOver) InAppUpdate(string scratch)
+    {
+        var program = Updater.ProgramName;
+        void AppFiles(string dir)
+        {
+            Directory.CreateDirectory(Path.Combine(dir, "wwwroot"));
+            Directory.CreateDirectory(Path.Combine(dir, "problems"));
+            File.WriteAllText(Path.Combine(dir, program), "program");
+            File.WriteAllText(Path.Combine(dir, "InterviewPractice.dll"), "library");
+        }
+        // A release zip: one InterviewPractice folder with the program, wwwroot and problems.
+        var source = Path.Combine(scratch, "release", "InterviewPractice");
+        AppFiles(source);
+        var zip = Path.Combine(scratch, "release.zip");
+        System.IO.Compression.ZipFile.CreateFromDirectory(source, zip, System.IO.Compression.CompressionLevel.Fastest, includeBaseDirectory: true);
+        var sha = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(zip)));
+        var versions = Directory.CreateDirectory(Path.Combine(scratch, "versions")).FullName;
+        var first = Updater.Unzip(zip, versions, "2.0.0");
+        var second = Updater.Unzip(zip, versions, "2.0.0");
+        var noProgramZip = Path.Combine(scratch, "no-program.zip");
+        using (var z = System.IO.Compression.ZipFile.Open(noProgramZip, System.IO.Compression.ZipArchiveMode.Create)) z.CreateEntry("InterviewPractice/readme.txt");
+        string? noProgram = null;
+        try { Updater.Unzip(noProgramZip, versions, "2.0.1"); } catch (UpdateException e) { noProgram = e.Message; }
+        List<(string, bool)> inApp =
+        [
+            ("in-app update: the download is used only if its SHA-256 matches the release's",
+                Updater.HashMatches(zip, sha) && Updater.HashMatches(zip, sha.ToUpperInvariant()) && !Updater.HashMatches(zip, new string('0', 64))),
+            ("in-app update: the release is unzipped into a new InterviewPractice-{version} folder, never over one that's there",
+                first == Path.Combine(versions, "InterviewPractice-2.0.0") && second == first + " (2)" && File.Exists(Path.Combine(first, program))
+                && !Directory.EnumerateFileSystemEntries(versions).Any(e => Path.GetFileName(e).StartsWith('.'))),
+            ("in-app update: a zip without the program is refused and leaves nothing behind",
+                noProgram is not null && Directory.GetFileSystemEntries(versions).Length == 2),
+        ];
+
+        // Old versions' folders: only the app (plus files .NET and the system leave), or with something of yours in it.
+        var workRoot = Directory.CreateDirectory(Path.Combine(scratch, "work-root")).FullName;
+        string OldApp(string name, Action<string>? extra = null)
+        {
+            var dir = Path.Combine(scratch, "old", name);
+            AppFiles(dir);
+            File.WriteAllText(Path.Combine(dir, "Old.Library.dll"), "a library the new version no longer has");
+            extra?.Invoke(dir);
+            return dir;
+        }
+        var plain = OldApp("plain", d => File.WriteAllText(Path.Combine(d, ".DS_Store"), ""));
+        var withNotes = OldApp("notes", d => File.WriteAllText(Path.Combine(d, "my notes.txt"), "mine"));
+        var withPhotos = OldApp("photos", d => Directory.CreateDirectory(Path.Combine(d, "photos")));
+        var withWork = OldApp("old-work", d => Directory.CreateDirectory(Path.Combine(d, "work", "1-two-sum")));
+        var notApp = Directory.CreateDirectory(Path.Combine(scratch, "old", "not-app")).FullName;
+        var holdsNew = OldApp("holds-new");
+        var inside = Path.Combine(holdsNew, "InterviewPractice-2.0.0");
+        AppFiles(inside);
+        var holdsWork = OldApp("holds-work");
+        var removed = Updater.RemoveOld(plain, first, workRoot);
+        var kept = Updater.RemoveOld(withNotes, first, workRoot);
+        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        List<(string, bool)> removal =
+        [
+            ("in-app update: the old version's folder is removed when it holds only the app", removed.Contains(" was ") && !Directory.Exists(plain)),
+            ("in-app update: an old folder with your own files or folders is left, and the message says why",
+                kept.Contains("my notes.txt") && Directory.Exists(withNotes) && Updater.CanRemove(withPhotos, first, workRoot)?.Contains("photos") == true),
+            ("in-app update: an old folder with saved work from versions up to 1.5 is left",
+                Updater.CanRemove(withWork, first, workRoot)?.Contains("saved work") == true),
+            ("in-app update: never a folder that isn't the app, holds the new version or the work, or is your home folder",
+                Updater.CanRemove(notApp, first, workRoot) is not null && Updater.CanRemove(holdsNew, inside, workRoot)?.Contains("same folder") == true
+                && Updater.CanRemove(holdsWork, first, Path.Combine(holdsWork, "work"))?.Contains("your work") == true
+                && (home == "" || Updater.CanRemove(home, first, workRoot) is not null)),
+        ];
+        var handOver = HandOver.Parse(["--keep-running", HandOver.UpdatedFromOption, "/old/InterviewPractice", HandOver.AfterOption, "42", HandOver.RemoveOldOption]);
+        return (inApp, removal, handOver);
+    }
+
     static async Task<List<(string, bool)>> UnitChecks(Dictionary<int, Problem> problems, string dir)
     {
         var logRoot = Path.Combine(Path.GetTempPath(), "log-check-" + Guid.NewGuid().ToString("N"));
@@ -238,6 +314,7 @@ public static class Verify
         var copiedTo = Path.Combine(downloads, "fixed");
         if (foundOld is not null) WorkFolder.Copy(foundOld, copiedTo);
         var onlyLogs = Directory.CreateDirectory(Path.Combine(downloads, "only-logs", "logs")).Parent!.FullName;
+        var (inApp, removal, handOver) = InAppUpdate(downloads);
         // The pattern guide: a pattern for each lesson, and the problems it names are in that lesson.
         var guide = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "wwwroot", "patterns.json")))!["patterns"]!.AsArray();
         var guideLessons = guide.Select(p => p!["lesson"]!.GetValue<string>()).ToList();
@@ -272,6 +349,15 @@ public static class Verify
                 Updates.Newer(ReleaseWithZips, new Version(1, 3, 0), "osx-arm64") is { Download: "https://github.com/o/r/releases/download/v1.4.0/InterviewPractice-osx-arm64.zip" }
                 && Updates.Newer(ReleaseWithZips, new Version(1, 3, 0), "osx-x64") is { Download: null }
                 && Updates.Newer(ReleaseWithZips, new Version(1, 3, 0), "linux-x64") is { Download: null }),
+            ("updates: the download's SHA-256 comes from GitHub's digest, lowercase; a malformed digest gives none",
+                Updates.Newer(ReleaseWithZips.Replace("\"name\":\"InterviewPractice-osx-arm64.zip\"", $"\"name\":\"InterviewPractice-osx-arm64.zip\",\"digest\":\"sha256:{new string('A', 64)}\""),
+                    new Version(1, 3, 0), "osx-arm64") is { Sha256: var sha } && sha == new string('a', 64)
+                && Updates.Newer(ReleaseWithZips.Replace("\"name\":\"InterviewPractice-osx-arm64.zip\"", "\"name\":\"InterviewPractice-osx-arm64.zip\",\"digest\":\"md5:abc\""),
+                    new Version(1, 3, 0), "osx-arm64") is { Sha256: null }),
+            .. inApp,
+            .. removal,
+            ("updates: the new version gets the old folder, process and removal choice, and the other options stay",
+                handOver.HandOver == new HandOver("/old/InterviewPractice", 42, true) && handOver.Options.SequenceEqual(["--keep-running"])),
             ("page ids are short letters, digits and dashes", PageWatch.IsValidId(Guid.NewGuid().ToString()) && !PageWatch.IsValidId("../x") && !PageWatch.IsValidId(new string('a', 65))),
             ("chat runs the agent's command with the prompt on standard input and its tools off",
                 chatOk && chatReply.Contains("args: -p --output-format stream-json --verbose --include-partial-messages --tools  --strict-mcp-config") && chatReply.Contains("prompt: Why does it fail?")),

@@ -1015,34 +1015,25 @@ require(['vs/editor/editor.main'], async () => {
   }
 });
 
-// A newer release on GitHub (the downloaded version asks once per start). "Later" hides it until the next release.
-(async () => {
-  const r = await fetch('/api/update').catch(() => null);
-  if (r?.status !== 200) return;
-  const update = await r.json();
-  if (localStorage.getItem('updateLater') === update.version) return;
-  $('updateText').textContent = `InterviewPractice ${update.version} is out (you have ${update.current}). ` +
-    (update.download ? 'Download it, close this app, then unzip the new version and start it: your progress comes with it.'
-      : 'Close this app, then unzip the new version and start it: your progress comes with it.');
-  // The zip for this computer downloads straight away; without one, the link opens the release page.
-  $('updateLink').href = update.download ?? update.url;
-  if (update.download) $('updateLink').removeAttribute('target');
-  $('updateNotes').href = update.url;
-  $('updateNotes').hidden = !update.download;
-  $('updateLater').onclick = () => { localStorage.setItem('updateLater', update.version); $('update').hidden = true; };
-  $('update').hidden = false;
-})();
+// The update bar and the settings are in update.js.
 
-// The downloaded version has no window to say where your work is saved, so the page says it once, and again
-// when work was copied from an older copy of the app.
+// The downloaded version has no window to say where your work is saved, so the page says it once, again when work
+// was copied from an older copy of the app, and after an update, what happened to the old version's folder.
 (async () => {
-  const r = await fetch('/api/app').catch(() => null);
-  if (!r?.ok) return;
-  const { workFolder, copiedFrom } = await r.json();
-  if (!workFolder) return;
-  const key = copiedFrom ? 'copiedNotice' : 'workFolderNotice', value = copiedFrom ?? workFolder;
+  const appInfo = () => fetch('/api/app').then(r => r.ok ? r.json() : null).catch(() => null);
+  let info = await appInfo();
+  if (!info?.workFolder) return;
+  // Right after an update the new version is still removing the old folder: wait for what happened, up to 30 seconds.
+  for (let i = 0; info.updated && !info.updated.message && i < 30; i++) {
+    await new Promise(done => setTimeout(done, 1000));
+    info = await appInfo() ?? info;
+  }
+  const { workFolder, copiedFrom, updated, version } = info;
+  const [key, value] = updated ? ['updatedNotice', version] : copiedFrom ? ['copiedNotice', copiedFrom] : ['workFolderNotice', workFolder];
   if (localStorage.getItem(key) === value) return;
-  $('noticeText').textContent = copiedFrom
+  $('noticeText').textContent = updated
+    ? `You're now on InterviewPractice ${version}, with all your work. ${updated.message ?? ''}`
+    : copiedFrom
     ? `Your work from the older copy in ${copiedFrom} was copied to ${workFolder}. That copy is unchanged; you can delete it.`
     : `Your work is saved in ${workFolder}. New versions find it there, so updating keeps your progress.`;
   $('noticeOk').onclick = () => { localStorage.setItem(key, value); $('notice').hidden = true; };

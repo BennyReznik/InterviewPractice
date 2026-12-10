@@ -1,9 +1,11 @@
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 using System.Text.Json;
 
 namespace Practice;
 
 public record ClientError(string? Message, string? Source, int? Line, string? Stack);
+public record FolderRequest(string? Start);
 
 public static class WebApp
 {
@@ -14,11 +16,16 @@ public static class WebApp
     /// Otherwise (Docker), code runs in the separate runner container, which has no internet access.
     /// </summary>
     /// <returns>The exit code: 1 when the site couldn't start because its address is in use.</returns>
-    public static int Run(bool local, string[] args)
+    public static int Run(bool local, string[] args) => Run(local, args, tookOver: false);
+
+    static int Run(bool local, string[] args, bool tookOver)
     {
+        // Started by an older version's update: it stops first, as both use the same address (see Updater).
+        var (handOver, options) = HandOver.Parse(args);
+        if (handOver.After is { } oldProcess) Updater.WaitForExit(oldProcess, TimeSpan.FromSeconds(30));
         WebApplication app;
         string url;
-        try { (app, url) = Build(local, args); }
+        try { (app, url) = Build(local, options, handOver); }
         catch (Exception e) when (local)
         {
             // Without a window (see DesktopWindow.cs) nothing would say why it didn't start.
@@ -33,8 +40,26 @@ public static class WebApp
         catch (IOException e) when (local && e.InnerException is Microsoft.AspNetCore.Connections.AddressInUseException)
         {
             // Usually InterviewPractice is already running, for example after a second double-click: open it.
-            if (IsInterviewPractice(url))
+            if (Running(url) is { } running)
             {
+                // An older version, for example after unzipping a new one by hand: it stops, and this one takes its place.
+                if (!tookOver && running.Version is { } theirs && Version.TryParse(theirs, out var other) && other < Current && running.Pid is { } pid
+                    && AskToStop(url))
+                {
+                    Console.WriteLine($"InterviewPractice {theirs} was running, so it stops and this version takes its place.");
+                    app.DisposeAsync().AsTask().GetAwaiter().GetResult();
+                    Updater.WaitForExit(pid, TimeSpan.FromSeconds(15));
+                    return Run(local, args, tookOver: true);
+                }
+                // Versions before 1.9 can't be asked to stop.
+                if (running.Version is null && Current > Updates.Unreleased)
+                {
+                    DesktopWindow.Tell("""
+                        An older version of InterviewPractice is still running. Close its page in the browser,
+                        wait 10 seconds, then start this version again. Your work is kept.
+                        """);
+                    return 1;
+                }
                 if (args.Contains("--no-browser")) Console.WriteLine($"InterviewPractice is already running at {url}.");
                 else
                 {
@@ -52,21 +77,41 @@ public static class WebApp
         }
     }
 
-    /// <summary>Whether the address answers as InterviewPractice (see /api/app).</summary>
-    static bool IsInterviewPractice(string url)
+    /// <summary>This program's version (1.0.0 when it isn't a release).</summary>
+    public static Version Current { get; } = typeof(WebApp).Assembly.GetName().Version is { } v ? new(v.Major, v.Minor, Math.Max(v.Build, 0)) : Updates.Unreleased;
+
+    /// <summary>The InterviewPractice running at an address: its version and process (both null before version 1.9).</summary>
+    record RunningApp(string? Version, int? Pid);
+
+    /// <summary>The InterviewPractice at the address (see /api/app), or null if something else is there.</summary>
+    static RunningApp? Running(string url)
     {
         try
         {
             using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(3) };
-            var json = http.GetStringAsync($"{url.TrimEnd('/')}/api/app").GetAwaiter().GetResult();
-            return System.Text.Json.Nodes.JsonNode.Parse(json)?["name"]?.GetValue<string>() == "InterviewPractice";
+            var json = System.Text.Json.Nodes.JsonNode.Parse(http.GetStringAsync($"{url.TrimEnd('/')}/api/app").GetAwaiter().GetResult());
+            if (json?["name"]?.GetValue<string>() != "InterviewPractice") return null;
+            return new(json["version"]?.GetValue<string>(), json["pid"]?.GetValue<int>());
         }
-        catch (Exception e) when (e is HttpRequestException or TaskCanceledException or JsonException or InvalidOperationException) { return false; }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException or JsonException or InvalidOperationException or FormatException) { return null; }
+    }
+
+    /// <summary>Asks the InterviewPractice at the address to stop (see /api/app/stop).</summary>
+    static bool AskToStop(string url)
+    {
+        try
+        {
+            using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(3) };
+            return http.PostAsync($"{url.TrimEnd('/')}/api/app/stop", null).GetAwaiter().GetResult().IsSuccessStatusCode;
+        }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { return false; }
     }
 
     /// <summary>The site, ready to start. The checks start it themselves, on a free port with a scratch work folder.</summary>
-    public static (WebApplication App, string Url) Build(bool local, string[] args)
+    public static (WebApplication App, string Url) Build(bool local, string[] args, HandOver? handOver = null)
     {
+        handOver ??= new();
+        var startOptions = args; // what a new version gets after an update, so it starts the same way
         var openBrowser = local && !args.Contains("--no-browser");
         // When it opened the page itself, the downloaded version stops when you close that page (unless --keep-running).
         var watch = openBrowser && !args.Contains("--keep-running") ? new PageWatch(TimeSpan.FromSeconds(10)) : null;
@@ -209,17 +254,78 @@ public static class WebApp
         // A newer release on GitHub, for the downloaded version: 200 with its version, page and zip, or 204.
         var updates = local ? new Updates(new HttpClient { Timeout = TimeSpan.FromSeconds(5) }, typeof(WebApp).Assembly.GetName().Version!,
             System.Runtime.InteropServices.RuntimeInformation.RuntimeIdentifier) : null;
+        // CanInstall: "Update now" can download, check and start it (see Updater); otherwise the page links to the zip.
         app.MapGet("/api/update", async () => updates is not null && await updates.CheckAsync() is { } newer
-            ? Results.Ok(new { newer.Version, newer.Url, newer.Download, Current = typeof(WebApp).Assembly.GetName().Version!.ToString(3) })
+            ? Results.Ok(new { newer.Version, newer.Url, newer.Download, Current = Current.ToString(3), CanInstall = newer is { Download: not null, Sha256: not null } })
             : Results.NoContent());
 
-        // Which app this is, so a second copy can tell it's already running; and for the downloaded version, where the
-        // work is saved and whether it was copied from an older copy. The page says that once, as there's no window.
+        // The in-app update: starts it in the background, and how it's going.
+        var updater = local ? new Updater(new HttpClient { Timeout = Timeout.InfiniteTimeSpan }, store.Root,
+            app.Services.GetRequiredService<ILoggerFactory>().CreateLogger("Update"), app.Lifetime.StopApplication, startOptions) : null;
+        app.MapPost("/api/update/install", async () =>
+        {
+            if (updater is null || updates is null) return Results.NotFound();
+            if (await updates.CheckAsync() is not { Download: not null, Sha256: not null } newer)
+                return Results.BadRequest(new { error = "There's no update that the app can install. Download it from the release page." });
+            return updater.Start(newer) ? Results.Ok() : Results.Conflict(new { error = "An update is already going." });
+        });
+        app.MapGet("/api/update/status", () => updater is null ? Results.NotFound() : Results.Ok(updater.Status));
+
+        // Settings of the downloaded version: where new versions go, and whether the old one is removed.
+        app.MapGet("/api/settings", () =>
+        {
+            if (updater is null) return Results.NotFound();
+            var s = updater.Settings();
+            return Results.Ok(new
+            {
+                s.Folder, s.RemoveOld, Updater.DefaultFolder, UpdateFolder = Updater.FolderFor(s), Updater.RemoveLabel,
+                CanPick = FolderPicker.Available, Version = Current.ToString(3), AppFolder = Updater.AppFolder, WorkFolder = store.Root
+            });
+        });
+        app.MapPut("/api/settings", (UpdateSettings s) =>
+        {
+            if (updater is null) return Results.NotFound();
+            if (updater.Save(s) is { } error) return Results.BadRequest(new { error });
+            log.LogInformation("Settings saved: new versions go in {Folder}, remove the old one: {RemoveOld}", Updater.FolderFor(updater.Settings()), s.RemoveOld);
+            return Results.Ok();
+        });
+        // The system's folder window, opened by the app as the page can't; 204 when it was closed without choosing.
+        app.MapPost("/api/settings/pick-folder", async (FolderRequest r) =>
+        {
+            if (updater is null || !FolderPicker.Available) return Results.NotFound();
+            var start = r.Start is { Length: > 0 } s && Path.IsPathFullyQualified(s) && Directory.Exists(s) ? s : Updater.FolderFor(updater.Settings());
+            try
+            {
+                return await FolderPicker.PickAsync(start, "Where should new versions of InterviewPractice go?") is { } folder
+                    ? Results.Ok(new { folder }) : Results.NoContent();
+            }
+            catch (Exception e) when (e is COMException or InvalidOperationException or System.ComponentModel.Win32Exception or IOException)
+            {
+                log.LogWarning(e, "The folder window didn't open");
+                return Results.BadRequest(new { error = "The folder window didn't open. Type the folder's path instead." });
+            }
+        });
+
+        // Which app this is, so a second copy can tell it's already running, which version, and in which process (to
+        // ask an older one to stop); and for the downloaded version, where the work is saved and whether it was copied
+        // from an older copy, and what the last update did. The page says these once, as there's no window.
         app.MapGet("/api/app", () => new
         {
             Name = "InterviewPractice",
+            Version = Current.ToString(3),
+            Pid = local ? Environment.ProcessId : (int?)null,
             WorkFolder = local ? store.Root : null,
             CopiedFrom = local ? WorkFolder.CopiedFrom : null,
+            Updated = local ? Updater.Done : null,
+        });
+
+        // A newer version started by hand asks this one to stop, so it can take its place (see Run).
+        app.MapPost("/api/app/stop", () =>
+        {
+            if (!local) return Results.NotFound();
+            log.LogInformation("A newer version asked this one to stop");
+            _ = Task.Delay(300).ContinueWith(_ => app.Lifetime.StopApplication());
+            return Results.Ok();
         });
 
         // Whether an AI has answered in the chat or used the tutor tools yet; until then the page points at the chat.
@@ -323,9 +429,23 @@ public static class WebApp
                 if (WorkFolder.CopiedFrom is { } from)
                     Console.WriteLine($"Your work from the older copy in {from} was copied there. That copy is unchanged; you can delete it.");
                 Console.WriteLine(watch is null ? "Close this window to stop it." : "It stops when you close its page in the browser.");
-                // Opens the default browser. If that fails, the address above still works.
-                if (openBrowser) DesktopWindow.OpenBrowser(url);
+                // Opens the default browser. If that fails, the address above still works. After an update the open
+                // page reloads into this version, so it opens a page only if none has come within 15 seconds.
+                if (openBrowser && handOver.UpdatedFrom is null) DesktopWindow.OpenBrowser(url);
+                else if (openBrowser)
+                    _ = Task.Delay(TimeSpan.FromSeconds(15)).ContinueWith(_ => { if (watch?.AnyOpened != true) DesktopWindow.OpenBrowser(url); });
             });
+            if (handOver.UpdatedFrom is { } from)
+            {
+                Updater.Done = new(from, handOver.RemoveOld ? null : $"The old version is still in {from}. You can delete it.");
+                if (handOver.RemoveOld)
+                    app.Lifetime.ApplicationStarted.Register(() => _ = Task.Run(() =>
+                    {
+                        var message = Updater.RemoveOld(from, Updater.AppFolder, store.Root);
+                        log.LogInformation("Updated from {From}: {Message}", from, message);
+                        Updater.Done = new(from, message);
+                    }));
+            }
             if (watch is not null)
             {
                 var check = new Timer(_ =>

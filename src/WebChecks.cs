@@ -94,8 +94,21 @@ public static class WebChecks
         });
         await Check("site: a build that isn't a release doesn't ask GitHub for a new version", async () =>
             (await http.GetAsync("/api/update")).StatusCode == System.Net.HttpStatusCode.NoContent);
-        await Check("site: it says it's InterviewPractice, so a second copy opens this one instead of failing", async () =>
-            (await Json(await http.GetAsync("/api/app")))["name"]!.GetValue<string>() == "InterviewPractice");
+        await Check("site: it says it's InterviewPractice, its version and process, so a newer copy can take its place", async () =>
+            await Json(await http.GetAsync("/api/app")) is var app && app["name"]!.GetValue<string>() == "InterviewPractice"
+            && app["version"]!.GetValue<string>() == WebApp.Current.ToString(3) && app["pid"]!.GetValue<int>() == Environment.ProcessId);
+        await Check("site: no update is going, and there's none to install in a build that isn't a release", async () =>
+            (await Json(await http.GetAsync("/api/update/status")))["state"]!.GetValue<string>() == "idle"
+            && (await http.PostAsync("/api/update/install", null)).StatusCode == HttpStatusCode.BadRequest);
+        await Check("site: settings save a folder for new versions, and refuse one that doesn't exist", async () =>
+        {
+            var folder = Directory.CreateDirectory(Path.Combine(work, "versions")).FullName;
+            var saved = await Put("/api/settings", new JsonObject { ["folder"] = folder, ["removeOld"] = false });
+            var settings = await Json(await http.GetAsync("/api/settings"));
+            var missing = await Put("/api/settings", new JsonObject { ["folder"] = Path.Combine(work, "missing"), ["removeOld"] = true });
+            return saved.IsSuccessStatusCode && settings["updateFolder"]!.GetValue<string>() == folder && !settings["removeOld"]!.GetValue<bool>()
+                && missing.StatusCode == HttpStatusCode.BadRequest && (await Json(missing))["error"]!.GetValue<string>().Contains("doesn't exist");
+        });
         await Check("site: an unknown problem is not found", async () =>
             (await http.GetAsync("/api/problems/999999")).StatusCode == HttpStatusCode.NotFound);
         await Check("site: requests from other websites are refused", async () =>

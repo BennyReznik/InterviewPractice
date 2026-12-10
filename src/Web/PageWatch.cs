@@ -13,6 +13,9 @@ public class PageWatch(TimeSpan grace)
     bool anyOpened;
     DateTime? emptySince;
 
+    /// <summary>Whether a page has opened since the app started.</summary>
+    public bool AnyOpened { get { lock (gate) return anyOpened; } }
+
     public static bool IsValidId(string id) => id.Length is > 0 and <= 64 && id.All(c => char.IsAsciiLetterOrDigit(c) || c == '-');
 
     public void Opened(string id, DateTime now)
