@@ -36,6 +36,7 @@ public static class LanguageService
             LanguageNames.CSharp, compilationOptions: new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary),
             metadataReferences: Judge.References));
         DocumentId = Workspace.AddDocument(project.Id, "Solution.cs", SourceText.From("")).Id;
+        Workspace.AddDocument(project.Id, "ListNode.cs", SourceText.From(Lists.Source)); // as in Judge.CompilationFor
     }
 
     // The workspace never changes after setup, so each request gets its own immutable copy of the document.

@@ -12,7 +12,8 @@ public record Problem(
     List<string>? Questions = null, // follow-up questions an interviewer might ask, answered in the app
     List<string>? Hints = null, // shown one at a time, each after a warning; from a nudge to the key idea
     List<string>? TraceHelp = null, // what goes in each trace column, in the same order as TraceColumns
-    List<string>? Variants = null) // the same problem told as an interview story, without naming the pattern
+    List<string>? Variants = null, // the same problem told as an interview story, without naming the pattern
+    bool Cycle = false) // each test's last argument is pos: the first list's last node links back to node pos (-1: none)
 {
     public string Key => $"{Id}-{Slug}";
 }
@@ -73,6 +74,12 @@ public static class Generators
         "min-stack-large" => MinStack(200_000),
         "rpn-large" => Rpn(100_000),
         "temperatures-large" => Temperatures(100_000),
+        "reverse-large" => Case("Large input: walking to the end for each node is too slow",
+            Enumerable.Range(1, 100_000).Reverse().ToArray(), Enumerable.Range(1, 100_000).ToArray()),
+        "merge-large" => Case("Large input: two long lists",
+            Enumerable.Range(0, 200_000).ToArray(),
+            Enumerable.Range(0, 100_000).Select(i => 2 * i).ToArray(), Enumerable.Range(0, 100_000).Select(i => 2 * i + 1).ToArray()),
+        "reorder-large" => Reorder(100_000),
         _ => throw new InvalidDataException($"Unknown generator '{name}'")
     };
 
@@ -218,6 +225,15 @@ public static class Generators
             seen[sum] = seen.GetValueOrDefault(sum) + 1;
         }
         return Case("Large input: trying every start and end is too slow", checked((int)count), nums, k);
+    }
+
+    // Walking to the last node for each step is O(n²).
+    static TestCase Reorder(int n)
+    {
+        var nums = Enumerable.Range(1, n).ToArray();
+        var expected = new int[n];
+        for (int i = 0, lo = 0, hi = n - 1; i < n; i++) expected[i] = nums[i % 2 == 0 ? lo++ : hi--];
+        return Case("Large input: walking to the end for each step is too slow", expected, nums);
     }
 
     // Deeply nested, so removing one innermost pair per pass ("()" → "") takes n passes.

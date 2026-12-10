@@ -69,7 +69,7 @@ public static class Verify
         List<(string, bool)> checks;
         try
         {
-            checks = [.. await UnitChecks(problems), .. await WebChecks.RunAsync()];
+            checks = [.. await UnitChecks(problems, dir), .. await WebChecks.RunAsync()];
         }
         catch (Exception e)
         {
@@ -115,7 +115,7 @@ public static class Verify
         }
     }
 
-    static async Task<List<(string, bool)>> UnitChecks(Dictionary<int, Problem> problems)
+    static async Task<List<(string, bool)>> UnitChecks(Dictionary<int, Problem> problems, string dir)
     {
         var logRoot = Path.Combine(Path.GetTempPath(), "log-check-" + Guid.NewGuid().ToString("N"));
         using (var provider = new FileLoggerProvider(logRoot))
@@ -170,6 +170,9 @@ public static class Verify
         var steps = traced.Tests.FirstOrDefault()?.Steps ?? [];
         var forever = await Judge.DebugAsync(problems[125], "public bool IsPalindrome(string s) { int n = 0; while (true) n++; }", problems[125].Tests[0]);
         var fancy = await Judge.DebugAsync(problems[125], "public bool IsPalindrome(string s) { Span<char> a = stackalloc char[2]; foreach (var c in s) switch (c) { case ' ': continue; default: a[0] = c; break; } return Local(s); static bool Local(string x) { var t = x.Length; return t >= 0; } }", problems[125].Tests[0]);
+        var reversed = await Judge.DebugAsync(problems[206], File.ReadAllText(Path.Combine(dir, "206.reference.passed.cs")), problems[206].Tests[0]);
+        var looped = await Judge.DebugAsync(problems[141], File.ReadAllText(Path.Combine(dir, "141.reference.passed.cs")), problems[141].Tests[0]);
+        bool ShowsVar(JudgeResult r, string text) => r.Tests.FirstOrDefault()?.Steps?.Any(s => s.Vars.Any(v => v.Value.Contains(text))) == true;
         var colorCode = "public int F(int[] a)\n{\n    IList<int> list = new List<int>();\n    Array.Sort(a);\n    return list.Count;\n}";
         var colors = (await LanguageService.ClassifyAsync(new(colorCode), default))
             .ToDictionary(t => colorCode.Split('\n')[t[0]].Substring(t[1], t[2]) + "@" + t[0], t => LanguageService.TokenTypes[t[3]]);
@@ -300,6 +303,8 @@ public static class Verify
             ("debugger keeps line numbers for statements without braces", steps.Any(s => s.Line == 8)),
             ("debugger stops an endless loop", forever.Tests.FirstOrDefault()?.Error?.Contains("Stopped after") == true),
             ("debugger handles switch, Span and local functions", fancy.Status == "passed" && fancy.Tests[0].Steps!.Count > 0),
+            ("debugger shows a linked list as 1 → 2 → 3", reversed.Status == "passed" && ShowsVar(reversed, "2 → 1")),
+            ("debugger shows where a cycle goes back to", looped.Status == "passed" && ShowsVar(looped, "(back to node 1)")),
             ("every problem has at least two follow-up questions", problems.Values.All(p => p.Questions is { Count: >= 2 } q && q.All(s => !string.IsNullOrWhiteSpace(s)))),
             ("written questions load, with unique ids and at least three key points each", Written.Load() is { Count: > 0 } tracks &&
                 tracks.Values.All(t => t.Items.Count > 0 && t.Items.Select(i => i.Id).Distinct().Count() == t.Items.Count &&

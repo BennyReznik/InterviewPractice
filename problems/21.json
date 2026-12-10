@@ -1,0 +1,22 @@
+{
+  "id": 21, "slug": "merge-two-sorted-lists", "title": "Merge Two Sorted Lists", "lesson": "7. Linked list", "order": 2,
+  "description": "list1 and list2 are linked lists, each sorted from smallest to largest; either can be empty (null). Join them into one sorted list made of their nodes, and return its first node. The tests write a list as an array.\n\nlist1 = [1, 2, 4], list2 = [1, 3, 4] → [1, 1, 2, 3, 4, 4]\nlist1 = [], list2 = [0] → [0]",
+  "variants": ["Two checkout lines are each sorted by arrival time. The store opens one line instead: combine them so customers stay in arrival order, without making anyone queue twice.\n\nIn the code: list1 and list2 are the two lines as linked lists of arrival times. Return the combined line.", "Two sensors log readings with timestamps, each log in time order. Join the logs into one timeline in time order, reusing the log entries.\n\nIn the code: list1 and list2 are the logs as linked lists of timestamps. Return the joined list."],
+  "method": "MergeTwoLists", "compare": "exact",
+  "starter": "// ListNode is defined for you:\n// public class ListNode { public int val; public ListNode next; public ListNode(int val = 0, ListNode next = null) }\n\npublic ListNode MergeTwoLists(ListNode list1, ListNode list2)\n{\n    \n}\n",
+  "tracePrompt": "Trace of list1 = [1, 2, 4], list2 = [1, 3, 4]: one row per node added, and a last row for the rest",
+  "traceColumns": ["list1 at", "list2 at", "takes", "merged so far"], "traceRows": 6,
+  "traceHelp": ["the value list1 is at, or null", "the value list2 is at, or null", "which node goes next (the smaller; list1 on a tie), or \"the rest of list1/list2\"", "the merged list so far, such as 1 → 1 → 2"],
+  "questions": ["What does a dummy node at the start save you from?", "When one list runs out, why can you attach the rest of the other in one step?", "Do you create new nodes? What extra space does the loop use?", "What does it cost in time, for lists of n and m nodes?"],
+  "hints": ["Both lists are sorted, so the smallest remaining number is always at the front of one of them.", "Start from a dummy node and a tail pointer. Each step, attach the smaller front node to tail and move that list forward.", "dummy = new ListNode(); tail = dummy. While both aren't null: attach the smaller one (tail.next = it), move that list on, tail = tail.next. Then tail.next = whichever list is left. Return dummy.next."],
+  "tests": [
+    { "name": "Example", "args": [[1, 2, 4], [1, 3, 4]], "expected": [1, 1, 2, 3, 4, 4], "example": true },
+    { "name": "First list empty", "args": [[], [0]], "expected": [0], "example": true },
+    { "name": "Both empty", "args": [[], []], "expected": [] },
+    { "name": "Second list empty", "args": [[1, 2, 3], []], "expected": [1, 2, 3] },
+    { "name": "One node against many", "args": [[5], [1, 2, 3]], "expected": [1, 2, 3, 5] },
+    { "name": "Taking turns", "args": [[1, 5, 9], [2, 3]], "expected": [1, 2, 3, 5, 9] },
+    { "name": "Negative numbers", "args": [[-3, -1], [-2]], "expected": [-3, -2, -1] }
+  ],
+  "generated": ["merge-large"]
+}

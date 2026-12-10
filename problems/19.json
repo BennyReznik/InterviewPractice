@@ -1,0 +1,21 @@
+{
+  "id": 19, "slug": "remove-nth-node-from-end", "title": "Remove Nth Node From End of List", "lesson": "7. Linked list", "order": 5,
+  "description": "head is the first node of a linked list, and n is between 1 and its length. Remove the n-th node counting from the end (n = 1 is the last node) and return the list's first node. Try to do it in one pass.\n\nhead = [1, 2, 3, 4, 5], n = 2 → [1, 2, 3, 5]\nhead = [1], n = 1 → []\nhead = [1, 2], n = 2 → [2]",
+  "variants": ["A browser keeps the tabs you closed as a chain, oldest first. \"Forget the 3rd most recent\" has to take that one out of the chain, going through it only once.\n\nIn the code: head is the oldest entry and n counts from the most recent (n = 1). Return the first entry after removing it.", "A print queue is a chain of jobs. A user cancels the job that is n-th from the end. Remove it while walking the queue once.\n\nIn the code: head is the first job and n counts from the end. Return the queue's first job."],
+  "method": "RemoveNthFromEnd", "compare": "exact",
+  "starter": "// ListNode is defined for you:\n// public class ListNode { public int val; public ListNode next; public ListNode(int val = 0, ListNode next = null) }\n\npublic ListNode RemoveNthFromEnd(ListNode head, int n)\n{\n    \n}\n",
+  "tracePrompt": "Trace of [1, 2, 3, 4, 5], n = 2, starting both pointers at a dummy node before 1: one row after fast moves ahead, then one per step together",
+  "traceColumns": ["fast", "slow", "action"], "traceRows": 4,
+  "traceHelp": ["the value fast is at, or dummy or null", "the value slow is at, or dummy", "what happens: fast moves n + 1 ahead, both move one, or stop and set slow.next = slow.next.next"],
+  "questions": ["Why does keeping fast n + 1 nodes ahead leave slow just before the node to remove?", "What does the dummy node fix? Try [1, 2] with n = 2.", "Compare with counting the length first and then walking to the node. How many passes does each take, and is either better in Big-O?", "What are the time and space costs?"],
+  "hints": ["To remove a node you need the node before it. How far from the end is that one?", "Use two pointers with a fixed gap: when the front one falls off the end, the back one is just before the node to remove. A dummy node before head handles removing the head.", "dummy.next = head; fast = slow = dummy. Move fast n + 1 times. While fast != null: move both. Then slow.next = slow.next.next. Return dummy.next."],
+  "tests": [
+    { "name": "Example", "args": [[1, 2, 3, 4, 5], 2], "expected": [1, 2, 3, 5], "example": true },
+    { "name": "The only node", "args": [[1], 1], "expected": [], "example": true },
+    { "name": "The last node", "args": [[1, 2], 1], "expected": [1] },
+    { "name": "The first node", "args": [[1, 2], 2], "expected": [2] },
+    { "name": "The first of three", "args": [[1, 2, 3], 3], "expected": [2, 3] },
+    { "name": "The last of three", "args": [[1, 2, 3], 1], "expected": [1, 2] },
+    { "name": "The middle", "args": [[1, 2, 3], 2], "expected": [1, 3] }
+  ]
+}

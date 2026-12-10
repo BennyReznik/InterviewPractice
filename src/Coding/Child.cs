@@ -40,8 +40,12 @@ public static class Child
             {
                 if (method is null) throw new MissingMethodException($"Method '{request.Method}' was not found. Keep the name from the starter code.");
                 var parameters = method.GetParameters();
-                if (parameters.Length != args.Count) throw new MissingMethodException($"'{request.Method}' should take {args.Count} parameter(s).");
-                var values = parameters.Select((p, i) => args[i].Deserialize(p.ParameterType)).ToArray();
+                int expected = request.Cycle ? args.Count - 1 : args.Count; // a cycle test ends with pos, which isn't passed
+                if (parameters.Length != expected) throw new MissingMethodException($"'{request.Method}' should take {expected} parameter(s).");
+                var values = parameters.Select((p, i) => Lists.IsList(p.ParameterType)
+                    ? Lists.FromJson(args[i], p.ParameterType)
+                    : args[i].Deserialize(p.ParameterType)).ToArray();
+                if (request.Cycle) Lists.LinkTail(values[0], args[^1]!.GetValue<int>());
                 var instance = method.IsStatic ? null : Activator.CreateInstance(type!);
 
                 watch.Start();
@@ -51,7 +55,8 @@ public static class Child
                 var (answer, answerType) = request.ResultArg is { } index
                     ? (values[index], parameters[index].ParameterType)
                     : (value, method.ReturnType == typeof(void) ? typeof(object) : method.ReturnType);
-                result = new(true, JsonSerializer.SerializeToNode(answer, answerType), null, null, 0);
+                var json = Lists.IsList(answerType) ? Lists.ToJson(answer) : JsonSerializer.SerializeToNode(answer, answerType);
+                result = new(true, json, null, null, 0);
             }
             catch (TargetInvocationException e) when (e.InnerException is StepLimitException)
             {

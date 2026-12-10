@@ -1,0 +1,20 @@
+{
+  "id": 876, "slug": "middle-of-the-linked-list", "title": "Middle of the Linked List", "lesson": "7. Linked list", "order": 3,
+  "description": "head is the first node of a linked list with at least one node. Return the middle node. If there are two middle nodes, return the second one. The tests show the list from the node you return.\n\nhead = [1, 2, 3, 4, 5] → [3, 4, 5]\nhead = [1, 2, 3, 4, 5, 6] → [4, 5, 6]",
+  "variants": ["A conga line moves through a room, and each dancer only knows who is right behind them. Find the dancer in the middle of the line, walking along it only once.\n\nIn the code: head is the first dancer. Return the middle one (the second of two middles).", "A playlist is stored as a chain of songs. The app shows a \"halfway\" marker: find the song in the middle without counting the songs first.\n\nIn the code: head is the first song. Return the middle song (the second of two middles)."],
+  "method": "MiddleNode", "compare": "exact",
+  "starter": "// ListNode is defined for you:\n// public class ListNode { public int val; public ListNode next; public ListNode(int val = 0, ListNode next = null) }\n\npublic ListNode MiddleNode(ListNode head)\n{\n    \n}\n",
+  "tracePrompt": "Trace of [1, 2, 3, 4, 5, 6]: the start, then one row per step",
+  "traceColumns": ["slow", "fast", "action"], "traceRows": 4,
+  "traceHelp": ["the value slow is at", "the value fast is at, or null", "what happens next: both move (slow one node, fast two), or stop because fast or fast.next is null"],
+  "questions": ["Why is slow in the middle when fast reaches the end?", "With an even number of nodes, which middle do you get? How would you change the loop to get the first one?", "Why check fast != null before fast.next != null?", "Compare this with counting the nodes first and then walking half way. Is either one better in Big-O?"],
+  "hints": ["Two people walk the list, one twice as fast as the other. Where is the slow one when the fast one finishes?", "slow moves one node and fast moves two, while fast can still take two steps.", "slow = fast = head. While fast != null && fast.next != null: slow = slow.next; fast = fast.next.next. Return slow."],
+  "tests": [
+    { "name": "Odd length", "args": [[1, 2, 3, 4, 5]], "expected": [3, 4, 5], "example": true },
+    { "name": "Even length: the second middle", "args": [[1, 2, 3, 4, 5, 6]], "expected": [4, 5, 6], "example": true },
+    { "name": "One node", "args": [[1]], "expected": [1] },
+    { "name": "Two nodes", "args": [[1, 2]], "expected": [2] },
+    { "name": "Three nodes", "args": [[1, 2, 3]], "expected": [2, 3] },
+    { "name": "Same values", "args": [[7, 7, 7, 7]], "expected": [7, 7] }
+  ]
+}

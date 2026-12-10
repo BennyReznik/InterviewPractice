@@ -31,7 +31,7 @@ public static class Instrumenter
         // "if (x) return;" becomes "if (x) { return; }" so a step can go before the return.
         // The added braces have no line breaks, so line numbers stay the same.
         var braced = CSharpSyntaxTree.Create((CSharpSyntaxNode)new AddBraces().Visit(tree.GetRoot()), options);
-        var model = CSharpCompilation.Create("analysis", [braced], references).GetSemanticModel(braced);
+        var model = CSharpCompilation.Create("analysis", [braced, Judge.ListNodeTree], references).GetSemanticModel(braced);
         var root = braced.GetRoot();
 
         var containers = root.DescendantNodes().Where(n => n is BlockSyntax or SwitchSectionSyntax);
@@ -130,6 +130,7 @@ public static class Snapshot
             {
                 null => "null",
                 char c => $"'{c}'",
+                _ when Lists.IsList(value.GetType()) => Lists.Describe(value, MaxItems),
                 string s => JsonSerializer.Serialize(s, Options),
                 System.Text.StringBuilder sb => JsonSerializer.Serialize(sb.ToString(), Options),
                 IDictionary d => Collection(d.Cast<DictionaryEntry>().Select(e => $"{Describe(e.Key)}: {Describe(e.Value)}"), "{", "}"),

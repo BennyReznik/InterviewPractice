@@ -174,6 +174,36 @@
         "Popping in the wrong order for - and /: the first pop is the right-hand number.",
         "Storing values when you need indexes (to work out a distance)."
       ]
+    },
+    {
+      "lesson": "7. Linked list",
+      "summary": "Move pointers, not values: a few pointers (prev, curr, slow, fast, a dummy) do almost everything.",
+      "spot": [
+        "The input is a ListNode, and you can only walk forward from the head.",
+        "You need the middle, the n-th from the end, or a cycle, in one pass and O(1) space: slow and fast pointers.",
+        "You change the shape (reverse, merge, remove, reorder) by relinking nodes in place."
+      ],
+      "steps": [
+        "Draw the list as boxes and arrows, and draw what it must look like after.",
+        "If the head might change or be removed, start from a dummy node that points to it, and return dummy.next.",
+        "Before you change a node's next, save what it pointed to, or you lose the rest of the list.",
+        "Check the edges: an empty list, one node, two nodes, and odd and even lengths."
+      ],
+      "template": "ListNode prev = null, curr = head;\nwhile (curr != null)\n{\n    ListNode next = curr.next; // save the rest first\n    curr.next = prev;          // turn this arrow around\n    prev = curr;\n    curr = next;\n}\nreturn prev; // the new head",
+      "variations": [
+        ["Reverse", "prev, curr and a saved next", "Reverse Linked List"],
+        ["Merge", "A dummy node and a tail; attach the smaller front node", "Merge Two Sorted Lists"],
+        ["The middle", "slow moves one, fast moves two", "Middle of the Linked List"],
+        ["A cycle", "If fast ever meets slow, there's a cycle", "Linked List Cycle"],
+        ["The n-th from the end", "Two pointers with a gap of n, from a dummy", "Remove Nth Node From End of List"],
+        ["Combine the steps", "Middle, reverse the second half, then merge", "Reorder List"]
+      ],
+      "mistakes": [
+        "Changing curr.next before saving it, which loses the rest of the list.",
+        "Reading fast.next.next without checking fast and fast.next for null first.",
+        "Forgetting the dummy node, so removing or replacing the head needs special code.",
+        "Comparing values when you mean the same node (slow == fast compares nodes)."
+      ]
     }
   ]
 }

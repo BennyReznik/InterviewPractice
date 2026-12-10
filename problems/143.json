@@ -1,0 +1,21 @@
+{
+  "id": 143, "slug": "reorder-list", "title": "Reorder List", "lesson": "7. Linked list", "order": 6,
+  "description": "head is the first node of a linked list L0 → L1 → … → Ln with at least one node. Reorder it in place to L0 → Ln → L1 → Ln-1 → L2 → …: first, last, second, second to last, and so on. Change the links, not the values. The method returns nothing; the tests check the list from head.\n\nhead = [1, 2, 3, 4] → [1, 4, 2, 3]\nhead = [1, 2, 3, 4, 5] → [1, 5, 2, 4, 3]",
+  "variants": ["A seating plan lists guests in order of arrival. The host wants to alternate early and late arrivals: first, last, second, second to last, and so on, by relinking the list rather than building a new one.\n\nIn the code: head is the first guest. Reorder the links in place.", "A slideshow is a chain of photos from oldest to newest. Make it alternate: oldest, newest, second oldest, second newest… by changing the links, using O(1) extra space.\n\nIn the code: head is the oldest photo. Reorder the chain in place."],
+  "method": "ReorderList", "compare": "exact", "resultArg": 0,
+  "starter": "// ListNode is defined for you:\n// public class ListNode { public int val; public ListNode next; public ListNode(int val = 0, ListNode next = null) }\n\npublic void ReorderList(ListNode head)\n{\n    \n}\n",
+  "tracePrompt": "Trace of [1, 2, 3, 4, 5]: one row per step (find the middle and cut, reverse, then each merge step)",
+  "traceColumns": ["step", "first half", "second half", "list so far"], "traceRows": 5,
+  "traceHelp": ["what this row does, such as \"find the middle and cut\" or \"merge: take 1 and 5\"", "what's left of the first half, such as 1 → 2 → 3", "what's left of the second half, such as 5 → 4", "the reordered list so far, such as 1 → 5 → 2"],
+  "questions": ["The solution has three steps. What are they, and which earlier problems is each one?", "Why must you cut the list after the middle (slow.next = null)? What happens if you don't?", "Putting the nodes in a List or a Stack also works. What does that cost in space compared with this?", "What are the time and space costs of the three steps?"],
+  "hints": ["The second half is needed backwards: last, second to last… Which earlier problem gives you a list backwards?", "Three steps: find the middle (slow and fast), reverse the second half, then merge the two halves, taking one node from each in turn.", "Find the middle with slow/fast; second = Reverse(slow.next); slow.next = null. Then first = head; while (second != null): save first.next and second.next, set first.next = second and second.next = the saved first.next, then move both on."],
+  "tests": [
+    { "name": "Example", "args": [[1, 2, 3, 4]], "expected": [1, 4, 2, 3], "example": true },
+    { "name": "Odd length", "args": [[1, 2, 3, 4, 5]], "expected": [1, 5, 2, 4, 3], "example": true },
+    { "name": "One node", "args": [[1]], "expected": [1] },
+    { "name": "Two nodes", "args": [[1, 2]], "expected": [1, 2] },
+    { "name": "Three nodes", "args": [[1, 2, 3]], "expected": [1, 3, 2] },
+    { "name": "Six nodes", "args": [[1, 2, 3, 4, 5, 6]], "expected": [1, 6, 2, 5, 3, 4] }
+  ],
+  "generated": ["reorder-large"]
+}
