@@ -105,7 +105,7 @@ public static class Judge
         var results = new List<TestResult>();
         var info = new ProcessStartInfo(Environment.ProcessPath!)
         {
-            RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true
+            RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true, CreateNoWindow = true
         };
         // Started with "dotnet InterviewPractice.dll" (Docker) the process is dotnet, which needs the dll;
         // the downloaded version is its own executable.

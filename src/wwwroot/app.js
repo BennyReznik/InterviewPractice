@@ -1033,6 +1033,22 @@ require(['vs/editor/editor.main'], async () => {
   $('update').hidden = false;
 })();
 
+// The downloaded version has no window to say where your work is saved, so the page says it once, and again
+// when work was copied from an older copy of the app.
+(async () => {
+  const r = await fetch('/api/app').catch(() => null);
+  if (!r?.ok) return;
+  const { workFolder, copiedFrom } = await r.json();
+  if (!workFolder) return;
+  const key = copiedFrom ? 'copiedNotice' : 'workFolderNotice', value = copiedFrom ?? workFolder;
+  if (localStorage.getItem(key) === value) return;
+  $('noticeText').textContent = copiedFrom
+    ? `Your work from the older copy in ${copiedFrom} was copied to ${workFolder}. That copy is unchanged; you can delete it.`
+    : `Your work is saved in ${workFolder}. New versions find it there, so updating keeps your progress.`;
+  $('noticeOk').onclick = () => { localStorage.setItem(key, value); $('notice').hidden = true; };
+  $('notice').hidden = false;
+})();
+
 // The downloaded version stops when its last page is closed: tell it when this page opens and closes.
 // A page kept in the back-forward cache counts as closed until you come back to it.
 const pageId = crypto.randomUUID?.() ?? String(Math.random()).slice(2);

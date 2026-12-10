@@ -94,6 +94,8 @@ public static class WebChecks
         });
         await Check("site: a build that isn't a release doesn't ask GitHub for a new version", async () =>
             (await http.GetAsync("/api/update")).StatusCode == System.Net.HttpStatusCode.NoContent);
+        await Check("site: it says it's InterviewPractice, so a second copy opens this one instead of failing", async () =>
+            (await Json(await http.GetAsync("/api/app")))["name"]!.GetValue<string>() == "InterviewPractice");
         await Check("site: an unknown problem is not found", async () =>
             (await http.GetAsync("/api/problems/999999")).StatusCode == HttpStatusCode.NotFound);
         await Check("site: requests from other websites are refused", async () =>
