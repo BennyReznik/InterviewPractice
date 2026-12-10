@@ -22,11 +22,17 @@ https://github.com/user-attachments/assets/263bc8ea-59f9-49ce-a753-ca8551b4a13c
 | 4. Prefix sum | Running Sum, Range Sum Queries, Find Pivot Index, Product of Array Except Self, Subarray Sum Equals K, Contiguous Array |
 | 5. Binary search | Binary Search, Search Insert Position, Search a 2D Matrix, Koko Eating Bananas, Find Minimum in Rotated Sorted Array, Search in Rotated Sorted Array |
 | 6. Stack | Valid Parentheses, Min Stack, Evaluate Reverse Polish Notation, Daily Temperatures, Car Fleet |
+| 7. Linked list | Reverse Linked List, Merge Two Sorted Lists, Middle of the Linked List, Linked List Cycle, Remove Nth Node From End of List, Reorder List |
 
 Each problem has edge cases, and most have a large input that is too slow for a brute-force solution. In the
 binary search lesson only Koko Eating Bananas has one: a single search that reads every number still takes well
 under a millisecond, so tests can't tell O(n) from O(log n) there. Your complexity answer and the review can.
-Car Fleet has none either: sorting is needed anyway, and the rest is one pass.
+Car Fleet has none either: sorting is needed anyway, and the rest is one pass. In the linked list lesson, the
+middle, cycle and n-th-from-the-end problems have none: counting the nodes first is O(n) too, so only your answer
+and the review can tell one pass from two.
+
+Linked lists use `ListNode` (`val` and `next`), defined for you as on LeetCode. Tests and your own tests write a
+list as an array, such as `[1, 2, 3]`, and the debugger shows it as `1 → 2 → 3`.
 
 **Pattern guide** (in the same list at the top left): for each lesson, how to spot the pattern, the steps from
 the question to the code, how it changes from problem to problem, common mistakes, and a code template (hidden
@@ -227,7 +233,8 @@ old `work` folder into the work folder (see [Download](#download-nothing-to-inst
 ## Add a problem
 
 1. Add `problems/{id}.json`, copying an existing one. `order` sets its place within the lesson. `compare` is `exact`, `unordered`, `unordered-groups`, or `close` (numbers within 0.00001, for averages).
-   For problems that change an argument in place, set `resultArg` to its position. Give each trace column a description in `traceHelp`. Add at least two interview `variants`: the same problem as a story,
+   For problems that change an argument in place, set `resultArg` to its position. A `ListNode` parameter or result
+   is written as an array; with `"cycle": true`, each test ends with `pos`, and the first list's last node links back to node `pos` (-1: none). Give each trace column a description in `traceHelp`. Add at least two interview `variants`: the same problem as a story,
    ending with "In the code:" and what the parameters mean. Add at least two follow-up `questions` and two `hints`, from a small nudge to the main idea.
    For a new lesson, add its pattern to `src/wwwroot/patterns.json`; a new problem can get a row in its lesson's `variations`.
 2. For a large input, add a generator in `src/Coding/Problems.cs` and list it under `generated`.

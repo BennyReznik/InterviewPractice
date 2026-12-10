@@ -1,0 +1,21 @@
+{
+  "id": 206, "slug": "reverse-linked-list", "title": "Reverse Linked List", "lesson": "7. Linked list", "order": 1,
+  "description": "head is the first node of a singly linked list, or null if the list is empty. Reverse the list and return its new first node. ListNode is defined for you, as on LeetCode: each node has val and next. The tests write a list as an array.\n\nhead = [1, 2, 3, 4, 5] → [5, 4, 3, 2, 1]\nhead = [1, 2] → [2, 1]\nhead = [] → []",
+  "variants": ["A music app keeps the play queue as a chain where each song points to the next one. Add a \"play backwards\" button that turns the chain around without copying it.\n\nIn the code: head is the first song. Return the new first song.", "A train's cars are coupled front to back, and each car only knows the one behind it. The train has to leave the other way: recouple it so the last car leads.\n\nIn the code: head is the front car. Return the new front car."],
+  "method": "ReverseList", "compare": "exact",
+  "starter": "// ListNode is defined for you:\n// public class ListNode { public int val; public ListNode next; public ListNode(int val = 0, ListNode next = null) }\n\npublic ListNode ReverseList(ListNode head)\n{\n    \n}\n",
+  "tracePrompt": "Trace of [1, 2, 3]: one row per node the loop turns around",
+  "traceColumns": ["curr", "next (saved)", "prev after", "reversed part"], "traceRows": 3,
+  "traceHelp": ["the node being turned around, by its value", "curr.next, saved before you change it (null at the end)", "prev after this step: the first node of the reversed part", "the reversed part so far, such as 2 → 1"],
+  "questions": ["Why must you save curr.next before changing it?", "Where are prev and curr when the loop ends, and why do you return prev?", "A recursive version also works. What does it cost in space, and what could happen on a list of a million nodes?", "What are the time and space costs of the loop version?"],
+  "hints": ["Walk the list once. At each node, which way should its next point instead?", "Keep three pointers: prev (the reversed part so far), curr, and next (the rest of the list, saved before you change curr.next).", "prev = null, curr = head. While curr != null: next = curr.next; curr.next = prev; prev = curr; curr = next. Return prev."],
+  "tests": [
+    { "name": "Example", "args": [[1, 2, 3, 4, 5]], "expected": [5, 4, 3, 2, 1], "example": true },
+    { "name": "Two nodes", "args": [[1, 2]], "expected": [2, 1], "example": true },
+    { "name": "Empty list", "args": [[]], "expected": [] },
+    { "name": "One node", "args": [[7]], "expected": [7] },
+    { "name": "Repeated values", "args": [[1, 1, 2]], "expected": [2, 1, 1] },
+    { "name": "Three nodes", "args": [[3, 2, 1]], "expected": [1, 2, 3] }
+  ],
+  "generated": ["reverse-large"]
+}

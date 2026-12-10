@@ -15,7 +15,7 @@ public record JudgeResult(string Status, List<Diagnostic> Diagnostics, List<Test
     public int Total => Tests.Count(t => !t.Custom);
 }
 
-public record ChildRequest(string Assembly, string Method, List<JsonArray> Tests, int? ResultArg, bool Debug = false);
+public record ChildRequest(string Assembly, string Method, List<JsonArray> Tests, int? ResultArg, bool Debug = false, bool Cycle = false);
 public record ChildReply(bool Ok, JsonNode? Result, string? Error, string? Output, double Ms, List<DebugStep>? Steps = null);
 
 public static class Judge
@@ -69,8 +69,11 @@ public static class Judge
         return (before + code + after, before.Length);
     }
 
+    /// <summary>Compiled with every solution, so linked list problems can use ListNode as on LeetCode.</summary>
+    internal static readonly SyntaxTree ListNodeTree = CSharpSyntaxTree.ParseText(Lists.Source, path: "ListNode.cs");
+
     internal static CSharpCompilation CompilationFor(params SyntaxTree[] trees) =>
-        CSharpCompilation.Create("Submission_" + Guid.NewGuid().ToString("N"), trees, References,
+        CSharpCompilation.Create("Submission_" + Guid.NewGuid().ToString("N"), [.. trees, ListNodeTree], References,
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, optimizationLevel: OptimizationLevel.Release));
 
     /// <summary>Errors only, in editor line numbers.</summary>
@@ -120,7 +123,7 @@ public static class Judge
         string failureStatus = "runtime-error";
         try
         {
-            var request = new ChildRequest(Convert.ToBase64String(assembly), problem.Method, tests.Select(t => t.Args).ToList(), problem.ResultArg, debug);
+            var request = new ChildRequest(Convert.ToBase64String(assembly), problem.Method, tests.Select(t => t.Args).ToList(), problem.ResultArg, debug, problem.Cycle);
             try
             {
                 await process.StandardInput.WriteLineAsync(JsonSerializer.Serialize(request, Problems.Json));

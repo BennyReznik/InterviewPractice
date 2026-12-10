@@ -1,0 +1,23 @@
+{
+  "id": 141, "slug": "linked-list-cycle", "title": "Linked List Cycle", "lesson": "7. Linked list", "order": 4,
+  "description": "head is the first node of a linked list, or null. Return true if the list has a cycle: following next from some node leads back to it. Otherwise return false. Aim for O(1) extra space.\n\nIn the tests, the list is followed by pos: the last node's next points to the node at index pos, or nothing if pos is -1. pos isn't passed to your method. In your own tests, write pos as a second line.\n\nhead = [3, 2, 0, -4], pos = 1 → true (-4 links back to 2)\nhead = [1, 2], pos = 0 → true\nhead = [1], pos = -1 → false",
+  "variants": ["A support bot follows \"see also\" links from one help article to the next. Before it runs, check whether the links ever loop back, so it can't go round forever. Use only a fixed amount of memory.\n\nIn the code: head is the first article, and next is its link. Return true if the links loop.", "A delivery route is a list of stops where each stop names the next one. Check whether the route ever returns to a stop it already visited, without writing down the stops.\n\nIn the code: head is the first stop. Return true if the route loops."],
+  "method": "HasCycle", "compare": "exact", "cycle": true,
+  "starter": "// ListNode is defined for you:\n// public class ListNode { public int val; public ListNode next; public ListNode(int val = 0, ListNode next = null) }\n\npublic bool HasCycle(ListNode head)\n{\n    \n}\n",
+  "tracePrompt": "Trace of [3, 2, 0, -4] with -4 linking back to 2: the start, then one row per step",
+  "traceColumns": ["slow", "fast", "same node?"], "traceRows": 4,
+  "traceHelp": ["the value slow is at (it moves one node per step)", "the value fast is at (it moves two nodes per step), or null", "yes if slow and fast are now the same node: a cycle"],
+  "questions": ["If there's a cycle, why must fast catch up with slow? Why can't it jump over slow forever?", "Why does the loop check fast != null && fast.next != null?", "A HashSet of visited nodes also works. Compare its space with the two pointers.", "Why compare the nodes (slow == fast) and not their values? Try [1, 1, 1] with no cycle."],
+  "hints": ["If you keep following next and never reach null, how could you notice that you're going round?", "Send two pointers along the list: slow moves one node, fast moves two. With a cycle, what happens to the gap between them?", "slow = fast = head. While fast != null && fast.next != null: slow = slow.next; fast = fast.next.next; if (slow == fast) return true. After the loop, return false."],
+  "tests": [
+    { "name": "Example", "args": [[3, 2, 0, -4], 1], "expected": true, "example": true },
+    { "name": "Back to the first node", "args": [[1, 2], 0], "expected": true, "example": true },
+    { "name": "One node, no cycle", "args": [[1], -1], "expected": false },
+    { "name": "Empty list", "args": [[], -1], "expected": false },
+    { "name": "One node pointing to itself", "args": [[1], 0], "expected": true },
+    { "name": "Odd length, no cycle", "args": [[1, 2, 3], -1], "expected": false },
+    { "name": "Even length, no cycle", "args": [[1, 2, 3, 4], -1], "expected": false },
+    { "name": "Same values, no cycle", "args": [[1, 1, 1], -1], "expected": false },
+    { "name": "The last node points to itself", "args": [[1, 2, 3, 4, 5], 4], "expected": true }
+  ]
+}
