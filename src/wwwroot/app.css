@@ -312,3 +312,4 @@ summary { cursor: pointer; }
 button.link.version { color: #9a9a9a; text-decoration: none; font-size: 12px; margin-left: auto; }
 button.link.version:hover { color: #dcdcdc; text-decoration: underline; background: none; }
 button.link.version[hidden] { display: none; }
+button.link.version.static { cursor: default; text-decoration: none; }

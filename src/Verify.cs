@@ -379,6 +379,12 @@ public static class Verify
                     new Version(1, 3, 0), "osx-arm64") is { Sha256: null }),
             .. inApp,
             .. removal,
+            ("version label: a release shows its number; Docker shows the release and commits after it, or just the commit",
+                WebApp.BuildLabel(new Version(1, 9, 2), "v1.9.1 2 6a357f3") is ("v1.9.2", _)
+                && WebApp.BuildLabel(Updates.Unreleased, "v1.9.1 2 6a357f3") is ("v1.9.1+2", var title) && title.Contains("6a357f3")
+                && WebApp.BuildLabel(Updates.Unreleased, "v1.9.1 0 6a357f3") is ("v1.9.1", _)
+                && WebApp.BuildLabel(Updates.Unreleased, "- 0 6a357f3") is ("6a357f3", _)
+                && WebApp.BuildLabel(Updates.Unreleased, "- 0 -") is null && WebApp.BuildLabel(Updates.Unreleased, null) is null),
             ("updates: an app left running asks GitHub again after 6 hours, not on every page load",
                 firstCheck is { Version: "1.9.1" } && askedWithin6Hours == 1 && githubAsked == 2 && laterCheck is { Version: "1.9.1" }),
             ("updates: the new version gets the old folder, process and removal choice, and the other options stay",

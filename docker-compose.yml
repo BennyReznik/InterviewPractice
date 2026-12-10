@@ -1,6 +1,13 @@
+# One image for all three services. The repository's .git folder goes in as "gitdir", only so the page can say which
+# release and commit this build is (see the Dockerfile's buildinfo step); the code itself is built without it.
+x-build: &build
+  context: .
+  additional_contexts:
+    gitdir: ./.git
+
 services:
   web:
-    build: .
+    build: *build
     image: interview-practice
     command: web
     # Starts as root only to make ./work writable, then runs as the folder's owner (docker-entrypoint.sh).
@@ -16,7 +23,7 @@ services:
   # Runs your code: no internet, read-only files, limited memory, CPU and processes.
   runner:
     image: interview-practice
-    build: .
+    build: *build
     command: runner
     restart: unless-stopped
     init: true
@@ -32,7 +39,7 @@ services:
   # Checks the tests: docker compose run --rm verify
   verify:
     image: interview-practice
-    build: .
+    build: *build
     command: verify /verify
     profiles: [tools]
     init: true

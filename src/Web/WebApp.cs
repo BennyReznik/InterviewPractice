@@ -80,6 +80,29 @@ public static class WebApp
     /// <summary>This program's version (1.0.0 when it isn't a release).</summary>
     public static Version Current { get; } = typeof(WebApp).Assembly.GetName().Version is { } v ? new(v.Major, v.Minor, Math.Max(v.Build, 0)) : Updates.Unreleased;
 
+    /// <summary>
+    /// The version the page's header shows, and its tooltip: a release's own number, or for the Docker version the
+    /// release and commit it was built from (build.txt, written by the Dockerfile). Null when neither is known.
+    /// </summary>
+    public static (string Text, string Title)? Label { get; } = BuildLabel(Current,
+        File.Exists(Path.Combine(AppContext.BaseDirectory, "build.txt")) ? File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "build.txt")) : null);
+
+    /// <summary>
+    /// The label for a version and a build.txt: "v1.9.1 2 6a357f3" is the latest tag, the commits after it, and the
+    /// commit, with "-" for a part that's unknown (no tags fetched, or no .git folder).
+    /// </summary>
+    public static (string Text, string Title)? BuildLabel(Version current, string? build)
+    {
+        if (current > Updates.Unreleased) return ($"v{current.ToString(3)}", $"InterviewPractice {current.ToString(3)}. Opens Settings.");
+        if ((build ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) is not [var tag, var count, var commit]
+            || commit == "-")
+            return null;
+        if (tag == "-") return (commit, $"Built from commit {commit}.");
+        var after = int.TryParse(count, out var n) ? n : 0;
+        return after == 0 ? (tag, $"Built from {tag} (commit {commit}).")
+            : ($"{tag}+{after}", $"Built from commit {commit}, {after} commit{(after == 1 ? "" : "s")} after {tag}.");
+    }
+
     /// <summary>The InterviewPractice running at an address: its version and process (both null before version 1.9).</summary>
     record RunningApp(string? Version, int? Pid);
 
@@ -313,6 +336,8 @@ public static class WebApp
         {
             Name = "InterviewPractice",
             Version = Current.ToString(3),
+            Label = Label?.Text,
+            LabelTitle = Label?.Title,
             Pid = local ? Environment.ProcessId : (int?)null,
             WorkFolder = local ? store.Root : null,
             CopiedFrom = local ? WorkFolder.CopiedFrom : null,
