@@ -824,6 +824,7 @@ require(['vs/editor/editor.main'], async () => {
     ['do', 'do...while loop', 'do\n{\n\t$0\n} while (${1:true});'],
     ['if', 'if statement', 'if (${1:true})\n{\n\t$0\n}'],
     ['else', 'else block', 'else\n{\n\t$0\n}'],
+    ['switch', 'switch statement', 'switch (${1:value})\n{\n\tcase ${2:1}:\n\t\t$0\n\t\tbreak;\n\tdefault:\n\t\tbreak;\n}'],
     ['cw', 'Console.WriteLine', 'Console.WriteLine($0);']
   ];
   monaco.languages.registerCompletionItemProvider('csharp', {
