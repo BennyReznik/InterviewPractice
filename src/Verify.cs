@@ -86,6 +86,7 @@ public static class Verify
 
     // A stand-in for the claude command that prints its arguments and the last line of its input. It runs through
     // /bin/sh, because /tmp doesn't allow running files in the verify container. Only shell built-ins are used.
+    // Unix line endings always: a Windows checkout gives this file CRLF, and sh fails on "done\r".
     static async Task<(bool Ok, string Reply, string WithTools, (bool Ok, string Text) Missing)> ChatWithStandIn()
     {
         var bin = Directory.CreateTempSubdirectory("chat-bin-").FullName;
@@ -96,7 +97,7 @@ public static class Verify
             while IFS= read -r line || [ -n "$line" ]; do last=$line; done
             printf 'prompt: %s\n' "$last"
 
-            """);
+            """.ReplaceLineEndings("\n"));
         var path = Environment.GetEnvironmentVariable("PATH");
         Environment.SetEnvironmentVariable("PATH", bin);
         try
