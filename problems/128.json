@@ -15,7 +15,8 @@
     { "name": "One number", "args": [[7]], "expected": 1 },
     { "name": "Duplicates", "args": [[1, 2, 2, 3]], "expected": 3 },
     { "name": "Negative numbers", "args": [[-1, 1, 0, -2]], "expected": 4 },
-    { "name": "Two runs", "args": [[10, 12, 11, 7, 1, 2, 3, 4]], "expected": 4 }
+    { "name": "Two runs", "args": [[10, 12, 11, 7, 1, 2, 3, 4]], "expected": 4 },
+    { "name": "The longest run comes first", "args": [[1, 2, 3, 10]], "expected": 3 }
   ],
   "generated": ["consecutive-long-run", "consecutive-duplicates"]
 }
