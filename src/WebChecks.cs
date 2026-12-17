@@ -305,6 +305,13 @@ public static class WebChecks
                 && errors.AsArray().Count == 0 && tutor.Contains("IClock.cs") && Latest()["problemId"]!.GetValue<int>() == 9004
                 && Latest()["projectFiles"]!.AsArray().Count == 2 && Latest()["description"]!.GetValue<string>().Contains("WindowSeconds");
         });
+        await Check("site: the AI engineer path is served, and its tasks are listed under their stage", async () =>
+        {
+            var stage = (await Json(await http.GetAsync("/ai-path.json")))["stages"]!.AsArray()[0]!;
+            var listed = (await Json(await http.GetAsync($"/api/problems?today={today}"))).AsArray()
+                .Where(p => p!["lesson"]!.GetValue<string>() == stage["lesson"]!.GetValue<string>()).Select(p => p!["id"]!.GetValue<int>()).ToList();
+            return listed.Count > 0 && listed.SequenceEqual(stage["tasks"]!.AsArray().Select(t => t!.GetValue<int>()));
+        });
         return checks;
     }
 

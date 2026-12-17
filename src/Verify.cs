@@ -365,6 +365,10 @@ public static class Verify
         var quizPast = quizPool.ToDictionary(p => p.Id, p => Asked(p.Id == 875 ? 30 : 2, p.Id is 1 or 15 ? PatternQuiz.Wrong : PatternQuiz.Right));
         var quizRounds = Enumerable.Range(0, 50).Select(seed => PatternQuiz.Round(quizPool, quizPast, new Random(seed))).ToList();
         var newFirst = PatternQuiz.Round(quizPool, quizPast.Where(r => r.Key != 20).ToDictionary(), new Random(1));
+        // The AI engineer path: every stage's tasks and questions exist, and every AI task is in its stage.
+        var pathStages = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "wwwroot", "ai-path.json")))!["stages"]!.AsArray().Select(s => s!).ToList();
+        var aiQuestions = Written.Load()["ai"].Items.Select(i => i.Id).ToHashSet();
+        static List<int> Ids(System.Text.Json.Nodes.JsonNode stage, string name) => stage[name]!.AsArray().Select(i => i!.GetValue<int>()).ToList();
         // Real-world tasks: the code is one file of a small project, and the compiler knows the other files.
         string Solution(string name) => File.ReadAllText(Path.Combine(dir, name)).ReplaceLineEndings("\n");
         var starterErrors = tasks.SelectMany(t => LanguageService.Check(t.Starter, t.Project).Select(e => $"{t.Id}: {e.Message}")).ToList();
@@ -382,13 +386,25 @@ public static class Verify
         var renameLines = await LanguageService.RenameAsync(new(pricingStart + "        order.Lines.Clear();\n    }\n}\n", pricingStart.Split('\n').Length, 16, null), default, pricing);
         var renamedClass = await Judge.RunAsync(problems[9002], problems[9002].Starter.Replace("PricingService", "Prices"), submit: false);
         var limiterDebug = await Judge.DebugAsync(problems[9004], Solution("9004.reference.passed.cs"), problems[9004].Tests[0]);
+        var debugProblems = new List<string>();
+        foreach (var t in tasks)
+            foreach (var example in t.Tests.Where(x => x.Example))
+            {
+                var debugged = await Judge.DebugAsync(t, Solution($"{t.Id}.reference.passed.cs"), example);
+                if (debugged.Status != "passed" || debugged.Tests[0].Steps is not { Count: > 0 })
+                    debugProblems.Add($" {t.Id} {example.Name}: {debugged.Status} {debugged.Diagnostics.FirstOrDefault()?.Message}");
+            }
         var failedTask = await Judge.RunAsync(problems[9003], Solution("9003.never-saves.wrong-answer.cs"), submit: false);
         List<(string, bool)> results =
         [
             ("tasks: every starter compiles with its project" + string.Concat(starterErrors.Select(e => " " + e)), tasks.Count >= 4 && starterErrors.Count == 0 && fileErrors == 0),
             ("tasks: each has its files, at least two examples, and the names that its tests use",
-                tasks.All(t => t.Lesson == Problems.TasksLesson && t.Project!.Files.Count > 0 && t.Tests.Count(x => x.Example) >= 2
+                tasks.All(t => (t.Lesson == Problems.TasksLesson || pathStages.Any(s => s["lesson"]!.GetValue<string>() == t.Lesson)) && t.Project!.Files.Count > 0 && t.Tests.Count(x => x.Example) >= 2
                     && t.Project.Keep.Count > 0 && t.Project.Keep.All(k => t.Starter.Contains(k) && t.Project.Tests.Contains(k)))),
+            ("AI engineer path: each stage has a lesson, its own tasks and known questions", pathStages.Count > 0 && pathStages.All(s =>
+                s["sections"]!.AsArray().Count >= 3 && Ids(s, "questions") is { Count: >= 5 } asks && asks.Distinct().Count() == asks.Count && asks.All(aiQuestions.Contains)
+                && Ids(s, "tasks").SequenceEqual(tasks.Where(t => t.Lesson == s["lesson"]!.GetValue<string>()).OrderBy(t => t.Order).Select(t => t.Id))
+                && Ids(s, "tasks").Count > 0)),
             ("tasks: no trace table or complexities are needed to submit", tasks.All(t => CodingPractice.SubmitError(t, new Work("", "", "", "", 0, 0)) is null)
                 && CodingPractice.SubmitError(problems[1], new Work("", "", "", "", 0, 0)) is not null),
             ("tasks: the editor offers the members and types of the project's other files",
@@ -400,6 +416,7 @@ public static class Verify
                 renamedClass.Status == "compile-error" && renamedClass.Diagnostics[0].Message.Contains("Keep the names")),
             ("tasks: the debugger shows the state in the class's fields, and what a dictionary holds",
                 limiterDebug.Status == "passed" && limiterDebug.Tests[0].Steps!.Any(s => s.Vars.Any(v => v.Name == "_allowed" && v.Value.Contains("ana")))),
+            ("tasks: the debugger steps through every task's solution" + string.Concat(debugProblems), debugProblems.Count == 0),
             ("tasks: a failed test shows each input on its own line, and enum values by name",
                 failedTask.Tests.First(t => t.Status == "wrong-answer") is { } shown && shown.Input.Contains("\n[{\"room\"") && shown.Actual!.Contains("\"Accepted\"")),
             ("format (Ctrl+K Ctrl+D) lays out a method as Visual Studio does, without adding a class around it",

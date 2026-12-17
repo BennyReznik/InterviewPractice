@@ -24,6 +24,7 @@ their work. The rules below are the same either way.
 | `work/quiz.json` | the "Name the pattern" quiz: for each problem, how often it was asked and right, and the newest answer (`said`: the pattern they picked) |
 | `problems/{id}.json` | the description, tests, trace prompt and trace columns |
 | `problems/projects/{id}-{slug}/` | a real-world task: `task.json` and its project files. There is no trace table and no complexities; review it like a pull request |
+| `src/wwwroot/ai-path.json` | the AI engineer path: for each stage the lesson, and the ids of its tasks (in `problems/projects/`) and questions (in `questions/ai.json`) |
 | `questions/{track}.json` | written questions, such as AI questions, with the key points of a good answer |
 | `work/{track}/{id}.json` | their answer to one written question |
 | `verify/` | reference solutions: **don't open these while tutoring** |

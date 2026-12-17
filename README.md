@@ -57,9 +57,14 @@ The project's other files are tabs above the editor, read-only, and suggestions 
 They have hints, hidden tests, follow-up questions and reviews like the other problems, but no trace table or
 complexities. Ask your tutor to review your code like a pull request.
 
-**AI questions** (choose them in the list at the top left): 38 questions in eight subjects: using AI at work,
+**AI engineer path** (choose it in the list at the top left): learn to build software on top of AI models, one stage at
+a time. Each stage has a short lesson, tasks to build in C# and interview questions. The tasks use small stand-ins for the
+AI model, so you need no account or API key. The first stage is **Answers from documents** (RAG): split articles into
+chunks, then find the right ones for a question, respecting who may read them. More stages are planned.
+
+**AI questions** (choose them in the list at the top left): 44 questions in nine subjects: using AI at work,
 how LLMs work, building with LLMs, designing AI features, safety and risk, your experience with AI, agents,
-and AI in production. **Subject** narrows the list to one of them. Write your answer, then **Show key points**
+AI in production, and RAG in depth. **Subject** narrows the list to one of them. Write your answer, then **Show key points**
 to compare, and ask your tutor in the chat to check it.
 
 **System design**: 10 questions, such as a URL shortener, a rate limiter, checkout with payments, and a
@@ -297,6 +302,9 @@ Add a folder `problems/projects/{id}-{slug}/`, copying an existing one. Use an i
   Objects are written as JSON, with names such as `customerId` and enum values as text.
 - `task.json`: the title, description, `tests`, `questions` and `hints` as in a problem. `project` names the file to `edit`, the other `files` in
   the order to show them, and the names to `keep`, which the tests use and the editor won't rename.
+
+For a task of the AI engineer path, set `lesson` to its stage in `src/wwwroot/ai-path.json`, and list the task's id there
+(ids from 9101 up). The stage also lists the ids of its questions from `questions/ai.json`.
 
 Then add solutions in `verify/` and run the checks, as for a problem (steps 3 and 4 above).
 

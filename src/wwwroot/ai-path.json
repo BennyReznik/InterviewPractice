@@ -1,0 +1,46 @@
+{
+  "intro": "How to build software on top of AI models, one stage at a time. Read the lesson, build the pieces in C#, then answer the interview questions. The tasks use small stand-ins for the AI model, so you need no account or API key.",
+  "stages": [
+    {
+      "lesson": "AI 1. Answers from documents",
+      "summary": "RAG (retrieval-augmented generation): find the right pieces of your documents, and let the model answer from them.",
+      "sections": [
+        { "title": "The problem it solves", "text": [
+          "A model knows what was in its training data. It doesn't know your company's documents, or what changed last week. Ask it anyway, and it may make up an answer that sounds right.",
+          "You could paste the documents into the prompt, but you pay for every token on every question, and there may be far too many. RAG sends only the few pieces that matter for this question."
+        ] },
+        { "title": "Before any question: build the index", "steps": [
+          "Read the documents and turn them into clean text.",
+          "Split each one into chunks: pieces small enough to find one topic, and large enough to make sense alone.",
+          "Embed each chunk: an embedding model turns the text into a vector, a list of numbers that stands for its meaning.",
+          "Store the vector with the text, its source, and who may read it. When a document changes, replace its chunks."
+        ] },
+        { "title": "For each question", "steps": [
+          "Embed the question with the same model.",
+          "Find the chunks with the closest vectors, among those this user may read.",
+          "Drop weak matches. If nothing is left, say \"I don't know\" instead of asking the model.",
+          "Put the chunks in the prompt with numbers, and ask the model to answer only from them and to cite them.",
+          "Show the answer with links to its sources, so people can check it."
+        ] },
+        { "title": "How \"close\" is measured", "text": [
+          "Cosine similarity compares the direction of two vectors and ignores their length: 1 is the same direction, 0 means nothing in common. Without dividing by the lengths, a long vector can win just by being long."
+        ], "code": "question  \"money back?\"       [1, 0]\nchunk A   refund, receipt      [2, 0]   dot 2   cosine 2 / (1 × 2)     = 1.00\nchunk B   a bit of everything  [4, 4]   dot 4   cosine 4 / (1 × 5.66)  = 0.71\n\nThe dot product picks B. Cosine picks A, which is the better answer." },
+        { "title": "Choices you will have to explain", "table": { "head": ["Choice", "One way", "The other way"], "rows": [
+          ["Chunk size", "Small: precise matches, but the answer may be cut in half", "Large: more context, but topics mix and every question costs more"],
+          ["Overlap", "None: a smaller index", "Some: a sentence at the edge keeps its context, but text is stored twice"],
+          ["Search", "Vectors: finds the same meaning in other words", "Keywords: finds exact names, codes and numbers. Hybrid search uses both"],
+          ["How many chunks", "Few: cheap and focused, but may miss the answer", "Many: finds more, but adds noise and cost. A reranker helps pick the best"]
+        ] } },
+        { "title": "Common mistakes", "items": [
+          "Checking permissions after the search, or asking the model to keep a secret. Filter before the text can reach the prompt.",
+          "Always sending the top 5, even when none of them is relevant.",
+          "Embedding questions and documents with different models: their vectors can't be compared.",
+          "Blaming the model for a wrong answer before checking what the search found.",
+          "Changing chunk sizes by feeling, without a set of test questions to compare with."
+        ] }
+      ],
+      "tasks": [9101, 9102],
+      "questions": [9, 10, 27, 39, 40, 42, 43, 44, 41, 11, 16]
+    }
+  ]
+}

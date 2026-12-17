@@ -460,6 +460,13 @@ function showDescription() {
     box.append(element('div', 'pattern-link', ''));
     box.lastChild.append(link);
   }
+  if (problem.lesson.startsWith('AI ')) {
+    const link = element('button', 'link', `📘 Lesson: ${problem.lesson.replace(/^AI \d+\.\s*/, '')}`);
+    link.title = 'The stage of the AI engineer path that this task belongs to';
+    link.onclick = () => showTrack('path', problem.lesson);
+    box.append(element('div', 'pattern-link', ''));
+    box.lastChild.append(link);
+  }
   // The trace prompt and columns name the method (such as "dictionary after"), so they wait until the original is shown.
   document.body.classList.toggle('story', Boolean(asStory));
   showProblemName();

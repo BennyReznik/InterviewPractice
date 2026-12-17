@@ -16,6 +16,7 @@ async function loadGuide() {
 async function showGuide(lesson) {
   const data = await loadGuide();
   const list = await loadList().catch(() => []);
+  if ($('track').value !== 'patterns') return; // something else was chosen while this was loading
   const lessons = data.patterns.map(p => p.lesson);
   guide.lesson = [lesson, guide.lesson, localStorage.getItem('guideLesson')].find(l => lessons.includes(l)) ?? lessons[0];
   localStorage.setItem('guideLesson', guide.lesson);
@@ -29,26 +30,37 @@ async function showGuide(lesson) {
   showPattern(data.patterns.find(p => p.lesson === guide.lesson), list.filter(p => p.lesson === guide.lesson));
 }
 
-function showPattern(p, problems) {
-  const section = (title, ...content) => { const s = element('section', 'guide-section', ''); s.append(element('h3', '', title), ...content); return s; };
-  const items = (tag, texts) => { const l = document.createElement(tag); l.append(...texts.map(t => element('li', '', t))); return l; };
+// Parts of a lesson, also used by the AI engineer path (path.js).
+function guideSection(title, ...content) {
+  const s = element('section', 'guide-section', '');
+  s.append(element('h3', '', title), ...content);
+  return s;
+}
 
-  const table = document.createElement('table');
-  table.className = 'guide-table';
-  const head = table.createTHead().insertRow();
-  ['When the question asks…', 'What changes', 'Problem'].forEach(h => head.append(element('th', '', h)));
+function guideList(tag, texts) {
+  const list = document.createElement(tag);
+  list.append(...texts.map(t => element('li', '', t)));
+  return list;
+}
+
+// A cell is text or an element.
+function guideTable(head, rows) {
+  const table = element('table', 'guide-table', '');
+  table.createTHead().insertRow().append(...head.map(h => element('th', '', h)));
   const body = table.createTBody();
-  for (const [when, change, title] of p.variations) {
-    const row = body.insertRow();
-    row.append(element('td', '', when), element('td', '', change));
-    const cell = row.insertCell();
+  for (const row of rows) body.insertRow().append(...row.map(c => { const cell = element('td', '', ''); cell.append(c); return cell; }));
+  return table;
+}
+
+function showPattern(p, problems) {
+  const section = guideSection, items = guideList;
+  const table = guideTable(['When the question asks…', 'What changes', 'Problem'], p.variations.map(([when, change, title]) => {
     const problem = problems.find(q => q.title.startsWith(title));
-    if (problem) {
-      const open = element('button', 'link', title);
-      open.onclick = () => openFromGuide(problem.id);
-      cell.append(open);
-    } else cell.textContent = title;
-  }
+    if (!problem) return [when, change, title];
+    const open = element('button', 'link', title);
+    open.onclick = () => openFromGuide(problem.id);
+    return [when, change, open];
+  }));
 
   const template = document.createElement('details');
   template.append(element('summary', '', 'Show the code template (try a problem first: it can give one away)'), element('pre', 'guide-code', p.template));

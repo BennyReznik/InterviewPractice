@@ -47,7 +47,7 @@ public static class Problems
     }
 
     /// <summary>A real-world task is a folder: task.json and the project's .cs files. Its "project" names the file to edit,
-    /// the read-only files in the order to show them, and the names the tests use.</summary>
+    /// the read-only files in the order to show them, and the names the tests use. A "lesson" puts it with a stage of the AI engineer path.</summary>
     static Problem LoadProject(string folder)
     {
         string Read(string name) => File.ReadAllText(Path.Combine(folder, name)).ReplaceLineEndings("\n");
@@ -56,7 +56,7 @@ public static class Problems
         var project = node.Deserialize<ProjectNames>(Json) ?? throw new InvalidDataException(folder);
         return task.Deserialize<Problem>(Json)! with
         {
-            Lesson = TasksLesson, Method = Project.TestsMethod, Starter = Read(project.Edit), TracePrompt = "", TraceColumns = [],
+            Lesson = task["lesson"]?.GetValue<string>() ?? TasksLesson, Method = Project.TestsMethod, Starter = Read(project.Edit), TracePrompt = "", TraceColumns = [],
             Project = new(project.Edit, project.Files.Select(f => new ProjectFile(f, Read(f))).ToList(), Read(Project.TestsFile), project.Keep)
         };
     }
