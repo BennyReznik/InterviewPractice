@@ -43,6 +43,7 @@ function otherAppLink(text) {
 // Ready-made messages for an empty conversation.
 const examples = {
   coding: ['Check my solution', 'Give me a hint', 'Why does my code fail a test?', 'Is my trace table right?'],
+  task: ['Review my code like a pull request', 'Give me a hint', 'Why does my code fail a test?', 'Which cases did I miss?'],
   written: ['Review my answer', 'What key points am I missing?', 'Ask me a follow-up question']
 };
 
@@ -51,7 +52,8 @@ function chatWelcome(item) {
   box.append(element('p', '', item.kind === 'coding'
     ? 'Ask for a hint, ask why a test fails, or have your solution checked. Your tutor sees your code, results, trace table and answers.'
     : 'Have your answer reviewed or ask about the question. Your tutor sees the question, its key points and your answer.'));
-  for (const text of examples[item.kind === 'coding' ? 'coding' : 'written']) {
+  const isTask = item.kind === 'coding' && Boolean(problem?.project);
+  for (const text of examples[isTask ? 'task' : item.kind === 'coding' ? 'coding' : 'written']) {
     const b = element('button', 'chat-example', text);
     b.type = 'button';
     b.onclick = () => { $('chatInput').value = text; sendChat(); };

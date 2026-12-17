@@ -63,6 +63,9 @@ function showPattern(p, problems) {
     return li;
   }));
 
+  const quizLink = element('button', '', 'Quiz: name the pattern');
+  quizLink.title = 'Read a problem as a story and say which pattern fits';
+  quizLink.onclick = () => showTrack('quiz');
   $('guideMain').replaceChildren(
     element('h2', '', p.lesson.replace(/^\d+\.\s*/, '')),
     element('p', 'guide-summary', p.summary),
@@ -71,7 +74,8 @@ function showPattern(p, problems) {
     section('How it changes from problem to problem', table),
     section('Template', template),
     section('Common mistakes', items('ul', p.mistakes)),
-    section('Problems in this lesson', list));
+    section('Problems in this lesson', list),
+    quizLink);
   $('guideMain').scrollTop = 0;
 }
 

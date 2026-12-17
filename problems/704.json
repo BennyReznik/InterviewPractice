@@ -2,6 +2,7 @@
   "id": 704, "slug": "binary-search", "title": "Binary Search", "lesson": "5. Binary search", "order": 1,
   "description": "nums is sorted from smallest to largest, with no repeats. Return the index of target, or -1 if it isn't there. Aim for O(log n): don't look at every number.\n\nnums = [-1, 0, 3, 5, 9, 12], target = 9 → 4\nnums = [-1, 0, 3, 5, 9, 12], target = 2 → -1",
   "variants": ["A library keeps its book ids in a sorted list. A reader asks for one id: find where it is on the list, or say it's not there, without walking the whole list.\n\nIn the code: nums are the sorted ids and target is the id asked for. Return its index, or -1.", "A game's high-score table holds distinct scores in increasing order. Check whether a given score is on the table and at which position, in fewer steps than reading every score.\n\nIn the code: nums are the scores and target is the score to find. Return its index, or -1."],
+  "pattern": { "why": "The list is sorted, and you must find a value without reading everything. Look at the middle and drop half.", "not": { "1. Arrays, strings and hashing": "Building a set reads every item, and that's what you must avoid.", "2. Two pointers": "Moving in one step at a time can still read the whole list. Halving takes log n steps." } },
   "method": "Search", "compare": "exact",
   "starter": "public int Search(int[] nums, int target)\n{\n    \n}\n",
   "tracePrompt": "Trace of [-1, 0, 3, 5, 9, 12], target = 2: one row per number you check",

@@ -1,0 +1,20 @@
+{
+  "id": 9001, "slug": "log-summary", "title": "Log summary", "order": 1,
+  "description": "The on-call team starts each morning with a report of last night's errors. Write ErrorReport.ByService, which returns one ServiceErrors for each service that had errors.\n\n• Count entries of level Error and Fatal.\n• Skip lines that aren't log entries. The project already has a parser.\n• Service names that differ only in case are the same service. Show the name in lower case.\n• LastMessage is the message of the service's newest error. If two have the same time, take the one that comes later in the log.\n• Most errors first. Services with the same number of errors go in alphabetical order.\n\nOwn tests take one input line: the log, as an array of strings.",
+  "compare": "exact",
+  "project": { "edit": "ErrorReport.cs", "files": ["LogParser.cs", "LogEntry.cs", "ILogSource.cs", "ServiceErrors.cs"], "keep": ["ErrorReport", "ByService"] },
+  "questions": ["The log grows to 50 GB. What does your method keep in memory, and would it still work?", "Someone asks for a report of only the last hour. Where would you add that, and how would you test it without waiting an hour?"],
+  "hints": ["LogParser.TryParse tells you whether a line is an entry. What should happen when it returns false?", "Group by the service name in lower case. A dictionary or GroupBy both work.", "The newest error isn't always the last one in the log. While you go through a service's errors, replace the one you keep when the next one's time is the same or later."],
+  "tests": [
+    { "name": "Two services", "args": [["2026-03-02T09:15:00 [ERROR] payments: Card declined", "2026-03-02T09:16:00 [INFO] payments: Retry", "2026-03-02T09:17:00 [ERROR] payments: Bank timeout", "2026-03-02T09:18:00 [FATAL] search: Out of memory"]], "expected": [{ "service": "payments", "errors": 2, "lastMessage": "Bank timeout" }, { "service": "search", "errors": 1, "lastMessage": "Out of memory" }], "example": true },
+    { "name": "Lines that aren't entries", "args": [["2026-03-02T09:15:00 [ERROR] orders: Null reference", "   at Orders.Save(Order order)", "", "2026-03-02T09:16:00 [WARNING] orders: Slow query"]], "expected": [{ "service": "orders", "errors": 1, "lastMessage": "Null reference" }], "example": true },
+    { "name": "No errors", "args": [["2026-03-02T09:15:00 [INFO] orders: Started", "2026-03-02T09:16:00 [DEBUG] orders: Cache warm"]], "expected": [] },
+    { "name": "An empty log", "args": [[]], "expected": [] },
+    { "name": "Names that differ only in case", "args": [["2026-03-02T09:15:00 [ERROR] Payments: A", "2026-03-02T09:16:00 [error] payments: B", "2026-03-02T09:17:00 [ERROR] PAYMENTS: C"]], "expected": [{ "service": "payments", "errors": 3, "lastMessage": "C" }] },
+    { "name": "The newest error comes first in the log", "args": [["2026-03-02T23:50:00 [ERROR] mail: Newest", "2026-03-02T22:10:00 [ERROR] mail: Oldest", "2026-03-02T23:00:00 [ERROR] mail: Middle"]], "expected": [{ "service": "mail", "errors": 3, "lastMessage": "Newest" }] },
+    { "name": "Two errors at the same time", "args": [["2026-03-02T09:15:00 [ERROR] mail: First", "2026-03-02T09:15:00 [ERROR] mail: Second"]], "expected": [{ "service": "mail", "errors": 2, "lastMessage": "Second" }] },
+    { "name": "The same number of errors", "args": [["2026-03-02T09:15:00 [ERROR] search: S", "2026-03-02T09:16:00 [ERROR] Mail: M", "2026-03-02T09:17:00 [ERROR] auth: A"]], "expected": [{ "service": "auth", "errors": 1, "lastMessage": "A" }, { "service": "mail", "errors": 1, "lastMessage": "M" }, { "service": "search", "errors": 1, "lastMessage": "S" }] },
+    { "name": "The most errors go first", "args": [["2026-03-02T09:15:00 [ERROR] auth: A", "2026-03-02T09:16:00 [ERROR] search: S1", "2026-03-02T09:17:00 [FATAL] search: S2"]], "expected": [{ "service": "search", "errors": 2, "lastMessage": "S2" }, { "service": "auth", "errors": 1, "lastMessage": "A" }] },
+    { "name": "A message with a colon", "args": [["2026-03-02T09:15:00 [ERROR] payments: Declined: code 51"]], "expected": [{ "service": "payments", "errors": 1, "lastMessage": "Declined: code 51" }] }
+  ]
+}

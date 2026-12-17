@@ -62,6 +62,9 @@ public sealed class TutorTools
         6. mistakeNote (in get_coding_problem, not get_latest), when there is one, is what they wrote went wrong,
            for their next review. Once the solution passes, compare it with this attempt:
            say if the same mistake came back, and suggest a clearer line if it's vague.
+        A real-world task (projectFiles isn't null) has no trace table or complexities, so skip 3 and 4. Review it
+        like a colleague's pull request: rules from the description that are missed, edge cases, readable names and small
+        steps, and whether it uses what the project already has instead of writing it again.
         Then say what's good, and optional style improvements separately from bugs.
 
         WRITTEN (kind is the track, such as "ai" or "design"): say which key points the answer covers, what's

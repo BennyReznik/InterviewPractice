@@ -1,0 +1,20 @@
+{
+  "id": 9004, "slug": "rate-limiter", "title": "Rate limiter", "order": 4,
+  "description": "An API limits how many requests each user can make, so one client can't slow it down for everyone. Write RateLimiter.Allow. You can add fields to the class.\n\n• A user may make up to MaxRequests requests within any WindowSeconds seconds, whenever they start. The limit doesn't reset on the minute.\n• A request made exactly WindowSeconds ago no longer counts.\n• Each user has their own limit.\n• Only allowed requests count. Trying again while blocked doesn't make the wait longer.\n• Allow runs on every API call, so it must stay fast when the limit is high.\n\nThe time never goes backwards. Own tests take two input lines: the options and the requests, each with a user and the second it's made, as in the examples.",
+  "compare": "exact",
+  "project": { "edit": "RateLimiter.cs", "files": ["IClock.cs", "RateLimitOptions.cs"], "keep": ["RateLimiter", "Allow"] },
+  "questions": ["Many API calls run at the same time. What could go wrong in your code, and how would you fix it?", "The API runs on five servers. Does your limiter still keep the limit? What would you change?", "Users who never come back stay in memory. How could you clean them up?"],
+  "hints": ["What do you need to remember for each user to know how many requests they made in the last WindowSeconds?", "The times come in order, so the oldest one always expires first. Which collection lets you add at one end and remove from the other?", "Keep a Dictionary from user to Queue<DateTime>. Remove expired times from the front, then compare the count with the limit."],
+  "tests": [
+    { "name": "Two requests a minute", "args": [{ "maxRequests": 2, "windowSeconds": 60 }, [{ "user": "ana", "second": 0 }, { "user": "ana", "second": 10 }, { "user": "ana", "second": 20 }, { "user": "ana", "second": 60 }]], "expected": [true, true, false, true], "example": true },
+    { "name": "Each user has their own limit", "args": [{ "maxRequests": 1, "windowSeconds": 60 }, [{ "user": "ana", "second": 0 }, { "user": "ana", "second": 1 }, { "user": "ben", "second": 1 }]], "expected": [true, false, true], "example": true },
+    { "name": "The limit doesn't reset on the minute", "args": [{ "maxRequests": 2, "windowSeconds": 60 }, [{ "user": "ana", "second": 58 }, { "user": "ana", "second": 59 }, { "user": "ana", "second": 60 }, { "user": "ana", "second": 61 }, { "user": "ana", "second": 118 }]], "expected": [true, true, false, false, true], "example": true },
+    { "name": "Only allowed requests count", "args": [{ "maxRequests": 1, "windowSeconds": 10 }, [{ "user": "ana", "second": 0 }, { "user": "ana", "second": 5 }, { "user": "ana", "second": 10 }, { "user": "ana", "second": 15 }, { "user": "ana", "second": 20 }]], "expected": [true, false, true, false, true] },
+    { "name": "Many requests in the same second", "args": [{ "maxRequests": 3, "windowSeconds": 60 }, [{ "user": "ana", "second": 5 }, { "user": "ana", "second": 5 }, { "user": "ana", "second": 5 }, { "user": "ana", "second": 5 }]], "expected": [true, true, true, false] },
+    { "name": "Old requests expire one by one", "args": [{ "maxRequests": 2, "windowSeconds": 60 }, [{ "user": "ana", "second": 0 }, { "user": "ana", "second": 10 }, { "user": "ana", "second": 60 }, { "user": "ana", "second": 65 }, { "user": "ana", "second": 70 }]], "expected": [true, true, true, false, true] },
+    { "name": "A limit of 0 blocks everyone", "args": [{ "maxRequests": 0, "windowSeconds": 60 }, [{ "user": "ana", "second": 0 }, { "user": "ana", "second": 100 }]], "expected": [false, false] },
+    { "name": "A long pause clears everything", "args": [{ "maxRequests": 2, "windowSeconds": 60 }, [{ "user": "ana", "second": 0 }, { "user": "ana", "second": 1 }, { "user": "ana", "second": 100000 }, { "user": "ana", "second": 100000 }, { "user": "ana", "second": 100001 }]], "expected": [true, true, true, true, false] },
+    { "name": "No requests", "args": [{ "maxRequests": 2, "windowSeconds": 60 }, []], "expected": [] }
+  ],
+  "generated": ["rate-limit-large"]
+}

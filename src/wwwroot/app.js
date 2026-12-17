@@ -137,6 +137,7 @@ function hideDetails() {
 }
 
 function detailsShownOnLoad() {
+  if (problem.project) return true; // a task has no trace table, so nothing there gives the method away
   const stored = localStorage.getItem(attemptKey());
   if (stored === attemptMarker()) return true;
   if (stored === 'hidden ' + attemptMarker()) return false;
@@ -147,7 +148,46 @@ function detailsShownOnLoad() {
 // The timer runs only after that, and running, submitting and debugging wait for it. Remembered for the attempt;
 // an attempt that already has code or panel work counts as started.
 let solving = true;
+const solvingAdvice = $('solvingAdvice').innerHTML;
 const solvingKey = () => 'solving:' + problem.id;
+
+// A real-world task is a small project: the file you write in, and read-only ones that open over the editor. They can be
+// read before "Start solving". The trace table and complexities don't apply, so the page hides them.
+let fileEditor = null;
+
+function showProject() {
+  const { project } = problem;
+  document.body.classList.toggle('task', Boolean(project));
+  $('fileTabs').hidden = !project;
+  $('solvingAdvice').innerHTML = project
+    ? '<b>Read the task and the project files first.</b> They open from the tabs above. Plan which cases your method has to handle. The timer starts when you start solving.'
+    : solvingAdvice;
+  if (project) {
+    $('fileTabs').replaceChildren(...[project.edit, ...project.files.map(f => f.name)].map(name => {
+      const b = element('button', '', name);
+      b.setAttribute('role', 'tab');
+      b.title = name === project.edit ? 'You write in this file' : 'Part of the project, read-only';
+      if (name === project.edit) b.prepend(element('span', 'edit-mark', '✎ '));
+      b.dataset.name = name;
+      b.onclick = () => openFile(name);
+      return b;
+    }));
+  }
+  openFile(project?.edit);
+}
+
+function openFile(name) {
+  const file = problem.project?.files.find(f => f.name === name);
+  document.querySelectorAll('#fileTabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.name === name)));
+  $('fileView').hidden = !file;
+  if (!file) return;
+  fileEditor ??= monaco.editor.create($('fileView'), {
+    language: 'csharp', theme: 'practice-dark', 'semanticHighlighting.enabled': true, automaticLayout: true, readOnly: true, domReadOnly: true,
+    readOnlyMessage: { value: 'This file is part of the project. Write your code in the first tab.' },
+    minimap: { enabled: false }, fontSize: 14, scrollBeyondLastLine: false
+  });
+  fileEditor.setValue(file.code);
+}
 
 function applyEditorMask() {
   document.body.classList.toggle('editor-masked', !solving);
@@ -159,6 +199,7 @@ function applyEditorMask() {
 }
 
 function startSolving() {
+  openFile(problem.project?.edit);
   solving = true;
   localStorage.setItem(solvingKey(), attemptMarker());
   applyEditorMask();
@@ -174,13 +215,14 @@ function solvingOnLoad() {
 let progressText = '';
 function updateProgress() {
   if (!problem) return;
+  const complexities = problem.project ? 0 : 2; // a task needs none
   const filled = ['time', 'space'].filter(id => $(id).value.trim()).length;
   const rows = Math.min(fullRows(), problem.traceRows);
   const answered = readAnswers().filter(a => a.trim()).length;
-  const done = filled + rows + answered, total = 2 + problem.traceRows + problem.questions.length;
+  const done = filled + rows + answered, total = complexities + problem.traceRows + problem.questions.length;
   $('togglePanel').dataset.progress = done === 0 ? 'none' : done >= total ? 'all' : 'some';
-  progressText = `Complexities ${filled} of 2, trace ${rows} of ${problem.traceRows} rows`
-    + (problem.questions.length ? `, questions ${answered} of ${problem.questions.length}` : '');
+  progressText = [...(complexities ? [`Complexities ${filled} of 2, trace ${rows} of ${problem.traceRows} rows`] : []),
+    ...(problem.questions.length ? [`questions ${answered} of ${problem.questions.length}`] : [])].join(', ');
   showPanelLabel();
 }
 
@@ -208,6 +250,9 @@ function save() {
     }
   });
 }
+
+// The timer counts only while the problem is on screen, not in the pattern guide, the quiz or the written questions.
+const codingShown = () => !['written', 'guide', 'quiz'].some(c => document.body.classList.contains(c));
 
 let paused = false;
 function setPaused(on) {
@@ -408,7 +453,7 @@ function showDescription() {
     box.replaceChildren(views, note, asStory ? story : problem.description);
   }
   // A link to the lesson's pattern guide, except while the story hides which pattern it is.
-  if (!asStory) {
+  if (!asStory && !problem.project) {
     const link = element('button', 'link', `📘 Pattern guide: ${problem.lesson.replace(/^\d+\.\s*/, '')}`);
     link.title = 'How to spot this pattern and the steps from the question to the code';
     link.onclick = () => showTrack('patterns', problem.lesson);
@@ -435,7 +480,7 @@ function showProblemName() {
 async function randomQuestion() {
   const list = await loadList();
   // Due problems start a review when opened, so they're left out.
-  const pool = list.filter(p => p.status !== 'due' && p.id !== problem?.id);
+  const pool = list.filter(p => p.status !== 'due' && p.id !== problem?.id && !p.isTask);
   if (pool.length) await choose(pool[Math.floor(Math.random() * pool.length)].id, true);
 }
 
@@ -448,7 +493,7 @@ async function loadList() {
   for (const lesson of [...new Set(list.map(p => p.lesson))]) {
     const group = document.createElement('optgroup');
     group.label = lesson;
-    list.filter(p => p.lesson === lesson).forEach(p => group.append(new Option(`${marks[p.status]}${p.title} (${p.id})`, p.id)));
+    list.filter(p => p.lesson === lesson).forEach(p => group.append(new Option(`${marks[p.status]}${p.title}${p.isTask ? '' : ` (${p.id})`}`, p.id)));
     $('problem').append(group);
   }
   showProblemName();
@@ -478,6 +523,7 @@ async function load(id) {
     revealed = false;
     story = problem.variants.length ? problem.variants[Math.floor(Math.random() * problem.variants.length)] : '';
     showDescription();
+    showProject();
     $('traceLabel').replaceChildren(...traceLabelParts(problem.tracePrompt), element('span', 'trace-rows', ` (at least ${problem.traceRows} rows)`));
     $('time').value = insideO(problem.work.time);
     $('space').value = insideO(problem.work.space);
@@ -494,7 +540,7 @@ async function load(id) {
     $('questionsBox').open = (problem.work.answers || []).some(a => a.trim());
     debugSession = null;
     debugLine.clear();
-    editor.setValue(problem.work.code);
+    editor.setValue(problem.work.code); // after "problem" changed, so the compiler gets the right project
     fillDebugTests();
     monaco.editor.setModelMarkers(editor.getModel(), 'judge', []);
     $('results').replaceChildren(reviewNote(), questionsReminder());
@@ -625,6 +671,7 @@ function fillDebugTests() {
 
 async function debug() {
   if (loading) return;
+  openFile(problem.project?.edit);
   const buttons = [$('run'), $('submit'), $('debug'), $('problem')];
   buttons.forEach(b => b.disabled = true);
   message('Running with the debugger…', 'skip');
@@ -788,6 +835,7 @@ function showNext(list) {
 // Submit needs both complexities and enough complete trace rows. When something is missing, the empty boxes are
 // outlined in red, and the first one is scrolled to and focused, so the reason is visible even when you've scrolled.
 function submitReady() {
+  if (problem.project) return true;
   document.querySelectorAll('.missing').forEach(e => e.classList.remove('missing'));
   const missing = ['time', 'space'].map($).filter(e => !e.value.trim());
   let needed = problem.traceRows - fullRows();
@@ -818,6 +866,7 @@ function submitReady() {
 async function run(submit) {
   if (loading) return;
   stopDebug('');
+  openFile(problem.project?.edit); // errors are marked in the file you write
   if (submit && !submitReady()) return;
   const buttons = [$('run'), $('submit'), $('problem'), $('reset'), ...$('due').querySelectorAll('button')];
   buttons.forEach(b => b.disabled = true);
@@ -858,7 +907,7 @@ async function lang(path, body, token) {
   token?.onCancellationRequested(() => abort.abort());
   try {
     const response = await fetch('/api/lang/' + path, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: abort.signal
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, problemId: problem?.id }), signal: abort.signal
     });
     return response.ok ? await response.json() : null;
   } catch {
@@ -955,8 +1004,8 @@ require(['vs/editor/editor.main'], async () => {
       const here = new monaco.Range(position.lineNumber, position.column, position.lineNumber, position.column);
       if (!result) return { range: here, text: '', rejectReason: 'The app is not responding, so it can\'t rename now.' };
       if (result.error) return { range: here, text: '', rejectReason: result.error };
-      if (problem && result.name === problem.method)
-        return { range: here, text: '', rejectReason: `The tests call ${problem.method} by name, so it keeps its name.` };
+      if (problem?.keep.includes(result.name))
+        return { range: here, text: '', rejectReason: `The tests use ${result.name} by name, so it keeps its name.` };
       const range = result.ranges.map(renameRange).find(r => r.containsPosition(position)) ?? renameRange(result.ranges[0]);
       return { range, text: result.name };
     },
@@ -1102,7 +1151,7 @@ require(['vs/editor/editor.main'], async () => {
   };
   $('problem').onchange = e => { if (e.target.value !== 'mystery') choose(e.target.value); };
   $('random').onclick = () => randomQuestion().catch(e => message(e.message));
-  setInterval(() => { if (!loading && solving && !paused && !document.hidden) { seconds++; showTimer(); } }, 1000);
+  setInterval(() => { if (!loading && solving && !paused && !document.hidden && codingShown()) { seconds++; showTimer(); } }, 1000);
   addEventListener('focus', () => { if (!loading) loadList().catch(() => {}); }); // picks up reviews that became due
   addEventListener('beforeunload', e => { if (dirty) { save().catch(() => {}); e.preventDefault(); } });
 

@@ -15,7 +15,7 @@ public record JudgeResult(string Status, List<Diagnostic> Diagnostics, List<Test
     public int Total => Tests.Count(t => !t.Custom);
 }
 
-public record ChildRequest(string Assembly, string Method, List<JsonArray> Tests, int? ResultArg, bool Debug = false, bool Cycle = false);
+public record ChildRequest(string Assembly, string Method, List<JsonArray> Tests, int? ResultArg, bool Debug = false, bool Cycle = false, string Type = "Solution");
 public record ChildReply(bool Ok, JsonNode? Result, string? Error, string? Output, double Ms, List<DebugStep>? Steps = null);
 
 public static class Judge
@@ -34,7 +34,7 @@ public static class Judge
 
     public static async Task<JudgeResult> RunAsync(Problem problem, string code, bool submit, List<TestCase>? custom = null)
     {
-        var (assembly, diagnostics) = Compile(code);
+        var (assembly, diagnostics) = Compile(problem, code);
         if (assembly is null) return new("compile-error", diagnostics, []);
 
         // Own tests go last and never decide whether a solution passes: the prediction may be wrong.
@@ -47,9 +47,9 @@ public static class Judge
     /// <summary>Runs one test with every step recorded.</summary>
     public static async Task<JudgeResult> DebugAsync(Problem problem, string code, TestCase test)
     {
-        var (assembly, diagnostics) = Compile(code);
+        var (assembly, diagnostics) = Compile(problem, code);
         if (assembly is null) return new("compile-error", diagnostics, []);
-        var (debugAssembly, debugErrors) = Compile(code, debug: true);
+        var (debugAssembly, debugErrors) = Compile(problem, code, debug: true);
         if (debugAssembly is null)
             return new("debug-unsupported", [new(1, 1, "This code compiles, but the debugger can't follow it. " + debugErrors.FirstOrDefault()?.Message)], []);
         var results = await ExecuteAsync(problem, debugAssembly, [test], debug: true);
@@ -59,10 +59,11 @@ public static class Judge
     /// <summary>
     /// Accepts either a bare method or a full "class Solution", as on LeetCode. Returns the full source
     /// and where the user's code starts in it. "#line 1" keeps line numbers the same as in the editor.
+    /// In a project the code is a whole file, so it stays as it is.
     /// </summary>
-    internal static (string Source, int CodeStart) Wrap(string code)
+    internal static (string Source, int CodeStart) Wrap(string code, Project? project = null)
     {
-        bool hasClass = CSharpSyntaxTree.ParseText(code).GetCompilationUnitRoot().Members
+        bool hasClass = project is not null || CSharpSyntaxTree.ParseText(code).GetCompilationUnitRoot().Members
             .OfType<ClassDeclarationSyntax>().Any(c => c.Identifier.Text == "Solution");
         var before = hasClass ? $"{UsingsAsGlobal()}\n#line 1\n" : $"{Usings}public class Solution {{\n#line 1\n";
         var after = hasClass ? "" : "\n#line hidden\n}";
@@ -72,8 +73,12 @@ public static class Judge
     /// <summary>Compiled with every solution, so linked list problems can use ListNode as on LeetCode.</summary>
     internal static readonly SyntaxTree ListNodeTree = CSharpSyntaxTree.ParseText(Lists.Source, path: "ListNode.cs");
 
-    internal static CSharpCompilation CompilationFor(params SyntaxTree[] trees) =>
-        CSharpCompilation.Create("Submission_" + Guid.NewGuid().ToString("N"), [.. trees, ListNodeTree], References,
+    /// <summary>What is compiled next to the code: ListNode, and a project's other files with its tests.</summary>
+    internal static SyntaxTree[] TreesAround(Project? project) => project is null ? [ListNodeTree]
+        : [.. project.Files.Append(new(Project.TestsFile, project.Tests)).Select(f => CSharpSyntaxTree.ParseText(f.Code, path: f.Name))];
+
+    internal static CSharpCompilation CompilationFor(Project? project, params SyntaxTree[] trees) =>
+        CSharpCompilation.Create("Submission_" + Guid.NewGuid().ToString("N"), [.. trees, .. TreesAround(project)], References,
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, optimizationLevel: OptimizationLevel.Release));
 
     /// <summary>Errors only, in editor line numbers.</summary>
@@ -85,19 +90,24 @@ public static class Judge
             .Select(d =>
             {
                 var pos = d.Location.GetMappedLineSpan().StartLinePosition;
+                // In another file of the project, the error comes from something this code lacks or declares again.
+                if (d.Location.SourceTree?.FilePath is { Length: > 0 } file and not "ListNode.cs")
+                    return new Diagnostic(1, 1, (file == Project.TestsFile ? "The tests can't use this code. Keep the names and parameters from the starter code. " : $"In {file}: ")
+                        + $"{d.Id}: {d.GetMessage()}");
                 return new Diagnostic(Math.Clamp(pos.Line + 1, 1, lastLine), pos.Character + 1, $"{d.Id}: {d.GetMessage()}");
             })
             .Distinct().Take(20).ToList();
     }
 
-    static (byte[]? Assembly, List<Diagnostic> Diagnostics) Compile(string code, bool debug = false)
+    static (byte[]? Assembly, List<Diagnostic> Diagnostics) Compile(Problem problem, string code, bool debug = false)
     {
-        var tree = CSharpSyntaxTree.ParseText(Wrap(code).Source);
+        var project = problem.Project;
+        var tree = CSharpSyntaxTree.ParseText(Wrap(code, project).Source);
         SyntaxTree[] trees = debug
-            ? [Instrumenter.Rewrite(tree, References), CSharpSyntaxTree.ParseText(Instrumenter.Recorder)]
+            ? [Instrumenter.Rewrite(tree, TreesAround(project), References), CSharpSyntaxTree.ParseText(Instrumenter.Recorder)]
             : [tree];
         using var stream = new MemoryStream();
-        var emit = CompilationFor(trees).Emit(stream);
+        var emit = CompilationFor(project, trees).Emit(stream);
         return emit.Success ? (stream.ToArray(), []) : (null, Errors(emit.Diagnostics, code));
     }
 
@@ -123,7 +133,8 @@ public static class Judge
         string failureStatus = "runtime-error";
         try
         {
-            var request = new ChildRequest(Convert.ToBase64String(assembly), problem.Method, tests.Select(t => t.Args).ToList(), problem.ResultArg, debug, problem.Cycle);
+            var request = new ChildRequest(Convert.ToBase64String(assembly), problem.Method, tests.Select(t => t.Args).ToList(), problem.ResultArg, debug, problem.Cycle,
+                problem.Project is null ? "Solution" : Project.TestsClass);
             try
             {
                 await process.StandardInput.WriteLineAsync(JsonSerializer.Serialize(request, Problems.Json));
@@ -135,7 +146,7 @@ public static class Judge
             {
                 if (failure is not null)
                 {
-                    results.Add(Result(test, "not-run", null, null, null, 0));
+                    results.Add(Result(problem, test, "not-run", null, null, null, 0));
                     continue;
                 }
                 string? line = null;
@@ -159,14 +170,14 @@ public static class Judge
                 }
                 if (failure is not null)
                 {
-                    results.Add(Result(test, failureStatus, null, failure, null, 0));
+                    results.Add(Result(problem, test, failureStatus, null, failure, null, 0));
                     continue;
                 }
 
                 var reply = JsonSerializer.Deserialize<ChildReply>(line!, Problems.Json)!;
                 var status = !reply.Ok ? "runtime-error"
                     : Comparer.Same(problem.Compare, test.Expected, reply.Result) ? "passed" : "wrong-answer";
-                results.Add(Result(test, status, reply.Ok ? Text(reply.Result) : null, reply.Error, reply.Output, reply.Ms) with { Steps = reply.Steps });
+                results.Add(Result(problem, test, status, reply.Ok ? Text(reply.Result) : null, reply.Error, reply.Output, reply.Ms) with { Steps = reply.Steps });
             }
         }
         finally
@@ -176,9 +187,13 @@ public static class Judge
         return results;
     }
 
-    static TestResult Result(TestCase t, string status, string? actual, string? error, string? output, double ms) =>
-        new(t.Name, status, Short(string.Join(", ", t.Args.Select(Text)), 300), Short(Text(t.Expected), 300),
-            actual is null ? null : Short(actual, 300), error, output, ms, t.Custom);
+    // A task's inputs are objects, so they get more room and a line each.
+    static TestResult Result(Problem p, TestCase t, string status, string? actual, string? error, string? output, double ms)
+    {
+        var (max, separator) = p.Project is null ? (300, ", ") : (2000, "\n");
+        return new(t.Name, status, Short(string.Join(separator, t.Args.Select(Text)), max), Short(Text(t.Expected), max),
+            actual is null ? null : Short(actual, max), error, output, ms, t.Custom);
+    }
 
     static readonly JsonSerializerOptions Readable = new() { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
     static string Text(JsonNode? node) => node?.ToJsonString(Readable) ?? "null";

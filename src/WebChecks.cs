@@ -246,6 +246,65 @@ public static class WebChecks
                 && !next["work"]!["noteShown"]!.GetValue<bool>() && seenAfterPass
                 && tooLong.StatusCode == HttpStatusCode.BadRequest && removed.IsSuccessStatusCode && (await Load())["mistake"] is null;
         });
+        await Check("site: the pattern quiz asks about solved problems, leaves out due ones, and keeps the answers", async () =>
+        {
+            var file = Path.Combine(work, "1-two-sum", "review.json");
+            void Due(int days) => File.WriteAllText(file, new JsonObject
+                { ["firstSolved"] = today, ["stage"] = 0, ["due"] = DateTime.Today.AddDays(days).ToString("yyyy-MM-dd"), ["started"] = false }.ToJsonString());
+            async Task<JsonNode> Quiz(string scope) => await Json(await http.GetAsync($"/api/quiz?today={today}&scope={scope}"));
+            Task<HttpResponseMessage> Answer(int id, string? said, int story = 0) =>
+                Post($"/api/quiz/{id}", new JsonObject { ["story"] = story, ["said"] = said, ["today"] = today });
+
+            Due(0);
+            var due = await Quiz("all");
+            Due(3);
+            var solved = await Quiz("solved");
+            var all = await Quiz("all");
+            var wrong = await Json(await Answer(560, "3. Sliding window"));
+            var right = await Json(await Answer(560, "4. Prefix sum", 1));
+            var saved = JsonNode.Parse(File.ReadAllText(Path.Combine(work, "quiz.json")))!["560"]!;
+            var prefix = right["summary"]!.AsArray().Single(s => s!["lesson"]!.GetValue<string>() == "4. Prefix sum")!;
+            var question = solved["questions"]!.AsArray().Single()!;
+            return due["solved"]!.GetValue<int>() == 0 && due["all"]!.GetValue<int>() == all["all"]!.GetValue<int>() - 1
+                && question["id"]!.GetValue<int>() == 1 && !question["text"]!.GetValue<string>().Contains("In the code") && question["title"] is null
+                && all["questions"]!.AsArray().Count == 10 && all["lessons"]!.AsArray().Count == 7
+                && wrong["grade"]!.GetValue<string>() == "wrong" && wrong["note"]!.GetValue<string>().Contains("trap") && wrong["why"] is not null
+                && right["grade"]!.GetValue<string>() == "right" && saved["asked"]!.GetValue<int>() == 2 && saved["right"]!.GetValue<int>() == 1
+                && prefix["asked"]!.GetValue<int>() == 1 && prefix["right"]!.GetValue<int>() == 1
+                && (await Answer(560, "Magic")).StatusCode == HttpStatusCode.BadRequest && (await Answer(560, null, 9)).StatusCode == HttpStatusCode.BadRequest
+                && (await Answer(999999, null)).StatusCode == HttpStatusCode.NotFound;
+        });
+        await Check("site: a real-world task shows its project but not its tests, and a passing submit schedules a review", async () =>
+        {
+            var task = (await Json(await http.GetAsync("/api/problems/9004"))).AsObject();
+            var files = task["project"]!["files"]!.AsArray().Select(f => f!["name"]!.GetValue<string>()).ToList();
+            var code = """
+                public class RateLimiter(IClock clock, RateLimitOptions options)
+                {
+                    private readonly Dictionary<string, Queue<DateTime>> _allowed = new();
+
+                    public bool Allow(string userId)
+                    {
+                        if (!_allowed.TryGetValue(userId, out var times)) _allowed[userId] = times = new();
+                        while (times.Count > 0 && clock.UtcNow - times.Peek() >= options.Window) times.Dequeue();
+                        if (times.Count >= options.MaxRequests) return false;
+                        times.Enqueue(clock.UtcNow);
+                        return true;
+                    }
+                }
+                """;
+            var mine = task["work"]!.DeepClone().AsObject();
+            mine["code"] = code;
+            var run = await Json(await Post("/api/problems/9004/run", new JsonObject { ["work"] = mine, ["submit"] = true, ["today"] = today }));
+            var errors = await Json(await Post("/api/lang/check", new JsonObject { ["code"] = code, ["problemId"] = 9004 }));
+            var tutor = (await Mcp(http, "tools/call", new JsonObject
+                { ["name"] = "get_coding_problem", ["arguments"] = new JsonObject { ["problemId"] = 9004 } })).ToJsonString();
+            return files.SequenceEqual(["IClock.cs", "RateLimitOptions.cs"]) && task["project"]!["edit"]!.GetValue<string>() == "RateLimiter.cs"
+                && !task.ToJsonString().Contains("TaskTests") && task["keep"]!.AsArray().Count == 2
+                && run["result"]!["status"]!.GetValue<string>() == "passed" && run["review"]!["due"]!.GetValue<string>() == DateTime.Today.AddDays(3).ToString("yyyy-MM-dd")
+                && errors.AsArray().Count == 0 && tutor.Contains("IClock.cs") && Latest()["problemId"]!.GetValue<int>() == 9004
+                && Latest()["projectFiles"]!.AsArray().Count == 2 && Latest()["description"]!.GetValue<string>().Contains("WindowSeconds");
+        });
         return checks;
     }
 

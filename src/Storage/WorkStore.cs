@@ -120,6 +120,24 @@ public class WorkStore(string root)
         return last is null ? null : File.ReadAllText(last);
     }
 
+    // The pattern quiz: how each problem went, by problem id.
+
+    string QuizPath => Path.Combine(Root, "quiz.json");
+
+    public Dictionary<int, QuizResult> LoadQuiz() => File.Exists(QuizPath)
+        ? JsonSerializer.Deserialize<Dictionary<int, QuizResult>>(File.ReadAllText(QuizPath), Practice.Problems.Json)!
+        : [];
+
+    public void SaveQuizAnswer(int id, string grade, string? said, int story, DateOnly on)
+    {
+        lock (SaveLock)
+        {
+            var results = LoadQuiz();
+            results[id] = PatternQuiz.Next(results.GetValueOrDefault(id), grade, said, story, on);
+            Write(QuizPath, JsonSerializer.Serialize(results, Pretty));
+        }
+    }
+
     // Written questions, such as AI and system design questions
 
     public WrittenItem? FindItem(string track, int id) =>

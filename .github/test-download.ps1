@@ -61,7 +61,7 @@ try {
     }
     $today = Get-Date -Format 'yyyy-MM-dd'
     $problems = Invoke-RestMethod "$url/api/problems?today=$today" -TimeoutSec 30
-    $shipped = (Get-ChildItem (Join-Path $PSScriptRoot '../problems') -Filter *.json).Count
+    $shipped = (Get-ChildItem (Join-Path $PSScriptRoot '../problems') -Filter *.json).Count + (Get-ChildItem (Join-Path $PSScriptRoot "../problems/projects") -Directory).Count
     Assert-That ($problems.Count -eq $shipped) "it has all $shipped problems (it has $($problems.Count))"
     Assert-That ((Invoke-RestMethod "$url/api/written/ai" -TimeoutSec 30).items.Count -gt 0) 'it has the written questions'
 

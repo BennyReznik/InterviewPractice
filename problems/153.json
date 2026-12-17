@@ -2,6 +2,7 @@
   "id": 153, "slug": "find-minimum-in-rotated-sorted-array", "title": "Find Minimum in Rotated Sorted Array", "lesson": "5. Binary search", "order": 5,
   "description": "nums was sorted from smallest to largest, with no repeats, then rotated: some numbers from the end were moved to the front, keeping their order. It may not be rotated at all. Return the smallest number. Aim for O(log n).\n\n[3, 4, 5, 1, 2] → 1\n[4, 5, 6, 7, 0, 1, 2] → 0\n[11, 13, 15, 17] → 11",
   "variants": ["A circular log stores readings in increasing order, but the writer wrapped around, so the newest readings sit at the front and the oldest wrapped part follows. Find the smallest reading without scanning the whole log.\n\nIn the code: nums are the readings. Return the smallest.", "A shift schedule lists start times in increasing order but starts mid-day, so the times wrap around midnight once. Find the earliest start time in fewer than n steps.\n\nIn the code: nums are the start times as numbers. Return the smallest."],
+  "pattern": { "why": "The list is sorted in two parts, and you may not read everything. Comparing the middle with the last item tells you which half has the smallest.", "not": { "2. Two pointers": "Walking in from the ends can read the whole list. You need fewer than n steps.", "1. Arrays, strings and hashing": "Looking at every item finds it, but the question rules that out." } },
   "method": "FindMin", "compare": "exact",
   "starter": "public int FindMin(int[] nums)\n{\n    \n}\n",
   "tracePrompt": "Trace of [4, 5, 6, 7, 0, 1, 2]: one row per check",

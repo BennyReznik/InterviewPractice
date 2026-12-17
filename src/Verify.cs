@@ -347,8 +347,61 @@ public static class Verify
         var guideLessons = guide.Select(p => p!["lesson"]!.GetValue<string>()).ToList();
         var guideProblemsKnown = guide.All(p => p!["variations"]!.AsArray().All(v => problems.Values.Any(q =>
             q.Lesson == p["lesson"]!.GetValue<string>() && q.Title.StartsWith(v![2]!.GetValue<string>()))));
+        // The pattern quiz: each problem says why its pattern fits; the stories don't name a pattern themselves; and a
+        // round asks missed problems first, then new ones, with the patterns mixed.
+        var tasks = problems.Values.Where(p => p.Project is not null).ToList();
+        var exercises = problems.Values.Where(p => p.Project is null).ToList();
+        var quizLessons = PatternQuiz.Lessons(problems.Values);
+        var clueProblems = exercises.Where(p => string.IsNullOrWhiteSpace(p.Pattern?.Why)
+            || (p.Pattern.Also ?? []).Concat(p.Pattern.Not ?? []).Any(c => !quizLessons.Contains(c.Key) || c.Key == p.Lesson || string.IsNullOrWhiteSpace(c.Value))
+            || (p.Pattern.Also ?? []).Keys.Intersect((p.Pattern.Not ?? []).Keys).Any()).Select(p => p.Id).ToList();
+        var giveaways = exercises.SelectMany(p => p.Variants!.Select((_, i) => (p.Id, Story: PatternQuiz.StoryOf(p, i))))
+            .Where(s => s.Story == "" || System.Text.RegularExpressions.Regex.IsMatch(s.Story,
+                @"\b(stack|window|prefix|hash\w*|dictionary|pointers?|linked|binary)\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase)).Select(s => s.Id).ToList();
+        var quizDay = new DateOnly(2026, 1, 10);
+        var quizPool = exercises;
+        QuizResult Asked(int daysAgo, string last) => new(1, last == PatternQuiz.Wrong ? 0 : 1, quizDay.AddDays(-daysAgo), last, null, 0);
+        // Everything was asked: 3Sum and Two Sum were missed, and Koko's right answer is the oldest.
+        var quizPast = quizPool.ToDictionary(p => p.Id, p => Asked(p.Id == 875 ? 30 : 2, p.Id is 1 or 15 ? PatternQuiz.Wrong : PatternQuiz.Right));
+        var quizRounds = Enumerable.Range(0, 50).Select(seed => PatternQuiz.Round(quizPool, quizPast, new Random(seed))).ToList();
+        var newFirst = PatternQuiz.Round(quizPool, quizPast.Where(r => r.Key != 20).ToDictionary(), new Random(1));
+        // Real-world tasks: the code is one file of a small project, and the compiler knows the other files.
+        string Solution(string name) => File.ReadAllText(Path.Combine(dir, name)).ReplaceLineEndings("\n");
+        var starterErrors = tasks.SelectMany(t => LanguageService.Check(t.Starter, t.Project).Select(e => $"{t.Id}: {e.Message}")).ToList();
+        var fileErrors = exercises.SelectMany(p => LanguageService.Check(p.Starter)).Count(e => e.Message.Contains("In "));
+        var pricing = problems[9002].Project;
+        var pricingStart = problems[9002].Starter.Split("        throw")[0];
+        async Task<List<string>> Offered(string line) => (await LanguageService.CompleteAsync(
+            new(pricingStart + line + "\n    }\n}\n", pricingStart.Split('\n').Length, line.Length + 1), default, pricing)).Items.Select(i => i.Insert).ToList();
+        var orderMembers = await Offered("        order.");
+        var fieldMembers = await Offered("        _customers.");
+        var projectTypes = await Offered("        Cust");
+        var alone = LanguageService.Check(problems[9002].Starter);
+        var fileColors = await LanguageService.ClassifyAsync(new(pricing!.Files[0].Code), default, pricing);
+        var renameOrder = await LanguageService.RenameAsync(new(pricingStart + "        order.Lines.Clear();\n    }\n}\n", pricingStart.Split('\n').Length, 10, null), default, pricing);
+        var renameLines = await LanguageService.RenameAsync(new(pricingStart + "        order.Lines.Clear();\n    }\n}\n", pricingStart.Split('\n').Length, 16, null), default, pricing);
+        var renamedClass = await Judge.RunAsync(problems[9002], problems[9002].Starter.Replace("PricingService", "Prices"), submit: false);
+        var limiterDebug = await Judge.DebugAsync(problems[9004], Solution("9004.reference.passed.cs"), problems[9004].Tests[0]);
+        var failedTask = await Judge.RunAsync(problems[9003], Solution("9003.never-saves.wrong-answer.cs"), submit: false);
         List<(string, bool)> results =
         [
+            ("tasks: every starter compiles with its project" + string.Concat(starterErrors.Select(e => " " + e)), tasks.Count >= 4 && starterErrors.Count == 0 && fileErrors == 0),
+            ("tasks: each has its files, at least two examples, and the names that its tests use",
+                tasks.All(t => t.Lesson == Problems.TasksLesson && t.Project!.Files.Count > 0 && t.Tests.Count(x => x.Example) >= 2
+                    && t.Project.Keep.Count > 0 && t.Project.Keep.All(k => t.Starter.Contains(k) && t.Project.Tests.Contains(k)))),
+            ("tasks: no trace table or complexities are needed to submit", tasks.All(t => CodingPractice.SubmitError(t, new Work("", "", "", "", 0, 0)) is null)
+                && CodingPractice.SubmitError(problems[1], new Work("", "", "", "", 0, 0)) is not null),
+            ("tasks: the editor offers the members and types of the project's other files",
+                orderMembers.Contains("Lines") && orderMembers.Contains("CouponCode") && !orderMembers.Contains("Deconstruct")
+                && fieldMembers.Contains("Find") && projectTypes.Contains("CustomerLevel") && alone.Count > 0),
+            ("tasks: a read-only file is colored too", fileColors.Any(c => LanguageService.TokenTypes[c[3]] == "class")),
+            ("tasks: rename changes your own names, not those of the project", renameOrder is { Error: null, Name: "order", Ranges.Count: 2 } && renameLines.Error is not null),
+            ("tasks: when the tests can't find your class, the error says to keep its name",
+                renamedClass.Status == "compile-error" && renamedClass.Diagnostics[0].Message.Contains("Keep the names")),
+            ("tasks: the debugger shows the state in the class's fields, and what a dictionary holds",
+                limiterDebug.Status == "passed" && limiterDebug.Tests[0].Steps!.Any(s => s.Vars.Any(v => v.Name == "_allowed" && v.Value.Contains("ana")))),
+            ("tasks: a failed test shows each input on its own line, and enum values by name",
+                failedTask.Tests.First(t => t.Status == "wrong-answer") is { } shown && shown.Input.Contains("\n[{\"room\"") && shown.Actual!.Contains("\"Accepted\"")),
             ("format (Ctrl+K Ctrl+D) lays out a method as Visual Studio does, without adding a class around it",
                 messy == "public int F(int a)\n{\n    if (a > 0)\n    {\n        return a + 1;\n    }\n    return 0;\n}\n"),
             ("format leaves a class that you wrote in place, and formats inside it",
@@ -358,8 +411,22 @@ public static class Verify
                 && File.Exists(Path.Combine(newest, "latest.json"))),
             ("work folder: a folder with only logs isn't saved work, and nothing is found where no copy is",
                 !WorkFolder.HasWork(onlyLogs) && WorkFolder.FindOld([Path.Combine(downloads, "notes")], depth: 3) is null),
-            ("pattern guide: every lesson has a pattern, in the lessons' order", guideLessons.SequenceEqual(problems.Values.Select(p => p.Lesson).Distinct().Order(StringComparer.Ordinal))),
+            ("pattern guide: every lesson has a pattern, in the lessons' order", guideLessons.SequenceEqual(exercises.Select(p => p.Lesson).Distinct().Order(StringComparer.Ordinal))),
+            ("pattern guide: every pattern says when to use it, for the quiz", guide.All(p => !string.IsNullOrWhiteSpace(p!["sign"]?.GetValue<string>()))),
             ("pattern guide: each problem it names is in that lesson", guideProblemsKnown),
+            ("pattern quiz: every problem says why its pattern fits, and its other patterns are known lessons" + (clueProblems.Count > 0 ? $" ({string.Join(", ", clueProblems)})" : ""), clueProblems.Count == 0),
+            ("pattern quiz: no story names a pattern" + (giveaways.Count > 0 ? $" ({string.Join(", ", giveaways)})" : ""), giveaways.Count == 0),
+            ("pattern quiz: a round has 10 different problems, at most 2 of each pattern, with the missed and oldest ones in it",
+                quizRounds.All(r => r.Select(q => q.Id).Distinct().Count() == 10 && r.GroupBy(q => problems[q.Id].Lesson).All(g => g.Count() <= 2)
+                    && new[] { 1, 15, 875 }.All(id => r.Any(q => q.Id == id))) && newFirst.Any(q => q.Id == 20)),
+            ("pattern quiz: a problem asked before gets its other story, and few problems make a short round",
+                quizRounds.All(r => r.All(q => q.Story == 1 && q.Text == PatternQuiz.StoryOf(problems[q.Id], 1) && !q.Text.Contains("In the code")))
+                && PatternQuiz.Round(quizPool.Take(3).ToList(), [], new Random(1)).Count == 3 && PatternQuiz.Round([], [], new Random(1)).Count == 0),
+            ("pattern quiz: the best pattern is right, another that solves it works, a tempting one is wrong with why",
+                PatternQuiz.Grade(problems[643], "3. Sliding window") == ("right", null)
+                && PatternQuiz.Grade(problems[643], "4. Prefix sum") is ("works", { Length: > 0 })
+                && PatternQuiz.Grade(problems[560], "3. Sliding window") is ("wrong", { Length: > 0 })
+                && PatternQuiz.Grade(problems[560], "6. Stack") == ("wrong", null) && PatternQuiz.Grade(problems[560], null) == ("wrong", null)),
             ("the app keeps running until a page has opened", !never.ShouldStop(t0.AddHours(1))),
             ("the app keeps running through a reload, and while another tab is open",
                 !reload.ShouldStop(t0.AddMinutes(5)) && !twoTabs.ShouldStop(t0.AddMinutes(5))),
@@ -451,8 +518,8 @@ public static class Verify
             ("agents without a confirmed format get steps, not automatic setup",
                 agentList.Single(a => a.Id == "cursor") is { CanSetUp: false } cursor && cursor.Steps.Contains("http://localhost:5190/mcp") &&
                 agentList.Single(a => a.Id == "vscode").Configured && agentList.Single(a => a.Id == "claude-desktop").Steps.Contains("/apps/InterviewPractice")),
-            ("every problem has at least two interview versions", problems.Values.All(p => p.Variants is { Count: >= 2 } v && v.All(s => s.Contains("In the code:")))),
-            ("every trace column has a description", problems.Values.All(p => p.TraceHelp?.Count == p.TraceColumns.Count && p.TraceHelp.All(s => !string.IsNullOrWhiteSpace(s)))),
+            ("every problem has at least two interview versions", exercises.All(p => p.Variants is { Count: >= 2 } v && v.All(s => s.Contains("In the code:")))),
+            ("every trace column has a description", exercises.All(p => p.TraceHelp?.Count == p.TraceColumns.Count && p.TraceHelp.All(s => !string.IsNullOrWhiteSpace(s)))),
             ("every problem has at least two hints", problems.Values.All(p => p.Hints is { Count: >= 2 } h && h.All(s => !string.IsNullOrWhiteSpace(s)))),
             ("first solve is due in 3 days", first.Due == day.AddDays(3)),
             ("solving again without starting a review changes nothing", Reviews.Solved(first, day.AddDays(3)) == first),

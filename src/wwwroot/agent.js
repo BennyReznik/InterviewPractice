@@ -5,6 +5,7 @@ const feedbackShown = { key: '', at: '' };
 
 // What's open now: a coding problem, or a written question.
 function openItem() {
+  if (document.body.classList.contains('quiz')) return null; // the hidden problem isn't what you're looking at
   if (document.body.classList.contains('written'))
     return written.current ? { kind: written.track, id: written.current.id, box: 'writtenFeedback' } : null;
   return problem ? { kind: 'coding', id: problem.id, box: 'codingFeedback' } : null;

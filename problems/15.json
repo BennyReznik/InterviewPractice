@@ -2,6 +2,7 @@
   "id": 15, "slug": "three-sum", "title": "3Sum", "lesson": "2. Two pointers", "order": 4,
   "description": "Return every different set of three numbers that adds up to 0. Each position can be used once per set, and no set may appear twice. Any order is accepted.\n\n[-1, 0, 1, -1, 2] → [[-1, -1, 2], [-1, 0, 1]]",
   "variants": ["An auditor wants every set of three transactions that net to exactly zero. Amounts can repeat, but each set of three values should be reported once.\n\nIn the code: nums are the amounts. Return each set of three values.", "A chemist has particles with positive and negative charges. List every distinct combination of three charges that adds up to neutral (0).\n\nIn the code: nums are the charges. Return each combination of three values once."],
+  "pattern": { "why": "Sort, fix one number, and what's left is a pair with a known sum in a sorted list. Being sorted also makes repeats easy to skip.", "also": { "1. Arrays, strings and hashing": "Fixing one number and looking up the third in a set is O(n²) too, but repeated answers are harder to avoid." }, "not": { "3. Sliding window": "The three numbers don't have to be next to each other." } },
   "method": "ThreeSum", "compare": "unordered-groups",
   "starter": "public IList<IList<int>> ThreeSum(int[] nums)\n{\n    \n}\n",
   "tracePrompt": "Trace of [-1, 0, 1, -1, 2]. After sorting: [-1, -1, 0, 1, 2]",

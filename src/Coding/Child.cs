@@ -9,11 +9,18 @@ namespace Practice;
 /// <summary>Runs submitted code in its own process and prints one JSON line per test.</summary>
 public static class Child
 {
+    // For the objects in a real-world task: names as in JSON (customerId), and enum values by name.
+    static readonly JsonSerializerOptions Values = new()
+    {
+        PropertyNameCaseInsensitive = true, PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter() }
+    };
+
     public static int Run()
     {
         var request = JsonSerializer.Deserialize<ChildRequest>(Console.In.ReadLine()!, Problems.Json)!;
         using var reply = new StreamWriter(Console.OpenStandardOutput(), new UTF8Encoding(false)) { AutoFlush = true };
-        var type = Assembly.Load(Convert.FromBase64String(request.Assembly)).GetType("Solution");
+        var type = Assembly.Load(Convert.FromBase64String(request.Assembly)).GetType(request.Type);
         var method = type?.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static)
             .FirstOrDefault(m => m.Name == request.Method);
         var steps = new List<DebugStep>();
@@ -44,7 +51,7 @@ public static class Child
                 if (parameters.Length != expected) throw new MissingMethodException($"'{request.Method}' should take {expected} parameter(s).");
                 var values = parameters.Select((p, i) => Lists.IsList(p.ParameterType)
                     ? Lists.FromJson(args[i], p.ParameterType)
-                    : args[i].Deserialize(p.ParameterType)).ToArray();
+                    : args[i].Deserialize(p.ParameterType, Values)).ToArray();
                 if (request.Cycle) Lists.LinkTail(values[0], args[^1]!.GetValue<int>());
                 var instance = method.IsStatic ? null : Activator.CreateInstance(type!);
 
@@ -55,7 +62,7 @@ public static class Child
                 var (answer, answerType) = request.ResultArg is { } index
                     ? (values[index], parameters[index].ParameterType)
                     : (value, method.ReturnType == typeof(void) ? typeof(object) : method.ReturnType);
-                var json = Lists.IsList(answerType) ? Lists.ToJson(answer) : JsonSerializer.SerializeToNode(answer, answerType);
+                var json = Lists.IsList(answerType) ? Lists.ToJson(answer) : JsonSerializer.SerializeToNode(answer, answerType, Values);
                 result = new(true, json, null, null, 0);
             }
             catch (TargetInvocationException e) when (e.InnerException is StepLimitException)

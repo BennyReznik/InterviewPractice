@@ -9,7 +9,7 @@
 </head>
 <body>
   <header>
-    <select id="track" aria-label="What to practice"><option value="coding">Coding</option><option value="patterns">Pattern guide</option></select>
+    <select id="track" aria-label="What to practice"><option value="coding">Coding</option><option value="patterns">Pattern guide</option><option value="quiz">Name the pattern</option></select>
     <span class="hint-anchor">
       <button id="tutorButton" aria-controls="chatPanel" title="Chat with your AI tutor about what's open">💬 Ask your tutor</button>
       <div id="agentHint" class="agent-hint" role="note" hidden>
@@ -80,13 +80,16 @@
     </nav>
     <article id="guideMain"></article>
   </section>
+  <section id="quizView" aria-label="Name the pattern"><div id="quizMain"></div></section>
   <main class="coding-only">
     <section id="left">
       <div id="description"></div>
+      <div id="fileTabs" role="tablist" aria-label="Project files" hidden></div>
       <div class="editor-wrap">
+        <div id="fileView" role="tabpanel" aria-label="Project file, read-only" hidden></div>
         <div id="editor" aria-label="Code editor"></div>
         <div id="editorMask" hidden>
-          <p><b>Read the problem first.</b> Ask your questions, name the pattern and plan your approach, as you would
+          <p id="solvingAdvice"><b>Read the problem first.</b> Ask your questions, name the pattern and plan your approach, as you would
             in the interview. The timer starts when you start solving.</p>
           <button id="startSolving" class="primary">Start solving</button>
         </div>
@@ -206,6 +209,7 @@
   <script src="diagram.js"></script>
   <script src="written.js"></script>
   <script src="patterns.js"></script>
+  <script src="quiz.js"></script>
   <script src="markdown.js"></script>
   <script src="agent.js"></script>
   <script src="chat.js"></script>

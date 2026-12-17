@@ -6,6 +6,8 @@ namespace Practice;
 
 public record ClientError(string? Message, string? Source, int? Line, string? Stack);
 public record FolderRequest(string? Start);
+/// <summary>An answer in the pattern quiz. Said: the lesson picked, or null for "I don't know".</summary>
+public record QuizInput(int Story, string? Said, DateOnly Today);
 
 public static class WebApp
 {
@@ -204,16 +206,18 @@ public static class WebApp
         app.MapMcp("/mcp");
 
         // Editor help: completion, parameter hints and errors while typing. Analysis only, nothing runs.
+        // ProblemId: for a real-world task, so the types in its project are known.
+        Project? ProjectOf(int? id) => id is { } i ? problems.GetValueOrDefault(i)?.Project : null;
         app.MapPost("/api/lang/complete", async (CodePosition p, CancellationToken token) =>
-            p.Code.Length > LanguageService.MaxCode ? Results.BadRequest() : Results.Ok(await LanguageService.CompleteAsync(p, token)));
+            p.Code.Length > LanguageService.MaxCode ? Results.BadRequest() : Results.Ok(await LanguageService.CompleteAsync(p, token, ProjectOf(p.ProblemId))));
         app.MapPost("/api/lang/signature", async (CodePosition p, CancellationToken token) =>
-            p.Code.Length > LanguageService.MaxCode ? Results.BadRequest() : Results.Ok(await LanguageService.SignatureAsync(p, token)));
+            p.Code.Length > LanguageService.MaxCode ? Results.BadRequest() : Results.Ok(await LanguageService.SignatureAsync(p, token, ProjectOf(p.ProblemId))));
         app.MapPost("/api/lang/check", (CodeText c) =>
-            c.Code.Length > LanguageService.MaxCode ? Results.BadRequest() : Results.Ok(LanguageService.Check(c.Code)));
+            c.Code.Length > LanguageService.MaxCode ? Results.BadRequest() : Results.Ok(LanguageService.Check(c.Code, ProjectOf(c.ProblemId))));
         app.MapPost("/api/lang/classify", async (CodeText c, CancellationToken token) =>
-            c.Code.Length > LanguageService.MaxCode ? Results.BadRequest() : Results.Ok(await LanguageService.ClassifyAsync(c, token)));
+            c.Code.Length > LanguageService.MaxCode ? Results.BadRequest() : Results.Ok(await LanguageService.ClassifyAsync(c, token, ProjectOf(c.ProblemId))));
         app.MapPost("/api/lang/rename", async (RenameRequest r, CancellationToken token) =>
-            r.Code.Length > LanguageService.MaxCode ? Results.BadRequest() : Results.Ok(await LanguageService.RenameAsync(r, token)));
+            r.Code.Length > LanguageService.MaxCode ? Results.BadRequest() : Results.Ok(await LanguageService.RenameAsync(r, token, ProjectOf(r.ProblemId))));
         app.MapPost("/api/lang/format", async (CodeText c, CancellationToken token) =>
             c.Code.Length > LanguageService.MaxCode ? Results.BadRequest() : Results.Ok(new { Code = await LanguageService.FormatAsync(c, token) }));
         _ = LanguageService.WarmUpAsync();
@@ -378,11 +382,12 @@ public static class WebApp
         });
 
         app.MapGet("/api/problems", (DateOnly today) => problems.Values.OrderBy(p => p.Lesson, StringComparer.Ordinal).ThenBy(p => p.Order).ThenBy(p => p.Id)
-            .Select(p => new { p.Id, p.Title, p.Lesson, Status = store.StatusOf(p, today), store.LoadReview(p)?.Due }));
+            .Select(p => new { p.Id, p.Title, p.Lesson, IsTask = p.Project is not null, Status = store.StatusOf(p, today), store.LoadReview(p)?.Due }));
 
         app.MapGet("/api/problems/{id:int}", (int id) => !problems.TryGetValue(id, out var p)
             ? Results.NotFound()
-            : Results.Ok(new { p.Id, p.Title, p.Lesson, p.Description, Variants = p.Variants ?? [], p.Starter, p.TracePrompt, p.TraceColumns, p.TraceRows, TraceHelp = p.TraceHelp ?? [], Questions = p.Questions ?? [], Hints = p.Hints ?? [],
+            : Results.Ok(new { p.Id, p.Title, p.Lesson, p.Description, p.Keep,
+                Project = p.Project is { } project ? new { project.Edit, project.Files } : null, Variants = p.Variants ?? [], p.Starter, p.TracePrompt, p.TraceColumns, p.TraceRows, TraceHelp = p.TraceHelp ?? [], Questions = p.Questions ?? [], Hints = p.Hints ?? [],
                 ExampleInput = string.Join("\n", p.Tests[0].Args.Select(a => a?.ToJsonString() ?? "null")),
                 ExampleAnswer = p.Tests[0].Expected?.ToJsonString() ?? "null",
                 Examples = p.Tests.Where(t => t.Example).Select(t => $"{t.Name}: {string.Join(", ", t.Args.Select(a => a?.ToJsonString()))}"),
@@ -418,6 +423,29 @@ public static class WebApp
             if (store.SaveWork(p, work) is { } saved) return Results.Ok(new { saved.Revision });
             log.LogInformation("Save refused for problem {Id}: it was changed in another tab", id);
             return Results.Conflict();
+        });
+
+        // The pattern quiz: a round of interview stories to name the pattern of. Problems that are due or in review are
+        // left out, as the answer would give them away. scope: "solved" for problems you've solved, "all" for new ones too.
+        app.MapGet("/api/quiz", (DateOnly today, string? scope) =>
+        {
+            var pool = problems.Values.Where(p => p.Variants is { Count: > 0 } && store.StatusOf(p, today) != "due"
+                && store.LoadReview(p) is not { Started: true }).ToList();
+            var solved = pool.Where(p => store.LoadReview(p) is not null).ToList();
+            var results = store.LoadQuiz();
+            return new { Lessons = PatternQuiz.Lessons(problems.Values), Solved = solved.Count, All = pool.Count,
+                Questions = PatternQuiz.Round(scope == "all" ? pool : solved, results, Random.Shared), Summary = PatternQuiz.Summary(problems, results) };
+        });
+
+        app.MapPost("/api/quiz/{id:int}", (int id, QuizInput input) =>
+        {
+            if (!problems.TryGetValue(id, out var p)) return Results.NotFound();
+            if (input.Story < 0 || input.Story >= (p.Variants?.Count ?? 0) || (input.Said is { } s && !PatternQuiz.Lessons(problems.Values).Contains(s)))
+                return Results.BadRequest(new { error = "That isn't one of the answers." });
+            var (grade, note) = PatternQuiz.Grade(p, input.Said);
+            store.SaveQuizAnswer(id, grade, input.Said, input.Story, input.Today);
+            log.LogInformation("Pattern quiz: problem {Id} {Grade}", id, grade);
+            return Results.Ok(new { Grade = grade, Note = note, p.Lesson, p.Title, p.Pattern?.Why, Summary = PatternQuiz.Summary(problems, store.LoadQuiz()) });
         });
 
         // Written questions, such as AI and system design questions. Answers are saved in work/{track}/{id}.json.

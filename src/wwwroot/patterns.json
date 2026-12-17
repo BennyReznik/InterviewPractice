@@ -3,6 +3,7 @@
   "patterns": [
     {
       "lesson": "1. Arrays, strings and hashing",
+      "sign": "you need to look something up fast: a partner, a duplicate, a count or a group.",
       "summary": "\"Have I seen this before?\" in O(1): a hash set or a dictionary.",
       "spot": [
         "The slow version compares every pair (two loops), and you need O(n).",
@@ -30,6 +31,7 @@
     },
     {
       "lesson": "2. Two pointers",
+      "sign": "the input is sorted and you need a pair, you compare both ends, or you rearrange a list in place.",
       "summary": "Two indexes that move towards each other (or one after the other), each step ruling out answers you no longer need.",
       "spot": [
         "The input is sorted, or sorting it is allowed and helps.",
@@ -58,6 +60,7 @@
     },
     {
       "lesson": "3. Sliding window",
+      "sign": "you need the best run of neighbours, and you can tell when to grow it and when to shrink it.",
       "summary": "A run of the array that grows on the right and shrinks on the left, with what's inside it kept up to date.",
       "spot": [
         "The question asks about a contiguous run: the longest, the shortest, or one of fixed size k.",
@@ -88,6 +91,7 @@
     },
     {
       "lesson": "4. Prefix sum",
+      "sign": "you need the totals of many runs, or everything on the left and right of each position.",
       "summary": "Contiguous run → prefix sums. Make the condition a sum. The same prefix twice means the run between them works.",
       "spot": [
         "The question is about a contiguous subarray and a sum, a count or a balance.",
@@ -119,6 +123,7 @@
     },
     {
       "lesson": "5. Binary search",
+      "sign": "the input is sorted, or you look for the smallest or largest value that works, so each check rules out half.",
       "summary": "Halve the range each step by asking a yes/no question that is false, false, … then true, true.",
       "spot": [
         "The input is sorted, or sorted in parts (rotated).",
@@ -148,6 +153,7 @@
     },
     {
       "lesson": "6. Stack",
+      "sign": "the newest item comes first: nesting, undo, or items waiting for a bigger one.",
       "summary": "Keep the things that are still waiting, newest on top: the next step only ever needs the most recent one.",
       "spot": [
         "Things open and close in nested order: brackets, tags, function calls, undo.",
@@ -177,6 +183,7 @@
     },
     {
       "lesson": "7. Linked list",
+      "sign": "the input is a chain, where each item only knows the next one.",
       "summary": "Move pointers, not values: a few pointers (prev, curr, slow, fast, a dummy) do almost everything.",
       "spot": [
         "The input is a ListNode, and you can only walk forward from the head.",

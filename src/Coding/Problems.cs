@@ -13,9 +13,23 @@ public record Problem(
     List<string>? Hints = null, // shown one at a time, each after a warning; from a nudge to the key idea
     List<string>? TraceHelp = null, // what goes in each trace column, in the same order as TraceColumns
     List<string>? Variants = null, // the same problem told as an interview story, without naming the pattern
+    PatternClue? Pattern = null, // why the lesson's pattern fits, for the pattern quiz
+    Project? Project = null, // a real-world task: the project around the code you write
     bool Cycle = false) // each test's last argument is pos: the first list's last node links back to node pos (-1: none)
 {
     public string Key => $"{Id}-{Slug}";
+
+    /// <summary>The names the tests use, so the editor won't rename them.</summary>
+    public List<string> Keep => Project?.Keep ?? [Method];
+}
+
+public record ProjectFile(string Name, string Code);
+
+/// <summary>The small project of a real-world task. Edit: the file you write in, which starts as the problem's Starter.
+/// Files: the rest, read-only. Tests: hidden code whose TaskTests.Run builds the project and calls yours.</summary>
+public record Project(string Edit, List<ProjectFile> Files, string Tests, List<string> Keep)
+{
+    public const string TestsFile = "Tests.cs", TestsClass = "TaskTests", TestsMethod = "Run";
 }
 
 public static class Problems
@@ -28,8 +42,27 @@ public static class Problems
         return Directory.GetFiles(dir, "*.json")
             .Select(f => JsonSerializer.Deserialize<Problem>(File.ReadAllText(f), Json)
                          ?? throw new InvalidDataException(f))
+            .Concat(Directory.Exists(Path.Combine(dir, "projects")) ? Directory.GetDirectories(Path.Combine(dir, "projects")).Select(LoadProject) : [])
             .ToDictionary(p => p.Id);
     }
+
+    /// <summary>A real-world task is a folder: task.json and the project's .cs files. Its "project" names the file to edit,
+    /// the read-only files in the order to show them, and the names the tests use.</summary>
+    static Problem LoadProject(string folder)
+    {
+        string Read(string name) => File.ReadAllText(Path.Combine(folder, name)).ReplaceLineEndings("\n");
+        var task = JsonNode.Parse(Read("task.json"))!.AsObject();
+        task.Remove("project", out var node);
+        var project = node.Deserialize<ProjectNames>(Json) ?? throw new InvalidDataException(folder);
+        return task.Deserialize<Problem>(Json)! with
+        {
+            Lesson = TasksLesson, Method = Project.TestsMethod, Starter = Read(project.Edit), TracePrompt = "", TraceColumns = [],
+            Project = new(project.Edit, project.Files.Select(f => new ProjectFile(f, Read(f))).ToList(), Read(Project.TestsFile), project.Keep)
+        };
+    }
+
+    record ProjectNames(string Edit, List<string> Files, List<string> Keep);
+    public const string TasksLesson = "Real-world tasks"; // sorts after the numbered lessons
 
     public static List<TestCase> TestsFor(Problem p, bool submit)
     {
@@ -80,12 +113,18 @@ public static class Generators
             Enumerable.Range(0, 200_000).ToArray(),
             Enumerable.Range(0, 100_000).Select(i => 2 * i).ToArray(), Enumerable.Range(0, 100_000).Select(i => 2 * i + 1).ToArray()),
         "reorder-large" => Reorder(200_000),
+        "rate-limit-large" => RateLimit(200_000, 60_000),
         _ => throw new InvalidDataException($"Unknown generator '{name}'")
     };
 
     static TestCase Case(string name, object expected, params object[] args) =>
         new(name, new JsonArray(args.Select(a => JsonSerializer.SerializeToNode(a)).ToArray()),
             JsonSerializer.SerializeToNode(expected));
+
+    // One user with a high limit and a window that never ends: going through all earlier requests each time is too slow.
+    static TestCase RateLimit(int n, int max) => Case("Large input: checking every earlier request each time is too slow",
+        Enumerable.Range(0, n).Select(i => i < max).ToArray(), new { maxRequests = max, windowSeconds = 1_000_000 },
+        Enumerable.Range(0, n).Select(i => new { user = "ana", second = i / 100 }).ToArray());
 
     // Every number is even except the last, so only one pair has an odd sum.
     static TestCase TwoSum(int n)

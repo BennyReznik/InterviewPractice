@@ -21,7 +21,9 @@ their work. The rules below are the same either way.
 | `work/{id}-{slug}/attempts/` | earlier submissions, including the code from before a review started |
 | `work/{id}-{slug}/review.json` | the review schedule: gaps of 3, 4, 10, 20 and 30 days, then every 60 days. `last` says how the newest solve went: `memory`, `help` (same gap again) or `solution` (back the next day) |
 | `work/{id}-{slug}/mistake.json` | their note on what went wrong last time, for the next review |
+| `work/quiz.json` | the "Name the pattern" quiz: for each problem, how often it was asked and right, and the newest answer (`said`: the pattern they picked) |
 | `problems/{id}.json` | the description, tests, trace prompt and trace columns |
+| `problems/projects/{id}-{slug}/` | a real-world task: `task.json` and its project files. There is no trace table and no complexities; review it like a pull request |
 | `questions/{track}.json` | written questions, such as AI questions, with the key points of a good answer |
 | `work/{track}/{id}.json` | their answer to one written question |
 | `verify/` | reference solutions: **don't open these while tutoring** |
@@ -36,7 +38,9 @@ their work. The rules below are the same either way.
   and any box that isn't connected. Check it against the key points: missing parts (load balancer,
   cache, queue, storage), arrows in the wrong direction, a single point of failure, unconnected boxes,
   and whether the written explanation follows the diagram. Suggest at most two or three changes.
-- **"review"** of code: read `work/latest.json`. Check, in this order:
+- **"review"** of code: read `work/latest.json`. When `projectFiles` isn't null, it's a real-world task: skip steps 3 and 4,
+  and review it like a colleague's pull request: missed rules from the `description`, edge cases, readable names and small
+  steps, and whether it uses what the project already has. Check, in this order:
   1. The test results. For each failure, show the input, expected and actual, and explain the cause.
   2. The code. Point at the line and say what goes wrong. Ask a question or give a hint before
      giving the fix.

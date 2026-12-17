@@ -25,13 +25,13 @@ public static class Instrumenter
         }
         """;
 
-    public static SyntaxTree Rewrite(SyntaxTree tree, IEnumerable<MetadataReference> references)
+    public static SyntaxTree Rewrite(SyntaxTree tree, IEnumerable<SyntaxTree> around, IEnumerable<MetadataReference> references)
     {
         var options = (CSharpParseOptions)tree.Options;
         // "if (x) return;" becomes "if (x) { return; }" so a step can go before the return.
         // The added braces have no line breaks, so line numbers stay the same.
         var braced = CSharpSyntaxTree.Create((CSharpSyntaxNode)new AddBraces().Visit(tree.GetRoot()), options);
-        var model = CSharpCompilation.Create("analysis", [braced, Judge.ListNodeTree], references).GetSemanticModel(braced);
+        var model = CSharpCompilation.Create("analysis", [braced, .. around], references).GetSemanticModel(braced);
         var root = braced.GetRoot();
 
         var containers = root.DescendantNodes().Where(n => n is BlockSyntax or SwitchSectionSyntax);
@@ -61,13 +61,17 @@ public static class Instrumenter
         int line = statement.GetLocation().GetMappedLineSpan().StartLinePosition.Line + 1;
         var flow = model.AnalyzeDataFlow(statement);
         var assigned = flow is { Succeeded: true } ? flow.DefinitelyAssignedOnEntry : [];
-        var boundary = StaticBoundary(model.GetEnclosingSymbol(statement.SpanStart));
+        var enclosing = model.GetEnclosingSymbol(statement.SpanStart);
+        var boundary = StaticBoundary(enclosing);
+        var instanceOf = InstanceType(enclosing);
         var names = model.LookupSymbols(statement.SpanStart)
-            .Where(s => boundary is null || IsInside(s.ContainingSymbol, boundary))
+            .Where(s => s is IFieldSymbol || boundary is null || IsInside(s.ContainingSymbol, boundary))
             .Where(s => s switch
             {
                 ILocalSymbol local => assigned.Contains(local) && CanBox(local.Type),
                 IParameterSymbol p => p.RefKind != RefKind.Out && CanBox(p.Type),
+                // The fields of the object the code runs in, such as a service's own state.
+                IFieldSymbol f => !f.IsStatic && !f.IsImplicitlyDeclared && CanBox(f.Type) && SymbolEqualityComparer.Default.Equals(f.ContainingType, instanceOf),
                 _ => false
             })
             .Where(s => !s.Name.StartsWith("__"))
@@ -84,6 +88,14 @@ public static class Instrumenter
         for (var s = symbol; s is IMethodSymbol { MethodKind: MethodKind.LocalFunction or MethodKind.AnonymousFunction } m; s = s.ContainingSymbol)
             if (m.IsStatic) return m;
         return null;
+    }
+
+    /// <summary>The class or record whose object the code runs in; null in static code and in structs.</summary>
+    static INamedTypeSymbol? InstanceType(ISymbol? symbol)
+    {
+        for (var s = symbol; s is not null and not INamedTypeSymbol; s = s.ContainingSymbol)
+            if (s.IsStatic) return null;
+        return symbol?.ContainingType is { TypeKind: TypeKind.Class } type ? type : null;
     }
 
     static bool IsInside(ISymbol? symbol, ISymbol boundary)
@@ -119,7 +131,8 @@ public static class Snapshot
     {
         Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
         ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles,
-        MaxDepth = 8
+        MaxDepth = 8,
+        Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter() }
     };
 
     public static string Describe(object? value)
@@ -133,7 +146,7 @@ public static class Snapshot
                 _ when Lists.IsList(value.GetType()) => Lists.Describe(value, MaxItems),
                 string s => JsonSerializer.Serialize(s, Options),
                 System.Text.StringBuilder sb => JsonSerializer.Serialize(sb.ToString(), Options),
-                IDictionary d => Collection(d.Cast<DictionaryEntry>().Select(e => $"{Describe(e.Key)}: {Describe(e.Value)}"), "{", "}"),
+                IDictionary d => Collection(Entries(d).Select(e => $"{Describe(e.Key)}: {Describe(e.Value)}"), "{", "}"),
                 IEnumerable e => Collection(e.Cast<object?>().Select(Describe), "[", "]"),
                 _ when value.GetType().IsPrimitive || value is decimal => Convert.ToString(value, System.Globalization.CultureInfo.InvariantCulture)!,
                 _ => JsonSerializer.Serialize(value, value.GetType(), Options)
@@ -144,6 +157,12 @@ public static class Snapshot
         {
             return value?.ToString() ?? "null";
         }
+    }
+
+    // Not Cast<DictionaryEntry>(): that enumerates a Dictionary as KeyValuePairs, which aren't entries.
+    static IEnumerable<DictionaryEntry> Entries(IDictionary dictionary)
+    {
+        foreach (DictionaryEntry entry in dictionary) yield return entry;
     }
 
     static string Collection(IEnumerable<string> items, string open, string close)

@@ -9,13 +9,13 @@ using Microsoft.CodeAnalysis.Text;
 
 namespace Practice;
 
-public record CodePosition(string Code, int Line, int Column);
-public record CodeText(string Code);
+public record CodePosition(string Code, int Line, int Column, int? ProblemId = null);
+public record CodeText(string Code, int? ProblemId = null);
 public record CompletionEntry(string Label, string Insert, string Kind, string? Detail);
 public record Completions(bool Incomplete, List<CompletionEntry> Items);
 public record SignatureEntry(string Label, List<int[]> Parameters);
 public record Signatures(List<SignatureEntry> Items, int ActiveSignature, int ActiveParameter);
-public record RenameRequest(string Code, int Line, int Column, string? NewName);
+public record RenameRequest(string Code, int Line, int Column, string? NewName, int? ProblemId = null);
 public record RenameResult(string? Error, string? Name, List<int[]> Ranges);
 
 /// <summary>
@@ -40,11 +40,26 @@ public static class LanguageService
     }
 
     // The workspace never changes after setup, so each request gets its own immutable copy of the document.
-    static (Document Document, int Position) Open(CodePosition p)
+    static (Document Document, int Position) Open(CodePosition p, Project? project)
     {
-        var (source, start) = Judge.Wrap(p.Code);
-        var document = Workspace.CurrentSolution.WithDocumentText(DocumentId, SourceText.From(source)).GetDocument(DocumentId)!;
+        var (document, start) = Open(p.Code, project);
         return (document, start + Offset(p.Code, p.Line, p.Column));
+    }
+
+    static (Document Document, int Start) Open(string code, Project? project)
+    {
+        var (source, start) = Judge.Wrap(code, project);
+        return (SolutionFor(project, code).WithDocumentText(DocumentId, SourceText.From(source)).GetDocument(DocumentId)!, start);
+    }
+
+    /// <summary>The workspace, with a project's other files in it. When one of those files is itself the code, to color it
+    /// in its read-only view, it isn't added a second time.</summary>
+    static Solution SolutionFor(Project? project, string code)
+    {
+        var solution = Workspace.CurrentSolution;
+        foreach (var file in project?.Files.Where(f => f.Code != code) ?? [])
+            solution = solution.AddDocument(DocumentId.CreateNewId(DocumentId.ProjectId), file.Name, SourceText.From(file.Code));
+        return solution;
     }
 
     static int Offset(string code, int line, int column)
@@ -59,9 +74,9 @@ public static class LanguageService
         return Math.Min(offset + column - 1, code.Length);
     }
 
-    public static async Task<Completions> CompleteAsync(CodePosition p, CancellationToken token)
+    public static async Task<Completions> CompleteAsync(CodePosition p, CancellationToken token, Project? project = null)
     {
-        var (document, position) = Open(p);
+        var (document, position) = Open(p, project);
         var service = CompletionService.GetService(document);
         if (service is null) return new(false, []);
         var list = await service.GetCompletionsAsync(document, position, cancellationToken: token);
@@ -78,7 +93,7 @@ public static class LanguageService
         bool IsOwn(CompletionItem i) => members?.Contains(i.DisplayText) ?? !i.Tags.Contains(WellKnownTags.ExtensionMethod);
 
         var matches = list.ItemsList
-            .Where(i => Useful(i, IsOwn(i), p.Code))
+            .Where(i => Useful(i, IsOwn(i), p.Code, project))
             .Where(i => prefix.Length == 0 || i.FilterText.Contains(prefix, StringComparison.OrdinalIgnoreCase))
             .OrderBy(i => i.FilterText.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) ? 0 : 1)
             // The type's own plain members first (TryGetValue), then generic and LINQ methods (TryGetAlternateLookup<>, Where<>).
@@ -108,7 +123,7 @@ public static class LanguageService
         "Array", "ArgumentException", "Char", "Comparer", "Console", "Convert", "Dictionary", "Enumerable", "Exception",
         "Func", "HashSet", "ICollection", "IComparer", "IDictionary", "IEnumerable", "IList", "Int32", "Int64",
         "InvalidOperationException", "KeyValuePair", "LinkedList", "LinkedListNode", "List", "Math", "PriorityQueue",
-        "Queue", "Random", "SortedDictionary", "SortedList", "SortedSet", "Span", "Stack", "String", "StringBuilder", "Tuple"
+        "NotImplementedException", "Queue", "Random", "SortedDictionary", "SortedList", "SortedSet", "Span", "Stack", "String", "StringBuilder", "Tuple"
     ];
     static readonly HashSet<string> CommonLinq =
     [
@@ -123,7 +138,7 @@ public static class LanguageService
     [
         "Equals", "GetHashCode", "GetType", "ReferenceEquals", "MemberwiseClone", "GetEnumerator", "EnsureCapacity",
         "TrimExcess", "Capacity", "Comparer", "GetAlternateLookup", "TryGetAlternateLookup", "GetTypeCode", "Clone",
-        "OnDeserialization", "GetObjectData", "IsNormalized", "Normalize", "ReplaceLineEndings", "TryCopyTo", "CopyTo",
+        "Deconstruct", "OnDeserialization", "GetObjectData", "IsNormalized", "Normalize", "ReplaceLineEndings", "TryCopyTo", "CopyTo",
         "AsReadOnly", "EnumerateRunes", "Intern", "IsInterned", "Create", "this",
         // arrays
         "GetLongLength", "GetLowerBound", "GetUpperBound", "GetValue", "SetValue", "Initialize", "IsFixedSize",
@@ -164,7 +179,7 @@ public static class LanguageService
         static IEnumerable<ITypeSymbol> BaseTypes(ITypeSymbol t) { for (var b = t.BaseType; b is not null; b = b.BaseType) yield return b; }
     }
 
-    static bool Useful(CompletionItem item, bool own, string code)
+    static bool Useful(CompletionItem item, bool own, string code, Project? project)
     {
         var name = item.DisplayText;
         var tags = item.Tags;
@@ -174,7 +189,9 @@ public static class LanguageService
         bool isType = tags.Any(t => t is WellKnownTags.Class or WellKnownTags.Structure or WellKnownTags.Interface or
             WellKnownTags.Enum or WellKnownTags.Delegate);
         // A type you declared yourself appears in your code; other types only if they're common.
-        if (isType) return CommonTypes.Contains(name) || code.Contains(name, StringComparison.Ordinal);
+        // In a project, the types its files use are offered too, such as Order and DateTime.
+        if (isType) return CommonTypes.Contains(name) || code.Contains(name, StringComparison.Ordinal)
+            || project?.Files.Any(f => f.Code.Contains(name, StringComparison.Ordinal)) == true;
         return !Plumbing.Contains(name);
     }
 
@@ -186,9 +203,9 @@ public static class LanguageService
         WellKnownTags.Event) ?? "Text";
 
     /// <summary>Parameter hints for the call the cursor is in, for example "TryGetValue(string key, out int value)".</summary>
-    public static async Task<Signatures?> SignatureAsync(CodePosition p, CancellationToken token)
+    public static async Task<Signatures?> SignatureAsync(CodePosition p, CancellationToken token, Project? project = null)
     {
-        var (document, position) = Open(p);
+        var (document, position) = Open(p, project);
         var root = await document.GetSyntaxRootAsync(token);
         var model = await document.GetSemanticModelAsync(token);
         if (root is null || model is null) return null;
@@ -259,10 +276,9 @@ public static class LanguageService
 
     /// <summary>What each name is (class, interface, method, local...), so the editor can color types it can't recognise
     /// by itself. Each token is [line, column, length, type], 0-based, in the order of the code.</summary>
-    public static async Task<List<int[]>> ClassifyAsync(CodeText c, CancellationToken token)
+    public static async Task<List<int[]>> ClassifyAsync(CodeText c, CancellationToken token, Project? project = null)
     {
-        var (source, start) = Judge.Wrap(c.Code);
-        var document = Workspace.CurrentSolution.WithDocumentText(DocumentId, SourceText.From(source)).GetDocument(DocumentId)!;
+        var (document, start) = Open(c.Code, project);
         var spans = await Classifier.GetClassifiedSpansAsync(document, new TextSpan(start, c.Code.Length), token);
         var lineStarts = new List<int> { 0 };
         for (int i = 0; i < c.Code.Length; i++) if (c.Code[i] == '\n') lineStarts.Add(i + 1);
@@ -286,10 +302,9 @@ public static class LanguageService
     /// (variables, parameters, their own methods) can be renamed, not List or Math. With no NewName it only checks
     /// whether the name at the position can be renamed. Ranges are [line, column, length], 0-based.
     /// </summary>
-    public static async Task<RenameResult> RenameAsync(RenameRequest r, CancellationToken token)
+    public static async Task<RenameResult> RenameAsync(RenameRequest r, CancellationToken token, Project? project = null)
     {
-        var (source, start) = Judge.Wrap(r.Code);
-        var document = Workspace.CurrentSolution.WithDocumentText(DocumentId, SourceText.From(source)).GetDocument(DocumentId)!;
+        var (document, start) = Open(r.Code, project);
         int position = start + Offset(r.Code, r.Line, r.Column);
         var model = (await document.GetSemanticModelAsync(token))!;
         var root = await document.GetSyntaxRootAsync(token);
@@ -299,7 +314,7 @@ public static class LanguageService
 
         var symbol = model.GetDeclaredSymbol(at.Parent!, token) ?? model.GetSymbolInfo(at.Parent!, token).Symbol;
         if (symbol is IMethodSymbol { MethodKind: MethodKind.Constructor }) symbol = symbol.ContainingType;
-        bool inUserCode(Location l) => l.IsInSource && l.SourceSpan.Start >= start && l.SourceSpan.End <= start + r.Code.Length;
+        bool inUserCode(Location l) => l.SourceTree == root.SyntaxTree && l.SourceSpan.Start >= start && l.SourceSpan.End <= start + r.Code.Length;
         if (symbol is null || symbol.Locations.Length == 0 || !symbol.Locations.All(inUserCode))
             return new($"\"{at.ValueText}\" isn't declared in your code, so it can't be renamed here.", null, []);
         symbol = symbol.OriginalDefinition;
@@ -356,8 +371,8 @@ public static class LanguageService
         return string.Join("\n", inner).Trim('\n') + "\n";
     }
 
-    public static List<Diagnostic> Check(string code) =>
-        Judge.Errors(Judge.CompilationFor(CSharpSyntaxTree.ParseText(Judge.Wrap(code).Source)).GetDiagnostics(), code);
+    public static List<Diagnostic> Check(string code, Project? project = null) =>
+        Judge.Errors(Judge.CompilationFor(project, CSharpSyntaxTree.ParseText(Judge.Wrap(code, project).Source)).GetDiagnostics(), code);
 
     /// <summary>Loads Roslyn before the first real request, so the first suggestion isn't slow.</summary>
     public static Task WarmUpAsync() => Task.Run(async () =>

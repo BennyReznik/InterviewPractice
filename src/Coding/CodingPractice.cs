@@ -20,9 +20,11 @@ public record RunOutcome(Outcome Outcome, string? Error = null, int Revision = 0
 /// </summary>
 public class CodingPractice(WorkStore store, CodeRunner runner, ILogger<CodingPractice> log)
 {
-    /// <summary>What a submit needs besides the code: both complexities and enough complete trace rows.</summary>
+    /// <summary>What a submit needs besides the code: both complexities and enough complete trace rows.
+    /// A real-world task needs neither.</summary>
     public static string? SubmitError(Problem p, Work work)
     {
+        if (p.Project is not null) return null;
         if (new[] { work.Time, work.Space }.Any(string.IsNullOrWhiteSpace)) return "Fill in both complexities before submitting.";
         var fullRows = (work.Rows ?? []).Count(r => r.Count == p.TraceColumns.Count && r.All(c => !string.IsNullOrWhiteSpace(c)));
         return fullRows < p.TraceRows

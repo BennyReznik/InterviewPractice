@@ -2,6 +2,7 @@
   "id": 121, "slug": "best-time-to-buy-and-sell-stock", "title": "Best Time to Buy and Sell Stock", "lesson": "3. Sliding window", "order": 2,
   "description": "prices[i] is a stock's price on day i. Buy on one day and sell on a later day. Return the largest profit, or 0 if no trade makes money.\n\n[7, 1, 5, 3, 6, 4] → 5 (buy at 1, sell at 6)\n[7, 6, 4, 3, 1] → 0",
   "variants": ["Given a city's daily temperatures, find the biggest rise from one day to any later day. If it only ever cools down, the answer is 0.\n\nIn the code: prices are the temperatures. Return the biggest rise.", "A climber's altitude is recorded every minute. What's the biggest climb from an earlier minute to a later one? If they only went down, return 0.\n\nIn the code: prices are the altitudes. Return the biggest climb."],
+  "pattern": { "why": "Two days, and the first must come before the second. Keep the lowest value so far on the left while the right end moves on.", "also": { "2. Two pointers": "Many people call it that: one index for the lowest day so far and one for today.", "4. Prefix sum": "It's the same idea as a prefix: keep the minimum of everything before today." }, "not": { "1. Arrays, strings and hashing": "You aren't looking for an exact value, so there's nothing to look up.", "6. Stack": "You only need the lowest value so far, and one variable holds that." } },
   "method": "MaxProfit", "compare": "exact",
   "starter": "public int MaxProfit(int[] prices)\n{\n    \n}\n",
   "tracePrompt": "Trace of [7, 1, 5, 3, 6, 4]: one row per day",

@@ -24,18 +24,22 @@ async function writtenApi(path, options = {}) {
 
 const writtenStatus = text => { $('writtenStatus').textContent = text; };
 
-// "coding" shows the editor, "patterns" the pattern guide (patterns.js); any other value is a written track, such as "ai".
+// "coding" shows the editor, "patterns" the pattern guide (patterns.js), "quiz" the pattern quiz (quiz.js); any other
+// value is a written track, such as "ai".
 // lesson: for the guide, the lesson to show.
 async function showTrack(name, lesson) {
   const isGuide = name === 'patterns';
-  const isWritten = name !== 'coding' && !isGuide;
+  const isQuiz = name === 'quiz';
+  const isWritten = name !== 'coding' && !isGuide && !isQuiz;
   await saveAnswer().catch(() => {}); // before the track, and with it the diagram setting, changes
   document.body.classList.toggle('written', isWritten);
   document.body.classList.toggle('guide', isGuide);
+  document.body.classList.toggle('quiz', isQuiz);
   $('track').value = name;
   localStorage.setItem('track', name);
   if (isWritten) await loadWrittenList(name).catch(e => writtenStatus(e.message));
   if (isGuide) await showGuide(lesson).catch(e => $('guideMain').replaceChildren(e.message));
+  if (isQuiz) await showQuiz().catch(e => $('quizMain').replaceChildren(e.message));
 }
 
 async function loadWrittenList(track) {
@@ -176,7 +180,7 @@ function togglePoints() {
     const tracks = await writtenApi('');
     tracks.forEach(t => $('track').append(new Option(t.title, t.track)));
     const saved = localStorage.getItem('track');
-    if (saved && (saved === 'patterns' || tracks.some(t => t.track === saved))) await showTrack(saved);
+    if (saved && (['patterns', 'quiz'].includes(saved) || tracks.some(t => t.track === saved))) await showTrack(saved);
   } catch {
     // Without written questions the page is just the coding practice.
   }

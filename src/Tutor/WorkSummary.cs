@@ -13,6 +13,8 @@ public static class WorkSummary
     {
         Kind = "coding", ProblemId = p.Id, Problem = p.Title, At = DateTime.UtcNow, Submit = submit, result.Status, result.Passed, result.Total,
         saved.Time, saved.Space, p.TracePrompt, p.TraceColumns, saved.Rows,
+        ProjectFiles = p.Project?.Files, // only a real-world task has them
+        Description = p.Project is null ? null : p.Description, // its rules, which the review checks
         Questions = Answers(p, saved), HintsUsed = HintsUsed(p, saved),
         Notes = saved.Trace, saved.Seconds, saved.Code, result.Diagnostics, result.Tests
     };
@@ -26,6 +28,7 @@ public static class WorkSummary
         {
             Kind = "coding", ProblemId = p.Id, p.Title, p.Lesson, p.Description, work.Code, work.Time, work.Space,
             p.TracePrompt, p.TraceColumns, TraceRows = work.Rows,
+            ProjectFiles = p.Project?.Files, // a real-world task: the read-only files around the code
             Questions = Answers(p, work), HintsUsed = HintsUsed(p, work),
             Review = review,
             // Left out during a review, so the tutor doesn't give it away before they ask the app for it.
