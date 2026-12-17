@@ -277,7 +277,8 @@ starts the Docker version and runs a solution through the runner container.
 ## Make a release
 
 Push a version tag. GitHub Actions runs the checks, and only if they pass builds the zips on Windows, macOS and
-Linux and attaches them to a release:
+Linux. Each zip is unzipped and started on its own system and has to run a solution; one that fails isn't
+published. Then the zips are attached to a release:
 
 ```powershell
 git tag v1.0.0
@@ -285,6 +286,8 @@ git push origin v1.0.0
 ```
 
 To build a Windows or Linux zip yourself, with only Docker: `docker build --target release --build-arg RID=win-x64 --output dist .`
+
+To test a zip on its own system, with PowerShell 7: `pwsh .github/test-download.ps1 -Zip dist/InterviewPractice-win-x64.zip`
 
 The version number in the program comes from the tag (`v1.2.1` gives 1.2.1). The Windows program is signed
 through SignPath once it's set up: the release then waits until an approver approves the signing request on
