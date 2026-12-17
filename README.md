@@ -134,9 +134,13 @@ The first build downloads the .NET and Node images and takes a few minutes. Afte
 - **Reviews** come back with growing gaps: 3 days after the first solve, then 4, 10, 20 and 30 days after each review, then every 60 days. Opening a due problem gives you a blank editor; the old solution is kept in `attempts/`.
 - **How did it go?** appears after a passing submit, and decides when the problem comes back. **From memory**: the gap
   grows. **With help**: the same gap again. **Saw the solution**: tomorrow, and the gaps start over. In a review, the app
-  suggests With help if you used a hint or 3 runs failed (compile errors don't count). It can't know that you read a
-  solution elsewhere, so choose that one yourself. You can change the answer until the end of the day. A first solve
-  has two choices: **Solved it myself** (3 days) and **Saw the solution**.
+  suggests With help if you used a hint, opened your note or had 3 failed runs (compile errors don't count). It can't
+  know that you read a solution elsewhere, so choose that one yourself. You can change the answer until the end of the
+  day. A first solve has two choices: **Solved it myself** (3 days) and **Saw the solution**.
+- **What went wrong?** is a one-line note to yourself after a solve, such as "forgot to skip duplicates". The next review
+  says you left one but hides it until you pass. **Show my note** opens it sooner, and counts as help, like a hint. Your AI
+  tutor doesn't get it during a review either, unless you opened it. You can write, change or clear it on any
+  solved problem until its next review starts.
 - **Next problem** appears after a passing submit and opens the next unsolved problem in lesson order.
 - **Timer** counts while the tab is open, from **Start solving** on; **Pause** stops it.
 - **Suggestions** come from the C# compiler: members of the right type after a dot, parameter hints after `(`, and errors underlined as you type. Turn the checkbox off to practice without help, as in most interviews.
@@ -226,6 +230,7 @@ old `work` folder into the work folder (see [Download](#download-nothing-to-inst
 | `work/{problem}/Solution.cs` | your current code |
 | `work/{problem}/notes.json` | your complexities, trace table, answers, own tests and time |
 | `work/{problem}/review.json` | when the problem is due for review |
+| `work/{problem}/mistake.json` | your note on what went wrong, for the next review |
 | `work/{problem}/attempts/` | every submission with its results |
 | `work/latest.json` | the latest run, or the latest written answer you saved |
 | `work/ai/{id}.json` | your answer to an AI question |

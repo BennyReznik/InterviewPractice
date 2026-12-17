@@ -20,6 +20,7 @@ their work. The rules below are the same either way.
 | `work/{id}-{slug}/Solution.cs` | the current code for one problem |
 | `work/{id}-{slug}/attempts/` | earlier submissions, including the code from before a review started |
 | `work/{id}-{slug}/review.json` | the review schedule: gaps of 3, 4, 10, 20 and 30 days, then every 60 days. `last` says how the newest solve went: `memory`, `help` (same gap again) or `solution` (back the next day) |
+| `work/{id}-{slug}/mistake.json` | their note on what went wrong last time, for the next review |
 | `problems/{id}.json` | the description, tests, trace prompt and trace columns |
 | `questions/{track}.json` | written questions, such as AI questions, with the key points of a good answer |
 | `work/{track}/{id}.json` | their answer to one written question |
@@ -47,6 +48,9 @@ their work. The rules below are the same either way.
   5. The answers to the follow-up questions (`questions` in `latest.json`), once the solution
      passes. Say what's right, what's missing or wrong, and ask a follow-up if an answer is vague.
      Don't answer an empty one for them; ask them to try it first.
+  6. `mistake.json`, if there is one, once the solution passes: say whether the same mistake came back, and suggest a
+     clearer note if it's vague. **During a review (`"started": true` in `review.json`) don't mention it**, unless
+     `noteShown` in `notes.json` is true: the app hides it until they pass or open it.
   Then say what's good, and suggest optional style improvements separately from the bugs.
 - **"hint"**: read `work/{id}-{slug}/Solution.cs` for the problem they're on and give **one small
   hint**: a question, a small input to trace, or the name of the idea. Not the solution.

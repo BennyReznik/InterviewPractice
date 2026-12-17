@@ -84,6 +84,19 @@ public class WorkStore(string root)
 
     public void SaveReview(Problem p, Review review) => Write(ReviewPath(p), JsonSerializer.Serialize(review, Pretty));
 
+    // In its own file: starting a review clears the rest of the work, and this note is for that review.
+    string MistakePath(Problem p) => Path.Combine(Root, p.Key, "mistake.json");
+
+    public Mistake? LoadMistake(Problem p) => File.Exists(MistakePath(p))
+        ? JsonSerializer.Deserialize<Mistake>(File.ReadAllText(MistakePath(p)), Practice.Problems.Json)
+        : null;
+
+    public void SaveMistake(Problem p, Mistake? mistake)
+    {
+        if (mistake is null) File.Delete(MistakePath(p));
+        else Write(MistakePath(p), JsonSerializer.Serialize(mistake, Pretty));
+    }
+
     public string StatusOf(Problem p, DateOnly today) => LoadReview(p) switch
     {
         { } r when r.Due <= today => "due",

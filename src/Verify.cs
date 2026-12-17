@@ -479,7 +479,8 @@ public static class Verify
                 Reviews.Rate(fourth, "easy", day.AddDays(17)) is null && Reviews.Choices(new Review(day, 2, day)).Count == 0),
             ("hints or 3 failed runs in a review suggest 'with help', and say why",
                 Reviews.Suggest(started, 0, 2) == (Reviews.Memory, null) && Reviews.Suggest(started, 1, 3) == (Reviews.Help, "you used 1 hint and 3 runs failed") &&
-                Reviews.Suggest(null, 3, 9).Rating == Reviews.Memory),
+                Reviews.Suggest(null, 3, 9).Rating == Reviews.Memory &&
+                Reviews.Suggest(started, 2, 4, noteShown: true).Why == "you used 2 hints, 4 runs failed and you opened your note"),
             ("own test is parsed and an empty one skipped", goodError is null && good.Count == 1 && good[0].Args.Count == 2),
             ("own test with bad JSON is refused", badJson is not null),
             ("own test with a missing parameter is refused", badCount is not null),

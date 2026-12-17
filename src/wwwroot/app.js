@@ -39,7 +39,7 @@ async function api(path, options = {}) {
 
 const work = () => ({
   code: editor.getValue(), time: bigO($('time').value), space: bigO($('space').value),
-  trace: $('trace').value, seconds, revision, rows: readRows(), custom: readCustoms(), answers: readAnswers(), hintsShown
+  trace: $('trace').value, seconds, revision, rows: readRows(), custom: readCustoms(), answers: readAnswers(), hintsShown, noteShown
 });
 
 // The complexity boxes show a fixed "O(" and ")" around what you type; the saved answer is the whole "O(n)".
@@ -75,6 +75,23 @@ function askForHint() {
     + `Hints you use are recorded with your attempt. Show hint ${n} of ${total}?`;
   $('hintWarning').hidden = false;
   $('hintCancel').focus();
+}
+
+// Your note about what went wrong last time. A review hides it until you pass or open it here, above the mask.
+// Opening it is saved with the attempt and counts as help, like a hint.
+let noteShown = false;
+
+function showMistake() {
+  const box = $('mistakeNote'), { mistake, review } = problem;
+  box.hidden = !mistake || !review?.started;
+  if (box.hidden) return;
+  if (noteShown) {
+    box.replaceChildren(element('b', '', `Your note from ${mistake.on}`), element('div', 'mistake-text', mistake.text));
+    return;
+  }
+  const open = element('button', '', 'Show my note');
+  open.onclick = () => { noteShown = true; showMistake(); changed(); };
+  box.replaceChildren(element('span', '', 'You left yourself a note after the last solve. It shows when you pass. Opening it now counts as help. '), open);
 }
 
 // Saves and runs go one at a time, so each uses the latest revision.
@@ -469,6 +486,8 @@ async function load(id) {
     $('customs').replaceChildren();
     (problem.work.custom || []).forEach(t => addCustom(t));
     $('ownTests').open = (problem.work.custom || []).length > 0;
+    noteShown = Boolean(problem.work.noteShown);
+    showMistake();
     hintsShown = Math.min(problem.work.hintsShown || 0, problem.hints.length);
     showHints();
     showQuestions(problem.work.answers || []);
@@ -496,14 +515,18 @@ async function load(id) {
 const daysUntil = date => Math.round((new Date(date + 'T00:00Z') - new Date(today() + 'T00:00Z')) / 86400000);
 const inDays = date => { const n = daysUntil(date); return n <= 0 ? 'today' : n === 1 ? 'tomorrow' : `in ${n} days`; };
 
-function reviewNote() {
+function reviewNote(solvedNow = false) {
   const review = problem.review;
   if (!review) return element('div', 'skip', '');
   if (!review.due) return element('div', 'skip', 'No review scheduled.');
   if (review.started) return element('div', 'summary skip', 'Review in progress. Your old solution is saved in attempts. Submit a passing solution to finish.');
-  const next = element('div', 'skip', `Next review: ${review.due} (${inDays(review.due)})`);
-  return review.last?.on === today() && problem.reviewChoices?.length ? howItWent(next) : next;
+  const box = document.createElement('div');
+  box.append(review.last?.on === today() && problem.reviewChoices?.length ? howItWent() : nextReview());
+  if (!mystery || revealed || solvedNow) box.append(mistakeField()); // the note could name a random question
+  return box;
 }
+
+const nextReview = () => element('div', 'skip', `Next review: ${problem.review.due} (${inDays(problem.review.due)})`);
 
 // "How did it go?", on the day you solved it. The suggested answer is already saved, so ignoring this is fine too.
 const ratings = {
@@ -512,7 +535,7 @@ const ratings = {
   solution: ['Saw the solution', 'You read or copied a solution. It comes back tomorrow, and the gaps start over.']
 };
 
-function howItWent(next) {
+function howItWent() {
   const { last } = problem.review;
   const box = element('div', 'how-it-went', '');
   const buttons = element('div', 'actions', '');
@@ -530,7 +553,33 @@ function howItWent(next) {
   }
   box.append(element('div', 'question', 'How did it go?'), buttons);
   if (last.why && last.rating === 'help') box.append(element('div', 'note', `“With help” was suggested because ${last.why}.`));
-  box.append(next);
+  box.append(nextReview());
+  return box;
+}
+
+// "What went wrong?", on any solved problem until its next review starts. It starts with your earlier note, if there is one.
+function mistakeField() {
+  const id = problem.id, old = problem.mistake;
+  const box = element('label', 'mistake-field', 'What went wrong? (optional)');
+  const input = document.createElement('input');
+  Object.assign(input, { value: old?.text ?? '', maxLength: 500, placeholder: 'For example: forgot to skip duplicates after a match' });
+  const status = element('span', 'note', old && old.on !== today()
+    ? `Your note from ${old.on}. Change it, or clear it if it no longer applies.`
+    : 'Your next review hides this note until you pass or open it.');
+  let timer = 0, savedText = input.value.trim();
+  const saveNote = () => {
+    clearTimeout(timer);
+    const text = input.value.trim();
+    if (text === savedText) return;
+    savedText = text;
+    if (problem.id === id) problem.mistake = text ? { on: today(), text } : null; // so showing the results again keeps it
+    enqueue(() => api(`/${id}/mistake`, { method: 'PUT', body: JSON.stringify({ text, today: today() }) })).then(
+      () => { status.className = 'note'; status.textContent = text ? 'Saved for your next review.' : 'Note removed.'; },
+      e => { savedText = null; status.className = 'bad'; status.textContent = e.message; });
+  };
+  input.oninput = () => { clearTimeout(timer); timer = setTimeout(saveNote, 700); };
+  input.onchange = saveNote; // leaving the box, or Enter
+  box.append(input, status);
   return box;
 }
 
@@ -542,7 +591,7 @@ async function rate(rating, box) {
     const response = await api(`/${id}/rate`, { method: 'POST', body: JSON.stringify({ rating, today: today() }) });
     if (problem.id !== id) return; // another problem was opened meanwhile
     Object.assign(problem, response);
-    const updated = reviewNote();
+    const updated = howItWent();
     box.replaceWith(updated);
     updated.querySelector('[aria-pressed="true"]')?.focus();
   } catch (e) {
@@ -707,7 +756,7 @@ function showResult(result, submit) {
   const count = `${result.passed} of ${result.total} tests passed`;
   box.append(element('div', 'summary ' + (good ? 'good' : 'bad'),
     good ? `${count}.${submit ? ' Solved! Type "review" in the chat.' : ' Submit also runs the edge cases.'}` : `${labels[result.status]}. ${count}.`));
-  if (submit && good) box.append(reviewNote());
+  if (submit && good) box.append(reviewNote(true));
   if (result.tests.some(t => t.custom && t.status === 'wrong-answer'))
     box.append(element('div', 'summary bad', 'A result differs from your prediction. Find out which one is wrong.'));
   result.tests.forEach(t => {
@@ -782,6 +831,7 @@ async function run(submit) {
     if (!dirty) $('saved').textContent = 'Saved';
     problem.review = response.review;
     problem.reviewChoices = response.reviewChoices;
+    showMistake(); // after a pass the note moves to the results, where it can be changed
     showResult(response.result, submit);
     const list = await loadList();
     if (submit && response.result.status === 'passed') {

@@ -386,7 +386,7 @@ public static class WebApp
                 ExampleInput = string.Join("\n", p.Tests[0].Args.Select(a => a?.ToJsonString() ?? "null")),
                 ExampleAnswer = p.Tests[0].Expected?.ToJsonString() ?? "null",
                 Examples = p.Tests.Where(t => t.Example).Select(t => $"{t.Name}: {string.Join(", ", t.Args.Select(a => a?.ToJsonString()))}"),
-                Review = store.LoadReview(p), ReviewChoices = Reviews.Choices(store.LoadReview(p)), Work = store.LoadWork(p) }));
+                Review = store.LoadReview(p), ReviewChoices = Reviews.Choices(store.LoadReview(p)), Mistake = store.LoadMistake(p), Work = store.LoadWork(p) }));
 
         // Opens a blank editor. The old solution and notes are kept in "attempts".
         app.MapPost("/api/problems/{id:int}/start-review", (int id, StartReviewInput input) =>
@@ -402,6 +402,14 @@ public static class WebApp
             if (!problems.TryGetValue(id, out var p)) return Results.NotFound();
             var o = practice.Rate(p, input);
             return o.Outcome == Outcome.Ok ? Results.Ok(new { o.Review, ReviewChoices = Reviews.Choices(o.Review) }) : NotDone(o);
+        });
+
+        // "What went wrong?" after a passing submit, kept for the next review.
+        app.MapPut("/api/problems/{id:int}/mistake", (int id, MistakeInput input) =>
+        {
+            if (!problems.TryGetValue(id, out var p)) return Results.NotFound();
+            var o = practice.SaveMistake(p, input);
+            return o.Outcome == Outcome.Ok ? Results.Ok(new { o.Mistake }) : NotDone(o);
         });
 
         app.MapPut("/api/problems/{id:int}/work", (int id, Work work) =>

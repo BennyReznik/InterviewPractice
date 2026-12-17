@@ -235,6 +235,11 @@ label { font-size: 13px; }
 .how-it-went button { padding: 4px 10px; }
 .how-it-went button[aria-pressed="true"] { background: #0e639c; border-color: #3794ff; color: #fff; }
 .how-it-went .when { margin-left: 6px; font-size: 12px; opacity: .75; }
+#mistakeNote[hidden] { display: none; }
+.mistake-text { margin-top: 4px; overflow-wrap: anywhere; }
+.mistake-field { display: block; margin: 6px 0 10px; font-weight: 600; }
+.mistake-field input { display: block; width: 100%; margin: 4px 0; }
+.mistake-field span { font-weight: 400; }
 #hintWarning[hidden] { display: none; }
 #hints { margin: 0; padding-left: 22px; }
 #hints:empty { display: none; }

@@ -59,6 +59,9 @@ public sealed class TutorTools
            extra space only if they say so.
         5. Answers to the follow-up questions (questions), once the solution passes. Don't answer an empty
            one for them; ask them to try first.
+        6. mistakeNote (in get_coding_problem, not get_latest), when there is one, is what they wrote went wrong,
+           for their next review. Once the solution passes, compare it with this attempt:
+           say if the same mistake came back, and suggest a clearer line if it's vague.
         Then say what's good, and optional style improvements separately from bugs.
 
         WRITTEN (kind is the track, such as "ai" or "design"): say which key points the answer covers, what's

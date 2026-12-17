@@ -210,6 +210,42 @@ public static class WebChecks
                 && saved["result"] is not null && feedback["agent"]!.GetValue<string>() == "Check" && feedback["text"]!.GetValue<string>().Contains("one pass")
                 && !before && after;
         });
+        await Check("site: a note on what went wrong survives the next review's start, and the tutor doesn't see it until it's opened or you pass", async () =>
+        {
+            var file = Path.Combine(work, "1-two-sum", "review.json");
+            void DueToday() => File.WriteAllText(file, new JsonObject
+                { ["firstSolved"] = DateTime.Today.AddDays(-3).ToString("yyyy-MM-dd"), ["stage"] = 0, ["due"] = today, ["started"] = false }.ToJsonString());
+            async Task<JsonNode> Load() => await Json(await http.GetAsync("/api/problems/1"));
+            Task<HttpResponseMessage> Note(string text) => Put("/api/problems/1/mistake", new JsonObject { ["text"] = text, ["today"] = today });
+            async Task Start() => await Post("/api/problems/1/start-review", new JsonObject { ["revision"] = await Revision(), ["today"] = today });
+            async Task<bool> TutorSees() => (await Mcp(http, "tools/call", new JsonObject
+                { ["name"] = "get_coding_problem", ["arguments"] = new JsonObject { ["problemId"] = 1 } })).ToJsonString().Contains("stored before checking");
+
+            var saved = await Note("  I stored before checking  ");
+            DueToday();
+            await Start();
+            var during = await Load();
+            var hidden = !await TutorSees();
+            var refused = await Note("changed during the review");
+            var opened = Work(await Revision(), TwoSum, complete: true);
+            opened["noteShown"] = true;
+            await Put("/api/problems/1/work", opened);
+            var seenOnceOpened = await TutorSees();
+            opened["revision"] = await Revision();
+            var passed = await Json(await Post("/api/problems/1/run", new JsonObject { ["work"] = opened, ["submit"] = true, ["today"] = today }));
+            DueToday();
+            await Start();
+            var next = await Load();
+            await Post("/api/problems/1/run", new JsonObject { ["work"] = Work(await Revision(), TwoSum, complete: true), ["submit"] = true, ["today"] = today });
+            var seenAfterPass = await TutorSees();
+            var tooLong = await Note(new string('x', 501));
+            var removed = await Note(" ");
+            return saved.IsSuccessStatusCode && during["mistake"]!["text"]!.GetValue<string>() == "I stored before checking"
+                && hidden && refused.StatusCode == HttpStatusCode.BadRequest && seenOnceOpened
+                && passed["review"]!["last"]!["rating"]!.GetValue<string>() == "help" && passed["review"]!["last"]!["why"]!.GetValue<string>() == "you opened your note"
+                && !next["work"]!["noteShown"]!.GetValue<bool>() && seenAfterPass
+                && tooLong.StatusCode == HttpStatusCode.BadRequest && removed.IsSuccessStatusCode && (await Load())["mistake"] is null;
+        });
         return checks;
     }
 

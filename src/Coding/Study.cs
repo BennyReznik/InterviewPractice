@@ -14,6 +14,12 @@ public record Review(DateOnly FirstSolved, int Stage, DateOnly? Due, bool Starte
 /// (null: the first solve), so a different answer to "How did it go?" starts from the same place.</summary>
 public record LastSolve(DateOnly On, string Rating, int? StageBefore, string? Why = null);
 
+/// <summary>What went wrong, in your own words, written after a solve. The next review hides it until you pass or ask for it.</summary>
+public record Mistake(DateOnly On, string Text)
+{
+    public const int MaxLength = 500;
+}
+
 /// <summary>One answer to "How did it go?" and the date it leads to.</summary>
 public record ReviewChoice(string Rating, DateOnly Due);
 
@@ -35,15 +41,18 @@ public static class Reviews
         return Next(review?.FirstSolved ?? today, new LastSolve(today, rating, review?.Stage, why));
     }
 
-    /// <summary>The answer suggested for a solve. Hints and failed runs are known; seeing the solution elsewhere isn't.</summary>
-    public static (string Rating, string? Why) Suggest(Review? review, int hints, int failedRuns)
+    /// <summary>The answer suggested for a solve. Hints, failed runs and an opened note are known; seeing the solution elsewhere isn't.</summary>
+    public static (string Rating, string? Why) Suggest(Review? review, int hints, int failedRuns, bool noteShown = false)
     {
         if (review is null) return (Memory, null); // the first solve has no "with help": see Choices
         var reasons = new List<string>();
         if (hints > 0) reasons.Add($"you used {hints} hint{(hints == 1 ? "" : "s")}");
         if (failedRuns >= ManyFailedRuns) reasons.Add($"{failedRuns} runs failed");
-        return reasons.Count > 0 ? (Help, string.Join(" and ", reasons)) : (Memory, null);
+        if (noteShown) reasons.Add("you opened your note");
+        return reasons.Count > 0 ? (Help, Join(reasons)) : (Memory, null);
     }
+
+    static string Join(List<string> parts) => parts.Count == 1 ? parts[0] : string.Join(", ", parts[..^1]) + " and " + parts[^1];
 
     /// <summary>The answers to choose from, with their dates. A first solve leads to the same date with or without help,
     /// so it has only two. None while a review is in progress, or for a schedule saved before there were answers.</summary>

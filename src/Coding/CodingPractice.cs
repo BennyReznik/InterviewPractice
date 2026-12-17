@@ -2,15 +2,17 @@ namespace Practice;
 
 /// <summary>Your work on a coding problem: code, complexities, trace notes and rows, own tests and answers.</summary>
 public record Work(string Code, string Time, string Space, string Trace, int Seconds, int Revision,
-    List<List<string>>? Rows = null, List<CustomTest>? Custom = null, List<string>? Answers = null, int HintsShown = 0, int FailedRuns = 0);
+    List<List<string>>? Rows = null, List<CustomTest>? Custom = null, List<string>? Answers = null, int HintsShown = 0, int FailedRuns = 0,
+    bool NoteShown = false);
 public record RunInput(Work Work, bool Submit, DateOnly Today);
 public record StartReviewInput(int Revision, DateOnly Today);
 public record RateInput(string Rating, DateOnly Today);
+public record MistakeInput(string? Text, DateOnly Today);
 public record DebugInput(Work Work, string Test);
 
 /// <summary>How an action went. Invalid and RunnerDown carry a message for the user.</summary>
 public enum Outcome { Ok, Invalid, Conflict, RunnerDown }
-public record RunOutcome(Outcome Outcome, string? Error = null, int Revision = 0, JudgeResult? Result = null, Review? Review = null);
+public record RunOutcome(Outcome Outcome, string? Error = null, int Revision = 0, JudgeResult? Result = null, Review? Review = null, Mistake? Mistake = null);
 
 /// <summary>
 /// What you do with a coding problem: run or submit it, debug one test, and start a review. The website calls
@@ -61,7 +63,7 @@ public class CodingPractice(WorkStore store, CodeRunner runner, ILogger<CodingPr
             lock (store.SaveLock)
             {
                 var review = store.LoadReview(p);
-                var (rating, why) = Reviews.Suggest(review, saved.HintsShown, saved.FailedRuns);
+                var (rating, why) = Reviews.Suggest(review, saved.HintsShown, saved.FailedRuns, saved.NoteShown);
                 store.SaveReview(p, Reviews.Solved(review, input.Today, rating, why));
             }
             log.LogInformation("Problem {Id} solved; next review {Due}", p.Id, store.LoadReview(p)?.Due);
@@ -118,6 +120,20 @@ public class CodingPractice(WorkStore store, CodeRunner runner, ILogger<CodingPr
             store.SaveReview(p, review);
             log.LogInformation("Problem {Id} rated {Rating}; next review {Due}", p.Id, input.Rating, review.Due);
             return new(Outcome.Ok, Review: review);
+        }
+    }
+
+    /// <summary>Saves what went wrong, for the next review; an empty note removes it. Not during a review, where the old
+    /// note waits until you pass.</summary>
+    public RunOutcome SaveMistake(Problem p, MistakeInput input)
+    {
+        var text = (input.Text ?? "").Trim();
+        if (text.Length > Mistake.MaxLength) return new(Outcome.Invalid, $"Keep the note under {Mistake.MaxLength} characters.");
+        lock (store.SaveLock)
+        {
+            if (store.LoadReview(p) is not { Started: false }) return new(Outcome.Invalid, "Solve the problem first, then write what went wrong.");
+            store.SaveMistake(p, text == "" ? null : new Mistake(input.Today, text));
+            return new(Outcome.Ok, Mistake: store.LoadMistake(p));
         }
     }
 }

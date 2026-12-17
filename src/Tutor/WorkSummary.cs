@@ -21,12 +21,15 @@ public static class WorkSummary
     public static object Coding(WorkStore store, Problem p)
     {
         var work = store.LoadWork(p);
+        var review = store.LoadReview(p);
         return new
         {
             Kind = "coding", ProblemId = p.Id, p.Title, p.Lesson, p.Description, work.Code, work.Time, work.Space,
             p.TracePrompt, p.TraceColumns, TraceRows = work.Rows,
             Questions = Answers(p, work), HintsUsed = HintsUsed(p, work),
-            Review = store.LoadReview(p),
+            Review = review,
+            // Left out during a review, so the tutor doesn't give it away before they ask the app for it.
+            MistakeNote = review?.Started == true && !work.NoteShown ? null : store.LoadMistake(p)?.Text,
             LastSubmission = store.LastAttempt(p) is { } attempt ? JsonDocument.Parse(attempt).RootElement : (JsonElement?)null
         };
     }
