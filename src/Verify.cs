@@ -247,6 +247,9 @@ public static class Verify
         var sixth = Reviews.Solved(fifth with { Started = true }, day.AddDays(67));
         var seventh = Reviews.Solved(sixth with { Started = true }, day.AddDays(127));
         var resumed = Reviews.Resume(new Review(day, 2, null), day.AddDays(7));
+        Review Rated(Review before, int onDay, string rating) => Reviews.Solved(before with { Started = true }, day.AddDays(onDay), rating);
+        var relearn = Rated(fourth, 37, Reviews.Solution);
+        var relearned = Rated(relearn, 38, Reviews.Memory);
         var (good, goodError) = CustomTests.Parse(problems[1], [new("[1, 2]\n3", "[0, 1]"), new("", "")]);
         var (_, badJson) = CustomTests.Parse(problems[1], [new("[1, 2\n3", "[0, 1]")]);
         var (_, badCount) = CustomTests.Parse(problems[1], [new("[1, 2]", "[0, 1]")]);
@@ -458,6 +461,25 @@ public static class Verify
             ("later reviews come 10, 20, 30, then every 60 days", third.Due == day.AddDays(17) && fourth.Due == day.AddDays(37) &&
                 fifth.Due == day.AddDays(67) && sixth.Due == day.AddDays(127) && seventh.Due == day.AddDays(187) && seventh.Stage == 6),
             ("a schedule that used to stop resumes 10 days after it finished", resumed.Due == day.AddDays(17)),
+            ("a review with help repeats the gap that led to it: 3, 4, 10, then 60 days",
+                Rated(started, 3, Reviews.Help) is { Stage: 0 } help0 && help0.Due == day.AddDays(6) &&
+                Rated(second, 7, Reviews.Help) is { Stage: 1 } help1 && help1.Due == day.AddDays(11) &&
+                Rated(third, 17, Reviews.Help) is { Stage: 2 } help2 && help2.Due == day.AddDays(27) &&
+                Rated(seventh, 187, Reviews.Help).Due == day.AddDays(247)),
+            ("after seeing the solution, it comes back the next day, and then the gaps start over",
+                relearn.Due == day.AddDays(38) && relearned.Due == day.AddDays(41) && Rated(relearned, 41, Reviews.Memory).Due == day.AddDays(44) &&
+                Rated(Rated(relearned, 41, Reviews.Memory), 44, Reviews.Memory).Due == day.AddDays(54) &&
+                Rated(relearn, 38, Reviews.Help).Due == day.AddDays(39)),
+            ("a first solve after seeing the solution is due the next day, and has no 'with help'",
+                Reviews.Rate(first, Reviews.Solution, day)?.Due == day.AddDays(1) && Reviews.Rate(first, Reviews.Help, day) is null && Reviews.Choices(first).Count == 2),
+            ("changing the answer starts from the same place, however often it's changed",
+                Reviews.Rate(Reviews.Rate(fourth, Reviews.Solution, day.AddDays(17)), Reviews.Memory, day.AddDays(17)) == fourth),
+            ("the answer can't change on a later day, during a review, or to something unknown",
+                Reviews.Rate(fourth, Reviews.Help, day.AddDays(18)) is null && Reviews.Rate(fourth with { Started = true }, Reviews.Help, day.AddDays(17)) is null &&
+                Reviews.Rate(fourth, "easy", day.AddDays(17)) is null && Reviews.Choices(new Review(day, 2, day)).Count == 0),
+            ("hints or 3 failed runs in a review suggest 'with help', and say why",
+                Reviews.Suggest(started, 0, 2) == (Reviews.Memory, null) && Reviews.Suggest(started, 1, 3) == (Reviews.Help, "you used 1 hint and 3 runs failed") &&
+                Reviews.Suggest(null, 3, 9).Rating == Reviews.Memory),
             ("own test is parsed and an empty one skipped", goodError is null && good.Count == 1 && good[0].Args.Count == 2),
             ("own test with bad JSON is refused", badJson is not null),
             ("own test with a missing parameter is refused", badCount is not null),

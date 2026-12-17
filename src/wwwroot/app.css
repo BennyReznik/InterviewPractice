@@ -229,6 +229,12 @@ label { font-size: 13px; }
 .reminder { margin: 6px 0; padding: 6px 10px; background: #3a3217; border: 1px solid #5c4f1f; border-radius: 4px; font-size: 13px; }
 .reminder button { padding: 2px 9px; margin-left: 4px; }
 .reminder .actions { margin-top: 6px; display: flex; gap: 6px; }
+.how-it-went { margin: 6px 0; padding: 8px 10px; background: #1f2a36; border-left: 3px solid #3794ff; border-radius: 3px; }
+.how-it-went .question { font-weight: 600; margin-bottom: 6px; }
+.how-it-went .actions { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.how-it-went button { padding: 4px 10px; }
+.how-it-went button[aria-pressed="true"] { background: #0e639c; border-color: #3794ff; color: #fff; }
+.how-it-went .when { margin-left: 6px; font-size: 12px; opacity: .75; }
 #hintWarning[hidden] { display: none; }
 #hints { margin: 0; padding-left: 22px; }
 #hints:empty { display: none; }

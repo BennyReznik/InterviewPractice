@@ -493,12 +493,63 @@ async function load(id) {
   }
 }
 
+const daysUntil = date => Math.round((new Date(date + 'T00:00Z') - new Date(today() + 'T00:00Z')) / 86400000);
+const inDays = date => { const n = daysUntil(date); return n <= 0 ? 'today' : n === 1 ? 'tomorrow' : `in ${n} days`; };
+
 function reviewNote() {
   const review = problem.review;
   if (!review) return element('div', 'skip', '');
   if (!review.due) return element('div', 'skip', 'No review scheduled.');
   if (review.started) return element('div', 'summary skip', 'Review in progress. Your old solution is saved in attempts. Submit a passing solution to finish.');
-  return element('div', 'skip', 'Next review: ' + review.due);
+  const next = element('div', 'skip', `Next review: ${review.due} (${inDays(review.due)})`);
+  return review.last?.on === today() && problem.reviewChoices?.length ? howItWent(next) : next;
+}
+
+// "How did it go?", on the day you solved it. The suggested answer is already saved, so ignoring this is fine too.
+const ratings = {
+  memory: ['From memory', 'You solved it yourself. The gap until the next review grows.'],
+  help: ['With help', 'You needed hints, the tutor or several tries. The same gap comes again.'],
+  solution: ['Saw the solution', 'You read or copied a solution. It comes back tomorrow, and the gaps start over.']
+};
+
+function howItWent(next) {
+  const { last } = problem.review;
+  const box = element('div', 'how-it-went', '');
+  const buttons = element('div', 'actions', '');
+  buttons.setAttribute('role', 'group');
+  buttons.setAttribute('aria-label', 'How did it go?');
+  for (const { rating, due } of problem.reviewChoices) {
+    const firstTime = rating === 'memory' && last.stageBefore == null; // nothing to remember yet
+    const [name, title] = firstTime ? ['Solved it myself', 'The first review comes in 3 days.'] : ratings[rating];
+    const b = element('button', '', name);
+    b.append(element('span', 'when', inDays(due)));
+    b.title = title;
+    b.setAttribute('aria-pressed', String(rating === last.rating));
+    b.onclick = () => rate(rating, box);
+    buttons.append(b);
+  }
+  box.append(element('div', 'question', 'How did it go?'), buttons);
+  if (last.why && last.rating === 'help') box.append(element('div', 'note', `“With help” was suggested because ${last.why}.`));
+  box.append(next);
+  return box;
+}
+
+async function rate(rating, box) {
+  const id = problem.id;
+  const buttons = [...box.querySelectorAll('button')];
+  buttons.forEach(b => b.disabled = true);
+  try {
+    const response = await api(`/${id}/rate`, { method: 'POST', body: JSON.stringify({ rating, today: today() }) });
+    if (problem.id !== id) return; // another problem was opened meanwhile
+    Object.assign(problem, response);
+    const updated = reviewNote();
+    box.replaceWith(updated);
+    updated.querySelector('[aria-pressed="true"]')?.focus();
+  } catch (e) {
+    buttons.forEach(b => b.disabled = false);
+    box.querySelector('.bad')?.remove();
+    box.append(element('div', 'bad', e.message));
+  }
 }
 
 async function choose(id, asMystery = false) {
@@ -730,6 +781,7 @@ async function run(submit) {
     });
     if (!dirty) $('saved').textContent = 'Saved';
     problem.review = response.review;
+    problem.reviewChoices = response.reviewChoices;
     showResult(response.result, submit);
     const list = await loadList();
     if (submit && response.result.status === 'passed') {

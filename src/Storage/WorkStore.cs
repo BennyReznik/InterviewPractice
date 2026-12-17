@@ -50,16 +50,28 @@ public class WorkStore(string root)
         return work with { Code = File.Exists(code) ? File.ReadAllText(code) : p.Starter };
     }
 
-    /// <summary>Returns null if a newer copy was saved elsewhere, for example in another tab.</summary>
-    public Work? SaveWork(Problem p, Work work)
+    /// <summary>Returns null if a newer copy was saved elsewhere, for example in another tab. The page doesn't send the
+    /// failed runs, so the saved count stays unless failedRuns sets it.</summary>
+    public Work? SaveWork(Problem p, Work work, int? failedRuns = null)
     {
         lock (SaveLock)
         {
-            if (LoadWork(p).Revision != work.Revision) return null;
-            var saved = work with { Revision = work.Revision + 1 };
+            var current = LoadWork(p);
+            if (current.Revision != work.Revision) return null;
+            var saved = work with { Revision = work.Revision + 1, FailedRuns = failedRuns ?? current.FailedRuns };
             Write(Path.Combine(Dir(p), "Solution.cs"), saved.Code);
             Write(Path.Combine(Dir(p), "notes.json"), JsonSerializer.Serialize(saved with { Code = "" }, Pretty));
             return saved;
+        }
+    }
+
+    /// <summary>One more failed run in this attempt. The revision stays, so the page's copy is still current.</summary>
+    public void CountFailedRun(Problem p)
+    {
+        lock (SaveLock)
+        {
+            var work = LoadWork(p);
+            Write(Path.Combine(Dir(p), "notes.json"), JsonSerializer.Serialize(work with { Code = "", FailedRuns = work.FailedRuns + 1 }, Pretty));
         }
     }
 

@@ -19,7 +19,7 @@ their work. The rules below are the same either way.
 | `work/latest.json` | the latest run or submit: problem, code, complexities, trace rows, notes, test results |
 | `work/{id}-{slug}/Solution.cs` | the current code for one problem |
 | `work/{id}-{slug}/attempts/` | earlier submissions, including the code from before a review started |
-| `work/{id}-{slug}/review.json` | the review schedule: gaps of 3, 4, 10, 20 and 30 days, then every 60 days |
+| `work/{id}-{slug}/review.json` | the review schedule: gaps of 3, 4, 10, 20 and 30 days, then every 60 days. `last` says how the newest solve went: `memory`, `help` (same gap again) or `solution` (back the next day) |
 | `problems/{id}.json` | the description, tests, trace prompt and trace columns |
 | `questions/{track}.json` | written questions, such as AI questions, with the key points of a good answer |
 | `work/{track}/{id}.json` | their answer to one written question |
@@ -55,6 +55,8 @@ their work. The rules below are the same either way.
   reveal the ones they haven't opened.
 - In a review, `hintsUsed` in `latest.json` lists the built-in hints they used. Mention it briefly
   when it's not empty, so they know to re-solve it without hints at the next review.
+- If they read or copied a solution, or you gave them most of it, ask them to choose **Saw the solution**
+  under "How did it go?" in the app (**With help** for smaller help). Then the problem comes back sooner.
 
 ## How to teach
 

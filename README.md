@@ -132,10 +132,15 @@ The first build downloads the .NET and Node images and takes a few minutes. Afte
   They're optional, but a solved problem shows a reminder while any are unanswered.
 - **Own tests** run your inputs and compare the result with your prediction. They never decide whether a solution passes.
 - **Reviews** come back with growing gaps: 3 days after the first solve, then 4, 10, 20 and 30 days after each review, then every 60 days. Opening a due problem gives you a blank editor; the old solution is kept in `attempts/`.
+- **How did it go?** appears after a passing submit, and decides when the problem comes back. **From memory**: the gap
+  grows. **With help**: the same gap again. **Saw the solution**: tomorrow, and the gaps start over. In a review, the app
+  suggests With help if you used a hint or 3 runs failed (compile errors don't count). It can't know that you read a
+  solution elsewhere, so choose that one yourself. You can change the answer until the end of the day. A first solve
+  has two choices: **Solved it myself** (3 days) and **Saw the solution**.
 - **Next problem** appears after a passing submit and opens the next unsolved problem in lesson order.
 - **Timer** counts while the tab is open, from **Start solving** on; **Pause** stops it.
 - **Suggestions** come from the C# compiler: members of the right type after a dot, parameter hints after `(`, and errors underlined as you type. Turn the checkbox off to practice without help, as in most interviews.
-- **Snippets**, as in Visual Studio: type `fo`, pick `for` and press Tab (or type `for` and press Tab) to get the whole loop, then Tab moves between the parts to fill in. There are `for`, `forr` (from the end), `foreach`, `while`, `do`, `if`, `else` and `cw` (`Console.WriteLine`). They're off with the Suggestions checkbox.
+- **Snippets**, as in Visual Studio: type `fo`, pick `for` and press Tab (or type `for` and press Tab) to get the whole loop, then Tab moves between the parts to fill in. There are `for`, `forr` (from the end), `foreach`, `while`, `do`, `if`, `else`, `switch` and `cw` (`Console.WriteLine`). They're off with the Suggestions checkbox.
 - **Rename**, as in Visual Studio: put the cursor on a variable, parameter or method of yours and press **F2** (or
   Ctrl+R, Ctrl+R), type the new name and press Enter. Every use changes, and a different variable with the same
   name elsewhere, such as a second loop's `i`, is left alone. Names from .NET such as `Math`, the method the tests

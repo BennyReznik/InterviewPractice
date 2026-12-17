@@ -386,7 +386,7 @@ public static class WebApp
                 ExampleInput = string.Join("\n", p.Tests[0].Args.Select(a => a?.ToJsonString() ?? "null")),
                 ExampleAnswer = p.Tests[0].Expected?.ToJsonString() ?? "null",
                 Examples = p.Tests.Where(t => t.Example).Select(t => $"{t.Name}: {string.Join(", ", t.Args.Select(a => a?.ToJsonString()))}"),
-                Review = store.LoadReview(p), Work = store.LoadWork(p) }));
+                Review = store.LoadReview(p), ReviewChoices = Reviews.Choices(store.LoadReview(p)), Work = store.LoadWork(p) }));
 
         // Opens a blank editor. The old solution and notes are kept in "attempts".
         app.MapPost("/api/problems/{id:int}/start-review", (int id, StartReviewInput input) =>
@@ -394,6 +394,14 @@ public static class WebApp
             if (!problems.TryGetValue(id, out var p)) return Results.NotFound();
             var o = practice.StartReview(p, input);
             return o.Outcome == Outcome.Ok ? Results.Ok() : NotDone(o);
+        });
+
+        // "How did it go?" after a passing submit: from memory, with help, or saw the solution.
+        app.MapPost("/api/problems/{id:int}/rate", (int id, RateInput input) =>
+        {
+            if (!problems.TryGetValue(id, out var p)) return Results.NotFound();
+            var o = practice.Rate(p, input);
+            return o.Outcome == Outcome.Ok ? Results.Ok(new { o.Review, ReviewChoices = Reviews.Choices(o.Review) }) : NotDone(o);
         });
 
         app.MapPut("/api/problems/{id:int}/work", (int id, Work work) =>
@@ -433,7 +441,7 @@ public static class WebApp
         {
             if (!problems.TryGetValue(id, out var p)) return Results.NotFound();
             var o = await practice.RunAsync(p, input);
-            return o.Outcome == Outcome.Ok ? Results.Json(new { o.Revision, o.Result, o.Review }, Problems.Json) : NotDone(o);
+            return o.Outcome == Outcome.Ok ? Results.Json(new { o.Revision, o.Result, o.Review, ReviewChoices = Reviews.Choices(o.Review) }, Problems.Json) : NotDone(o);
         });
 
         // Test ids: "example-0" for the first example, "own-0" for the first own test.

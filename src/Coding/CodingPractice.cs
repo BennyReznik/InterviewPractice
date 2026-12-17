@@ -2,9 +2,10 @@ namespace Practice;
 
 /// <summary>Your work on a coding problem: code, complexities, trace notes and rows, own tests and answers.</summary>
 public record Work(string Code, string Time, string Space, string Trace, int Seconds, int Revision,
-    List<List<string>>? Rows = null, List<CustomTest>? Custom = null, List<string>? Answers = null, int HintsShown = 0);
+    List<List<string>>? Rows = null, List<CustomTest>? Custom = null, List<string>? Answers = null, int HintsShown = 0, int FailedRuns = 0);
 public record RunInput(Work Work, bool Submit, DateOnly Today);
 public record StartReviewInput(int Revision, DateOnly Today);
+public record RateInput(string Rating, DateOnly Today);
 public record DebugInput(Work Work, string Test);
 
 /// <summary>How an action went. Invalid and RunnerDown carry a message for the user.</summary>
@@ -51,11 +52,18 @@ public class CodingPractice(WorkStore store, CodeRunner runner, ILogger<CodingPr
 
         // latest.json is what an AI tutor reads first; submissions are also kept in attempts.
         var attempt = WorkSummary.Run(p, saved, result, input.Submit);
+        // Failed runs count toward how a review went. A compile error is usually a typo, so it isn't counted.
+        if (result.Status is "wrong-answer" or "time-limit" or "runtime-error") store.CountFailedRun(p);
         if (input.Submit) store.SaveAttempt(p, attempt);
         store.SaveLatest(attempt);
         if (input.Submit && result.Status == "passed")
         {
-            lock (store.SaveLock) store.SaveReview(p, Reviews.Solved(store.LoadReview(p), input.Today));
+            lock (store.SaveLock)
+            {
+                var review = store.LoadReview(p);
+                var (rating, why) = Reviews.Suggest(review, saved.HintsShown, saved.FailedRuns);
+                store.SaveReview(p, Reviews.Solved(review, input.Today, rating, why));
+            }
             log.LogInformation("Problem {Id} solved; next review {Due}", p.Id, store.LoadReview(p)?.Due);
         }
         return new(Outcome.Ok, Revision: saved.Revision, Result: result, Review: store.LoadReview(p));
@@ -93,10 +101,23 @@ public class CodingPractice(WorkStore store, CodeRunner runner, ILogger<CodingPr
             var old = store.LoadWork(p);
             if (old.Revision != input.Revision) return new(Outcome.Conflict);
             if (old.Code != p.Starter) store.SaveAttempt(p, old, beforeReview: true);
-            store.SaveWork(p, new Work(p.Starter, "", "", "", 0, old.Revision, null, old.Custom));
+            store.SaveWork(p, new Work(p.Starter, "", "", "", 0, old.Revision, null, old.Custom), failedRuns: 0);
             store.SaveReview(p, review with { Started = true });
         }
         log.LogInformation("Review started: problem {Id} ({Title})", p.Id, p.Title);
         return new(Outcome.Ok);
+    }
+
+    /// <summary>Changes how the newest solve went, and with it the next review. Only on the day it was solved.</summary>
+    public RunOutcome Rate(Problem p, RateInput input)
+    {
+        lock (store.SaveLock)
+        {
+            if (Reviews.Rate(store.LoadReview(p), input.Rating, input.Today) is not { } review)
+                return new(Outcome.Invalid, "You can change this only on the day you solved the problem.");
+            store.SaveReview(p, review);
+            log.LogInformation("Problem {Id} rated {Rating}; next review {Due}", p.Id, input.Rating, review.Due);
+            return new(Outcome.Ok, Review: review);
+        }
     }
 }

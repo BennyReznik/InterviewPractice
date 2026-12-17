@@ -151,6 +151,36 @@ public static class WebChecks
             var r = await Post("/api/problems/1/start-review", new JsonObject { ["revision"] = await Revision(), ["today"] = today });
             return r.StatusCode == HttpStatusCode.BadRequest && (await Json(r))["error"]!.GetValue<string>().Contains("not due");
         });
+        await Check("site: a first solve marked 'saw the solution' comes back tomorrow", async () =>
+        {
+            var body = await Json(await Post("/api/problems/1/rate", new JsonObject { ["rating"] = "solution", ["today"] = today }));
+            var loaded = await Json(await http.GetAsync("/api/problems/1"));
+            var help = await Post("/api/problems/1/rate", new JsonObject { ["rating"] = "help", ["today"] = today });
+            return body["review"]!["due"]!.GetValue<string>() == DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")
+                && loaded["reviewChoices"]!.AsArray().Count == 2 && help.StatusCode == HttpStatusCode.BadRequest;
+        });
+        await Check("site: 3 failed runs in a review suggest 'with help'; starting the next review clears the count", async () =>
+        {
+            // As if solved 3 days ago: due today.
+            var file = Path.Combine(work, "1-two-sum", "review.json");
+            void DueToday() => File.WriteAllText(file, new JsonObject
+                { ["firstSolved"] = DateTime.Today.AddDays(-3).ToString("yyyy-MM-dd"), ["stage"] = 0, ["due"] = today, ["started"] = false }.ToJsonString());
+            async Task<JsonNode> Run(string code, bool submit) => await Json(await Post("/api/problems/1/run",
+                new JsonObject { ["work"] = Work(await Revision(), code, complete: true), ["submit"] = submit, ["today"] = today }));
+            async Task<bool> Start() => (await Post("/api/problems/1/start-review", new JsonObject { ["revision"] = await Revision(), ["today"] = today })).IsSuccessStatusCode;
+
+            DueToday();
+            var started = await Start();
+            for (int i = 0; i < 3; i++) await Run("public int[] TwoSum(int[] nums, int target) { return new int[0]; }", false);
+            var helped = (await Run(TwoSum, true))["review"]!;
+            DueToday();
+            var again = await Start();
+            var clean = (await Run(TwoSum, true))["review"]!;
+            return started && helped["last"]!["rating"]!.GetValue<string>() == "help" && helped["last"]!["why"]!.GetValue<string>() == "3 runs failed"
+                && helped["due"]!.GetValue<string>() == DateTime.Today.AddDays(3).ToString("yyyy-MM-dd")
+                && again && clean["last"]!["rating"]!.GetValue<string>() == "memory"
+                && clean["due"]!.GetValue<string>() == DateTime.Today.AddDays(4).ToString("yyyy-MM-dd");
+        });
         await Check("site: a saved written answer becomes the latest work for the AI tutor", async () =>
         {
             var saved = await Put("/api/written/ai/1", new JsonObject { ["answer"] = "Embeddings map text to vectors.", ["revision"] = 0 });
