@@ -66,10 +66,11 @@ AI model, so you need no account or API key. More stages are planned.
 | Answers from documents (RAG) | split articles into chunks, then find the right ones for a question, respecting who may read them |
 | Calling a model | choose which part of a long chat to send, then turn a model's messy reply into a valid object |
 | Tools and agents | the loop that runs the tools a model asks for, with approval and a step limit, then a refund tool that checks what the model asks |
+| Evals | score a feature on a test set, per category, then a release gate that blocks a prompt that is worse, breaks a critical case or costs more |
 
-**AI questions** (choose them in the list at the top left): 56 questions in eleven subjects: using AI at work,
+**AI questions** (choose them in the list at the top left): 62 questions in twelve subjects: using AI at work,
 how LLMs work, building with LLMs, designing AI features, safety and risk, your experience with AI, agents,
-AI in production, RAG in depth, model calls in depth, and agents in depth. **Subject** narrows the list to one of them. Write your answer, then **Show key points**
+AI in production, RAG in depth, model calls in depth, agents in depth, and evals in depth. **Subject** narrows the list to one of them. Write your answer, then **Show key points**
 to compare, and ask your tutor in the chat to check it.
 
 **System design**: 10 questions, such as a URL shortener, a rate limiter, checkout with payments, and a
