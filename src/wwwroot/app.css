@@ -118,6 +118,9 @@ body.written #writtenView { flex: 1; min-height: 0; display: grid; grid-template
 #writtenList ul { list-style: none; margin: 0; padding: 0; }
 .written-item { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 5px 8px; border-radius: 4px; }
 .written-item.current { background: #094771; }
+.guide-group { margin: 12px 8px 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #8a8a8a; }
+.design-question { font-weight: 600; }
+.guide-table .link { text-align: left; }
 .written-item.answered::before { content: "✓ "; color: #7ec97e; }
 #writtenMain { display: flex; flex-direction: column; gap: 10px; padding: 14px 18px; overflow: auto; min-width: 0; }
 #writtenQuestion { font-size: 18px; margin: 0; }

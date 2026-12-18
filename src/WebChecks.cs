@@ -312,6 +312,8 @@ public static class WebChecks
                 .Where(p => p!["lesson"]!.GetValue<string>() == stage["lesson"]!.GetValue<string>()).Select(p => p!["id"]!.GetValue<int>()).ToList();
             return listed.Count > 0 && listed.SequenceEqual(stage["tasks"]!.AsArray().Select(t => t!.GetValue<int>()));
         });
+        await Check("site: the design patterns are served", async () =>
+            (await Json(await http.GetAsync("/design-patterns.json")))["patterns"]!.AsArray().Count >= 16);
         return checks;
     }
 

@@ -4,7 +4,7 @@
 // written.js calls showTrack() on a choice, and adds the written tracks with addMenuItem(). Uses $ from app.js.
 let currentTrack = 'coding';
 const narrowScreen = matchMedia('(max-width: 800px)');
-const menuIcons = { coding: '💻', patterns: '📖', quiz: '🧩', path: '🤖', ai: '🧠', design: '🏗️' };
+const menuIcons = { coding: '💻', patterns: '📖', quiz: '🧩', 'design-patterns': '🏛️', path: '🤖', ai: '🧠', design: '🏗️' };
 
 function openMenu(open, remember = true) {
   document.body.classList.toggle('menu-open', open);
@@ -38,7 +38,7 @@ function markMenu(track) {
   if (narrowScreen.matches) openMenu(false);
 }
 
-[['coding', 'Coding'], ['patterns', 'Pattern guide'], ['quiz', 'Name the pattern'], ['path', 'AI engineer path']].forEach(([t, n]) => addMenuItem(t, n));
+[['coding', 'Coding'], ['patterns', 'Pattern guide'], ['quiz', 'Name the pattern'], ['design-patterns', 'Design patterns'], ['path', 'AI engineer path']].forEach(([t, n]) => addMenuItem(t, n));
 markMenu('coding');
 openMenu(!narrowScreen.matches && localStorage.getItem('menu') !== 'closed', false);
 $('menuButton').onclick = () => openMenu(!document.body.classList.contains('menu-open'));

@@ -57,6 +57,12 @@ The project's other files are tabs above the editor, read-only, and suggestions 
 They have hints, hidden tests, follow-up questions and reviews like the other problems, but no trace table or
 complexities. Ask your tutor to review your code like a pull request.
 
+**Design patterns** (choose them in the menu): an overview, then a page for each of 16 patterns: Singleton,
+Factory, Builder, Adapter, Decorator, Facade, Proxy, Composite, Strategy, Observer, Command, Template Method, State,
+Chain of Responsibility, Dependency injection and Repository. Each page says what problem the pattern solves, when to
+use it and when not to, shows a small C# example, lists where .NET uses it and the common mistakes, and ends with an
+interview question with its key points (hidden until you open them). Every example compiles.
+
 **AI engineer path** (choose it in the menu): learn to build software on top of AI models, one stage at
 a time. Each stage has a short lesson, tasks to build in C# and interview questions. The tasks use small stand-ins for the
 AI model, so you need no account or API key.

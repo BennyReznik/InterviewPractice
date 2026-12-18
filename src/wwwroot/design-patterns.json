@@ -1,0 +1,729 @@
+{
+  "intro": "Design patterns are named solutions to problems that come up again and again in object-oriented code. Each page says what problem the pattern solves, when to use it and when not to, shows a small C# example, and ends with an interview question.",
+  "groups": [
+    "Creational",
+    "Structural",
+    "Behavioral",
+    "Common in .NET"
+  ],
+  "overview": {
+    "summary": "A pattern is a name for a solution you can explain in one sentence. In an interview, the name matters less than knowing the problem it solves and its cost.",
+    "sections": [
+      {
+        "title": "The patterns here",
+        "table": {
+          "head": [
+            "Pattern",
+            "Kind",
+            "In one sentence"
+          ],
+          "rows": [
+            [
+              "Singleton",
+              "Creational",
+              "Make sure a class has exactly one instance, and give everyone the same one."
+            ],
+            [
+              "Factory",
+              "Creational",
+              "Let one place decide which class to create, so the callers only know the interface."
+            ],
+            [
+              "Builder",
+              "Creational",
+              "Build a complex object step by step, and check it once at the end."
+            ],
+            [
+              "Adapter",
+              "Structural",
+              "Make a class with the wrong interface fit the one your code expects."
+            ],
+            [
+              "Decorator",
+              "Structural",
+              "Add behaviour to an object by wrapping it in another object with the same interface."
+            ],
+            [
+              "Facade",
+              "Structural",
+              "Give a simple interface to a group of classes that must be used together."
+            ],
+            [
+              "Proxy",
+              "Structural",
+              "Stand in for another object, to control when and how it is reached."
+            ],
+            [
+              "Composite",
+              "Structural",
+              "Treat a group of objects the same way as one object, so trees can be handled with one call."
+            ],
+            [
+              "Strategy",
+              "Behavioral",
+              "Put each version of an algorithm in its own class, and choose one at run time."
+            ],
+            [
+              "Observer",
+              "Behavioral",
+              "Let objects subscribe to events of another object, so it doesn't need to know them."
+            ],
+            [
+              "Command",
+              "Behavioral",
+              "Turn a request into an object, so it can be queued, logged, undone or run later."
+            ],
+            [
+              "Template Method",
+              "Behavioral",
+              "Fix the steps of an algorithm in a base class, and let subclasses fill in some of them."
+            ],
+            [
+              "State",
+              "Behavioral",
+              "Let an object change its behaviour when its state changes, with one class per state."
+            ],
+            [
+              "Chain of Responsibility",
+              "Behavioral",
+              "Pass a request along a chain of handlers, where each can handle it, change it, or pass it on."
+            ],
+            [
+              "Dependency injection",
+              "Common in .NET",
+              "Give a class what it needs through its constructor, instead of letting it create or find it."
+            ],
+            [
+              "Repository",
+              "Common in .NET",
+              "Hide how data is stored behind a collection-like interface of the domain's own words."
+            ]
+          ]
+        }
+      },
+      {
+        "title": "The three kinds",
+        "items": [
+          "Creational patterns decide how objects are made, so callers don't depend on the exact classes.",
+          "Structural patterns combine objects into larger ones: wrapping, adapting, grouping.",
+          "Behavioral patterns divide work and decisions between objects: who does what, and who is told."
+        ]
+      },
+      {
+        "title": "Talking about patterns in an interview",
+        "items": [
+          "Start from the problem: \"the switch kept growing, so each rule became a class\". Then name the pattern.",
+          "Say what it costs: more classes, more indirection, harder to follow.",
+          "Give a real example, ideally one from .NET or from your own work.",
+          "Say when you wouldn't use it. Knowing the limits shows more than knowing the names.",
+          "Mention the principle behind it: depend on interfaces, prefer composition to inheritance, keep classes open to extension and closed to change."
+        ]
+      },
+      {
+        "title": "Patterns you already use in .NET",
+        "items": [
+          "Every interface you register in Program.cs is dependency injection.",
+          "Middleware is a chain of responsibility, and an event is an observer.",
+          "StringBuilder and WebApplication.CreateBuilder are builders; IHttpClientFactory is a factory.",
+          "Streams wrapped in streams are decorators, and IComparer<T> is a strategy."
+        ]
+      }
+    ]
+  },
+  "patterns": [
+    {
+      "name": "Singleton",
+      "group": "Creational",
+      "summary": "Make sure a class has exactly one instance, and give everyone the same one.",
+      "problem": [
+        "Some things should exist once: the app's settings, a cache shared by every request, a connection pool. If each caller made its own, they would disagree or waste memory.",
+        "A singleton hides its constructor and hands out one shared instance. In modern .NET you rarely write that yourself: you register the class once in the dependency injection container, and it makes one instance and passes it to whoever needs it."
+      ],
+      "use": [
+        "One shared object really is the right model, such as a cache or a pool.",
+        "Creating it is expensive, and it holds no state that belongs to one user or request."
+      ],
+      "avoid": [
+        "It holds per-user or per-request data: that leaks between users.",
+        "You only want a global variable. A static Instance hides the dependency and makes tests hard."
+      ],
+      "code": "// The classic way: a private constructor and one lazy, thread-safe instance.\npublic sealed class AppSettings\n{\n    private static readonly Lazy<AppSettings> _instance = new(() => new AppSettings());\n    public static AppSettings Instance => _instance.Value;\n\n    private AppSettings() { } // nobody else can create one\n\n    public string Currency { get; } = \"EUR\";\n}\n\n// The usual way in ASP.NET Core: an ordinary class, made once by the container.\npublic interface IClock { DateTime UtcNow { get; } }\npublic class SystemClock : IClock { public DateTime UtcNow => DateTime.UtcNow; }\n\npublic class InvoiceService(IClock clock)\n{\n    public string Stamp(int invoiceId) => $\"Invoice {invoiceId}, {clock.UtcNow:yyyy-MM-dd}\";\n}\n\n// In Program.cs:  builder.Services.AddSingleton<IClock, SystemClock>();\n// In a test:      new InvoiceService(new FixedClock(...)): no global state to reset.",
+      "dotnet": [
+        "services.AddSingleton<T>() makes one instance for the whole app.",
+        "Lazy<T> creates something once, on first use, safely across threads.",
+        "IHttpClientFactory, IMemoryCache and ILogger<T> are usually singletons."
+      ],
+      "mistakes": [
+        "A singleton that depends on a scoped service, such as a DbContext: it keeps the first request's one forever (a \"captive dependency\").",
+        "Mutable state without locking: every request runs on it at the same time.",
+        "Double-checked locking written by hand: Lazy<T> or a static readonly field already does it right."
+      ],
+      "interview": {
+        "question": "What is a singleton, and what are its problems?",
+        "points": [
+          "One instance of a class, shared by everyone",
+          "The classic form: a private constructor and a static instance, made thread-safe with Lazy<T>",
+          "Problems: hidden global state, hard to replace in tests, shared mutable state across threads",
+          "In .NET, prefer registering a normal class as a singleton in the DI container",
+          "Never keep per-request data or scoped services in it"
+        ]
+      }
+    },
+    {
+      "name": "Factory",
+      "group": "Creational",
+      "summary": "Let one place decide which class to create, so the callers only know the interface.",
+      "problem": [
+        "Code that creates objects with new is tied to those exact classes. When the choice depends on data, such as the channel a customer chose, the same switch ends up in many places.",
+        "A factory puts that choice in one place. The callers ask for an INotifier and don't know which class they got. A new channel means one new class and one new line in the factory."
+      ],
+      "use": [
+        "The class to create depends on input or configuration.",
+        "Creating the object takes several steps that callers shouldn't repeat."
+      ],
+      "avoid": [
+        "There is one implementation and no sign of a second one: new is simpler.",
+        "The DI container can already choose and create it for you."
+      ],
+      "code": "public interface INotifier { string Send(string to, string text); }\n\npublic class EmailNotifier : INotifier { public string Send(string to, string text) => $\"Email to {to}: {text}\"; }\npublic class SmsNotifier : INotifier { public string Send(string to, string text) => $\"SMS to {to}: {text[..Math.Min(text.Length, 160)]}\"; }\npublic class PushNotifier : INotifier { public string Send(string to, string text) => $\"Push to {to}: {text}\"; }\n\n// The one place that knows the classes.\npublic static class NotifierFactory\n{\n    public static INotifier Create(string channel) => channel switch\n    {\n        \"email\" => new EmailNotifier(),\n        \"sms\" => new SmsNotifier(),\n        \"push\" => new PushNotifier(),\n        _ => throw new ArgumentException($\"Unknown channel: {channel}\", nameof(channel)),\n    };\n}\n\npublic static class FactoryDemo\n{\n    public static List<string> Run() =>\n        [NotifierFactory.Create(\"email\").Send(\"dana\", \"Your order shipped\"),\n         NotifierFactory.Create(\"sms\").Send(\"+1555\", \"Your order shipped\")];\n}",
+      "dotnet": [
+        "IHttpClientFactory.CreateClient(\"github\") creates a configured HttpClient.",
+        "ILoggerFactory.CreateLogger(\"Orders\") creates a logger.",
+        "DbProviderFactory creates connections and commands for a database."
+      ],
+      "mistakes": [
+        "A factory that grows into a huge switch with business logic in it.",
+        "Returning concrete classes: then callers depend on them anyway.",
+        "Adding a factory \"just in case\" for a class with one implementation."
+      ],
+      "interview": {
+        "question": "What's the difference between a simple factory, the Factory Method pattern and an Abstract Factory?",
+        "points": [
+          "Simple factory: one method that picks and creates a class from input, like Create(\"email\")",
+          "Factory Method: a base class calls an abstract Create method, and each subclass decides what to create",
+          "Abstract Factory: an interface that creates a family of related objects, such as the buttons and windows of one UI theme",
+          "All three hide the concrete classes behind an interface",
+          "In .NET, the DI container and IHttpClientFactory often replace hand-written factories"
+        ]
+      }
+    },
+    {
+      "name": "Builder",
+      "group": "Creational",
+      "summary": "Build a complex object step by step, and check it once at the end.",
+      "problem": [
+        "An object with many optional settings leads to constructors with ten parameters, half of them null, in an order nobody remembers.",
+        "A builder has one readable method per setting. Build() checks that the combination makes sense and returns the finished, usually immutable, object."
+      ],
+      "use": [
+        "An object has many optional parts or settings.",
+        "Some combinations are invalid and should be caught in one place."
+      ],
+      "avoid": [
+        "The object has two or three required values: a constructor or a record is clearer.",
+        "C# object initializers or \"with\" expressions already read well enough."
+      ],
+      "code": "public record RequestSpec(string Method, string Url, IReadOnlyDictionary<string, string> Headers, string Body, TimeSpan Timeout);\n\npublic class RequestBuilder(string url)\n{\n    private string _method = \"GET\";\n    private string _body = \"\";\n    private TimeSpan _timeout = TimeSpan.FromSeconds(30);\n    private readonly Dictionary<string, string> _headers = new();\n\n    public RequestBuilder Post(string body) { _method = \"POST\"; _body = body; return this; }\n    public RequestBuilder Header(string name, string value) { _headers[name] = value; return this; }\n\n    public RequestBuilder Timeout(TimeSpan timeout)\n    {\n        if (timeout <= TimeSpan.Zero) throw new ArgumentOutOfRangeException(nameof(timeout));\n        _timeout = timeout;\n        return this;\n    }\n\n    // Checks the whole combination once, and returns an object that can't change.\n    public RequestSpec Build()\n    {\n        if (_method == \"POST\" && !_headers.ContainsKey(\"Content-Type\"))\n            throw new InvalidOperationException(\"A POST needs a Content-Type header.\");\n        return new(_method, url, new Dictionary<string, string>(_headers), _body, _timeout);\n    }\n}\n\npublic static class BuilderDemo\n{\n    public static RequestSpec Run() => new RequestBuilder(\"https://api.example.com/orders\")\n        .Post(\"{\\\"sku\\\":\\\"A1\\\"}\")\n        .Header(\"Content-Type\", \"application/json\")\n        .Timeout(TimeSpan.FromSeconds(5))\n        .Build();\n}",
+      "dotnet": [
+        "StringBuilder builds a string piece by piece.",
+        "WebApplication.CreateBuilder(args) configures services, then Build() makes the app.",
+        "UriBuilder, ConfigurationBuilder and HostBuilder."
+      ],
+      "mistakes": [
+        "A Build() that doesn't check anything: then it's just a long way to call a constructor.",
+        "Reusing one builder for two objects that then share the same list.",
+        "A builder for a class with two fields."
+      ],
+      "interview": {
+        "question": "When would you use a builder instead of a constructor?",
+        "points": [
+          "Many optional parameters, or parameters that are easy to mix up",
+          "Rules about combinations, checked once in Build()",
+          "The result can be immutable, while the builder collects values step by step",
+          "Readable call sites with named steps",
+          "In C#, records with init properties and \"with\" often make a builder unnecessary"
+        ]
+      }
+    },
+    {
+      "name": "Adapter",
+      "group": "Structural",
+      "summary": "Make a class with the wrong interface fit the one your code expects.",
+      "problem": [
+        "You use a vendor's SDK or old code that you can't change. Its methods have other names, other units and other errors than your code uses.",
+        "An adapter implements your interface and translates each call to the other class. The rest of the code never sees the vendor's types, so you can test it with a fake and switch vendors later."
+      ],
+      "use": [
+        "You call a library or service whose interface doesn't match yours.",
+        "You want to keep a vendor's types out of your business code."
+      ],
+      "avoid": [
+        "You own both sides: change one of them instead."
+      ],
+      "code": "// The interface the app uses.\npublic interface IPaymentGateway { PaymentResult Charge(string customerId, decimal amount); }\npublic record PaymentResult(bool Ok, string Reference);\n\n// A vendor's SDK we can't change: amounts in cents, its own names, and it throws.\npublic class LegacyPayClient\n{\n    public string MakePayment(string account, long cents)\n    {\n        if (cents <= 0) throw new InvalidOperationException(\"Amount must be positive\");\n        return $\"LP-{account}-{cents}\";\n    }\n}\n\n// The adapter: translates names, units and errors.\npublic class LegacyPayAdapter(LegacyPayClient client) : IPaymentGateway\n{\n    public PaymentResult Charge(string customerId, decimal amount)\n    {\n        try\n        {\n            return new(true, client.MakePayment(customerId, (long)Math.Round(amount * 100)));\n        }\n        catch (InvalidOperationException)\n        {\n            return new(false, \"\");\n        }\n    }\n}\n\npublic static class AdapterDemo\n{\n    public static PaymentResult Run()\n    {\n        IPaymentGateway gateway = new LegacyPayAdapter(new LegacyPayClient());\n        return gateway.Charge(\"c-42\", 19.99m);\n    }\n}",
+      "dotnet": [
+        "StreamReader adapts a Stream of bytes to a TextReader of characters.",
+        "Wrapping a vendor's SDK behind your own interface, such as IEmailSender over an email provider's client."
+      ],
+      "mistakes": [
+        "Letting the vendor's exceptions and types leak through the adapter.",
+        "Putting business rules in the adapter: it should only translate."
+      ],
+      "interview": {
+        "question": "What's the difference between an adapter, a decorator and a facade?",
+        "points": [
+          "Adapter: changes the interface, so a class fits the one you expect",
+          "Decorator: keeps the same interface and adds behaviour around it",
+          "Facade: a new, simpler interface over several classes",
+          "All three wrap other objects; the difference is the intent",
+          "Example: an adapter over a payment SDK, a caching decorator over a repository, a checkout facade over stock, payment and shipping"
+        ]
+      }
+    },
+    {
+      "name": "Decorator",
+      "group": "Structural",
+      "summary": "Add behaviour to an object by wrapping it in another object with the same interface.",
+      "problem": [
+        "You want caching, logging or retries around a class, without changing it and without a subclass for every combination.",
+        "A decorator implements the same interface, holds the inner object, and adds something before or after passing the call on. Decorators stack: logging around caching around the real database."
+      ],
+      "use": [
+        "You add cross-cutting behaviour: caching, logging, retries, timing, checks.",
+        "You want to combine those freely, or turn them on by configuration."
+      ],
+      "avoid": [
+        "The interface is large: every decorator must pass on every method.",
+        "The order of many stacked wrappers becomes hard to follow."
+      ],
+      "code": "public record Product(int Id, string Name, decimal Price);\npublic interface IProductRepository { Product Find(int id); }\n\npublic class DbProductRepository : IProductRepository\n{\n    public int Queries { get; private set; }\n    public Product Find(int id) { Queries++; return new(id, $\"Product {id}\", 9.99m); } // pretend this is a database\n}\n\n// Same interface, adds caching.\npublic class CachedProductRepository(IProductRepository inner) : IProductRepository\n{\n    private readonly Dictionary<int, Product> _cache = new();\n    public Product Find(int id)\n    {\n        if (!_cache.TryGetValue(id, out var product)) _cache[id] = product = inner.Find(id);\n        return product;\n    }\n}\n\n// Same interface, adds logging.\npublic class LoggedProductRepository(IProductRepository inner, List<string> log) : IProductRepository\n{\n    public Product Find(int id) { log.Add($\"Find {id}\"); return inner.Find(id); }\n}\n\npublic static class DecoratorDemo\n{\n    public static int Run()\n    {\n        var db = new DbProductRepository();\n        IProductRepository repo = new LoggedProductRepository(new CachedProductRepository(db), new List<string>());\n        repo.Find(1); repo.Find(1); repo.Find(2);\n        return db.Queries; // 2: the second Find(1) came from the cache\n    }\n}",
+      "dotnet": [
+        "Streams: new GZipStream(new BufferedStream(fileStream), ...) adds compression and buffering.",
+        "DelegatingHandler wraps an HttpClient's handler with retries, logging or auth headers.",
+        "Libraries such as Scrutor add services.Decorate<IRepo, CachedRepo>() to the DI container."
+      ],
+      "mistakes": [
+        "A decorator that changes what the method means, not just adds around it.",
+        "Forgetting that the order matters: caching outside logging logs fewer calls.",
+        "Using inheritance instead: a subclass per combination doesn't scale."
+      ],
+      "interview": {
+        "question": "How would you add caching to a repository without changing it?",
+        "points": [
+          "A decorator: a class with the same interface that wraps the real repository",
+          "It checks the cache first, calls the inner repository on a miss, and stores the result",
+          "Register it around the real one in DI, so callers don't change",
+          "Think about expiry, invalidation on writes, and memory limits",
+          "Other decorators, such as logging or retries, can be stacked the same way"
+        ]
+      }
+    },
+    {
+      "name": "Facade",
+      "group": "Structural",
+      "summary": "Give a simple interface to a group of classes that must be used together.",
+      "problem": [
+        "Placing an order touches stock, payments, shipping and email, in the right order, with clean-up when a step fails. If every caller does that itself, the steps get copied and forgotten.",
+        "A facade offers one method, PlaceOrder, and does the steps inside. Callers depend on one class, and the parts behind it can change."
+      ],
+      "use": [
+        "Callers repeat the same sequence of calls to several classes.",
+        "You want a clear entry point to a subsystem."
+      ],
+      "avoid": [
+        "It only passes one call on to one class: that adds a layer for nothing."
+      ],
+      "code": "public class Inventory\n{\n    public bool Reserve(string sku, int quantity) => quantity <= 10;\n    public void Release(string sku, int quantity) { }\n}\npublic class Payments { public string Charge(string customer, decimal amount) => amount < 1000 ? \"PAY-1\" : null; }\npublic class Shipping { public string Schedule(string address) => \"SHIP-1\"; }\npublic class Emails { public List<string> Sent { get; } = new(); public void Confirm(string customer, string shipment) => Sent.Add($\"{customer}: {shipment}\"); }\n\npublic record CheckoutResult(bool Ok, string Message);\n\n// One method for the whole sequence, including the clean-up when payment fails.\npublic class Checkout(Inventory inventory, Payments payments, Shipping shipping, Emails emails)\n{\n    public CheckoutResult PlaceOrder(string customer, string sku, int quantity, decimal total, string address)\n    {\n        if (!inventory.Reserve(sku, quantity)) return new(false, \"Out of stock\");\n        if (payments.Charge(customer, total) is null)\n        {\n            inventory.Release(sku, quantity);\n            return new(false, \"Payment declined\");\n        }\n        var shipment = shipping.Schedule(address);\n        emails.Confirm(customer, shipment);\n        return new(true, shipment);\n    }\n}",
+      "dotnet": [
+        "File.ReadAllText hides opening a stream, a reader, decoding and closing.",
+        "HttpClient.GetStringAsync hides requests, responses and content reading.",
+        "An application service in a layered app is often a facade over the domain and infrastructure."
+      ],
+      "mistakes": [
+        "A \"god class\" facade that also holds all the business rules.",
+        "Forcing every caller through the facade, even those who need the details."
+      ],
+      "interview": {
+        "question": "When does a facade help, and when does it become a problem?",
+        "points": [
+          "It helps when several classes must be called together in a fixed order",
+          "It gives callers one simple, stable entry point and hides the parts",
+          "It becomes a problem when it grows into a god class with all the logic",
+          "Keep the rules in the parts; the facade coordinates",
+          "Callers that need more control can still use the parts directly"
+        ]
+      }
+    },
+    {
+      "name": "Proxy",
+      "group": "Structural",
+      "summary": "Stand in for another object, to control when and how it is reached.",
+      "problem": [
+        "Some objects are expensive to create, far away, or must not be used by everyone. Callers shouldn't have to deal with that.",
+        "A proxy has the same interface and decides about access: it creates the real object only when needed (virtual proxy), checks permissions (protection proxy), or calls another machine (remote proxy)."
+      ],
+      "use": [
+        "Creating the real object is slow and often not needed.",
+        "Access needs checking, or the real object is on another machine."
+      ],
+      "avoid": [
+        "Hiding a slow network call makes callers think it's cheap: be honest about the cost."
+      ],
+      "code": "public interface IReport\n{\n    string Title { get; }\n    string Body();\n}\n\npublic class DatabaseReport : IReport\n{\n    public static int Loaded;\n    private readonly string _body;\n    public DatabaseReport(string title) { Title = title; Loaded++; _body = $\"Rows for {title}\"; } // slow in real life\n    public string Title { get; }\n    public string Body() => _body;\n}\n\n// Virtual proxy: knows the title at once, loads the report only when the body is read.\npublic class LazyReport(string title) : IReport\n{\n    private DatabaseReport _real;\n    public string Title => title;\n    public string Body() => (_real ??= new DatabaseReport(title)).Body();\n}\n\n// Protection proxy: same interface, checks who may read it.\npublic class ProtectedReport(IReport inner, Func<bool> mayRead) : IReport\n{\n    public string Title => inner.Title;\n    public string Body() => mayRead() ? inner.Body() : throw new UnauthorizedAccessException(\"Managers only.\");\n}\n\npublic static class ProxyDemo\n{\n    public static int Run()\n    {\n        var reports = Enumerable.Range(1, 100).Select(i => (IReport)new LazyReport($\"Report {i}\")).ToList();\n        var titles = reports.Select(r => r.Title).ToList(); // the list shows titles only\n        reports[0].Body();\n        return DatabaseReport.Loaded; // 1, not 100\n    }\n}",
+      "dotnet": [
+        "Entity Framework Core's lazy-loading proxies load a related entity when you first read it.",
+        "A gRPC or WCF client is a remote proxy: you call methods, and it sends messages.",
+        "DispatchProxy creates proxies at run time, for example for logging."
+      ],
+      "mistakes": [
+        "Lazy loading in a loop: one query per item (the N+1 problem).",
+        "Confusing it with a decorator: a proxy controls access to the object; a decorator adds behaviour."
+      ],
+      "interview": {
+        "question": "What is a proxy, and how is it different from a decorator?",
+        "points": [
+          "An object with the same interface that controls access to the real one",
+          "Kinds: virtual (create on first use), protection (check access), remote (call another machine), caching",
+          "A decorator adds behaviour and is usually stacked by the caller",
+          "A proxy usually manages the real object's life or location itself",
+          "Example: EF Core lazy-loading proxies, and the N+1 queries they can cause"
+        ]
+      }
+    },
+    {
+      "name": "Composite",
+      "group": "Structural",
+      "summary": "Treat a group of objects the same way as one object, so trees can be handled with one call.",
+      "problem": [
+        "A bundle in a shop contains products and other bundles. A menu contains items and sub-menus. Code full of \"if it's a group, loop over it\" is easy to get wrong.",
+        "Leaves and groups implement the same interface. A group passes the call on to its children and combines the answers, so the caller asks the top of the tree once."
+      ],
+      "use": [
+        "The data is a tree of parts and wholes.",
+        "Callers should treat one item and a group the same way."
+      ],
+      "avoid": [
+        "The structure isn't a tree, or groups and items need very different operations."
+      ],
+      "code": "public interface IPriced\n{\n    string Name { get; }\n    decimal Price();\n}\n\npublic record Item(string Name, decimal UnitPrice) : IPriced\n{\n    public decimal Price() => UnitPrice;\n}\n\n// A group holds items or other groups, and answers by asking its children.\npublic class Bundle(string name, decimal discount) : IPriced\n{\n    private readonly List<IPriced> _parts = new();\n    public string Name => name;\n    public Bundle Add(IPriced part) { _parts.Add(part); return this; }\n    public decimal Price() => Math.Round(_parts.Sum(p => p.Price()) * (1 - discount), 2);\n}\n\npublic static class CompositeDemo\n{\n    public static decimal Run()\n    {\n        var accessories = new Bundle(\"Accessories\", 0.10m).Add(new Item(\"Mouse\", 20m)).Add(new Item(\"Bag\", 30m));\n        var office = new Bundle(\"Home office\", 0.05m).Add(new Item(\"Laptop\", 900m)).Add(accessories);\n        return office.Price(); // the caller doesn't care how deep it goes\n    }\n}",
+      "dotnet": [
+        "UI trees in WPF, WinForms and Blazor: a panel and a button are both elements.",
+        "IConfiguration: a section contains values and other sections.",
+        "Expression trees and Roslyn syntax trees."
+      ],
+      "mistakes": [
+        "Putting Add and Remove on the leaf interface, where they can only throw.",
+        "Very deep or cyclic trees: recursion can overflow or never end."
+      ],
+      "interview": {
+        "question": "How would you model a product bundle that can contain other bundles?",
+        "points": [
+          "A Composite: one interface for single items and bundles",
+          "A bundle holds a list of that interface and combines its children's answers, such as the price",
+          "Callers ask the top object once, whatever the depth",
+          "Guard against cycles, such as a bundle that contains itself",
+          "Decide where discounts apply, and round once, at a clear point"
+        ]
+      }
+    },
+    {
+      "name": "Strategy",
+      "group": "Behavioral",
+      "summary": "Put each version of an algorithm in its own class, and choose one at run time.",
+      "problem": [
+        "Shipping cost depends on the option the customer chose, and new options keep coming. A growing switch inside the checkout mixes every rule together.",
+        "Each rule becomes a class with the same interface. The checkout gets one and calls it, without knowing which. A new option is a new class, and each one can be tested alone."
+      ],
+      "use": [
+        "There are several ways to do the same thing, chosen by data or configuration.",
+        "A switch over a type keeps growing, and the branches have real logic."
+      ],
+      "avoid": [
+        "There are two simple cases that won't change: an if is clearer.",
+        "A Func<> is enough: in C# a lambda is often the lightest strategy."
+      ],
+      "code": "public interface IShippingCost { decimal For(decimal weightKg, decimal orderTotal); }\n\npublic class StandardShipping : IShippingCost { public decimal For(decimal weightKg, decimal orderTotal) => 5m + weightKg * 1.2m; }\npublic class ExpressShipping : IShippingCost { public decimal For(decimal weightKg, decimal orderTotal) => 15m + weightKg * 2m; }\n\n// Strategies can wrap other strategies.\npublic class FreeOver(decimal threshold, IShippingCost otherwise) : IShippingCost\n{\n    public decimal For(decimal weightKg, decimal orderTotal) => orderTotal >= threshold ? 0 : otherwise.For(weightKg, orderTotal);\n}\n\n// The checkout doesn't know which rule it has.\npublic class Checkout(IShippingCost shipping)\n{\n    public decimal Total(decimal items, decimal weightKg) => items + shipping.For(weightKg, items);\n}\n\npublic static class StrategyDemo\n{\n    public static List<decimal> Run() =>\n    [\n        new Checkout(new StandardShipping()).Total(40m, 2m),                        // 47.4\n        new Checkout(new FreeOver(50m, new ExpressShipping())).Total(60m, 2m),      // 60\n    ];\n\n    // The same idea with a delegate: often enough in C#.\n    public static List<string> Sorted(List<string> names, Comparison<string> order)\n    {\n        var copy = names.ToList();\n        copy.Sort(order);\n        return copy;\n    }\n}",
+      "dotnet": [
+        "IComparer<T> and Comparison<T> decide how List<T>.Sort orders items.",
+        "IEqualityComparer<T>, such as StringComparer.OrdinalIgnoreCase for a Dictionary.",
+        "Authentication schemes and password hashers in ASP.NET Core."
+      ],
+      "mistakes": [
+        "Making the caller choose the strategy with the same switch you tried to remove: choose it once, in a factory or DI.",
+        "Strategies that need lots of shared state from the caller: the interface becomes awkward."
+      ],
+      "interview": {
+        "question": "How would you remove a big switch statement that calculates prices differently per customer type?",
+        "points": [
+          "Strategy: one interface, one class per pricing rule",
+          "Choose the class once, by a factory, a dictionary or DI, from the customer type",
+          "The calling code just calls the interface",
+          "Each rule can be tested on its own, and new rules don't touch old ones (open/closed principle)",
+          "For small rules, a dictionary of Func<> delegates is enough"
+        ]
+      }
+    },
+    {
+      "name": "Observer",
+      "group": "Behavioral",
+      "summary": "Let objects subscribe to events of another object, so it doesn't need to know them.",
+      "problem": [
+        "When an order is placed, loyalty points, emails and analytics must react. If the order service calls each one, it depends on all of them and changes for every new reaction.",
+        "The order service raises an event. Anyone interested subscribes. The service doesn't know who listens, and a new reaction is a new subscriber."
+      ],
+      "use": [
+        "Several parts must react to something, and the list changes over time.",
+        "The publisher shouldn't depend on the reactions."
+      ],
+      "avoid": [
+        "The order of the reactions matters, or one must succeed before the next: call them explicitly.",
+        "The reactions must survive a crash or run on other servers: use a message queue instead."
+      ],
+      "code": "public class OrderPlacedEventArgs(int orderId, decimal total) : EventArgs\n{\n    public int OrderId { get; } = orderId;\n    public decimal Total { get; } = total;\n}\n\npublic class OrderService\n{\n    public event EventHandler<OrderPlacedEventArgs> OrderPlaced;\n\n    public void Place(int orderId, decimal total)\n    {\n        // ... save the order ...\n        OrderPlaced?.Invoke(this, new OrderPlacedEventArgs(orderId, total));\n    }\n}\n\npublic class LoyaltyPoints\n{\n    public int Points { get; private set; }\n    public void OnOrderPlaced(object sender, OrderPlacedEventArgs e) => Points += (int)(e.Total / 10);\n}\n\npublic class ObserverDemo\n{\n    public static int Run()\n    {\n        var orders = new OrderService();\n        var loyalty = new LoyaltyPoints();\n        var mails = new List<string>();\n\n        orders.OrderPlaced += loyalty.OnOrderPlaced;\n        orders.OrderPlaced += (_, e) => mails.Add($\"Thanks for order {e.OrderId}\");\n\n        orders.Place(1, 120m);\n        orders.OrderPlaced -= loyalty.OnOrderPlaced; // unsubscribe, or the publisher keeps it alive\n        orders.Place(2, 80m);\n        return loyalty.Points; // 12: only the first order counted\n    }\n}",
+      "dotnet": [
+        "C# events and EventHandler<T>.",
+        "INotifyPropertyChanged in WPF and MAUI data binding.",
+        "IObservable<T> and IObserver<T>, and Reactive Extensions (Rx).",
+        "IOptionsMonitor<T>.OnChange for configuration changes."
+      ],
+      "mistakes": [
+        "Forgetting to unsubscribe: a long-lived publisher keeps every subscriber in memory.",
+        "A subscriber that throws stops the ones after it.",
+        "Events firing events firing events: the flow becomes hard to follow and debug."
+      ],
+      "interview": {
+        "question": "How do C# events relate to the Observer pattern, and what can go wrong with them?",
+        "points": [
+          "An event is the Observer pattern built into the language: += subscribes, -= unsubscribes",
+          "The publisher doesn't know its subscribers, so new reactions don't change it",
+          "Memory leaks: the publisher holds a reference to each subscriber until it unsubscribes",
+          "Exceptions in one handler stop the rest; handlers run on the publisher's thread, one after another",
+          "For work across services or that must not be lost, use a message broker instead"
+        ]
+      }
+    },
+    {
+      "name": "Command",
+      "group": "Behavioral",
+      "summary": "Turn a request into an object, so it can be queued, logged, undone or run later.",
+      "problem": [
+        "An editor needs undo and redo. A job system must store work and run it later. A plain method call is gone once it has run.",
+        "A command object holds everything needed to do the action, and often to undo it. An invoker runs commands and keeps them in a history, without knowing what each one does."
+      ],
+      "use": [
+        "You need undo and redo, a history, or a queue of work.",
+        "Requests are sent in one place and handled in another."
+      ],
+      "avoid": [
+        "A plain method call does the job and nothing needs to be stored."
+      ],
+      "code": "public interface ICommand\n{\n    void Execute();\n    void Undo();\n}\n\npublic class TextDocument { public StringBuilder Text { get; } = new(); }\n\npublic class InsertText(TextDocument doc, int at, string text) : ICommand\n{\n    public void Execute() => doc.Text.Insert(at, text);\n    public void Undo() => doc.Text.Remove(at, text.Length);\n}\n\npublic class DeleteText(TextDocument doc, int at, int length) : ICommand\n{\n    private string _deleted = \"\";\n    public void Execute() { _deleted = doc.Text.ToString(at, length); doc.Text.Remove(at, length); }\n    public void Undo() => doc.Text.Insert(at, _deleted);\n}\n\n// The invoker: runs commands and keeps the history.\npublic class Editor\n{\n    private readonly Stack<ICommand> _done = new();\n    private readonly Stack<ICommand> _undone = new();\n\n    public void Run(ICommand command) { command.Execute(); _done.Push(command); _undone.Clear(); }\n    public void Undo() { if (_done.TryPop(out var c)) { c.Undo(); _undone.Push(c); } }\n    public void Redo() { if (_undone.TryPop(out var c)) { c.Execute(); _done.Push(c); } }\n}\n\npublic static class CommandDemo\n{\n    public static string Run()\n    {\n        var doc = new TextDocument();\n        var editor = new Editor();\n        editor.Run(new InsertText(doc, 0, \"Hello world\"));\n        editor.Run(new DeleteText(doc, 5, 6));\n        editor.Undo();\n        return doc.Text.ToString(); // \"Hello world\"\n    }\n}",
+      "dotnet": [
+        "ICommand in WPF and MAUI: a button runs a command, which says whether it can run.",
+        "MediatR requests and handlers: a request object is sent, and a handler runs it.",
+        "Background job libraries such as Hangfire store the call and run it later."
+      ],
+      "mistakes": [
+        "A command that keeps references to objects that change before it runs or is undone.",
+        "Undo that doesn't restore exactly what Execute changed, such as deleted text.",
+        "Wrapping every method call in a command \"for architecture\"."
+      ],
+      "interview": {
+        "question": "How would you implement undo and redo in an application?",
+        "points": [
+          "Command pattern: each action is an object with Execute and Undo",
+          "Two stacks: done and undone. Run pushes on done and clears undone",
+          "Undo pops from done, undoes, and pushes on undone; redo does the reverse",
+          "The command stores what it needs to undo, such as the deleted text",
+          "Alternatives: store snapshots of the state (Memento), which is simpler but uses more memory"
+        ]
+      }
+    },
+    {
+      "name": "Template Method",
+      "group": "Behavioral",
+      "summary": "Fix the steps of an algorithm in a base class, and let subclasses fill in some of them.",
+      "problem": [
+        "Importing CSV and importing JSON follow the same steps: read, check each row, save, report. Copying those steps into every importer means fixing a bug in each copy.",
+        "The base class has one method with the fixed order of steps. Some steps are abstract, and some are virtual with a default (hooks). Subclasses fill in only what differs."
+      ],
+      "use": [
+        "Several classes run the same steps, and only a few steps differ.",
+        "You want to control the order, so subclasses can't skip a step."
+      ],
+      "avoid": [
+        "Only one step differs: pass it in as a strategy or a Func<> instead of inheriting.",
+        "Deep inheritance trees, where it's hard to see which class does what."
+      ],
+      "code": "public abstract class DataImporter\n{\n    // The template method: the steps and their order are fixed here.\n    public int Import(string text)\n    {\n        int saved = 0;\n        foreach (var row in Parse(text))\n        {\n            if (!IsValid(row)) continue;\n            Save(row);\n            saved++;\n        }\n        return saved;\n    }\n\n    protected abstract IEnumerable<string[]> Parse(string text);\n    protected abstract void Save(string[] row);\n\n    // A hook: a default that subclasses may change.\n    protected virtual bool IsValid(string[] row) => row.All(cell => cell.Length > 0);\n}\n\npublic class CsvImporter(List<string> saved) : DataImporter\n{\n    protected override IEnumerable<string[]> Parse(string text) =>\n        text.Split('\\n', StringSplitOptions.RemoveEmptyEntries).Skip(1).Select(line => line.Trim().Split(','));\n    protected override void Save(string[] row) => saved.Add(string.Join(\" | \", row));\n}\n\npublic static class TemplateMethodDemo\n{\n    public static int Run() => new CsvImporter(new List<string>()).Import(\"name,email\\nDana,dana@example.com\\nSam,\\n\"); // 1: Sam has no email\n}",
+      "dotnet": [
+        "BackgroundService: you override ExecuteAsync, and the base class handles starting and stopping.",
+        "Stream: Read and Write are filled in by each stream, while ReadAsync and CopyTo build on them.",
+        "Controller and PageModel base classes with methods to override."
+      ],
+      "mistakes": [
+        "Subclasses overriding the template method itself and changing the order.",
+        "Too many hooks, so nobody knows which ones a subclass must fill in.",
+        "Choosing inheritance where composition (Strategy) would be more flexible."
+      ],
+      "interview": {
+        "question": "What is the difference between Template Method and Strategy?",
+        "points": [
+          "Both let part of an algorithm vary",
+          "Template Method uses inheritance: a base class fixes the steps, subclasses fill some in",
+          "Strategy uses composition: the whole varying part is an object passed in",
+          "Strategy can change at run time and combine more freely; Template Method is fixed per class",
+          "Prefer composition when in doubt; Template Method fits frameworks like BackgroundService"
+        ]
+      }
+    },
+    {
+      "name": "State",
+      "group": "Behavioral",
+      "summary": "Let an object change its behaviour when its state changes, with one class per state.",
+      "problem": [
+        "An order can be new, paid, shipped or cancelled, and what you may do depends on that. Ifs about the status spread through every method, and a new status means checking all of them.",
+        "Each state is a class that knows which actions are allowed and which state comes next. The order holds its current state and passes each action to it."
+      ],
+      "use": [
+        "Behaviour depends a lot on a status, with many rules about what may happen next.",
+        "The same status checks appear in many methods."
+      ],
+      "avoid": [
+        "There are three states and simple rules: an enum and a switch, or a table of allowed transitions, are clearer."
+      ],
+      "code": "public abstract class OrderState\n{\n    public abstract string Name { get; }\n    public virtual OrderState Pay() => throw NotAllowed(\"pay\");\n    public virtual OrderState Ship() => throw NotAllowed(\"ship\");\n    public virtual OrderState Cancel() => throw NotAllowed(\"cancel\");\n    private InvalidOperationException NotAllowed(string action) => new($\"You can't {action} an order that is {Name}.\");\n}\n\npublic class NewOrder : OrderState\n{\n    public override string Name => \"new\";\n    public override OrderState Pay() => new PaidOrder();\n    public override OrderState Cancel() => new CancelledOrder();\n}\n\npublic class PaidOrder : OrderState\n{\n    public override string Name => \"paid\";\n    public override OrderState Ship() => new ShippedOrder();\n    public override OrderState Cancel() => new CancelledOrder(); // a refund would happen here\n}\n\npublic class ShippedOrder : OrderState { public override string Name => \"shipped\"; }\npublic class CancelledOrder : OrderState { public override string Name => \"cancelled\"; }\n\npublic class Order\n{\n    public OrderState State { get; private set; } = new NewOrder();\n    public void Pay() => State = State.Pay();\n    public void Ship() => State = State.Ship();\n    public void Cancel() => State = State.Cancel();\n}\n\npublic static class StateDemo\n{\n    public static string Run()\n    {\n        var order = new Order();\n        order.Pay();\n        order.Ship();\n        try { order.Cancel(); } catch (InvalidOperationException e) { return e.Message; } // \"You can't cancel an order that is shipped.\"\n        return order.State.Name;\n    }\n}",
+      "dotnet": [
+        "Libraries such as Stateless describe states and transitions as configuration.",
+        "Workflow engines and sagas in distributed systems are state machines."
+      ],
+      "mistakes": [
+        "States that change the order's data directly, so the rules spread again.",
+        "Saving to a database: store the state's name, and recreate the class when loading.",
+        "A class per state for a two-state toggle."
+      ],
+      "interview": {
+        "question": "How would you model an order that moves through new, paid, shipped and cancelled?",
+        "points": [
+          "A state machine: list the states, the actions, and which transitions are allowed",
+          "The State pattern: one class per state, each deciding what each action does",
+          "Or a transition table: (state, action) → next state, which is easy to read and to test",
+          "Invalid actions fail clearly, such as cancelling a shipped order",
+          "Store the state as a value in the database, and keep side effects (refunds, emails) next to the transitions"
+        ]
+      }
+    },
+    {
+      "name": "Chain of Responsibility",
+      "group": "Behavioral",
+      "summary": "Pass a request along a chain of handlers, where each can handle it, change it, or pass it on.",
+      "problem": [
+        "Every request must be logged, checked for a signed-in user and a size limit before it reaches the endpoint. Putting all of that in each endpoint repeats it everywhere.",
+        "Each check is a handler that gets the request and the next handler. It can answer by itself (stop the chain) or call the next one. The chain is built once, in order."
+      ],
+      "use": [
+        "Several independent steps must run in order on every request.",
+        "Any step may stop the request early."
+      ],
+      "avoid": [
+        "Every step always runs and none can stop: a simple list of steps is enough."
+      ],
+      "code": "public record Request(string Path, string User, string Body);\npublic delegate string Handler(Request request);\n\npublic static class Steps\n{\n    public static Func<Handler, Handler> Log(List<string> log) => next => request =>\n    {\n        log.Add($\"-> {request.Path}\");\n        var response = next(request);\n        log.Add($\"<- {response}\");\n        return response;\n    };\n\n    public static Func<Handler, Handler> RequireUser() => next => request =>\n        request.User is null ? \"401 Sign in first\" : next(request);\n\n    public static Func<Handler, Handler> LimitSize(int max) => next => request =>\n        request.Body.Length > max ? \"413 Too large\" : next(request);\n}\n\npublic static class Pipeline\n{\n    // Wraps the endpoint from the last step to the first, so the first step runs first.\n    public static Handler Build(Handler endpoint, params Func<Handler, Handler>[] steps) =>\n        steps.Reverse().Aggregate(endpoint, (next, step) => step(next));\n}\n\npublic static class ChainDemo\n{\n    public static List<string> Run()\n    {\n        var log = new List<string>();\n        Handler app = Pipeline.Build(r => $\"200 Saved for {r.User}\", Steps.Log(log), Steps.RequireUser(), Steps.LimitSize(100));\n        app(new Request(\"/orders\", \"dana\", \"{}\"));\n        app(new Request(\"/orders\", null, \"{}\"));\n        return log; // -> /orders, <- 200 Saved for dana, -> /orders, <- 401 Sign in first\n    }\n}",
+      "dotnet": [
+        "ASP.NET Core middleware: app.Use(async (context, next) => { ...; await next(); }).",
+        "DelegatingHandler chains for HttpClient.",
+        "MediatR pipeline behaviors around request handlers."
+      ],
+      "mistakes": [
+        "The order matters: authentication before authorization, exception handling first.",
+        "A handler that forgets to call next, so the request silently stops.",
+        "Doing work after next() that assumes the request succeeded."
+      ],
+      "interview": {
+        "question": "How does ASP.NET Core middleware work?",
+        "points": [
+          "A chain of responsibility: each middleware gets the context and the next delegate",
+          "It can act before and after calling next, or answer by itself and stop the chain",
+          "The pipeline is built once at startup, in the order of the Use calls",
+          "The order matters: exception handling first, then routing, authentication, authorization, endpoints",
+          "Short-circuiting examples: static files, CORS preflight, failed authentication"
+        ]
+      }
+    },
+    {
+      "name": "Dependency injection",
+      "group": "Common in .NET",
+      "summary": "Give a class what it needs through its constructor, instead of letting it create or find it.",
+      "problem": [
+        "A class that creates its own database connection and email client can't be tested without them, and every change of implementation means changing the class.",
+        "The class asks for interfaces in its constructor. Someone else, usually the DI container at startup, decides which implementations to create and how long they live."
+      ],
+      "use": [
+        "Almost always in ASP.NET Core and other hosted apps.",
+        "Anything that talks to the outside world: databases, HTTP, files, the clock, email."
+      ],
+      "avoid": [
+        "Simple values and data objects: a record doesn't need injected services.",
+        "Injecting a service locator (IServiceProvider) and fetching things from it hides the dependencies again."
+      ],
+      "code": "public interface IEmailSender { void Send(string to, string text); }\npublic interface IUserStore { bool Exists(string email); void Add(string email); }\n\n// The class asks for what it needs; it doesn't know the implementations.\npublic class SignupService(IUserStore users, IEmailSender email)\n{\n    public bool SignUp(string address)\n    {\n        if (users.Exists(address)) return false;\n        users.Add(address);\n        email.Send(address, \"Welcome!\");\n        return true;\n    }\n}\n\n// In a test: simple fakes, no database or mail server.\npublic class FakeEmailSender : IEmailSender\n{\n    public List<string> Sent { get; } = new();\n    public void Send(string to, string text) => Sent.Add(to);\n}\n\npublic class InMemoryUserStore : IUserStore\n{\n    private readonly HashSet<string> _emails = new(StringComparer.OrdinalIgnoreCase);\n    public bool Exists(string email) => _emails.Contains(email);\n    public void Add(string email) => _emails.Add(email);\n}\n\npublic static class DependencyInjectionDemo\n{\n    public static int Run()\n    {\n        var email = new FakeEmailSender();\n        var service = new SignupService(new InMemoryUserStore(), email);\n        service.SignUp(\"dana@example.com\");\n        service.SignUp(\"DANA@example.com\"); // already there\n        return email.Sent.Count; // 1\n    }\n}\n\n// In Program.cs:\n//   builder.Services.AddScoped<IUserStore, SqlUserStore>();      // one per request\n//   builder.Services.AddSingleton<IEmailSender, SmtpEmailSender>(); // one for the app\n//   builder.Services.AddScoped<SignupService>();",
+      "dotnet": [
+        "Microsoft.Extensions.DependencyInjection: AddTransient (new each time), AddScoped (one per request), AddSingleton (one for the app).",
+        "Controllers, minimal API handlers and hosted services get their dependencies from the container.",
+        "IOptions<T> injects configuration the same way."
+      ],
+      "mistakes": [
+        "A captive dependency: a singleton holding a scoped service, such as a DbContext.",
+        "Constructors with ten dependencies: the class does too much; split it.",
+        "Resolving from IServiceProvider all over the code (the service locator anti-pattern)."
+      ],
+      "interview": {
+        "question": "What are the service lifetimes in ASP.NET Core, and what is a captive dependency?",
+        "points": [
+          "Transient: a new instance every time it's requested",
+          "Scoped: one instance per request (per scope); DbContext is scoped",
+          "Singleton: one instance for the whole app; must be thread-safe",
+          "Captive dependency: a longer-lived service holds a shorter-lived one, such as a singleton holding a DbContext, which is then shared across requests",
+          "In development the container can check this when it validates scopes"
+        ]
+      }
+    },
+    {
+      "name": "Repository",
+      "group": "Common in .NET",
+      "summary": "Hide how data is stored behind a collection-like interface of the domain's own words.",
+      "problem": [
+        "Business code full of SQL or Entity Framework queries is tied to the database, repeats queries, and is hard to test.",
+        "A repository offers methods in the domain's words, such as FindByEmail or ActiveCustomers. The business code uses that interface; one class implements it with the database, another in memory for tests."
+      ],
+      "use": [
+        "Queries are repeated, or business code shouldn't know about the database.",
+        "You want to test business rules without a database."
+      ],
+      "avoid": [
+        "A thin generic repository over Entity Framework Core: DbContext is already a repository and unit of work.",
+        "Simple CRUD apps, where the extra layer adds code and no value."
+      ],
+      "code": "public record Customer(int Id, string Name, string Email, bool Active);\n\n// The domain's words, not the database's.\npublic interface ICustomerRepository\n{\n    Customer Find(int id);\n    Customer FindByEmail(string email);\n    IReadOnlyList<Customer> Active();\n    void Add(Customer customer);\n}\n\n// For tests, and for trying ideas without a database.\npublic class InMemoryCustomerRepository : ICustomerRepository\n{\n    private readonly Dictionary<int, Customer> _byId = new();\n\n    public Customer Find(int id) => _byId.GetValueOrDefault(id);\n    public Customer FindByEmail(string email) =>\n        _byId.Values.FirstOrDefault(c => c.Email.Equals(email, StringComparison.OrdinalIgnoreCase));\n    public IReadOnlyList<Customer> Active() => _byId.Values.Where(c => c.Active).OrderBy(c => c.Name).ToList();\n    public void Add(Customer customer) => _byId.Add(customer.Id, customer);\n}\n\n// The real one would use EF Core:\n//   public Customer FindByEmail(string email) => db.Customers.SingleOrDefault(c => c.Email == email);\n\npublic class ReminderService(ICustomerRepository customers)\n{\n    public List<string> Recipients() => customers.Active().Select(c => c.Email).ToList();\n}\n\npublic static class RepositoryDemo\n{\n    public static List<string> Run()\n    {\n        var repo = new InMemoryCustomerRepository();\n        repo.Add(new Customer(1, \"Sam\", \"sam@example.com\", true));\n        repo.Add(new Customer(2, \"Ari\", \"ari@example.com\", false));\n        return new ReminderService(repo).Recipients(); // only Sam\n    }\n}",
+      "dotnet": [
+        "Entity Framework Core: a DbSet<T> acts as a repository, and DbContext.SaveChanges as a unit of work.",
+        "Many teams add repositories over EF Core for complex domains, and skip them in small apps."
+      ],
+      "mistakes": [
+        "Returning IQueryable<T>: the database leaks out again, and queries spread through the app.",
+        "A generic IRepository<T> with only Get, Add and Delete: it hides nothing useful.",
+        "Saving in every repository method, so one business action can't be saved as a whole."
+      ],
+      "interview": {
+        "question": "Should you add a repository layer on top of Entity Framework Core?",
+        "points": [
+          "DbContext already is a unit of work, and DbSet a repository",
+          "A repository helps when queries are complex or repeated, or the domain must not know EF",
+          "It costs extra code, and a thin generic one adds little",
+          "Don't return IQueryable, or the abstraction leaks",
+          "For testing, EF Core's in-memory or SQLite providers are an alternative, with their own limits"
+        ]
+      }
+    }
+  ]
+}

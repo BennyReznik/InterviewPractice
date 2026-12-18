@@ -368,6 +368,13 @@ public static class Verify
         // The AI engineer path: every stage's tasks and questions exist, and every AI task is in its stage.
         var pathStages = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "wwwroot", "ai-path.json")))!["stages"]!.AsArray().Select(s => s!).ToList();
         var aiQuestions = Written.Load()["ai"].Items.Select(i => i.Id).ToHashSet();
+        // Design patterns: every page is complete, and every example compiles on its own.
+        var design = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "wwwroot", "design-patterns.json")))!;
+        var designGroups = design["groups"]!.AsArray().Select(g => g!.GetValue<string>()).ToList();
+        var designPatterns = design["patterns"]!.AsArray().Select(p => p!).ToList();
+        static int Count(System.Text.Json.Nodes.JsonNode p, string name) => p[name]!.AsArray().Count;
+        var designErrors = designPatterns.SelectMany(p => Judge.Errors(Judge.CompilationFor(null, Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText(
+            Judge.UsingsAsGlobal() + "\n" + p["code"]!.GetValue<string>())).GetDiagnostics(), "").Select(e => $"{p["name"]}: {e.Message}")).ToList();
         static List<int> Ids(System.Text.Json.Nodes.JsonNode stage, string name) => stage[name]!.AsArray().Select(i => i!.GetValue<int>()).ToList();
         // Real-world tasks: the code is one file of a small project, and the compiler knows the other files.
         string Solution(string name) => File.ReadAllText(Path.Combine(dir, name)).ReplaceLineEndings("\n");
@@ -409,6 +416,13 @@ public static class Verify
                 s["sections"]!.AsArray().Count >= 3 && Ids(s, "questions") is { Count: >= 5 } asks && asks.Distinct().Count() == asks.Count && asks.All(aiQuestions.Contains)
                 && Ids(s, "tasks").SequenceEqual(tasks.Where(t => t.Lesson == s["lesson"]!.GetValue<string>()).OrderBy(t => t.Order).Select(t => t.Id))
                 && Ids(s, "tasks").Count > 0)),
+            ("design patterns: each has its group, problem, when to use it, an example, .NET uses, mistakes and an interview question",
+                designPatterns.Count >= 16 && designPatterns.Select(p => p["name"]!.GetValue<string>()).Distinct().Count() == designPatterns.Count
+                && designPatterns.All(p => designGroups.Contains(p["group"]!.GetValue<string>()) && p["summary"]!.GetValue<string>().Length > 0
+                    && Count(p, "problem") > 0 && Count(p, "use") > 0 && Count(p, "avoid") > 0 && Count(p, "dotnet") > 0 && Count(p, "mistakes") > 0
+                    && p["interview"]!["question"]!.GetValue<string>().EndsWith('?') && Count(p["interview"]!, "points") >= 3)
+                && design["overview"]!["sections"]![0]!["table"]!["rows"]!.AsArray().Count == designPatterns.Count),
+            ("design patterns: every example compiles" + string.Concat(designErrors.Select(e => " " + e)), designErrors.Count == 0),
             ("tasks: no trace table or complexities are needed to submit", tasks.All(t => CodingPractice.SubmitError(t, new Work("", "", "", "", 0, 0)) is null)
                 && CodingPractice.SubmitError(problems[1], new Work("", "", "", "", 0, 0)) is not null),
             ("tasks: the editor offers the members and types of the project's other files",

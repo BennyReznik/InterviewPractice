@@ -111,7 +111,7 @@ public static class Judge
         return emit.Success ? (stream.ToArray(), []) : (null, Errors(emit.Diagnostics, code));
     }
 
-    static string UsingsAsGlobal() => Usings.Replace("using ", "global using ");
+    internal static string UsingsAsGlobal() => Usings.Replace("using ", "global using ");
 
     static async Task<List<TestResult>> ExecuteAsync(Problem problem, byte[] assembly, List<TestCase> tests, bool debug = false)
     {
