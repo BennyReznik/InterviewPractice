@@ -41,6 +41,49 @@
       ],
       "tasks": [9101, 9102],
       "questions": [9, 10, 27, 39, 40, 42, 43, 44, 41, 11, 16]
+    },
+    {
+      "lesson": "AI 2. Calling a model",
+      "summary": "A model is a web service that gets text and returns text. Your code decides what to send, and checks what comes back.",
+      "sections": [
+        { "title": "What you send", "text": [
+          "A call holds a list of messages, each with a role: system for your rules, user for the person, assistant for the model's earlier answers, and tool for the results of tools.",
+          "The model remembers nothing between calls. A chat works because your app stores the conversation and sends it again with every question. So each question in a long chat costs more than the one before."
+        ] },
+        { "title": "Tokens and the two limits", "text": [
+          "Models read and write tokens, often parts of words. You pay for what goes in and for what comes out, and output usually costs more.",
+          "The context window limits the messages and the answer together. Max output tokens limits the answer alone: a longer answer simply stops in the middle. Set it, and keep that room free."
+        ], "code": "context window          8,000\n− kept for the answer   1,000\n− system message          400\n= left for the chat     6,600   → newest turns first, then stop" },
+        { "title": "When the chat gets too long", "steps": [
+          "Count tokens with the provider's own counter: every model splits text differently.",
+          "Keep the system message and the newest question. Without them the answer makes no sense.",
+          "Drop the oldest turns, always whole. A tool result without its call is refused by most APIs.",
+          "If old details matter, replace the dropped turns with a short summary, or save facts such as an order number separately."
+        ] },
+        { "title": "From a reply to an object", "steps": [
+          "Describe the format you want. If the provider has structured output, give it a JSON schema.",
+          "Check why the reply ended: one that hit the token limit is cut off, and its JSON is broken.",
+          "Parse it, and turn it into a typed object.",
+          "Check the values too: allowed names, ranges, missing fields. A reply in the right format can still be wrong.",
+          "If it isn't valid, send it back with what was wrong. Limit the attempts, and decide what happens after the last one."
+        ] },
+        { "title": "Choices you will have to explain", "table": { "head": ["Choice", "One way", "The other way"], "rows": [
+          ["Model", "Small: cheap and fast, good for sorting and extracting", "Large: better at hard reasoning, but slower and more expensive"],
+          ["Temperature", "Low: steadier answers, for data and facts", "High: more variety, for ideas and texts. Some models don't let you set it"],
+          ["Streaming", "On: people see the first words at once", "Off: simpler, and you can check the whole answer before anyone sees it"],
+          ["Old messages", "Drop them: simple and cheap, but details are lost", "Summarise them: keeps the thread, but costs a call and can lose or change facts"],
+          ["Prompt order", "Fixed parts first: the provider can reuse them from its cache", "Changing parts first, such as the time: every call is processed, and paid, in full"]
+        ] } },
+        { "title": "Common mistakes", "items": [
+          "Filling the whole context window with messages, so no room is left for the answer.",
+          "Trusting JSON because it parses. A missing number quietly becomes 0 in C#, and a missing enum its first value.",
+          "Retrying without a limit, or sending exactly the same request again.",
+          "Putting customer text in the system message. Keep your rules and other people's text apart.",
+          "Testing only with short chats, and meeting the limit in production."
+        ] }
+      ],
+      "tasks": [9201, 9202],
+      "questions": [5, 6, 47, 26, 24, 25, 48, 45, 46, 49, 50, 14]
     }
   ]
 }

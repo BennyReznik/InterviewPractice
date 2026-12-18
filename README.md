@@ -59,12 +59,16 @@ complexities. Ask your tutor to review your code like a pull request.
 
 **AI engineer path** (choose it in the list at the top left): learn to build software on top of AI models, one stage at
 a time. Each stage has a short lesson, tasks to build in C# and interview questions. The tasks use small stand-ins for the
-AI model, so you need no account or API key. The first stage is **Answers from documents** (RAG): split articles into
-chunks, then find the right ones for a question, respecting who may read them. More stages are planned.
+AI model, so you need no account or API key. More stages are planned.
 
-**AI questions** (choose them in the list at the top left): 44 questions in nine subjects: using AI at work,
+| Stage | What you build |
+|---|---|
+| Answers from documents (RAG) | split articles into chunks, then find the right ones for a question, respecting who may read them |
+| Calling a model | choose which part of a long chat to send, then turn a model's messy reply into a valid object |
+
+**AI questions** (choose them in the list at the top left): 50 questions in ten subjects: using AI at work,
 how LLMs work, building with LLMs, designing AI features, safety and risk, your experience with AI, agents,
-AI in production, and RAG in depth. **Subject** narrows the list to one of them. Write your answer, then **Show key points**
+AI in production, RAG in depth, and model calls in depth. **Subject** narrows the list to one of them. Write your answer, then **Show key points**
 to compare, and ask your tutor in the chat to check it.
 
 **System design**: 10 questions, such as a URL shortener, a rate limiter, checkout with payments, and a
@@ -294,7 +298,7 @@ docker compose run --rm verify
 
 ## Add a real-world task
 
-Add a folder `problems/projects/{id}-{slug}/`, copying an existing one. Use an id from 9001 up.
+Add a folder `problems/projects/{id}-{slug}/`, copying an existing one. Use an id from 9001 to 9099.
 
 - The `.cs` file you write in, as it looks at the start, with `throw new NotImplementedException();` in the method.
 - The other `.cs` files, shown read-only.
@@ -304,7 +308,7 @@ Add a folder `problems/projects/{id}-{slug}/`, copying an existing one. Use an i
   the order to show them, and the names to `keep`, which the tests use and the editor won't rename.
 
 For a task of the AI engineer path, set `lesson` to its stage in `src/wwwroot/ai-path.json`, and list the task's id there
-(ids from 9101 up). The stage also lists the ids of its questions from `questions/ai.json`.
+(ids 91xx for the first stage, 92xx for the second, and so on). The stage also lists the ids of its questions from `questions/ai.json`.
 
 Then add solutions in `verify/` and run the checks, as for a problem (steps 3 and 4 above).
 

@@ -388,12 +388,16 @@ public static class Verify
         var limiterDebug = await Judge.DebugAsync(problems[9004], Solution("9004.reference.passed.cs"), problems[9004].Tests[0]);
         var debugProblems = new List<string>();
         foreach (var t in tasks)
-            foreach (var example in t.Tests.Where(x => x.Example))
+            foreach (var (file, example) in Directory.GetFiles(dir, $"{t.Id}.*.passed.cs").SelectMany(f => t.Tests.Where(x => x.Example).Select(x => (f, x))))
             {
-                var debugged = await Judge.DebugAsync(t, Solution($"{t.Id}.reference.passed.cs"), example);
+                var debugged = await Judge.DebugAsync(t, Solution(Path.GetFileName(file)), example);
                 if (debugged.Status != "passed" || debugged.Tests[0].Steps is not { Count: > 0 })
-                    debugProblems.Add($" {t.Id} {example.Name}: {debugged.Status} {debugged.Diagnostics.FirstOrDefault()?.Message}");
+                    debugProblems.Add($" {Path.GetFileName(file)} {example.Name}: {debugged.Status} {debugged.Diagnostics.FirstOrDefault()?.Message}");
             }
+        // A task that works with JSON, which the automatic usings don't include.
+        var readerStart = problems[9202].Starter.Split("        throw")[0];
+        var jsonMembers = (await LanguageService.CompleteAsync(new(readerStart + "        JsonSerializer.\n    }\n}\n", readerStart.Split('\n').Length, 24), default, problems[9202].Project)).Items.Select(i => i.Insert).ToList();
+        var nodeSteps = await Judge.DebugAsync(problems[9202], Solution("9202.json-node.passed.cs"), problems[9202].Tests[0]);
         var failedTask = await Judge.RunAsync(problems[9003], Solution("9003.never-saves.wrong-answer.cs"), submit: false);
         List<(string, bool)> results =
         [
@@ -417,6 +421,8 @@ public static class Verify
             ("tasks: the debugger shows the state in the class's fields, and what a dictionary holds",
                 limiterDebug.Status == "passed" && limiterDebug.Tests[0].Steps!.Any(s => s.Vars.Any(v => v.Name == "_allowed" && v.Value.Contains("ana")))),
             ("tasks: the debugger steps through every task's solution" + string.Concat(debugProblems), debugProblems.Count == 0),
+            ("tasks: JSON works in the editor and the debugger", jsonMembers.Contains("Deserialize")
+                && nodeSteps.Tests[0].Steps!.Any(s => s.Vars.Any(v => v.Name == "node" && v.Value.Contains("Charged twice")))),
             ("tasks: a failed test shows each input on its own line, and enum values by name",
                 failedTask.Tests.First(t => t.Status == "wrong-answer") is { } shown && shown.Input.Contains("\n[{\"room\"") && shown.Actual!.Contains("\"Accepted\"")),
             ("format (Ctrl+K Ctrl+D) lays out a method as Visual Studio does, without adding a class around it",
