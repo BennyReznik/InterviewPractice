@@ -157,6 +157,50 @@
       ],
       "tasks": [9401, 9402],
       "questions": [15, 57, 61, 58, 59, 62, 41, 11, 37, 38, 60, 36]
+    },
+    {
+      "lesson": "AI 5. Production and safety",
+      "summary": "A feature that works in a demo still has to survive failing providers, a budget, and a model that sometimes says what it shouldn't.",
+      "sections": [
+        { "title": "What fails, and what to do", "table": { "head": ["Failure", "What it means", "What to do"], "rows": [
+          ["Overloaded or timed out", "The provider is busy. It may work in a moment", "Retry with a growing wait, then try a fallback model"],
+          ["Rate limited", "You sent too much. The reply says how long to wait", "Wait that long, or use another model if it's too long"],
+          ["Bad request", "The request itself is wrong, such as a prompt that's too long", "Don't retry: it will fail again. Fix it or tell the user"],
+          ["Cut off", "The answer hit the output limit", "Detect it, and continue or ask for less"],
+          ["Wrong or unsafe answer", "The call worked, the content didn't", "Check the output in code before anyone sees it"]
+        ] } },
+        { "title": "Retries and fallback", "steps": [
+          "Set a timeout on every call. A call that hangs holds a user and a server thread.",
+          "Retry only what can succeed later, a few times, waiting longer each time. Add a little randomness to the wait, so that every server doesn't retry at the same moment.",
+          "When the main model keeps failing, go to a fallback: another region, provider or a smaller model. Evaluate the fallback too, because users will get its answers.",
+          "If everything fails, show a useful message, not an error page. A feature can also fall back to no AI: a search, a form, a person."
+        ], "code": "primary: busy        → wait 1s\nprimary: busy        → wait 2s\nprimary: busy        → last try, no wait\nbackup:  ok          → answer from backup, 4 calls\n\nnext request starts at primary again" },
+        { "title": "Cost", "text": [
+          "Every call costs tokens in and tokens out. Know the price per request, and set limits: per user, per feature and per day, with an alert well before the limit.",
+          "Agents and retries multiply costs. A bug that loops can spend a month's budget in an hour, so the limit must be in code, not only on a dashboard."
+        ] },
+        { "title": "Guardrails", "text": [
+          "The system prompt asks the model to behave. A guardrail is code that checks: before the call (what goes in) and after it (what comes out).",
+          "Input: block or flag injection attempts in user text and in documents, and leave out data the user may not see. Output: block secrets and other people's data, check formats and allowed values, redact personal details, and send claims nobody can back up to a person."
+        ], "items": [
+          "Rules in code are fast and predictable. A second model as a classifier catches more, but is slower and can be wrong too.",
+          "Decide what each check does: block, rewrite, or hand over to a person. Log every time it fires, and look at those logs."
+        ] },
+        { "title": "Seeing what happened", "items": [
+          "Trace each request: prompt version, model, retrieved documents, tool calls, tokens, cost, time, and what the guard did.",
+          "Don't log what you mustn't keep: personal data and secrets. Mask them, or keep them for a short time with limited access.",
+          "Watch error rates, cost, response time and user feedback. Alert on changes, not only on outages."
+        ] },
+        { "title": "Common mistakes", "items": [
+          "Retrying a bad request, or retrying forever without a growing wait.",
+          "A fallback model that nobody evaluated.",
+          "A budget that exists only as an alert someone reads tomorrow.",
+          "Trusting the system prompt to keep secrets.",
+          "Logging full prompts with customer data, and keeping them forever."
+        ] }
+      ],
+      "tasks": [9501, 9502],
+      "questions": [14, 63, 64, 68, 18, 65, 19, 66, 21, 20, 36, 67]
     }
   ]
 }
