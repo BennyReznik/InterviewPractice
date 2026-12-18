@@ -16,7 +16,7 @@ async function loadGuide() {
 async function showGuide(lesson) {
   const data = await loadGuide();
   const list = await loadList().catch(() => []);
-  if ($('track').value !== 'patterns') return; // something else was chosen while this was loading
+  if (currentTrack !== 'patterns') return; // something else was chosen while this was loading
   const lessons = data.patterns.map(p => p.lesson);
   guide.lesson = [lesson, guide.lesson, localStorage.getItem('guideLesson')].find(l => lessons.includes(l)) ?? lessons[0];
   localStorage.setItem('guideLesson', guide.lesson);

@@ -16,7 +16,7 @@ async function loadPath() {
 async function showPath(lesson) {
   const data = await loadPath();
   const [tasks, questions] = await Promise.all([loadList().catch(() => []), writtenApi('/ai').then(t => t.items).catch(() => [])]);
-  if ($('track').value !== 'path') return; // something else was chosen while this was loading
+  if (currentTrack !== 'path') return; // something else was chosen while this was loading
   const stage = data.stages.find(s => s.lesson === (lesson ?? localStorage.getItem('pathStage'))) ?? data.stages[0];
   localStorage.setItem('pathStage', stage.lesson);
 

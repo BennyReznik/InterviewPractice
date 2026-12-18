@@ -37,7 +37,7 @@ async function showTrack(name, lesson) {
   document.body.classList.toggle('guide', isGuide || isPath);
   $('guideView').setAttribute('aria-label', isPath ? 'AI engineer path' : 'Pattern guide');
   document.body.classList.toggle('quiz', isQuiz);
-  $('track').value = name;
+  markMenu(name);
   localStorage.setItem('track', name);
   if (isWritten) await loadWrittenList(name).catch(e => writtenStatus(e.message));
   if (isGuide) await showGuide(lesson).catch(e => $('guideMain').replaceChildren(e.message));
@@ -176,12 +176,11 @@ function togglePoints() {
 (async () => {
   $('writtenAnswer').addEventListener('input', answerChanged);
   $('writtenShowPoints').onclick = togglePoints;
-  $('track').onchange = e => showTrack(e.target.value);
   $('writtenSubject').onchange = () => chooseSubject().catch(e => writtenStatus(e.message));
   addEventListener('beforeunload', e => { if (written.dirty) { saveAnswer().catch(() => {}); e.preventDefault(); } });
   try {
     const tracks = await writtenApi('');
-    tracks.forEach(t => $('track').append(new Option(t.title, t.track)));
+    tracks.forEach(t => addMenuItem(t.track, t.title));
     const saved = localStorage.getItem('track');
     if (saved && (['patterns', 'quiz', 'path'].includes(saved) || tracks.some(t => t.track === saved))) await showTrack(saved);
   } catch {

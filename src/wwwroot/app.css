@@ -2,6 +2,24 @@
 html, body { height: 100%; margin: 0; }
 body { display: flex; flex-direction: column; background: #181818; color: #dcdcdc; font: 14px/1.5 "Segoe UI", sans-serif; }
 header { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 8px 12px; border-bottom: 1px solid #333; }
+/* The menu on the left (menu.js): always there, small with icons or wide with names. On a narrow screen the wide one covers the page. */
+#sideMenu { position: fixed; top: 0; left: 0; bottom: 0; width: 52px; z-index: 7; overflow: hidden auto; padding: 8px 6px; background: #1b1b1b; border-right: 1px solid #333; }
+body { padding-left: 52px; }
+body.menu-open #sideMenu { width: 200px; }
+body.menu-open { padding-left: 200px; }
+.menu-button { display: block; width: 40px; height: 34px; margin: 0 0 10px; padding: 0; font-size: 18px; line-height: 1; background: none; border: 0; border-radius: 5px; color: #dcdcdc; }
+.menu-button:hover { background: #2a2d2e; }
+#trackList button { display: flex; align-items: center; gap: 10px; width: 100%; margin-bottom: 2px; padding: 7px 9px; text-align: left; white-space: nowrap; background: none; border: 0; border-radius: 5px; color: #dcdcdc; font: inherit; }
+#trackList button:hover { background: #2a2d2e; }
+#trackList button[aria-current] { background: #094771; color: #fff; }
+.menu-icon { flex: none; width: 22px; text-align: center; font-size: 17px; line-height: 1; }
+body:not(.menu-open) .menu-name { display: none; }
+#menuBackdrop { display: none; }
+@media (max-width: 800px) {
+  body.menu-open { padding-left: 52px; }
+  body.menu-open #sideMenu { z-index: 40; width: min(240px, 80vw); box-shadow: 8px 0 24px rgb(0 0 0 / 0.5); }
+  body.menu-open #menuBackdrop { display: block; position: fixed; inset: 0; z-index: 39; background: rgb(0 0 0 / 0.45); }
+}
 #problem { flex: 0 1 340px; min-width: 160px; }
 #saved { color: #a0a0a0; font-size: 13px; }
 /* Until an AI has answered in the chat or used the tutor tools: a pulsing dot on "Ask your tutor" and a box pointing at it. */

@@ -8,8 +8,12 @@
   <link rel="stylesheet" href="app.css">
 </head>
 <body>
+  <nav id="sideMenu" aria-label="What to practice">
+    <button id="menuButton" class="menu-button" aria-controls="sideMenu" aria-expanded="true" aria-label="Menu names">☰</button>
+    <div id="trackList"></div>
+  </nav>
+  <div id="menuBackdrop"></div>
   <header>
-    <select id="track" aria-label="What to practice"><option value="coding">Coding</option><option value="patterns">Pattern guide</option><option value="quiz">Name the pattern</option><option value="path">AI engineer path</option></select>
     <span class="hint-anchor">
       <button id="tutorButton" aria-controls="chatPanel" title="Chat with your AI tutor about what's open">💬 Ask your tutor</button>
       <div id="agentHint" class="agent-hint" role="note" hidden>
@@ -207,6 +211,7 @@
   <script src="vs/loader.js"></script>
   <script src="app.js"></script>
   <script src="diagram.js"></script>
+  <script src="menu.js"></script>
   <script src="written.js"></script>
   <script src="patterns.js"></script>
   <script src="quiz.js"></script>

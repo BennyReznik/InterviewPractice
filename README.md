@@ -34,7 +34,7 @@ and the review can tell one pass from two.
 Linked lists use `ListNode` (`val` and `next`), defined for you as on LeetCode. Tests and your own tests write a
 list as an array, such as `[1, 2, 3]`, and the debugger shows it as `1 → 2 → 3`.
 
-**Pattern guide** (in the same list at the top left): for each lesson, how to spot the pattern, the steps from
+**Pattern guide** (in the menu on the left; ☰ at its top shows or hides the names next to the icons): for each lesson, how to spot the pattern, the steps from
 the question to the code, how it changes from problem to problem, common mistakes, and a code template (hidden
 until you open it). Each problem links to its lesson's guide, except while it's told as an interview story.
 
@@ -57,7 +57,7 @@ The project's other files are tabs above the editor, read-only, and suggestions 
 They have hints, hidden tests, follow-up questions and reviews like the other problems, but no trace table or
 complexities. Ask your tutor to review your code like a pull request.
 
-**AI engineer path** (choose it in the list at the top left): learn to build software on top of AI models, one stage at
+**AI engineer path** (choose it in the menu): learn to build software on top of AI models, one stage at
 a time. Each stage has a short lesson, tasks to build in C# and interview questions. The tasks use small stand-ins for the
 AI model, so you need no account or API key.
 
@@ -69,7 +69,7 @@ AI model, so you need no account or API key.
 | Evals | score a feature on a test set, per category, then a release gate that blocks a prompt that is worse, breaks a critical case or costs more |
 | Production and safety | a model client with retries, a fallback model and a daily budget, then a guard that checks every reply before the customer sees it |
 
-**AI questions** (choose them in the list at the top left): 68 questions in thirteen subjects: using AI at work,
+**AI questions** (choose them in the menu): 68 questions in thirteen subjects: using AI at work,
 how LLMs work, building with LLMs, designing AI features, safety and risk, your experience with AI, agents,
 AI in production, RAG in depth, model calls in depth, agents in depth, evals in depth, and production in depth. **Subject** narrows the list to one of them. Write your answer, then **Show key points**
 to compare, and ask your tutor in the chat to check it.
@@ -193,7 +193,7 @@ so it's the easiest way to try the tutor. **The tutor is optional:** everything 
 
 ### Chat with your tutor in the app
 
-**Ask your tutor** (top left, or at the bottom right) opens a chat about the problem or question that's open: ask
+**Ask your tutor** (at the top, or at the bottom right) opens a chat about the problem or question that's open: ask
 for a hint, why a test fails, or "check my solution", or press one of the examples. Until the tutor has answered
 once, the button has a blue dot and a **Start here** box points at it (**Not now** hides the box).
 **Pin to bottom** moves the chat below the page at full width, which is easier for reading long reviews; drag its
