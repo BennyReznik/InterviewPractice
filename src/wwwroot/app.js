@@ -39,7 +39,7 @@ async function api(path, options = {}) {
 
 const work = () => ({
   code: editor.getValue(), time: bigO($('time').value), space: bigO($('space').value),
-  trace: $('trace').value, seconds, revision, rows: readRows(), custom: readCustoms(), answers: readAnswers(), hintsShown, noteShown
+  trace: $('trace').value, seconds, revision, rows: readRows(), custom: readCustoms(), answers: readAnswers(), hintsShown, noteShown, skipTrace
 });
 
 // The complexity boxes show a fixed "O(" and ")" around what you type; the saved answer is the whole "O(n)".
@@ -80,6 +80,31 @@ function askForHint() {
 // Your note about what went wrong last time. A review hides it until you pass or open it here, above the mask.
 // Opening it is saved with the attempt and counts as help, like a hint.
 let noteShown = false;
+
+// "Skip trace and questions": this attempt hides the trace table and the follow-up questions, and submit then
+// needs only the code and the complexities. It's saved with the attempt; a new review starts without it.
+// A real-world task has no trace table, so there it skips only the questions.
+let skipTrace = false;
+
+function showSkip() {
+  const project = Boolean(problem.project);
+  const skipped = skipTrace && (!project || problem.questions.length > 0);
+  $('skipBar').hidden = project && problem.questions.length === 0;
+  document.body.classList.toggle('skip-trace', skipped);
+  const what = project ? 'the questions' : 'trace and questions';
+  $('skipTrace').textContent = skipped ? `Show ${what}` : `Skip ${what}`;
+  $('skipTrace').setAttribute('aria-pressed', String(skipped));
+  $('skipTrace').title = skipped ? `Bring back ${what} for this attempt` : `Hide ${what} for this attempt`;
+  $('skipNote').textContent = !skipped ? ''
+    : project ? 'Skipped for this attempt.' : 'Skipped for this attempt: submit needs only the code and the complexities.';
+}
+
+function toggleSkip() {
+  skipTrace = !skipTrace;
+  document.querySelectorAll('.missing').forEach(e => e.classList.remove('missing'));
+  showSkip();
+  changed();
+}
 
 function showMistake() {
   const box = $('mistakeNote'), { mistake, review } = problem;
@@ -217,12 +242,13 @@ function updateProgress() {
   if (!problem) return;
   const complexities = problem.project ? 0 : 2; // a task needs none
   const filled = ['time', 'space'].filter(id => $(id).value.trim()).length;
-  const rows = Math.min(fullRows(), problem.traceRows);
-  const answered = readAnswers().filter(a => a.trim()).length;
-  const done = filled + rows + answered, total = complexities + problem.traceRows + problem.questions.length;
+  const traceRows = skipTrace ? 0 : problem.traceRows, questions = skipTrace ? 0 : problem.questions.length;
+  const rows = Math.min(fullRows(), traceRows);
+  const answered = questions ? readAnswers().filter(a => a.trim()).length : 0;
+  const done = filled + rows + answered, total = complexities + traceRows + questions;
   $('togglePanel').dataset.progress = done === 0 ? 'none' : done >= total ? 'all' : 'some';
-  progressText = [...(complexities ? [`Complexities ${filled} of 2, trace ${rows} of ${problem.traceRows} rows`] : []),
-    ...(problem.questions.length ? [`questions ${answered} of ${problem.questions.length}`] : [])].join(', ');
+  progressText = [...(complexities ? [skipTrace ? `Complexities ${filled} of 2, trace skipped` : `Complexities ${filled} of 2, trace ${rows} of ${traceRows} rows`] : []),
+    ...(questions ? [`questions ${answered} of ${questions}`] : [])].join(', ');
   showPanelLabel();
 }
 
@@ -390,7 +416,7 @@ function showQuestionCount() {
 // With nothing to remind, it returns an empty placeholder, so the reminder can come back.
 function questionsReminder() {
   const missing = readAnswers().filter(a => !a.trim()).length;
-  if (!problem.review || problem.review.started || missing === 0) {
+  if (!problem.review || problem.review.started || missing === 0 || skipTrace) {
     const empty = document.createElement('span');
     empty.id = 'questionsReminder';
     return empty;
@@ -540,6 +566,8 @@ async function load(id) {
     (problem.work.custom || []).forEach(t => addCustom(t));
     $('ownTests').open = (problem.work.custom || []).length > 0;
     noteShown = Boolean(problem.work.noteShown);
+    skipTrace = Boolean(problem.work.skipTrace);
+    showSkip();
     showMistake();
     hintsShown = Math.min(problem.work.hintsShown || 0, problem.hints.length);
     showHints();
@@ -845,9 +873,10 @@ function submitReady() {
   if (problem.project) return true;
   document.querySelectorAll('.missing').forEach(e => e.classList.remove('missing'));
   const missing = ['time', 'space'].map($).filter(e => !e.value.trim());
-  let needed = problem.traceRows - fullRows();
+  const rowsNeeded = skipTrace ? 0 : problem.traceRows;
+  let needed = rowsNeeded - fullRows();
   if (needed > 0) {
-    while ($('rows').tBodies[0].rows.length < problem.traceRows) addRow();
+    while ($('rows').tBodies[0].rows.length < rowsNeeded) addRow();
     for (const row of $('rows').tBodies[0].rows) {
       const inputs = [...row.querySelectorAll('input')];
       if (needed <= 0 || inputs.every(i => i.value.trim())) continue;
@@ -858,9 +887,9 @@ function submitReady() {
   if (missing.length === 0) return true;
   const parts = [];
   if (missing.some(e => e.id === 'time' || e.id === 'space')) parts.push('both complexities');
-  if (problem.traceRows - fullRows() > 0)
+  if (rowsNeeded - fullRows() > 0)
     parts.push(`at least ${problem.traceRows} complete trace rows (use - where a value does not apply)`);
-  const storyNote = document.body.classList.contains('story') && problem.traceRows - fullRows() > 0
+  const storyNote = document.body.classList.contains('story') && rowsNeeded - fullRows() > 0
     ? ' The trace table appears when you switch to the problem description.' : '';
   message(`Fill in ${parts.join(' and ')} before submitting. The empty boxes are outlined in red.${storyNote}`);
   $('results').firstElementChild.classList.add('flash');
@@ -1126,6 +1155,7 @@ require(['vs/editor/editor.main'], async () => {
     showStep(debugSession.index + (e.key === 'ArrowRight' ? 1 : -1));
   });
   $('addRow').onclick = () => { addRow(); $('rows').tBodies[0].lastElementChild.querySelector('input').focus(); };
+  $('skipTrace').onclick = toggleSkip;
   $('addCustom').onclick = () => { addCustom(); $('customs').lastElementChild.querySelector('textarea').focus(); };
   $('hint').onclick = askForHint;
   $('showDetails').onclick = showDetails;

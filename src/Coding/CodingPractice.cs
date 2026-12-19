@@ -1,9 +1,10 @@
 namespace Practice;
 
-/// <summary>Your work on a coding problem: code, complexities, trace notes and rows, own tests and answers.</summary>
+/// <summary>Your work on a coding problem: code, complexities, trace notes and rows, own tests and answers.
+/// SkipTrace: this attempt skips the trace table and the follow-up questions (a new review starts without it).</summary>
 public record Work(string Code, string Time, string Space, string Trace, int Seconds, int Revision,
     List<List<string>>? Rows = null, List<CustomTest>? Custom = null, List<string>? Answers = null, int HintsShown = 0, int FailedRuns = 0,
-    bool NoteShown = false);
+    bool NoteShown = false, bool SkipTrace = false);
 public record RunInput(Work Work, bool Submit, DateOnly Today);
 public record StartReviewInput(int Revision, DateOnly Today);
 public record RateInput(string Rating, DateOnly Today);
@@ -20,12 +21,13 @@ public record RunOutcome(Outcome Outcome, string? Error = null, int Revision = 0
 /// </summary>
 public class CodingPractice(WorkStore store, CodeRunner runner, ILogger<CodingPractice> log)
 {
-    /// <summary>What a submit needs besides the code: both complexities and enough complete trace rows.
-    /// A real-world task needs neither.</summary>
+    /// <summary>What a submit needs besides the code: both complexities and enough complete trace rows, unless
+    /// the trace is skipped. A real-world task needs neither.</summary>
     public static string? SubmitError(Problem p, Work work)
     {
         if (p.Project is not null) return null;
         if (new[] { work.Time, work.Space }.Any(string.IsNullOrWhiteSpace)) return "Fill in both complexities before submitting.";
+        if (work.SkipTrace) return null;
         var fullRows = (work.Rows ?? []).Count(r => r.Count == p.TraceColumns.Count && r.All(c => !string.IsNullOrWhiteSpace(c)));
         return fullRows < p.TraceRows
             ? $"Fill in at least {p.TraceRows} complete trace rows before submitting. Use - where a value does not apply."

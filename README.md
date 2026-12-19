@@ -152,7 +152,7 @@ The first build downloads the .NET and Node images and takes a few minutes. Afte
   editor more room, and brings it back. Its color shows how much of the panel you've filled in (complexities, trace
   rows, follow-up answers): dark red for nothing yet, amber for some, green for all. Hover over it for the counts. Running,
   debugging or asking for a hint opens it again, because their results appear there.
-- **Submit** also runs edge cases and large inputs. It needs both complexities and a filled-in trace table.
+- **Submit** also runs edge cases and large inputs. It needs both complexities and a filled-in trace table (unless you skip the trace, below).
 - Each test has 2 seconds, so an infinite loop shows "Time limit exceeded".
 - Large inputs expose big differences such as O(n) and O(n²). They don't prove a Big-O.
 - **Trace table**: fill in what your code does on a small example, step by step. It finds most bugs before you run anything.
@@ -167,6 +167,9 @@ The first build downloads the .NET and Node images and takes a few minutes. Afte
 - **Questions to answer** are the follow-up questions an interviewer asks after you solve a problem, such as
   why a step is safe or what changes with different input. Write your answers in the app; the AI tutor checks them.
   They're optional, but a solved problem shows a reminder while any are unanswered.
+- **Skip trace and questions**, under the complexities, hides the trace table and the follow-up questions for this
+  attempt, so Submit needs only the code and the complexities, and the AI tutor doesn't ask for them. **Show trace
+  and questions** brings them back. A review starts with them again. In a real-world task it skips only the questions.
 - **Own tests** run your inputs and compare the result with your prediction. They never decide whether a solution passes.
 - **Reviews** come back with growing gaps: 3 days after the first solve, then 4, 10, 20 and 30 days after each review, then every 60 days. Opening a due problem gives you a blank editor; the old solution is kept in `attempts/`.
 - **How did it go?** appears after a passing submit, and decides when the problem comes back. **From memory**: the gap

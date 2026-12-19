@@ -131,6 +131,14 @@ public static class WebChecks
             var r = await Post("/api/problems/1/run", new JsonObject { ["work"] = Work(await Revision(), TwoSum), ["submit"] = true, ["today"] = today });
             return r.StatusCode == HttpStatusCode.BadRequest && (await Json(r))["error"]!.GetValue<string>().Contains("complexities");
         });
+        await Check("site: skipping the trace and questions is saved with the attempt", async () =>
+        {
+            var w = Work(await Revision(), TwoSum);
+            w["skipTrace"] = true;
+            var r = await Post("/api/problems/1/run", new JsonObject { ["work"] = w, ["submit"] = false, ["today"] = today });
+            var saved = (await Json(await http.GetAsync("/api/problems/1")))["work"]!;
+            return r.StatusCode == HttpStatusCode.OK && saved["skipTrace"]!.GetValue<bool>();
+        });
         await Check("site: a passing submit is kept in attempts and schedules a review in 3 days", async () =>
         {
             var r = await Post("/api/problems/1/run", new JsonObject { ["work"] = Work(await Revision(), TwoSum, complete: true), ["submit"] = true, ["today"] = today });

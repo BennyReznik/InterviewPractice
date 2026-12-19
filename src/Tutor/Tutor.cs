@@ -62,6 +62,8 @@ public sealed class TutorTools
         6. mistakeNote (in get_coding_problem, not get_latest), when there is one, is what they wrote went wrong,
            for their next review. Once the solution passes, compare it with this attempt:
            say if the same mistake came back, and suggest a clearer line if it's vague.
+        When skippedTraceAndQuestions is true, they chose to skip the trace table and the follow-up questions: skip
+        3 and 5, and don't ask for them.
         A real-world task (projectFiles isn't null) has no trace table or complexities, so skip 3 and 4. Review it
         like a colleague's pull request: rules from the description that are missed, edge cases, readable names and small
         steps, and whether it uses what the project already has instead of writing it again.

@@ -425,6 +425,10 @@ public static class Verify
             ("design patterns: every example compiles" + string.Concat(designErrors.Select(e => " " + e)), designErrors.Count == 0),
             ("tasks: no trace table or complexities are needed to submit", tasks.All(t => CodingPractice.SubmitError(t, new Work("", "", "", "", 0, 0)) is null)
                 && CodingPractice.SubmitError(problems[1], new Work("", "", "", "", 0, 0)) is not null),
+            ("submit: skipping the trace and questions still needs both complexities, but no trace rows",
+                CodingPractice.SubmitError(problems[1], new Work("", "O(n)", "O(n)", "", 0, 0, SkipTrace: true)) is null
+                && CodingPractice.SubmitError(problems[1], new Work("", "", "O(n)", "", 0, 0, SkipTrace: true)) is not null
+                && CodingPractice.SubmitError(problems[1], new Work("", "O(n)", "O(n)", "", 0, 0)) is not null),
             ("tasks: the editor offers the members and types of the project's other files",
                 orderMembers.Contains("Lines") && orderMembers.Contains("CouponCode") && !orderMembers.Contains("Deconstruct")
                 && fieldMembers.Contains("Find") && projectTypes.Contains("CustomerLevel") && alone.Count > 0),
