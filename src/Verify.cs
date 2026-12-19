@@ -265,6 +265,14 @@ public static class Verify
         var fancy = await Judge.DebugAsync(problems[125], "public bool IsPalindrome(string s) { Span<char> a = stackalloc char[2]; foreach (var c in s) switch (c) { case ' ': continue; default: a[0] = c; break; } return Local(s); static bool Local(string x) { var t = x.Length; return t >= 0; } }", problems[125].Tests[0]);
         var reversed = await Judge.DebugAsync(problems[206], File.ReadAllText(Path.Combine(dir, "206.reference.passed.cs")), problems[206].Tests[0]);
         var looped = await Judge.DebugAsync(problems[141], File.ReadAllText(Path.Combine(dir, "141.reference.passed.cs")), problems[141].Tests[0]);
+        // Every coding problem has a simulation: its reference solution, laid out one statement to a line, runs with the debugger.
+        var notSimulated = new List<string>();
+        foreach (var p in problems.Values.Where(p => p.Project is null).OrderBy(p => p.Id))
+        {
+            var file = Path.Combine(dir, $"{p.Id}.reference.passed.cs");
+            var sim = File.Exists(file) ? await Judge.DebugAsync(p, Simulation.Format(File.ReadAllText(file)), p.Tests.FirstOrDefault(t => t.Example) ?? p.Tests[0]) : null;
+            if (sim?.Tests.FirstOrDefault() is not { Status: "passed", Steps.Count: > 1 }) notSimulated.Add($"{p.Id} ({sim?.Status ?? "no reference"})");
+        }
         bool ShowsVar(JudgeResult r, string text) => r.Tests.FirstOrDefault()?.Steps?.Any(s => s.Vars.Any(v => v.Value.Contains(text))) == true;
         var colorCode = "public int F(int[] a)\n{\n    IList<int> list = new List<int>();\n    Array.Sort(a);\n    return list.Count;\n}";
         var colors = (await LanguageService.ClassifyAsync(new(colorCode), default))
@@ -589,6 +597,13 @@ public static class Verify
                 Reviews.Suggest(started, 0, 2) == (Reviews.Memory, null) && Reviews.Suggest(started, 1, 3) == (Reviews.Help, "you used 1 hint and 3 runs failed") &&
                 Reviews.Suggest(null, 3, 9).Rating == Reviews.Memory &&
                 Reviews.Suggest(started, 2, 4, noteShown: true).Why == "you used 2 hints, 4 runs failed and you opened your note"),
+            ("watching the simulation suggests 'with help', and showing its code 'saw the solution', even on a first solve",
+                Reviews.Suggest(started, 0, 0, simulated: true) == (Reviews.Help, "you watched the simulation") &&
+                Reviews.Suggest(null, 0, 0, simulated: true, solutionShown: true).Rating == Reviews.Solution && Reviews.Suggest(started, 1, 0, solutionShown: true).Rating == Reviews.Solution),
+            ("the simulation lays out one statement to a line, and keeps a short list on one line",
+                Simulation.Format("public int[] F(int[] a) { if (a.Length > 1) return new[] { a[0], a[1] }; return new int[] { 1, 2 }; }")
+                    == "public int[] F(int[] a)\n{\n    if (a.Length > 1)\n        return new[] { a[0], a[1] };\n    return new int[] { 1, 2 };\n}\n"),
+            ($"every coding problem's reference solution runs in the simulation{(notSimulated.Count > 0 ? ": not " + string.Join(", ", notSimulated) : "")}", notSimulated.Count == 0),
             ("own test is parsed and an empty one skipped", goodError is null && good.Count == 1 && good[0].Args.Count == 2),
             ("own test with bad JSON is refused", badJson is not null),
             ("own test with a missing parameter is refused", badCount is not null),

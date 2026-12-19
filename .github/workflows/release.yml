@@ -51,6 +51,7 @@ jobs:
           cp -r monaco/package/min/vs out/InterviewPractice/wwwroot/vs
           cp monaco/package/LICENSE out/InterviewPractice/wwwroot/vs/LICENSE
           cp -r problems questions out/InterviewPractice/
+          mkdir out/InterviewPractice/solutions && cp verify/*.reference.passed.cs out/InterviewPractice/solutions/
           cp README.md AGENTS.md LICENSE out/InterviewPractice/
 
       # Windows: SignPath signs InterviewPractice.exe and .dll (see .signpath/), once the repository has the

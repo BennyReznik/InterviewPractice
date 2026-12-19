@@ -158,6 +158,11 @@ The first build downloads the .NET and Node images and takes a few minutes. Afte
 - **Trace table**: fill in what your code does on a small example, step by step. It finds most bugs before you run anything.
   "What goes in each column?" (or hovering over a column name) says what each column wants.
 - **Debug** runs one test and records every step, so you can move forward and back (Alt+← and Alt+→) and watch the variables change.
+  They are drawn as a picture, like the simulation below, or as a plain list ("Show as a list").
+- **Simulate** plays the reference solution on an example, step by step: arrays and strings as cells with their pointers
+  (i, j, left, right…) under them, maps as tables, and a sentence for what changed in each step. Play it, or step with ← and →.
+  The code stays hidden unless you ask for it. Watching counts as help when "How did it go?" asks, and showing the code
+  counts as seeing the solution. Real-world tasks have no simulation.
 - **Problem description / Interview version**, the switch at the top of the description: the interview version
   tells the problem as an interviewer might, as a story about orders, songs or temperatures, with less detail.
   Ask your questions and name the pattern, then switch back to check. The app remembers your choice.
@@ -254,7 +259,8 @@ The tools: `get_review_guide` (how to review), `get_latest`, `list_items`, `get_
 **Without MCP:** run an agent such as Claude Code in this folder. It reads `AGENTS.md` (Claude Code reads it
 through `CLAUDE.md`). Type **review** after a run, or **hint** when you're stuck.
 
-`verify/` contains reference solutions. Don't open it if you want to solve the problems yourself.
+`verify/` contains reference solutions. Don't open it if you want to solve the problems yourself. The app ships the passing ones
+in `solutions/`, for the simulation.
 
 ## Coming from an older version
 

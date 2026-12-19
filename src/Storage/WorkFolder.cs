@@ -67,7 +67,7 @@ public static class WorkFolder
                 if (Programs.Any(p => File.Exists(Path.Combine(dir, p))) && HasWork(work)) found.Add(work);
                 if (level < depth)
                     foreach (var sub in Directory.EnumerateDirectories(dir))
-                        if (Path.GetFileName(sub) is not ("work" or "wwwroot" or "problems" or "questions" or "node_modules") &&
+                        if (Path.GetFileName(sub) is not ("work" or "wwwroot" or "problems" or "questions" or "solutions" or "node_modules") &&
                             !new DirectoryInfo(sub).Attributes.HasFlag(FileAttributes.ReparsePoint))
                             queue.Enqueue((sub, level + 1));
             }

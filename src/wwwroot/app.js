@@ -39,7 +39,8 @@ async function api(path, options = {}) {
 
 const work = () => ({
   code: editor.getValue(), time: bigO($('time').value), space: bigO($('space').value),
-  trace: $('trace').value, seconds, revision, rows: readRows(), custom: readCustoms(), answers: readAnswers(), hintsShown, noteShown, skipTrace
+  trace: $('trace').value, seconds, revision, rows: readRows(), custom: readCustoms(), answers: readAnswers(), hintsShown, noteShown, skipTrace,
+  simulated, solutionShown
 });
 
 // The complexity boxes show a fixed "O(" and ")" around what you type; the saved answer is the whole "O(n)".
@@ -53,6 +54,8 @@ const bigO = value => insideO(value) ? `O(${insideO(value)})` : '';
 
 // Hints: one at a time, each only after a warning. The count is saved and sent with each attempt.
 let hintsShown = 0;
+// The simulation (sim.js): watched in this attempt, and whether its code was shown. Each counts toward how the review went.
+let simulated = false, solutionShown = false;
 
 function showHints() {
   $('hints').replaceChildren(...problem.hints.slice(0, hintsShown).map(h => element('li', '', h)));
@@ -218,7 +221,7 @@ function applyEditorMask() {
   document.body.classList.toggle('editor-masked', !solving);
   $('editorMask').hidden = solving;
   $('editor').inert = !solving;
-  ['run', 'submit', 'debug', 'reset', 'pause', 'restart'].forEach(id => $(id).disabled = !solving);
+  ['run', 'submit', 'debug', 'simulate', 'reset', 'pause', 'restart'].forEach(id => $(id).disabled = !solving);
   $('timer').classList.toggle('waiting', !solving);
   $('timer').title = solving ? '' : 'Starts when you press Start solving';
 }
@@ -567,6 +570,9 @@ async function load(id) {
     $('ownTests').open = (problem.work.custom || []).length > 0;
     noteShown = Boolean(problem.work.noteShown);
     skipTrace = Boolean(problem.work.skipTrace);
+    simulated = Boolean(problem.work.simulated);
+    solutionShown = Boolean(problem.work.solutionShown);
+    $('simulate').hidden = !problem.hasSimulation;
     showSkip();
     showMistake();
     hintsShown = Math.min(problem.work.hintsShown || 0, problem.hints.length);
@@ -761,16 +767,28 @@ function showStep(index) {
 
   if (index < last) {
     const step = steps[index], before = index > 0 ? steps[index - 1].vars : [];
-    const table = element('table', 'vars', '');
-    step.vars.forEach(v => {
-      const row = document.createElement('tr');
-      const old = before.find(b => b.name === v.name);
-      if (index > 0 && (!old || old.value !== v.value)) row.className = 'changed';
-      row.append(element('td', '', v.name), element('td', '', v.value));
-      table.append(row);
-    });
-    if (!step.vars.length) table.append(element('tr', '', 'No variables yet'));
-    box.append(table);
+    // As a picture (the simulation's drawing, sim.js) or as a list; the choice is remembered.
+    const asList = localStorage.getItem('debugView') === 'list';
+    const view = element('button', 'link', asList ? 'Show as a picture' : 'Show as a list');
+    view.onclick = () => { localStorage.setItem('debugView', asList ? 'picture' : 'list'); showStep(index); };
+    box.append(view);
+    if (!step.vars.length) box.append(element('div', 'note', 'No variables yet'));
+    else if (asList) {
+      const table = element('table', 'vars', '');
+      step.vars.forEach(v => {
+        const row = document.createElement('tr');
+        const old = before.find(b => b.name === v.name);
+        if (index > 0 && (!old || old.value !== v.value)) row.className = 'changed';
+        row.append(element('td', '', v.name), element('td', '', v.value));
+        table.append(row);
+      });
+      box.append(table);
+    } else {
+      const picture = element('div', 'sim-picture', '');
+      picture.append(...simDraw(step.vars, index > 0 ? before : null, steps[0].vars));
+      box.append(picture);
+      if (index > 0) box.append(element('div', 'sim-say', simChanges(step.vars, before)));
+    }
     debugLine.set([{
       range: new monaco.Range(step.line, 1, step.line, 1),
       options: { isWholeLine: true, className: 'debug-line', glyphMarginClassName: 'debug-glyph' }

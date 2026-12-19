@@ -30,6 +30,7 @@
     <button id="submit" class="primary">Submit</button>
     <select id="debugTest" aria-label="Test to debug"></select>
     <button id="debug" title="Run one test and step through it">Debug</button>
+    <button id="simulate" title="Watch the reference solution run on an example, step by step" hidden>Simulate</button>
     <button id="hint" title="Show the next hint">Hint</button>
     <button id="reset">Reset code</button>
     <span id="timer">00:00</span>
@@ -190,6 +191,22 @@
       Its feedback appears under your results or answer. Keep this app running while the agent works.</p>
     <form method="dialog"><button class="primary">Close</button></form>
   </dialog>
+  <dialog id="simDialog" aria-labelledby="simTitle">
+    <h2 id="simTitle">Simulation</h2>
+    <p id="simCounts" class="note"></p>
+    <div class="sim-top">
+      <select id="simTest" aria-label="Example to simulate"></select>
+      <button id="simCode" aria-pressed="false">Show the code</button>
+    </div>
+    <div class="sim-body">
+      <div id="simView" aria-live="polite"></div>
+      <pre id="simCodeBox" class="sim-code" hidden></pre>
+    </div>
+    <p id="simSay" class="sim-say"></p>
+    <div class="stepper" id="simBar"></div>
+    <p class="note">→ and ← also step, and Space plays or pauses. Changed values are highlighted.</p>
+    <div class="dialog-buttons"><button id="simClose">Close</button></div>
+  </dialog>
   <dialog id="settingsDialog" aria-labelledby="settingsTitle">
     <h2 id="settingsTitle">Settings</h2>
     <h3>Updates</h3>
@@ -222,5 +239,6 @@
   <script src="agent.js"></script>
   <script src="chat.js"></script>
   <script src="update.js"></script>
+  <script src="sim.js"></script>
 </body>
 </html>

@@ -391,6 +391,7 @@ public static class WebApp
                 ExampleInput = string.Join("\n", p.Tests[0].Args.Select(a => a?.ToJsonString() ?? "null")),
                 ExampleAnswer = p.Tests[0].Expected?.ToJsonString() ?? "null",
                 Examples = p.Tests.Where(t => t.Example).Select(t => $"{t.Name}: {string.Join(", ", t.Args.Select(a => a?.ToJsonString()))}"),
+                HasSimulation = Simulation.Has(p),
                 Review = store.LoadReview(p), ReviewChoices = Reviews.Choices(store.LoadReview(p)), Mistake = store.LoadMistake(p), Work = store.LoadWork(p) }));
 
         // Opens a blank editor. The old solution and notes are kept in "attempts".
@@ -486,6 +487,14 @@ public static class WebApp
             if (!problems.TryGetValue(id, out var p)) return Results.NotFound();
             var o = await practice.DebugAsync(p, input);
             return o.Outcome == Outcome.Ok ? Results.Json(new { o.Revision, o.Result }, Problems.Json) : NotDone(o);
+        });
+
+        // The simulation: the reference solution's steps on one example ("example-0" for the first).
+        app.MapPost("/api/problems/{id:int}/simulate", async (int id, SimulateInput input) =>
+        {
+            if (!problems.TryGetValue(id, out var p)) return Results.NotFound();
+            var (o, code) = await practice.SimulateAsync(p, input.Test ?? "");
+            return o.Outcome == Outcome.Ok ? Results.Json(new { Code = code, o.Result }, Problems.Json) : NotDone(o);
         });
 
         if (local)

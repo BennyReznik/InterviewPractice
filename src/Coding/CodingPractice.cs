@@ -1,15 +1,17 @@
 namespace Practice;
 
 /// <summary>Your work on a coding problem: code, complexities, trace notes and rows, own tests and answers.
-/// SkipTrace: this attempt skips the trace table and the follow-up questions (a new review starts without it).</summary>
+/// SkipTrace: this attempt skips the trace table and the follow-up questions (a new review starts without it).
+/// Simulated: the simulation of the reference solution was watched (help). SolutionShown: its code was shown too.</summary>
 public record Work(string Code, string Time, string Space, string Trace, int Seconds, int Revision,
     List<List<string>>? Rows = null, List<CustomTest>? Custom = null, List<string>? Answers = null, int HintsShown = 0, int FailedRuns = 0,
-    bool NoteShown = false, bool SkipTrace = false);
+    bool NoteShown = false, bool SkipTrace = false, bool Simulated = false, bool SolutionShown = false);
 public record RunInput(Work Work, bool Submit, DateOnly Today);
 public record StartReviewInput(int Revision, DateOnly Today);
 public record RateInput(string Rating, DateOnly Today);
 public record MistakeInput(string? Text, DateOnly Today);
 public record DebugInput(Work Work, string Test);
+public record SimulateInput(string? Test);
 
 /// <summary>How an action went. Invalid and RunnerDown carry a message for the user.</summary>
 public enum Outcome { Ok, Invalid, Conflict, RunnerDown }
@@ -67,7 +69,7 @@ public class CodingPractice(WorkStore store, CodeRunner runner, ILogger<CodingPr
             lock (store.SaveLock)
             {
                 var review = store.LoadReview(p);
-                var (rating, why) = Reviews.Suggest(review, saved.HintsShown, saved.FailedRuns, saved.NoteShown);
+                var (rating, why) = Reviews.Suggest(review, saved.HintsShown, saved.FailedRuns, saved.NoteShown, saved.Simulated, saved.SolutionShown);
                 store.SaveReview(p, Reviews.Solved(review, input.Today, rating, why));
             }
             log.LogInformation("Problem {Id} solved; next review {Due}", p.Id, store.LoadReview(p)?.Due);
@@ -94,6 +96,28 @@ public class CodingPractice(WorkStore store, CodeRunner runner, ILogger<CodingPr
         {
             log.LogWarning(e.InnerException, "Couldn't debug the code for problem {Id}", p.Id);
             return new(Outcome.RunnerDown, e.Message, saved.Revision);
+        }
+    }
+
+    /// <summary>Runs the reference solution with the debugger on one example, for the simulation. Your own work isn't
+    /// touched: the page records that you watched it, the next time it saves.</summary>
+    public async Task<(RunOutcome Outcome, string? Code)> SimulateAsync(Problem p, string test)
+    {
+        if (Simulation.Code(p) is not { } code) return (new(Outcome.Invalid, "This problem has no simulation."), null);
+        var examples = p.Tests.Where(t => t.Example).ToList();
+        var parts = test.Split('-');
+        if (parts.Length != 2 || parts[0] != "example" || !int.TryParse(parts[1], out int index) || index < 0 || index >= examples.Count)
+            return (new(Outcome.Invalid, "Choose an example to simulate."), null);
+        try
+        {
+            var result = await runner.RunAsync(new RunRequest(p.Id, code, false, null, examples[index]));
+            log.LogInformation("Simulate problem {Id}, {Test}: {Status}", p.Id, test, result.Status);
+            return (new(Outcome.Ok, Result: result), code);
+        }
+        catch (RunnerUnavailableException e)
+        {
+            log.LogWarning(e.InnerException, "Couldn't simulate problem {Id}", p.Id);
+            return (new(Outcome.RunnerDown, e.Message), null);
         }
     }
 

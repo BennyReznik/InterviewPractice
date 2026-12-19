@@ -387,3 +387,34 @@ button.link.version { color: #9a9a9a; text-decoration: none; font-size: 12px; ma
 button.link.version:hover { color: #dcdcdc; text-decoration: underline; background: none; }
 button.link.version[hidden] { display: none; }
 button.link.version.static { cursor: default; text-decoration: none; }
+/* The simulation (sim.js): the reference solution's steps, drawn as cells, pointers, maps and values. */
+#simDialog { max-width: 1000px; width: calc(100% - 40px); background: #1f1f1f; color: #dcdcdc; border: 1px solid #444; border-radius: 8px; padding: 18px 22px; }
+#simDialog::backdrop { background: rgba(0, 0, 0, .6); }
+#simDialog h2 { margin: 0 0 4px; font-size: 18px; }
+.sim-top { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
+.sim-top select { flex: 1; min-width: 200px; }
+.sim-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-height: 180px; }
+.sim-body.with-code { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+#simView { display: flex; flex-direction: column; gap: 12px; max-height: 52vh; overflow: auto; }
+/* The same drawing for your own code, in the Debug panel. */
+.sim-picture { display: flex; flex-direction: column; gap: 12px; margin: 8px 0; }
+.sim-name { color: #9cdcfe; font: 13px/1.4 Consolas, monospace; margin-bottom: 4px; }
+.sim-cells { display: flex; flex-wrap: wrap; gap: 4px; }
+.sim-cell { display: flex; flex-direction: column; align-items: center; min-width: 40px; }
+.sim-value { min-width: 40px; height: 38px; padding: 0 6px; display: flex; align-items: center; justify-content: center; border: 1px solid #444; border-radius: 5px; background: #252526; font: 15px Consolas, monospace; transition: background .2s, border-color .2s; }
+.sim-value.pointed { border-color: #4f8cff; background: rgba(79, 140, 255, .18); }
+.sim-value.changed, .sim-grid td.changed, .sim-map tr.changed td, .sim-chip.changed { background: rgba(229, 192, 123, .2); color: #e5c07b; }
+.sim-index { font-size: 11px; color: #808080; }
+.sim-pointer { min-height: 18px; font: 600 13px Consolas, monospace; color: #4f8cff; }
+.sim-list .sim-cell:not(:last-child)::after { content: '→'; position: relative; top: -44px; left: 26px; color: #808080; }
+.sim-list { gap: 18px; }
+.sim-grid, .sim-map { border-collapse: collapse; font: 14px Consolas, monospace; }
+.sim-grid td { border: 1px solid #444; padding: 4px 8px; text-align: center; min-width: 32px; }
+.sim-map td { border-bottom: 1px solid #333; padding: 3px 10px; }
+.sim-values { display: flex; flex-wrap: wrap; gap: 6px; }
+.sim-chip { padding: 3px 8px; border: 1px solid #333; border-radius: 5px; font: 13px Consolas, monospace; }
+.sim-chip .sim-name { display: inline; margin: 0; }
+.sim-code { margin: 0; max-height: 52vh; overflow: auto; background: #1e1e1e; border: 1px solid #333; border-radius: 5px; padding: 8px 0; font: 13px/1.5 Consolas, monospace; }
+.sim-code div { padding: 0 10px; white-space: pre; }
+.sim-code div.on { background: rgba(255, 196, 0, .2); }
+.sim-say { min-height: 44px; margin: 12px 0 6px; padding: 10px 12px; background: #252526; border-radius: 5px; font-size: 15px; }

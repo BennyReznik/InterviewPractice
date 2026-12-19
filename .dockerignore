@@ -1,6 +1,8 @@
 .git
 work
-verify
+# Only the reference solutions go in, for the simulation (solutions/ in the app).
+verify/*
+!verify/*.reference.passed.cs
 **/bin
 **/obj
 dist

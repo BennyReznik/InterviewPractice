@@ -139,6 +139,32 @@ public static class WebChecks
             var saved = (await Json(await http.GetAsync("/api/problems/1")))["work"]!;
             return r.StatusCode == HttpStatusCode.OK && saved["skipTrace"]!.GetValue<bool>();
         });
+        await Check("site: the simulation runs the reference solution on an example, one statement to a line; a task has none", async () =>
+        {
+            var problem = await Json(await http.GetAsync("/api/problems/1"));
+            var r = await Post("/api/problems/1/simulate", new JsonObject { ["test"] = "example-0" });
+            var body = await Json(r);
+            var code = body["code"]?.GetValue<string>() ?? "";
+            var steps = body["result"]?["tests"]?[0]?["steps"]?.AsArray() ?? [];
+            var lines = steps.Select(s => s!["line"]!.GetValue<int>()).Distinct().Count();
+            var missing = await Post("/api/problems/1/simulate", new JsonObject { ["test"] = "example-99" });
+            var task = await Post("/api/problems/9401/simulate", new JsonObject { ["test"] = "example-0" });
+            var taskInfo = await Json(await http.GetAsync("/api/problems/9401"));
+            return problem["hasSimulation"]!.GetValue<bool>() && !taskInfo["hasSimulation"]!.GetValue<bool>()
+                && r.StatusCode == HttpStatusCode.OK && code.Split('\n').Length > 4 && lines > 2
+                && missing.StatusCode == HttpStatusCode.BadRequest && task.StatusCode == HttpStatusCode.BadRequest;
+        });
+        await Check("site: watching the simulation and showing its code are saved with the attempt", async () =>
+        {
+            var w = Work(await Revision(), TwoSum);
+            w["simulated"] = true;
+            w["solutionShown"] = true;
+            var r = await Post("/api/problems/1/run", new JsonObject { ["work"] = w, ["submit"] = false, ["today"] = today });
+            var saved = (await Json(await http.GetAsync("/api/problems/1")))["work"]!;
+            var cleared = Work(await Revision(), TwoSum);
+            await Post("/api/problems/1/run", new JsonObject { ["work"] = cleared, ["submit"] = false, ["today"] = today });
+            return r.StatusCode == HttpStatusCode.OK && saved["simulated"]!.GetValue<bool>() && saved["solutionShown"]!.GetValue<bool>();
+        });
         await Check("site: a passing submit is kept in attempts and schedules a review in 3 days", async () =>
         {
             var r = await Post("/api/problems/1/run", new JsonObject { ["work"] = Work(await Revision(), TwoSum, complete: true), ["submit"] = true, ["today"] = today });

@@ -23,6 +23,7 @@ COPY --from=monaco /m/package/min/vs /out/InterviewPractice/wwwroot/vs
 COPY --from=monaco /m/package/LICENSE /out/InterviewPractice/wwwroot/vs/LICENSE
 COPY problems/ /out/InterviewPractice/problems/
 COPY questions/ /out/InterviewPractice/questions/
+COPY verify/*.reference.passed.cs /out/InterviewPractice/solutions/
 COPY README.md AGENTS.md /out/InterviewPractice/
 RUN cd /out && zip -qry InterviewPractice-$RID.zip InterviewPractice
 
@@ -49,6 +50,8 @@ COPY --from=monaco /m/package/min/vs ./wwwroot/vs
 COPY --from=monaco /m/package/LICENSE ./wwwroot/vs/LICENSE
 COPY problems/ ./problems/
 COPY questions/ ./questions/
+# The reference solutions, for the simulation.
+COPY verify/*.reference.passed.cs ./solutions/
 COPY --from=buildinfo /build.txt ./build.txt
 ENV ASPNETCORE_HTTP_PORTS=8080 DOTNET_EnableDiagnostics=0
 # Settles the work folder's owner for the site, then runs the app (see the script).

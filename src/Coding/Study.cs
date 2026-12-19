@@ -41,11 +41,15 @@ public static class Reviews
         return Next(review?.FirstSolved ?? today, new LastSolve(today, rating, review?.Stage, why));
     }
 
-    /// <summary>The answer suggested for a solve. Hints, failed runs and an opened note are known; seeing the solution elsewhere isn't.</summary>
-    public static (string Rating, string? Why) Suggest(Review? review, int hints, int failedRuns, bool noteShown = false)
+    /// <summary>The answer suggested for a solve. Hints, failed runs, an opened note and the simulation are known; seeing
+    /// the solution elsewhere isn't. Showing the simulation's code is seeing the solution.</summary>
+    public static (string Rating, string? Why) Suggest(Review? review, int hints, int failedRuns, bool noteShown = false,
+        bool simulated = false, bool solutionShown = false)
     {
+        if (solutionShown) return (Solution, "you saw the solution's code in the simulation");
         if (review is null) return (Memory, null); // the first solve has no "with help": see Choices
         var reasons = new List<string>();
+        if (simulated) reasons.Add("you watched the simulation");
         if (hints > 0) reasons.Add($"you used {hints} hint{(hints == 1 ? "" : "s")}");
         if (failedRuns >= ManyFailedRuns) reasons.Add($"{failedRuns} runs failed");
         if (noteShown) reasons.Add("you opened your note");

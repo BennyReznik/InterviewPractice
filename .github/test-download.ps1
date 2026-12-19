@@ -72,6 +72,8 @@ try {
     $run = Invoke-RestMethod "$url/api/problems/1/run" -Method Post -ContentType 'application/json' -Body $body -TimeoutSec 60
     Assert-That ($run.result.status -eq 'passed') "it compiles and runs a solution ($($run.result.status), $($run.result.passed)/$($run.result.total) tests)"
     Assert-That (Test-Path (Join-Path $work '1-two-sum/Solution.cs')) 'it saves the work in the work folder'
+    $sim = Invoke-RestMethod "$url/api/problems/1/simulate" -Method Post -ContentType 'application/json' -Body '{"test":"example-0"}' -TimeoutSec 60
+    Assert-That ($sim.result.tests[0].steps.Count -gt 0) 'it simulates the reference solution'
 
     Invoke-RestMethod "$url/api/app/stop" -Method Post -TimeoutSec 30 | Out-Null
     Assert-That ($process.WaitForExit(20000)) 'it stops when asked'
