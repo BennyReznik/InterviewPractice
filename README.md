@@ -1,6 +1,6 @@
 # InterviewPractice
 
-A local app for practicing for technical interviews: LeetCode-style coding problems in C#, where you write a
+A local app for practicing for technical interviews: LeetCode-style coding problems, where you write a
 solution, run it against tests, explain its complexity and review it again later; written questions about AI,
 answered in your own words; and system design questions, answered with a diagram and an explanation.
 
