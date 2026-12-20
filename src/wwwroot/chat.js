@@ -1,7 +1,7 @@
 // The chat window at the bottom right: ask your AI tutor about the problem or question that's open.
 // The server runs your agent's own command-line tool (Claude Code, Codex or Gemini) with your work in the
 // message, and streams its answer back. Each problem or question keeps its own conversation in this browser.
-// Uses $ and element() from app.js, openItem(), openAgentDialog() and updateAgentHint() from agent.js, markdown() from markdown.js, save() from app.js and saveAnswer() from written.js.
+// Uses $ and element() from app.js, withReadButton() from speak.js, openItem(), openAgentDialog() and updateAgentHint() from agent.js, markdown() from markdown.js, save() from app.js and saveAnswer() from written.js.
 // agentId: the AI that answers; picking: its list is open (after Switch).
 const chat = { agents: [], agentId: null, picking: false, local: true, busy: false, key: '', live: {}, stop: null };
 const chatKey = item => `chat:${item.kind}-${item.id}`;
@@ -26,7 +26,7 @@ function bubble(from, text, extra = '') {
   if (from !== 'ai' || extra) return element('div', `chat-msg ${from} ${extra}`.trim(), text);
   const b = element('div', 'chat-msg ai');
   b.append(markdown(text));
-  return b;
+  return withReadButton(b); // speak.js
 }
 
 // "Connect another AI app": for people who'd rather use their AI app's own window, over MCP.

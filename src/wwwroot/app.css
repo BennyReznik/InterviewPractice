@@ -382,6 +382,17 @@ summary { cursor: pointer; }
 .folder-row button[hidden] { display: none; }
 #settingsResult { min-height: 1.4em; color: #9cc7f0; }
 .dialog-buttons { display: flex; gap: 8px; margin-top: 10px; }
+/* Read aloud (speak.js): a small 🔊 after a title, in the description's corner and under the tutor's replies. */
+.read-aloud { margin-inline-start: 8px; padding: 0 6px; font-size: 13px; line-height: 1.6; vertical-align: middle; background: transparent; border-color: #444; }
+.read-aloud.on { border-color: #4f8cff; background: #1d3557; }
+.read-aloud.corner { float: inline-end; margin: 0 0 4px 8px; }
+#writtenQuestion + .read-aloud { align-self: flex-start; margin: 4px 0 0; }
+.chat-msg .read-aloud { display: block; margin: 6px 0 0; }
+#speechDialog label { display: block; margin-top: 10px; }
+.voice-row { display: flex; gap: 8px; }
+.voice-row select { flex: 1; min-width: 0; }
+#speechRate { width: 100%; }
+.speech-missing { color: #f0c36d; }
 #update button.link[hidden], #update button[hidden] { display: none; }
 /* The version you have, in the header next to Settings: quiet, and opens Settings. */
 button.link.version { color: #9a9a9a; text-decoration: none; font-size: 12px; margin-inline-start: auto; }
@@ -423,6 +434,7 @@ button.link.version.static { cursor: default; text-decoration: none; }
    and text that can be in either language (problems, hints, your answers, the tutor's replies) takes the direction of its
    own first letters. */
 .lang-button { margin-top: 10px; }
+#speechButton { display: block; margin-top: 6px; }
 [dir=rtl] .monaco-editor, [dir=rtl] #editor, [dir=rtl] #fileView, [dir=rtl] pre, [dir=rtl] code, [dir=rtl] .big-o,
 [dir=rtl] #rows, [dir=rtl] .scroll:has(> #rows), [dir=rtl] #customs textarea, [dir=rtl] #simView, [dir=rtl] .sim-picture, [dir=rtl] .stepper input[type=range],
 [dir=rtl] .vars, [dir=rtl] #fileTabs, [dir=rtl] #timer { direction: ltr; }

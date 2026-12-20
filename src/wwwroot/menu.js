@@ -64,6 +64,25 @@ function markMenu(track) {
   };
   $('sideMenu').append(b);
 }
+
+// Read aloud (speak.js): the voices and the speed.
+{
+  const b = document.createElement('button');
+  b.id = 'speechButton';
+  b.className = 'lang-button';
+  b.title = t('Read aloud: voices and speed');
+  b.setAttribute('aria-label', b.title);
+  const icon = document.createElement('span');
+  icon.className = 'menu-icon';
+  icon.setAttribute('aria-hidden', 'true');
+  icon.textContent = '🔊';
+  const name = document.createElement('span');
+  name.className = 'menu-name';
+  name.textContent = t('Read aloud');
+  b.append(icon, name);
+  b.onclick = () => openSpeechDialog();
+  $('sideMenu').append(b);
+}
 markMenu('coding');
 openMenu(!narrowScreen.matches && localStorage.getItem('menu') !== 'closed', false);
 $('menuButton').onclick = () => openMenu(!document.body.classList.contains('menu-open'));

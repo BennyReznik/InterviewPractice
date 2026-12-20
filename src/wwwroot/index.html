@@ -207,6 +207,21 @@
     <p class="note">→ and ← also step, and Space plays or pauses. Changed values are highlighted.</p>
     <div class="dialog-buttons"><button id="simClose">Close</button></div>
   </dialog>
+  <dialog id="speechDialog" aria-labelledby="speechTitle">
+    <h2 id="speechTitle">Read aloud</h2>
+    <p class="note">The 🔊 buttons read the problem, the guides, the written questions and the tutor's replies with your browser's own voices. Code isn't read.</p>
+    <p id="speechMissing" class="speech-missing" hidden></p>
+    <p id="speechNone" class="speech-missing" hidden>This browser can't read aloud. Use Edge or Chrome.</p>
+    <label for="voiceHe">Hebrew voice</label>
+    <div class="voice-row"><select id="voiceHe"></select><button id="voiceHeTry">Try it</button></div>
+    <p id="voiceHeMissing" class="note" hidden>No Hebrew voice yet. Edge has natural Hebrew voices. In other browsers, add one in Windows: Settings → Time &amp; language → Speech → Add voices → Hebrew, then restart the browser.</p>
+    <label for="voiceEn">English voice</label>
+    <div class="voice-row"><select id="voiceEn"></select><button id="voiceEnTry">Try it</button></div>
+    <p id="voiceEnMissing" class="note" hidden>No English voice yet. Add one in your system's speech settings, then restart the browser.</p>
+    <label for="speechRate">Speed <span id="speechRateValue" dir="ltr"></span></label>
+    <input id="speechRate" type="range" min="0.6" max="1.8" step="0.1">
+    <div class="dialog-buttons"><button id="speechClose">Close</button></div>
+  </dialog>
   <dialog id="settingsDialog" aria-labelledby="settingsTitle">
     <h2 id="settingsTitle">Settings</h2>
     <h3>Updates</h3>
@@ -242,5 +257,6 @@
   <script src="chat.js"></script>
   <script src="update.js"></script>
   <script src="sim.js"></script>
+  <script src="speak.js"></script>
 </body>
 </html>

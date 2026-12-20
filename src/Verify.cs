@@ -643,9 +643,9 @@ public static class Verify
         var html = System.Text.RegularExpressions.Regex.Replace(File.ReadAllText(Path.Combine(web, "index.html")), @"<script[\s\S]*?</script>|<style[\s\S]*?</style>", "");
         static bool Words(string s) => System.Text.RegularExpressions.Regex.IsMatch(s, "[A-Za-z]{2}");
         foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(html, ">([^<]+)<"))
-            if (System.Text.RegularExpressions.Regex.Replace(m.Groups[1].Value, @"\s+", " ").Trim() is var text && Words(text)) keys.Add(text);
+            if (System.Net.WebUtility.HtmlDecode(System.Text.RegularExpressions.Regex.Replace(m.Groups[1].Value, @"\s+", " ").Trim()) is var text && Words(text)) keys.Add(text);
         foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(html, "(?:title|placeholder|aria-label)=\"([^\"]+)\""))
-            if (Words(m.Groups[1].Value)) keys.Add(m.Groups[1].Value);
+            if (Words(m.Groups[1].Value)) keys.Add(System.Net.WebUtility.HtmlDecode(m.Groups[1].Value));
         return keys.Where(k => !known.ContainsKey(k)).Order().ToList();
     }
 

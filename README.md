@@ -201,6 +201,11 @@ The first build downloads the .NET and Node images and takes a few minutes. Afte
   In Hebrew the menus, buttons and messages, the pattern guide, the design patterns and the AI engineer path are in
   Hebrew, and the tutor answers in Hebrew with the technical terms in English. Problems, hints, written questions and
   code stay in English, as in most interviews. The app remembers your choice.
+- **🔊 Read aloud**: the button on the problem, on each guide page and section, on a written question and under each
+  of the tutor's replies reads it with your browser's own voices (nothing is sent anywhere). Hebrew sentences get a
+  Hebrew voice and English ones an English voice, and code isn't read. **Read aloud** in the left menu chooses the
+  voices and the speed. Edge has the most natural voices, Hebrew included; other browsers use the voices installed in
+  your system (in Windows: Settings → Time & language → Speech → Add voices).
 
 ## Practice with an AI tutor
 

@@ -92,6 +92,13 @@ public static class WebChecks
             return page.Contains("chatPanel") && list.Count > 20 && problem["title"]!.GetValue<string>() == "Two Sum"
                 && problem["work"]!["revision"]!.GetValue<int>() == 0;
         });
+        await Check("site: read aloud is on the page, with its script and the dialog for voices and speed", async () =>
+        {
+            var page = await http.GetStringAsync("/");
+            var script = await http.GetStringAsync("/speak.js");
+            return page.Contains("<script src=\"speak.js\">") && page.Contains("id=\"speechDialog\"") && page.Contains("id=\"voiceHe\"")
+                && script.Contains("speechSynthesis") && script.Contains("function readButton");
+        });
         await Check("site: a build that isn't a release doesn't ask GitHub for a new version", async () =>
             (await http.GetAsync("/api/update")).StatusCode == System.Net.HttpStatusCode.NoContent);
         await Check("site: it says it's InterviewPractice, its version and process, so a newer copy can take its place", async () =>
