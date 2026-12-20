@@ -119,10 +119,12 @@ function simShowCode(show) {
   if (show) simDrawCode();
 }
 
-function simToggleCode() {
+async function simToggleCode() {
   const show = $('simCodeBox').hidden;
   if (show && !solutionShown) {
-    if (!confirm(t('Showing the code counts as seeing the solution: "How did it go?" will suggest "Saw the solution", and the problem comes back tomorrow. Show it?'))) return;
+    if (!await askConfirm(t('Show the code?'),
+      t('Showing the code counts as seeing the solution: "How did it go?" will suggest "Saw the solution", and the problem comes back tomorrow.'),
+      t('Show the code'))) return;
     solutionShown = true;
     changed();
     simShowCounts();
@@ -309,11 +311,11 @@ const simShort = value => value.length > 60 ? value.slice(0, 60) + '…' : value
 $('simulate').onclick = openSimulation;
 $('simTest').onchange = simLoad;
 $('simCode').onclick = simToggleCode;
-$('simClose').onclick = () => $('simDialog').close();
+$('simClose').onclick = $('simX').onclick = () => $('simDialog').close();
 $('simDialog').addEventListener('close', () => { simStop(); sim = null; });
 // On the page, not the window: the step buttons are redrawn at each step, which drops the focus.
 document.addEventListener('keydown', e => {
-  if (!$('simDialog').open || !sim || ['SELECT', 'INPUT'].includes(e.target.tagName)) return;
+  if (!$('simDialog').open || $('confirmDialog').open || !sim || ['SELECT', 'INPUT'].includes(e.target.tagName)) return;
   if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
     e.preventDefault();
     simStop();

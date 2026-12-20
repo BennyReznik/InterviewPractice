@@ -1,4 +1,4 @@
-// Settings (⚙ at the bottom of the menu, or the version at the top right): the language, the AI tutor, read aloud
+// Settings (⚙ at the bottom of the menu, or the version at the top right): the language, the editor's text size, the AI tutor, read aloud
 // and, in the downloaded version, updates. Each choice applies at once, except the update folder, which has its own Save.
 // Uses $, element() and save() from app.js, saveAnswer() from written.js, chat, loadChatAgents(), chosenAgent(),
 // chatSetup(), pickChatAgent() and showChat() from chat.js, fillSpeechSettings() from speak.js and
@@ -7,6 +7,7 @@
 // section: the part to scroll to, such as 'settingsSpeech'. missingHebrew: read aloud found no voice for that language.
 async function openSettings(section = null, missingHebrew = null) {
   showLanguageSettings();
+  showEditorSettings();
   fillSpeechSettings(missingHebrew);
   const [about, app] = await Promise.all([fillUpdateSettings(), getJson('/api/app'), showTutorSettings()]);
   $('settingsAbout').textContent = about ?? (app?.label ? t('InterviewPractice {0}.', app.label) : '');
@@ -30,6 +31,20 @@ for (const [id, lang] of [['langEn', 'en'], ['langHe', 'he']]) {
     location.reload();
   };
 }
+
+// Editor: the text size of the code editors (editorFontSize() in app.js reads it when they're made).
+function showEditorSettings() {
+  $('editorFontSize').value = editorFontSize();
+  $('editorFontSizeValue').textContent = editorFontSize();
+  $('editorFontSample').textContent = 'for (int i = 0; i < nums.Length; i++)'; // code: stays in English
+  $('editorFontSample').style.fontSize = editorFontSize() + 'px';
+}
+
+$('editorFontSize').oninput = () => {
+  localStorage.setItem('editorFontSize', $('editorFontSize').value);
+  monaco.editor.getEditors().forEach(e => e.updateOptions({ fontSize: editorFontSize() }));
+  showEditorSettings();
+};
 
 // AI tutor: the same choice as Switch in the chat. One that isn't installed shows how to set it up.
 async function showTutorSettings() {

@@ -213,7 +213,7 @@ function openFile(name) {
   fileEditor ??= monaco.editor.create($('fileView'), {
     language: 'csharp', theme: 'practice-dark', 'semanticHighlighting.enabled': true, automaticLayout: true, readOnly: true, domReadOnly: true,
     readOnlyMessage: { value: t('This file is part of the project. Write your code in the first tab.') },
-    minimap: { enabled: false }, fontSize: 14, scrollBeyondLastLine: false
+    minimap: { enabled: false }, fontSize: editorFontSize(), scrollBeyondLastLine: false
   });
   fileEditor.setValue(file.code);
 }
@@ -263,6 +263,29 @@ function changed() {
   $('saved').textContent = t('Saving…');
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => save().catch(() => {}), 700);
+}
+
+// Asks before a step that can't be undone, in the app's own window instead of the browser's: true for yes.
+// title, text and yes are already translated. Escape or Cancel is no.
+function askConfirm(title, text, yes) {
+  const dialog = $('confirmDialog');
+  $('confirmTitle').textContent = title;
+  $('confirmText').textContent = text;
+  $('confirmYes').textContent = yes;
+  return new Promise(resolve => {
+    $('confirmYes').onclick = () => { dialog.returnValue = 'yes'; dialog.close(); };
+    $('confirmNo').onclick = () => dialog.close();
+    dialog.addEventListener('close', () => resolve(dialog.returnValue === 'yes'), { once: true });
+    dialog.returnValue = '';
+    dialog.showModal();
+    $('confirmNo').focus();
+  });
+}
+
+// The editors' text size, chosen in Settings (settings.js): 14 until you change it.
+function editorFontSize() {
+  const size = Number(localStorage.getItem('editorFontSize'));
+  return size >= 12 && size <= 24 ? size : 14;
 }
 
 function save() {
@@ -1146,7 +1169,7 @@ require(['vs/editor/editor.main'], async () => {
   $('fileView').dir = 'ltr';
   editor = monaco.editor.create($('editor'), {
     language: 'csharp', theme: 'practice-dark', 'semanticHighlighting.enabled': true, automaticLayout: true, minimap: { enabled: false },
-    fontSize: 14, tabSize: 4, glyphMargin: true, insertSpaces: true, scrollBeyondLastLine: false, wordBasedSuggestions: 'off',
+    fontSize: editorFontSize(), tabSize: 4, glyphMargin: true, insertSpaces: true, scrollBeyondLastLine: false, wordBasedSuggestions: 'off',
     autoClosingBrackets: 'always', autoIndent: 'full', fixedOverflowWidgets: true, snippetSuggestions: 'top'
   });
 

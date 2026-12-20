@@ -197,8 +197,8 @@ The first build downloads the .NET and Node images and takes a few minutes. Afte
 - **Format the code**, as in Visual Studio: **Ctrl+K, Ctrl+D** (or Shift+Alt+F) fixes the indentation, puts braces on
   their own lines and adds spaces around operators, the way Visual Studio lays out C#. Ctrl+Z undoes it.
 - `Console.WriteLine` output is shown under each test.
-- **⚙ Settings**, at the bottom of the left menu (or the version at the top right), holds the language, the AI tutor,
-  read aloud and, in the downloaded version, updates. Each choice applies at once.
+- **⚙ Settings**, at the bottom of the left menu (or the version at the top right), holds the language, the editor's
+  text size, the AI tutor, read aloud and, in the downloaded version, updates. Each choice applies at once.
 - **Language** (in Settings) switches the app between English and Hebrew (right to left).
   In Hebrew the menus, buttons and messages, the pattern guide, the design patterns and the AI engineer path are in
   Hebrew, and the tutor answers in Hebrew with the technical terms in English. Problems, hints, written questions and

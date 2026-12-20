@@ -92,13 +92,13 @@ public static class WebChecks
             return page.Contains("chatPanel") && list.Count > 20 && problem["title"]!.GetValue<string>() == "Two Sum"
                 && problem["work"]!["revision"]!.GetValue<int>() == 0;
         });
-        await Check("site: Settings has the language, the AI tutor, read aloud and updates, and read aloud has its script", async () =>
+        await Check("site: Settings has the language, the editor text size, the AI tutor, read aloud and updates, and read aloud has its script", async () =>
         {
             var page = await http.GetStringAsync("/");
             var script = await http.GetStringAsync("/speak.js");
             var settings = await http.GetStringAsync("/settings.js");
             return page.Contains("<script src=\"speak.js\">") && page.Contains("<script src=\"settings.js\">")
-                && new[] { "settingsLanguage", "settingsTutor", "settingsSpeech", "settingsUpdates", "voiceHe" }.All(id => page.Contains($"id=\"{id}\""))
+                && new[] { "settingsLanguage", "settingsEditor", "editorFontSize", "settingsTutor", "settingsSpeech", "settingsUpdates", "voiceHe" }.All(id => page.Contains($"id=\"{id}\""))
                 && script.Contains("speechSynthesis") && script.Contains("function readButton") && settings.Contains("function openSettings");
         });
         await Check("site: a build that isn't a release doesn't ask GitHub for a new version", async () =>

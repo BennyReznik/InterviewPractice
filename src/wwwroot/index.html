@@ -191,6 +191,7 @@
     <form method="dialog"><button class="primary">Close</button></form>
   </dialog>
   <dialog id="simDialog" aria-labelledby="simTitle">
+    <button id="simX" class="dialog-x" aria-label="Close" title="Close">✕</button>
     <h2 id="simTitle">Simulation</h2>
     <p id="simCounts" class="note"></p>
     <div class="sim-top">
@@ -206,6 +207,11 @@
     <p class="note">→ and ← also step, and Space plays or pauses. Changed values are highlighted.</p>
     <div class="dialog-buttons"><button id="simClose">Close</button></div>
   </dialog>
+  <dialog id="confirmDialog" aria-labelledby="confirmTitle">
+    <h2 id="confirmTitle"></h2>
+    <p id="confirmText"></p>
+    <div class="dialog-buttons"><button id="confirmYes" class="primary"></button><button id="confirmNo">Cancel</button></div>
+  </dialog>
   <dialog id="settingsDialog" aria-labelledby="settingsTitle">
     <h2 id="settingsTitle">Settings</h2>
     <section id="settingsLanguage">
@@ -215,6 +221,13 @@
       <button id="langHe" role="radio" lang="he">עברית</button>
     </div>
     <p class="note">The page reloads in the language you choose. Problems, hints and code stay in English, as in most interviews.</p>
+    </section>
+    <section id="settingsEditor">
+    <h3>Editor</h3>
+    <label for="editorFontSize">Text size <span id="editorFontSizeValue" dir="ltr"></span></label>
+    <input id="editorFontSize" type="range" min="12" max="24" step="1">
+    <pre id="editorFontSample" dir="ltr"></pre>
+    <p class="note">The size of the code in the editor and in the project's other files.</p>
     </section>
     <section id="settingsTutor">
     <h3>AI tutor</h3>
