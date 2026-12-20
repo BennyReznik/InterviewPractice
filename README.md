@@ -10,7 +10,7 @@ The video guide (about 3½ minutes): downloading and starting the app, choosing 
 start to finish, the design patterns, the AI engineer path, and the AI and system design questions. The tutor's
 answer in it is an example, and the unzipping and the Windows warning are drawn to show the steps.
 
-https://github.com/user-attachments/assets/5e196984-c916-4b4b-80b1-3e450f6fca49
+https://github.com/user-attachments/assets/1d881343-19e2-433d-bc87-04aff488ca22
 
 ## What's inside
 
