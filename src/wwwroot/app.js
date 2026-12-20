@@ -1,7 +1,7 @@
 const $ = id => document.getElementById(id);
 const labels = {
-  'passed': 'Passed', 'wrong-answer': 'Wrong answer', 'runtime-error': 'Runtime error',
-  'time-limit': 'Time limit exceeded', 'compile-error': 'Compile error', 'not-run': 'Not run'
+  'passed': t('Passed'), 'wrong-answer': t('Wrong answer'), 'runtime-error': t('Runtime error'),
+  'time-limit': t('Time limit exceeded'), 'compile-error': t('Compile error'), 'not-run': t('Not run')
 };
 let editor, problem, revision = 0, seconds = 0, loading = true, dirty = false, saveTimer = 0, queue = Promise.resolve();
 
@@ -28,12 +28,12 @@ async function api(path, options = {}) {
   try {
     response = await fetch('/api/problems' + path, { headers: { 'Content-Type': 'application/json' }, ...options });
   } catch {
-    throw new Error('The app is not responding. Check that Docker is running.');
+    throw new Error(t('The app is not responding. Check that Docker is running.'));
   }
   const body = await response.json().catch(() => ({}));
   if (body.revision !== undefined) revision = body.revision;
-  if (response.status === 409) throw new Error('This problem was changed in another tab. Copy your code if you need it, then reload the page.');
-  if (!response.ok) throw new Error(body.error || `Something went wrong (${response.status}).`);
+  if (response.status === 409) throw new Error(t('This problem was changed in another tab. Copy your code if you need it, then reload the page.'));
+  if (!response.ok) throw new Error(body.error ? t(body.error) : t('Something went wrong ({0}).', response.status));
   return body;
 }
 
@@ -63,7 +63,7 @@ function showHints() {
   const left = problem.hints.length - hintsShown;
   $('hint').hidden = problem.hints.length === 0;
   $('hint').disabled = left === 0;
-  $('hint').textContent = left === 0 ? 'No more hints' : `Hint (${left} left)`;
+  $('hint').textContent = left === 0 ? t('No more hints') : t('Hint ({0} left)', left);
 }
 
 function askForHint() {
@@ -71,11 +71,11 @@ function askForHint() {
   showPanel(true); // the warning and hints appear in the panel, above the mask, so the details stay covered
   const n = hintsShown + 1, total = problem.hints.length;
   $('hintWarningText').textContent = (n === 1
-    ? 'A hint gives away part of the solution, and in an interview you won\'t have one. Before you look, try a small example by hand. '
+    ? t("A hint gives away part of the solution, and in an interview you won't have one. Before you look, try a small example by hand.")
     : n === total
-      ? 'This is the last hint, and it gives away the main idea. '
-      : 'Each hint says more than the one before. ')
-    + `Hints you use are recorded with your attempt. Show hint ${n} of ${total}?`;
+      ? t('This is the last hint, and it gives away the main idea.')
+      : t('Each hint says more than the one before.'))
+    + ' ' + t('Hints you use are recorded with your attempt. Show hint {0} of {1}?', n, total);
   $('hintWarning').hidden = false;
   $('hintCancel').focus();
 }
@@ -94,12 +94,13 @@ function showSkip() {
   const skipped = skipTrace && (!project || problem.questions.length > 0);
   $('skipBar').hidden = project && problem.questions.length === 0;
   document.body.classList.toggle('skip-trace', skipped);
-  const what = project ? 'the questions' : 'trace and questions';
-  $('skipTrace').textContent = skipped ? `Show ${what}` : `Skip ${what}`;
+  $('skipTrace').textContent = project ? (skipped ? t('Show the questions') : t('Skip the questions'))
+    : skipped ? t('Show trace and questions') : t('Skip trace and questions');
   $('skipTrace').setAttribute('aria-pressed', String(skipped));
-  $('skipTrace').title = skipped ? `Bring back ${what} for this attempt` : `Hide ${what} for this attempt`;
+  $('skipTrace').title = project ? (skipped ? t('Bring back the questions for this attempt') : t('Hide the questions for this attempt'))
+    : skipped ? t('Bring back trace and questions for this attempt') : t('Hide trace and questions for this attempt');
   $('skipNote').textContent = !skipped ? ''
-    : project ? 'Skipped for this attempt.' : 'Skipped for this attempt: submit needs only the code and the complexities.';
+    : project ? t('Skipped for this attempt.') : t('Skipped for this attempt: submit needs only the code and the complexities.');
 }
 
 function toggleSkip() {
@@ -114,12 +115,12 @@ function showMistake() {
   box.hidden = !mistake || !review?.started;
   if (box.hidden) return;
   if (noteShown) {
-    box.replaceChildren(element('b', '', `Your note from ${mistake.on}`), element('div', 'mistake-text', mistake.text));
+    box.replaceChildren(element('b', '', t('Your note from {0}', mistake.on)), element('div', 'mistake-text', mistake.text));
     return;
   }
-  const open = element('button', '', 'Show my note');
+  const open = element('button', '', t('Show my note'));
   open.onclick = () => { noteShown = true; showMistake(); changed(); };
-  box.replaceChildren(element('span', '', 'You left yourself a note after the last solve. It shows when you pass. Opening it now counts as help. '), open);
+  box.replaceChildren(element('span', '', t('You left yourself a note after the last solve. It shows when you pass. Opening it now counts as help.') + ' '), open);
 }
 
 // Saves and runs go one at a time, so each uses the latest revision.
@@ -188,13 +189,13 @@ function showProject() {
   document.body.classList.toggle('task', Boolean(project));
   $('fileTabs').hidden = !project;
   $('solvingAdvice').innerHTML = project
-    ? '<b>Read the task and the project files first.</b> They open from the tabs above. Plan which cases your method has to handle. The timer starts when you start solving.'
+    ? `<b>${t('Read the task and the project files first.')}</b> ${t('They open from the tabs above. Plan which cases your method has to handle. The timer starts when you start solving.')}`
     : solvingAdvice;
   if (project) {
     $('fileTabs').replaceChildren(...[project.edit, ...project.files.map(f => f.name)].map(name => {
       const b = element('button', '', name);
       b.setAttribute('role', 'tab');
-      b.title = name === project.edit ? 'You write in this file' : 'Part of the project, read-only';
+      b.title = name === project.edit ? t('You write in this file') : t('Part of the project, read-only');
       if (name === project.edit) b.prepend(element('span', 'edit-mark', '✎ '));
       b.dataset.name = name;
       b.onclick = () => openFile(name);
@@ -211,7 +212,7 @@ function openFile(name) {
   if (!file) return;
   fileEditor ??= monaco.editor.create($('fileView'), {
     language: 'csharp', theme: 'practice-dark', 'semanticHighlighting.enabled': true, automaticLayout: true, readOnly: true, domReadOnly: true,
-    readOnlyMessage: { value: 'This file is part of the project. Write your code in the first tab.' },
+    readOnlyMessage: { value: t('This file is part of the project. Write your code in the first tab.') },
     minimap: { enabled: false }, fontSize: 14, scrollBeyondLastLine: false
   });
   fileEditor.setValue(file.code);
@@ -223,7 +224,7 @@ function applyEditorMask() {
   $('editor').inert = !solving;
   ['run', 'submit', 'debug', 'simulate', 'reset', 'pause', 'restart'].forEach(id => $(id).disabled = !solving);
   $('timer').classList.toggle('waiting', !solving);
-  $('timer').title = solving ? '' : 'Starts when you press Start solving';
+  $('timer').title = solving ? '' : t('Starts when you press Start solving');
 }
 
 function startSolving() {
@@ -250,8 +251,8 @@ function updateProgress() {
   const answered = questions ? readAnswers().filter(a => a.trim()).length : 0;
   const done = filled + rows + answered, total = complexities + traceRows + questions;
   $('togglePanel').dataset.progress = done === 0 ? 'none' : done >= total ? 'all' : 'some';
-  progressText = [...(complexities ? [skipTrace ? `Complexities ${filled} of 2, trace skipped` : `Complexities ${filled} of 2, trace ${rows} of ${traceRows} rows`] : []),
-    ...(questions ? [`questions ${answered} of ${questions}`] : [])].join(', ');
+  progressText = [...(complexities ? [skipTrace ? t('Complexities {0} of 2, trace skipped', filled) : t('Complexities {0} of 2, trace {1} of {2} rows', filled, rows, traceRows)] : []),
+    ...(questions ? [t('questions {0} of {1}', answered, questions)] : [])].join(', ');
   showPanelLabel();
 }
 
@@ -259,7 +260,7 @@ function changed() {
   updateProgress();
   if (loading) return;
   dirty = true;
-  $('saved').textContent = 'Saving…';
+  $('saved').textContent = t('Saving…');
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => save().catch(() => {}), 700);
 }
@@ -271,7 +272,7 @@ function save() {
     dirty = false;
     try {
       await api(`/${problem.id}/work`, { method: 'PUT', body: JSON.stringify(work()) });
-      if (!dirty) $('saved').textContent = 'Saved';
+      if (!dirty) $('saved').textContent = t('Saved');
     } catch (e) {
       dirty = true;
       $('saved').textContent = e.message;
@@ -286,7 +287,7 @@ const codingShown = () => !['written', 'guide', 'quiz'].some(c => document.body.
 let paused = false;
 function setPaused(on) {
   paused = on;
-  $('pause').textContent = on ? 'Resume' : 'Pause';
+  $('pause').textContent = on ? t('Resume') : t('Pause');
   $('pause').setAttribute('aria-pressed', String(on));
   $('timer').classList.toggle('paused', on);
 }
@@ -355,7 +356,7 @@ function addRow(values = []) {
     row.append(cell);
   });
   const last = document.createElement('td');
-  last.append(removeButton('Remove row', row));
+  last.append(removeButton(t('Remove row'), row));
   row.append(last);
   $('rows').tBodies[0].append(row);
 }
@@ -388,9 +389,9 @@ const fullRows = () => readRows().filter(r => r.every(v => v.trim())).length;
 function addCustom(test = { input: '', expected: '' }) {
   const box = element('div', 'custom', '');
   box.append(
-    field('textarea', 'Input', test.input, problem.exampleInput),
-    field('textarea', 'Predicted answer', test.expected, problem.exampleAnswer),
-    removeButton('Remove test', box));
+    field('textarea', t('Input'), test.input, problem.exampleInput),
+    field('textarea', t('Predicted answer'), test.expected, problem.exampleAnswer),
+    removeButton(t('Remove test'), box));
   $('customs').append(box);
 }
 
@@ -399,7 +400,8 @@ function showQuestions(answers) {
   $('questionsBox').hidden = problem.questions.length === 0;
   $('questions').replaceChildren(...problem.questions.map((q, i) => {
     const item = element('li', '', '');
-    const answer = field('textarea', `Answer to question ${i + 1}`, answers[i] || '', 'Your answer, as you would say it out loud');
+    const answer = field('textarea', t('Answer to question {0}', i + 1), answers[i] || '', t('Your answer, as you would say it out loud'));
+    answer.dir = 'auto';
     answer.addEventListener('input', showQuestionCount);
     item.append(element('div', '', q), answer);
     return item;
@@ -410,7 +412,7 @@ function showQuestions(answers) {
 const readAnswers = () => [...$('questions').querySelectorAll('textarea')].map(t => t.value);
 
 function showQuestionCount() {
-  $('questionCount').textContent = `(${readAnswers().filter(a => a.trim()).length} of ${problem.questions.length} answered)`;
+  $('questionCount').textContent = t('({0} of {1} answered)', readAnswers().filter(a => a.trim()).length, problem.questions.length);
   updateProgress();
   $('questionsReminder')?.replaceWith(questionsReminder());
 }
@@ -425,10 +427,10 @@ function questionsReminder() {
     return empty;
   }
   const box = element('div', 'reminder', missing === problem.questions.length
-    ? `You haven't answered any of the ${missing} follow-up questions. You can skip them, but interviewers often ask them.`
-    : `${missing} of ${problem.questions.length} follow-up questions have no answer yet. You can skip them.`);
+    ? t("You haven't answered any of the {0} follow-up questions. You can skip them, but interviewers often ask them.", missing)
+    : t('{0} of {1} follow-up questions have no answer yet. You can skip them.', missing, problem.questions.length));
   box.id = 'questionsReminder';
-  const b = element('button', '', 'Answer now');
+  const b = element('button', '', t('Answer now'));
   b.onclick = () => {
     $('questionsBox').open = true;
     const empty = [...$('questions').querySelectorAll('textarea')].find(t => !t.value.trim());
@@ -463,12 +465,12 @@ function showDescription() {
   } else {
     const views = element('div', 'view-switch', '');
     views.setAttribute('role', 'group');
-    views.setAttribute('aria-label', 'How the problem is described');
-    const plain = element('button', '', 'Problem description');
-    const interview = element('button', '', 'Interview version');
+    views.setAttribute('aria-label', t('How the problem is described'));
+    const plain = element('button', '', t('Problem description'));
+    const interview = element('button', '', t('Interview version'));
     plain.setAttribute('aria-pressed', String(!asStory));
     interview.setAttribute('aria-pressed', String(asStory));
-    interview.title = 'The same problem told as a story, the way an interviewer might ask it';
+    interview.title = t('The same problem told as a story, the way an interviewer might ask it');
     plain.onclick = () => {
       if (mystery) revealed = true;
       else setInterviewMode(false);
@@ -477,21 +479,21 @@ function showDescription() {
     interview.onclick = () => { setInterviewMode(true); revealed = false; showDescription(); };
     views.append(plain, interview);
     const note = asStory
-      ? element('div', 'interview-bar', 'Before coding, ask your questions (empty input? negatives? sorted? how big?) and say which pattern fits.')
-      : mystery ? element('div', 'interview-bar', `Pattern: ${problem.lesson.replace(/^\d+\.\s*/, '')}.`) : '';
+      ? element('div', 'interview-bar', t('Before coding, ask your questions (empty input? negatives? sorted? how big?) and say which pattern fits.'))
+      : mystery ? element('div', 'interview-bar', t('Pattern: {0}.', lessonTitle(problem.lesson))) : '';
     box.replaceChildren(views, note, asStory ? story : problem.description);
   }
   // A link to the lesson's pattern guide, except while the story hides which pattern it is.
   if (!asStory && !problem.project) {
-    const link = element('button', 'link', `📘 Pattern guide: ${problem.lesson.replace(/^\d+\.\s*/, '')}`);
-    link.title = 'How to spot this pattern and the steps from the question to the code';
+    const link = element('button', 'link', t('📘 Pattern guide: {0}', lessonTitle(problem.lesson)));
+    link.title = t('How to spot this pattern and the steps from the question to the code');
     link.onclick = () => showTrack('patterns', problem.lesson);
     box.append(element('div', 'pattern-link', ''));
     box.lastChild.append(link);
   }
   if (problem.lesson.startsWith('AI ')) {
-    const link = element('button', 'link', `📘 Lesson: ${problem.lesson.replace(/^AI \d+\.\s*/, '')}`);
-    link.title = 'The stage of the AI engineer path that this task belongs to';
+    const link = element('button', 'link', t('📘 Lesson: {0}', lessonTitle(problem.lesson)));
+    link.title = t('The stage of the AI engineer path that this task belongs to');
     link.onclick = () => showTrack('path', problem.lesson);
     box.append(element('div', 'pattern-link', ''));
     box.lastChild.append(link);
@@ -506,7 +508,7 @@ function showProblemName() {
   const select = $('problem');
   select.querySelector('option[value="mystery"]')?.remove();
   if (mystery && !revealed) {
-    select.prepend(new Option('? Mystery question', 'mystery'));
+    select.prepend(new Option(t('? Mystery question'), 'mystery'));
     select.value = 'mystery';
   } else if (problem) {
     select.value = problem.id;
@@ -528,14 +530,14 @@ async function loadList() {
   $('problem').replaceChildren();
   for (const lesson of [...new Set(list.map(p => p.lesson))]) {
     const group = document.createElement('optgroup');
-    group.label = lesson;
+    group.label = t(lesson);
     list.filter(p => p.lesson === lesson).forEach(p => group.append(new Option(`${marks[p.status]}${p.title}${p.isTask ? '' : ` (${p.id})`}`, p.id)));
     $('problem').append(group);
   }
   showProblemName();
   const due = list.filter(p => p.status === 'due');
   $('due').hidden = due.length === 0;
-  $('due').replaceChildren(element('span', '', 'Due for review:'), ...due.map(p => {
+  $('due').replaceChildren(element('span', '', t('Due for review:')), ...due.map(p => {
     const b = element('button', '', p.title);
     b.onclick = () => choose(p.id);
     return b;
@@ -560,7 +562,7 @@ async function load(id) {
     story = problem.variants.length ? problem.variants[Math.floor(Math.random() * problem.variants.length)] : '';
     showDescription();
     showProject();
-    $('traceLabel').replaceChildren(...traceLabelParts(problem.tracePrompt), element('span', 'trace-rows', ` (at least ${problem.traceRows} rows)`));
+    $('traceLabel').replaceChildren(...traceLabelParts(problem.tracePrompt), element('span', 'trace-rows', ' ' + t('(at least {0} rows)', problem.traceRows)));
     $('time').value = insideO(problem.work.time);
     $('space').value = insideO(problem.work.space);
     $('trace').value = problem.work.trace;
@@ -600,26 +602,26 @@ async function load(id) {
 }
 
 const daysUntil = date => Math.round((new Date(date + 'T00:00Z') - new Date(today() + 'T00:00Z')) / 86400000);
-const inDays = date => { const n = daysUntil(date); return n <= 0 ? 'today' : n === 1 ? 'tomorrow' : `in ${n} days`; };
+const inDays = date => { const n = daysUntil(date); return n <= 0 ? t('today') : n === 1 ? t('tomorrow') : t('in {0} days', n); };
 
 function reviewNote(solvedNow = false) {
   const review = problem.review;
   if (!review) return element('div', 'skip', '');
-  if (!review.due) return element('div', 'skip', 'No review scheduled.');
-  if (review.started) return element('div', 'summary skip', 'Review in progress. Your old solution is saved in attempts. Submit a passing solution to finish.');
+  if (!review.due) return element('div', 'skip', t('No review scheduled.'));
+  if (review.started) return element('div', 'summary skip', t('Review in progress. Your old solution is saved in attempts. Submit a passing solution to finish.'));
   const box = document.createElement('div');
   box.append(review.last?.on === today() && problem.reviewChoices?.length ? howItWent() : nextReview());
   if (!mystery || revealed || solvedNow) box.append(mistakeField()); // the note could name a random question
   return box;
 }
 
-const nextReview = () => element('div', 'skip', `Next review: ${problem.review.due} (${inDays(problem.review.due)})`);
+const nextReview = () => element('div', 'skip', t('Next review: {0} ({1})', problem.review.due, inDays(problem.review.due)));
 
 // "How did it go?", on the day you solved it. The suggested answer is already saved, so ignoring this is fine too.
 const ratings = {
-  memory: ['From memory', 'You solved it yourself. The gap until the next review grows.'],
-  help: ['With help', 'You needed hints, the tutor or several tries. The same gap comes again.'],
-  solution: ['Saw the solution', 'You read or copied a solution. It comes back tomorrow, and the gaps start over.']
+  memory: [t('From memory'), t('You solved it yourself. The gap until the next review grows.')],
+  help: [t('With help'), t('You needed hints, the tutor or several tries. The same gap comes again.')],
+  solution: [t('Saw the solution'), t('You read or copied a solution. It comes back tomorrow, and the gaps start over.')]
 };
 
 function howItWent() {
@@ -627,10 +629,10 @@ function howItWent() {
   const box = element('div', 'how-it-went', '');
   const buttons = element('div', 'actions', '');
   buttons.setAttribute('role', 'group');
-  buttons.setAttribute('aria-label', 'How did it go?');
+  buttons.setAttribute('aria-label', t('How did it go?'));
   for (const { rating, due } of problem.reviewChoices) {
     const firstTime = rating === 'memory' && last.stageBefore == null; // nothing to remember yet
-    const [name, title] = firstTime ? ['Solved it myself', 'The first review comes in 3 days.'] : ratings[rating];
+    const [name, title] = firstTime ? [t('Solved it myself'), t('The first review comes in 3 days.')] : ratings[rating];
     const b = element('button', '', name);
     b.append(element('span', 'when', inDays(due)));
     b.title = title;
@@ -638,8 +640,8 @@ function howItWent() {
     b.onclick = () => rate(rating, box);
     buttons.append(b);
   }
-  box.append(element('div', 'question', 'How did it go?'), buttons);
-  if (last.why && last.rating === 'help') box.append(element('div', 'note', `“With help” was suggested because ${last.why}.`));
+  box.append(element('div', 'question', t('How did it go?')), buttons);
+  if (last.why && last.rating === 'help') box.append(element('div', 'note', t('“With help” was suggested because {0}.', joinedReasons(last.why))));
   box.append(nextReview());
   return box;
 }
@@ -647,12 +649,12 @@ function howItWent() {
 // "What went wrong?", on any solved problem until its next review starts. It starts with your earlier note, if there is one.
 function mistakeField() {
   const id = problem.id, old = problem.mistake;
-  const box = element('label', 'mistake-field', 'What went wrong? (optional)');
+  const box = element('label', 'mistake-field', t('What went wrong? (optional)'));
   const input = document.createElement('input');
-  Object.assign(input, { value: old?.text ?? '', maxLength: 500, placeholder: 'For example: forgot to skip duplicates after a match' });
+  Object.assign(input, { value: old?.text ?? '', maxLength: 500, placeholder: t('For example: forgot to skip duplicates after a match'), dir: 'auto' });
   const status = element('span', 'note', old && old.on !== today()
-    ? `Your note from ${old.on}. Change it, or clear it if it no longer applies.`
-    : 'Your next review hides this note until you pass or open it.');
+    ? t('Your note from {0}. Change it, or clear it if it no longer applies.', old.on)
+    : t('Your next review hides this note until you pass or open it.'));
   let timer = 0, savedText = input.value.trim();
   const saveNote = () => {
     clearTimeout(timer);
@@ -661,7 +663,7 @@ function mistakeField() {
     savedText = text;
     if (problem.id === id) problem.mistake = text ? { on: today(), text } : null; // so showing the results again keeps it
     enqueue(() => api(`/${id}/mistake`, { method: 'PUT', body: JSON.stringify({ text, today: today() }) })).then(
-      () => { status.className = 'note'; status.textContent = text ? 'Saved for your next review.' : 'Note removed.'; },
+      () => { status.className = 'note'; status.textContent = text ? t('Saved for your next review.') : t('Note removed.'); },
       e => { savedText = null; status.className = 'bad'; status.textContent = e.message; });
   };
   input.oninput = () => { clearTimeout(timer); timer = setTimeout(saveNote, 700); };
@@ -706,7 +708,7 @@ function fillDebugTests() {
   const select = $('debugTest'), previous = select.value;
   select.replaceChildren(
     ...problem.examples.map((name, i) => new Option(name.length > 45 ? name.slice(0, 45) + '…' : name, `example-${i}`)),
-    ...readCustoms().map((t, i) => new Option(`Own test ${i + 1}: ${t.input.replace(/\n/g, ', ')}`, `own-${i}`)));
+    ...readCustoms().map((c, i) => new Option(t('Own test {0}: {1}', i + 1, c.input.replace(/\n/g, ', ')), `own-${i}`)));
   if ([...select.options].some(o => o.value === previous)) select.value = previous;
 }
 
@@ -715,7 +717,7 @@ async function debug() {
   openFile(problem.project?.edit);
   const buttons = [$('run'), $('submit'), $('debug'), $('problem')];
   buttons.forEach(b => b.disabled = true);
-  message('Running with the debugger…', 'skip');
+  message(t('Running with the debugger…'), 'skip');
   clearTimeout(saveTimer);
   try {
     const test = $('debugTest').value;
@@ -723,7 +725,7 @@ async function debug() {
       dirty = false;
       return api(`/${problem.id}/debug`, { method: 'POST', body: JSON.stringify({ work: work(), test }) });
     });
-    if (!dirty) $('saved').textContent = 'Saved';
+    if (!dirty) $('saved').textContent = t('Saved');
     const result = response.result;
     if (result.status === 'compile-error' || result.status === 'debug-unsupported') return showResult(result, false);
     debugSession = { test: result.tests[0], steps: result.tests[0].steps || [], index: 0 };
@@ -753,26 +755,26 @@ function showStep(index) {
   };
   const slider = document.createElement('input');
   Object.assign(slider, { type: 'range', min: 0, max: last, value: index });
-  slider.setAttribute('aria-label', 'Step');
+  slider.setAttribute('aria-label', t('Step'));
   slider.oninput = () => showStep(Number(slider.value));
-  const stop = element('button', '', 'Stop');
+  const stop = element('button', '', t('Stop'));
   stop.onclick = () => stopDebug('');
   const bar = element('div', 'stepper', '');
-  bar.append(button('⏮', 'First step', 0), button('◀', 'Previous step', index - 1), button('▶', 'Next step', index + 1),
-    button('⏭', 'Last step', last), slider, stop);
+  bar.append(button('⏮', t('First step'), 0), button('◀', t('Previous step'), index - 1), button('▶', t('Next step'), index + 1),
+    button('⏭', t('Last step'), last), slider, stop);
 
-  const where = index < last ? `Step ${index + 1} of ${steps.length}: about to run line ${steps[index].line}` : 'Finished';
-  box.append(element('div', 'summary skip', `Debugging ${test.name}`), element('div', '', where), bar,
-    element('div', 'note', 'Alt+→ and Alt+← also step. Changed values are highlighted.'));
+  const where = index < last ? t('Step {0} of {1}: about to run line {2}', index + 1, steps.length, steps[index].line) : t('Finished');
+  box.append(element('div', 'summary skip', t('Debugging {0}', test.name)), element('div', '', where), bar,
+    element('div', 'note', t('Alt+→ and Alt+← also step. Changed values are highlighted.')));
 
   if (index < last) {
     const step = steps[index], before = index > 0 ? steps[index - 1].vars : [];
     // As a picture (the simulation's drawing, sim.js) or as a list; the choice is remembered.
     const asList = localStorage.getItem('debugView') === 'list';
-    const view = element('button', 'link', asList ? 'Show as a picture' : 'Show as a list');
+    const view = element('button', 'link', asList ? t('Show as a picture') : t('Show as a list'));
     view.onclick = () => { localStorage.setItem('debugView', asList ? 'picture' : 'list'); showStep(index); };
     box.append(view);
-    if (!step.vars.length) box.append(element('div', 'note', 'No variables yet'));
+    if (!step.vars.length) box.append(element('div', 'note', t('No variables yet')));
     else if (asList) {
       const table = element('table', 'vars', '');
       step.vars.forEach(v => {
@@ -798,10 +800,10 @@ function showStep(index) {
     debugLine.clear();
     const good = test.status === 'passed';
     const kind = good ? 'good' : 'bad';
-    let outcome = test.error ? test.error : `Returned ${test.actual}`;
-    if (!test.error) outcome += test.custom ? `, you predicted ${test.expected}` : `, expected ${test.expected}`;
+    let outcome = test.error ? test.error : t('Returned {0}', test.actual);
+    if (!test.error) outcome += test.custom ? t(', you predicted {0}', test.expected) : t(', expected {0}', test.expected);
     box.append(element('div', 'summary ' + kind, outcome));
-    if (test.output) box.append(element('pre', 'test', 'Output:\n' + test.output));
+    if (test.output) box.append(element('pre', 'test', t('Output:') + '\n' + test.output));
   }
 }
 
@@ -831,7 +833,7 @@ function showPanel(open) {
 function showPanelLabel() {
   const b = $('togglePanel');
   const open = !document.body.classList.contains('panel-hidden');
-  b.title = (open ? 'Hide this panel to give the editor more room' : 'Show the results, trace and questions')
+  b.title = (open ? t('Hide this panel to give the editor more room') : t('Show the results, trace and questions'))
     + (progressText ? `\n${progressText}` : '');
   b.setAttribute('aria-label', b.title.replace('\n', '. '));
 }
@@ -844,32 +846,34 @@ function showResult(result, submit) {
     message: d.message, severity: monaco.MarkerSeverity.Error
   })));
   if (result.status === 'compile-error') {
-    box.append(element('div', 'summary bad', 'Compile error'));
+    box.append(element('div', 'summary bad', t('Compile error')));
     result.diagnostics.forEach(d => {
-      const b = element('button', 'link', `Line ${d.line}: ${d.message}`);
+      const b = element('button', 'link', t('Line {0}: {1}', d.line, d.message));
       b.onclick = () => { editor.setPosition({ lineNumber: d.line, column: d.column }); editor.revealLineInCenter(d.line); editor.focus(); };
       box.append(b);
     });
     return;
   }
   const good = result.status === 'passed';
-  const count = `${result.passed} of ${result.total} tests passed`;
+  const count = t('{0} of {1} tests passed', result.passed, result.total);
   box.append(element('div', 'summary ' + (good ? 'good' : 'bad'),
-    good ? `${count}.${submit ? ' Solved! Type "review" in the chat.' : ' Submit also runs the edge cases.'}` : `${labels[result.status]}. ${count}.`));
+    good ? `${count}. ${submit ? t('Solved! Type "review" in the chat.') : t('Submit also runs the edge cases.')}` : `${labels[result.status]}. ${count}.`));
   if (submit && good) box.append(reviewNote(true));
-  if (result.tests.some(t => t.custom && t.status === 'wrong-answer'))
-    box.append(element('div', 'summary bad', 'A result differs from your prediction. Find out which one is wrong.'));
-  result.tests.forEach(t => {
-    const kind = t.status === 'passed' ? 'good' : t.status === 'not-run' ? 'skip' : 'bad';
-    const label = t.custom && t.status === 'wrong-answer' ? 'Differs from your prediction' : labels[t.status];
-    const card = element('div', 'test ' + kind, `${label}: ${t.name}${t.status === 'passed' ? ` (${t.ms} ms)` : ''}`);
+  if (result.tests.some(r => r.custom && r.status === 'wrong-answer'))
+    box.append(element('div', 'summary bad', t('A result differs from your prediction. Find out which one is wrong.')));
+  // The labels in the details line up in English; in Hebrew each is followed by one space.
+  const pad = text => LANG === 'he' ? t(text) + ' ' : text.padEnd(11);
+  result.tests.forEach(r => {
+    const kind = r.status === 'passed' ? 'good' : r.status === 'not-run' ? 'skip' : 'bad';
+    const label = r.custom && r.status === 'wrong-answer' ? t('Differs from your prediction') : labels[r.status];
+    const card = element('div', 'test ' + kind, `${label}: ${r.name}${r.status === 'passed' ? ` (${r.ms} ms)` : ''}`);
     let details = '';
-    if (t.status !== 'passed' && t.status !== 'not-run') {
-      details = `Input:     ${t.input}\n${t.custom ? 'Predicted:' : 'Expected: '} ${t.expected}`;
-      if (t.actual !== null) details += `\nActual:    ${t.actual}`;
-      if (t.error) details += `\n${t.error}`;
+    if (r.status !== 'passed' && r.status !== 'not-run') {
+      details = `${pad('Input:')}${r.input}\n${pad(r.custom ? 'Predicted:' : 'Expected:')}${r.expected}`;
+      if (r.actual !== null) details += `\n${pad('Actual:')}${r.actual}`;
+      if (r.error) details += `\n${r.error}`;
     }
-    if (t.output) details += `${details ? '\n' : ''}Output:\n${t.output}`;
+    if (r.output) details += `${details ? '\n' : ''}${t('Output:')}\n${r.output}`;
     if (details) card.append(element('pre', '', details));
     box.append(card);
   });
@@ -880,7 +884,7 @@ function showNext(list) {
   const here = list.findIndex(p => p.id === problem.id);
   const next = [...list.slice(here + 1), ...list.slice(0, here)].find(p => p.status === 'new' || p.status === 'started');
   if (!next) return;
-  const b = element('button', 'primary next', `Next problem: ${next.title} →`);
+  const b = element('button', 'primary next', t('Next problem: {0} →', next.title));
   b.onclick = () => choose(next.id);
   $('results').querySelector('.summary').after(b);
 }
@@ -904,12 +908,12 @@ function submitReady() {
   }
   if (missing.length === 0) return true;
   const parts = [];
-  if (missing.some(e => e.id === 'time' || e.id === 'space')) parts.push('both complexities');
+  if (missing.some(e => e.id === 'time' || e.id === 'space')) parts.push(t('both complexities'));
   if (rowsNeeded - fullRows() > 0)
-    parts.push(`at least ${problem.traceRows} complete trace rows (use - where a value does not apply)`);
+    parts.push(t('at least {0} complete trace rows (use - where a value does not apply)', problem.traceRows));
   const storyNote = document.body.classList.contains('story') && rowsNeeded - fullRows() > 0
-    ? ' The trace table appears when you switch to the problem description.' : '';
-  message(`Fill in ${parts.join(' and ')} before submitting. The empty boxes are outlined in red.${storyNote}`);
+    ? ' ' + t('The trace table appears when you switch to the problem description.') : '';
+  message(t('Fill in {0} before submitting. The empty boxes are outlined in red.', parts.join(t(' and '))) + storyNote);
   $('results').firstElementChild.classList.add('flash');
   missing.forEach(e => e.classList.add('missing'));
   missing[0].scrollIntoView({ block: 'center' });
@@ -924,14 +928,14 @@ async function run(submit) {
   if (submit && !submitReady()) return;
   const buttons = [$('run'), $('submit'), $('problem'), $('reset'), ...$('due').querySelectorAll('button')];
   buttons.forEach(b => b.disabled = true);
-  message('Running…', 'skip');
+  message(t('Running…'), 'skip');
   clearTimeout(saveTimer);
   try {
     const response = await enqueue(() => {
       dirty = false;
       return api(`/${problem.id}/run`, { method: 'POST', body: JSON.stringify({ work: work(), submit, today: today() }) });
     });
-    if (!dirty) $('saved').textContent = 'Saved';
+    if (!dirty) $('saved').textContent = t('Saved');
     problem.review = response.review;
     problem.reviewChoices = response.reviewChoices;
     showMistake(); // after a pass the note moves to the results, where it can be changed
@@ -1041,7 +1045,7 @@ require(['vs/editor/editor.main'], async () => {
       const range = { startLineNumber: position.lineNumber, endLineNumber: position.lineNumber, startColumn: word.startColumn, endColumn: word.endColumn };
       return {
         suggestions: snippets.map(([label, detail, body]) => ({
-          label, detail: `${detail} (snippet)`, kind: kinds.Snippet, insertText: body,
+          label, detail: `${t(detail)} ${t("(snippet)")}`, kind: kinds.Snippet, insertText: body,
           insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
           documentation: { value: '```csharp\n' + body.replace(/\$\{\d+:([^}]*)\}/g, '$1').replace(/\$\d/g, '') + '\n```' }, range
         }))
@@ -1056,16 +1060,16 @@ require(['vs/editor/editor.main'], async () => {
     async resolveRenameLocation(model, position, token) {
       const result = await lang('rename', { code: model.getValue(), line: position.lineNumber, column: position.column }, token);
       const here = new monaco.Range(position.lineNumber, position.column, position.lineNumber, position.column);
-      if (!result) return { range: here, text: '', rejectReason: 'The app is not responding, so it can\'t rename now.' };
-      if (result.error) return { range: here, text: '', rejectReason: result.error };
+      if (!result) return { range: here, text: '', rejectReason: t("The app is not responding, so it can't rename now.") };
+      if (result.error) return { range: here, text: '', rejectReason: t(result.error) };
       if (problem?.keep.includes(result.name))
-        return { range: here, text: '', rejectReason: `The tests use ${result.name} by name, so it keeps its name.` };
+        return { range: here, text: '', rejectReason: t('The tests use {0} by name, so it keeps its name.', result.name) };
       const range = result.ranges.map(renameRange).find(r => r.containsPosition(position)) ?? renameRange(result.ranges[0]);
       return { range, text: result.name };
     },
     async provideRenameEdits(model, position, newName, token) {
       const result = await lang('rename', { code: model.getValue(), line: position.lineNumber, column: position.column, newName }, token);
-      if (!result || result.error) return { edits: [], rejectReason: result?.error ?? 'The app is not responding, so it can\'t rename now.' };
+      if (!result || result.error) return { edits: [], rejectReason: result?.error ? t(result.error) : t("The app is not responding, so it can't rename now.") };
       return {
         edits: result.ranges.map(r => ({ resource: model.uri, versionId: model.getVersionId(), textEdit: { range: renameRange(r), text: newName } }))
       };
@@ -1125,6 +1129,8 @@ require(['vs/editor/editor.main'], async () => {
     releaseDocumentSemanticTokens() {}
   });
 
+  $('editor').dir = 'ltr';
+  $('fileView').dir = 'ltr';
   editor = monaco.editor.create($('editor'), {
     language: 'csharp', theme: 'practice-dark', 'semanticHighlighting.enabled': true, automaticLayout: true, minimap: { enabled: false },
     fontSize: 14, tabSize: 4, glyphMargin: true, insertSpaces: true, scrollBeyondLastLine: false, wordBasedSuggestions: 'off',
@@ -1152,7 +1158,7 @@ require(['vs/editor/editor.main'], async () => {
     // Bracket closing needs up-to-date tokens; Monaco updates them in the background, too late for fast typing.
     const model = editor.getModel();
     model.tokenization?.forceTokenization?.(model.getLineCount());
-    if (!loading) stopDebug('The code changed, so the recorded steps no longer match. Press Debug again.');
+    if (!loading) stopDebug(t('The code changed, so the recorded steps no longer match. Press Debug again.'));
     changed();
     scheduleCheck();
   });
@@ -1196,12 +1202,14 @@ require(['vs/editor/editor.main'], async () => {
   applySuggest();
   $('reset').onclick = () => {
     const b = $('reset');
-    if (b.textContent === 'Confirm reset') {
+    if (b.dataset.confirm) {
       editor.executeEdits('reset', [{ range: editor.getModel().getFullModelRange(), text: problem.starter }]); // Ctrl+Z undoes this
-      b.textContent = 'Reset code';
+      delete b.dataset.confirm;
+      b.textContent = t('Reset code');
     } else {
-      b.textContent = 'Confirm reset';
-      setTimeout(() => b.textContent = 'Reset code', 3000);
+      b.dataset.confirm = '1';
+      b.textContent = t('Confirm reset');
+      setTimeout(() => { delete b.dataset.confirm; b.textContent = t('Reset code'); }, 3000);
     }
   };
   $('problem').onchange = e => { if (e.target.value !== 'mystery') choose(e.target.value); };
@@ -1239,10 +1247,10 @@ require(['vs/editor/editor.main'], async () => {
   const [key, value] = updated ? ['updatedNotice', version] : copiedFrom ? ['copiedNotice', copiedFrom] : ['workFolderNotice', workFolder];
   if (localStorage.getItem(key) === value) return;
   $('noticeText').textContent = updated
-    ? `You're now on InterviewPractice ${version}, with all your work. ${updated.message ?? ''}`
+    ? t("You're now on InterviewPractice {0}, with all your work.", version) + ' ' + (updated.message ? t(updated.message) : '')
     : copiedFrom
-    ? `Your work from the older copy in ${copiedFrom} was copied to ${workFolder}. That copy is unchanged; you can delete it.`
-    : `Your work is saved in ${workFolder}. New versions find it there, so updating keeps your progress.`;
+    ? t('Your work from the older copy in {0} was copied to {1}. That copy is unchanged; you can delete it.', copiedFrom, workFolder)
+    : t('Your work is saved in {0}. New versions find it there, so updating keeps your progress.', workFolder);
   $('noticeOk').onclick = () => { localStorage.setItem(key, value); $('notice').hidden = true; };
   $('notice').hidden = false;
 })();

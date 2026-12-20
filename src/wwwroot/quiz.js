@@ -3,18 +3,18 @@
 // loadGuide() and openFromGuide() from patterns.js and showTrack() from written.js.
 // answers: one per answered question; answer: the one on screen, null while its question is open.
 const quiz = { round: null, answers: [], answer: null, busy: false };
-const patternName = lesson => lesson.replace(/^\d+\.\s*/, '');
-const grades = { right: '✓ Right', works: '✓ That works too', wrong: '✗ Not this one' };
+const patternName = lessonTitle;
+const grades = { right: t('✓ Right'), works: t('✓ That works too'), wrong: t('✗ Not this one') };
 
 async function quizApi(path, options = {}) {
   let response;
   try {
     response = await fetch('/api/quiz' + path, { headers: { 'Content-Type': 'application/json' }, ...options });
   } catch {
-    throw new Error('The app is not responding. Check that it is still running.');
+    throw new Error(t('The app is not responding. Check that it is still running.'));
   }
   const body = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(body.error || `Something went wrong (${response.status}).`);
+  if (!response.ok) throw new Error(body.error ? t(body.error) : t('Something went wrong ({0}).', response.status));
   return body;
 }
 
@@ -38,8 +38,8 @@ function drawQuiz(error = '') {
   const parts = [quizHead()];
   if (total === 0) {
     parts.push(element('p', '', round.scope === 'solved' && round.all > 0
-      ? 'You have no solved problems to ask about yet. Problems that are due for review are left out, so the quiz can\'t give them away.'
-      : 'There is nothing to ask right now: every problem is due for review or in review.'));
+      ? t("You have no solved problems to ask about yet. Problems that are due for review are left out, so the quiz can't give them away.")
+      : t('There is nothing to ask right now: every problem is due for review or in review.')));
   } else if (!answer && answers.length === total) {
     parts.push(...quizResults());
   } else {
@@ -52,17 +52,17 @@ function drawQuiz(error = '') {
 function quizHead() {
   const { round } = quiz;
   const head = element('div', 'quiz-head', '');
-  const label = element('label', '', 'Ask about ');
+  const label = element('label', '', t('Ask about') + ' ');
   const scope = document.createElement('select');
-  scope.append(new Option(`problems I've solved (${round.solved})`, 'solved'), new Option(`all problems (${round.all})`, 'all'));
+  scope.append(new Option(t("problems I've solved ({0})", round.solved), 'solved'), new Option(t('all problems ({0})', round.all), 'all'));
   scope.value = round.scope;
-  scope.title = 'Starts a new round. With all problems, the answers give away the pattern of ones you haven\'t tried.';
+  scope.title = t("Starts a new round. With all problems, the answers give away the pattern of ones you haven't tried.");
   scope.onchange = () => {
     localStorage.setItem('quizScope', scope.value);
     newRound(scope.value).catch(e => drawQuiz(e.message));
   };
   label.append(scope);
-  head.append(element('h2', '', 'Name the pattern'), label);
+  head.append(element('h2', '', t('Name the pattern')), label);
   return head;
 }
 
@@ -74,7 +74,7 @@ function quizQuestion() {
   story.tabIndex = -1; // gets the focus on the next question, so a second Enter doesn't answer it
   const buttons = element('div', 'quiz-choices', '');
   buttons.setAttribute('role', 'group');
-  buttons.setAttribute('aria-label', 'Which pattern fits?');
+  buttons.setAttribute('aria-label', t('Which pattern fits?'));
   round.lessons.forEach((lesson, i) => {
     const b = element('button', '', '');
     b.append(element('span', 'quiz-key', String(i + 1)), patternName(lesson));
@@ -85,13 +85,13 @@ function quizQuestion() {
     buttons.append(b);
   });
   const parts = [
-    element('div', 'note', `Question ${index + 1} of ${round.questions.length} · ${answers.filter(a => a.grade !== 'wrong').length} right so far`),
+    element('div', 'note', t('Question {0} of {1} · {2} right so far', index + 1, round.questions.length, answers.filter(a => a.grade !== 'wrong').length)),
     story,
-    element('div', 'quiz-ask', 'Which pattern fits best?'), buttons];
+    element('div', 'quiz-ask', t('Which pattern fits best?')), buttons];
   if (answer) {
     parts.push(quizFeedback(answer));
   } else {
-    const skip = element('button', 'link', 'I don\'t know, show me (0)');
+    const skip = element('button', 'link', t("I don't know, show me (0)"));
     skip.onclick = () => answerQuiz(null);
     parts.push(skip);
   }
@@ -102,17 +102,17 @@ function quizFeedback(a) {
   const box = element('div', 'quiz-feedback ' + a.grade, '');
   box.setAttribute('role', 'status');
   const line = (title, text) => { const p = element('p', '', ''); p.append(element('b', '', title + ' '), text); return p; };
-  box.append(element('div', 'quiz-grade', a.said ? grades[a.grade] : 'Here\'s how to see it'));
-  if (a.said && a.said !== a.lesson) box.append(line(patternName(a.said) + ':', a.note ?? 'doesn\'t fit here.' + (a.sign ? ' Use it when ' + a.sign : '')));
+  box.append(element('div', 'quiz-grade', a.said ? grades[a.grade] : t("Here's how to see it")));
+  if (a.said && a.said !== a.lesson) box.append(line(patternName(a.said) + ':', a.note ?? t("doesn't fit here.") + (a.sign ? ' ' + t('Use it when') + ' ' + a.sign : '')));
   box.append(line(patternName(a.lesson) + ':', a.why));
-  const about = element('p', '', 'The problem is ');
+  const about = element('p', '', t('The problem is') + ' ');
   const open = element('button', 'link', a.title);
   open.onclick = () => openFromGuide(a.id);
-  const guideLink = element('button', 'link', 'pattern guide');
+  const guideLink = element('button', 'link', t('pattern guide'));
   guideLink.onclick = () => showTrack('patterns', a.lesson);
-  about.append(open, '. More in the ', guideLink, '.');
+  about.append(open, t('. More in the') + ' ', guideLink, '.');
   const last = quiz.answers.length === quiz.round.questions.length;
-  const next = element('button', 'primary', last ? 'See results' : 'Next question');
+  const next = element('button', 'primary', last ? t('See results') : t('Next question'));
   next.id = 'quizNext';
   next.onclick = nextQuizQuestion;
   box.append(about, next);
@@ -161,18 +161,18 @@ function quizResults() {
   const rows = answers.map(a => {
     const open = element('button', 'link', a.title);
     open.onclick = () => openFromGuide(a.id);
-    return [a.grade === 'wrong' ? '✗' : '✓', open, patternName(a.lesson), a.said ? patternName(a.said) : 'I don\'t know'];
+    return [a.grade === 'wrong' ? '✗' : '✓', open, patternName(a.lesson), a.said ? patternName(a.said) : t("I don't know")];
   });
-  const again = element('button', 'primary', 'New round');
+  const again = element('button', 'primary', t('New round'));
   again.id = 'quizAgain';
   again.onclick = () => newRound(round.scope).catch(e => drawQuiz(e.message));
   return [
-    element('p', 'guide-summary', `${answers.filter(a => a.grade !== 'wrong').length} of ${answers.length} right`),
-    table(['', 'Problem', 'Best pattern', 'Your answer'], rows),
+    element('p', 'guide-summary', t('{0} of {1} right', answers.filter(a => a.grade !== 'wrong').length, answers.length)),
+    table(['', t('Problem'), t('Best pattern'), t('Your answer')], rows),
     again,
-    element('h3', '', 'All your rounds'),
-    element('p', 'note', 'Each problem counts once, with your newest answer. The ones you missed come first in the next round, told as a different story.'),
-    table(['Pattern', 'Right last time'], round.summary.map(s => [patternName(s.lesson), s.asked ? `${s.right} of ${s.asked}` : 'not asked yet']))];
+    element('h3', '', t('All your rounds')),
+    element('p', 'note', t('Each problem counts once, with your newest answer. The ones you missed come first in the next round, told as a different story.')),
+    table([t('Pattern'), t('Right last time')], round.summary.map(s => [patternName(s.lesson), s.asked ? t('{0} of {1}', s.right, s.asked) : t('not asked yet')]))];
 }
 
 // 1 to 7 pick a pattern and 0 gives up, unless you're typing somewhere, such as in the chat.

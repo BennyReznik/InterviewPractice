@@ -33,8 +33,8 @@ async function refreshFeedback() {
   if (feedbackShown.key === key && feedbackShown.at === feedback.at && !box.hidden) return;
   const arrivedNow = feedbackShown.key === key && feedbackShown.at !== feedback.at;
   Object.assign(feedbackShown, { key, at: feedback.at });
-  const head = element('div', 'feedback-head', `AI tutor feedback${feedback.agent ? ' from ' + feedback.agent : ''} · ${new Date(feedback.at).toLocaleString()}`);
-  if (arrivedNow) head.append(element('span', 'feedback-new', 'New'));
+  const head = element('div', 'feedback-head', `${feedback.agent ? t('AI tutor feedback from {0}', feedback.agent) : t('AI tutor feedback')} · ${new Date(feedback.at).toLocaleString(LANG === 'he' ? 'he-IL' : undefined)}`);
+  if (arrivedNow) head.append(element('span', 'feedback-new', t('New')));
   box.replaceChildren(head, markdown(feedback.text, 'feedback-text'));
   box.hidden = false;
   if (arrivedNow) {
@@ -57,7 +57,7 @@ async function openAgentDialog() {
     const b = element('button', 'agent-choice', a.name + (a.configured ? ' ✓' : ''));
     b.setAttribute('role', 'radio');
     b.dataset.id = a.id;
-    b.title = a.configured ? 'Already connected' : '';
+    b.title = a.configured ? t('Already connected') : '';
     b.onclick = () => chooseAgent(a.id);
     return b;
   }));
@@ -72,10 +72,10 @@ function chooseAgent(id) {
   localStorage.setItem('agent', id);
   document.querySelectorAll('.agent-choice').forEach(b => b.setAttribute('aria-checked', String(b.dataset.id === id)));
   $('agentDetail').hidden = false;
-  $('agentNote').textContent = agent.configured ? 'Already connected. Set it up again if the address changed.' : agent.note ?? '';
+  $('agentNote').textContent = agent.configured ? t('Already connected. Set it up again if the address changed.') : agent.note ? t(agent.note) : '';
   $('agentNote').hidden = !$('agentNote').textContent;
   $('agentAuto').hidden = !agent.canSetUp;
-  $('agentDoes').textContent = agent.does;
+  $('agentDoes').textContent = t(agent.does);
   $('agentResult').textContent = '';
   $('agentSteps').textContent = agent.steps;
   // Without automatic setup, the steps are the way to do it, so they start open.
@@ -85,10 +85,10 @@ function chooseAgent(id) {
 async function setUpAgent() {
   const id = localStorage.getItem('agent');
   $('agentSetUp').disabled = true;
-  $('agentResult').textContent = 'Setting it up…';
+  $('agentResult').textContent = t('Setting it up…');
   try {
     const result = await fetch(`/api/agents/${id}/setup`, { method: 'POST' }).then(r => r.json());
-    $('agentResult').textContent = (result.ok ? '✓ ' : '') + result.message;
+    $('agentResult').textContent = (result.ok ? '✓ ' : '') + t(result.message);
     $('agentResult').className = result.ok ? 'good' : 'bad';
     if (!result.ok) $('agentManual').open = true;
     if (result.ok) {
@@ -97,7 +97,7 @@ async function setUpAgent() {
       document.querySelector(`.agent-choice[data-id="${id}"]`).textContent = agent.name + ' ✓';
     }
   } catch {
-    $('agentResult').textContent = 'The app is not responding. Check that it is running.';
+    $('agentResult').textContent = t('The app is not responding. Check that it is running.');
     $('agentResult').className = 'bad';
   } finally {
     $('agentSetUp').disabled = false;
@@ -132,10 +132,10 @@ $('agentSetUp').onclick = setUpAgent;
 document.querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => {
   try {
     await navigator.clipboard.writeText($(b.dataset.copy).textContent);
-    b.textContent = 'Copied';
+    b.textContent = t('Copied');
   } catch {
-    b.textContent = 'Select and copy';
+    b.textContent = t('Select and copy');
   }
-  setTimeout(() => b.textContent = 'Copy', 2000);
+  setTimeout(() => b.textContent = t('Copy'), 2000);
 });
 setInterval(() => { if (!document.hidden) refreshFeedback(); }, 3000);

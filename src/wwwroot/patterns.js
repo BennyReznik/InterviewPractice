@@ -5,8 +5,8 @@ const guide = { data: null, lesson: null };
 
 async function loadGuide() {
   if (!guide.data) {
-    const response = await fetch('patterns.json');
-    if (!response.ok) throw new Error('The pattern guide could not be loaded.');
+    const response = await fetch(dataFile('patterns.json'));
+    if (!response.ok) throw new Error(t('The pattern guide could not be loaded.'));
     guide.data = await response.json();
   }
   return guide.data;
@@ -23,7 +23,7 @@ async function showGuide(lesson) {
 
   $('guideIntro').textContent = data.intro;
   $('guideNav').replaceChildren(...lessons.map(l => {
-    const b = element('button', 'written-item' + (l === guide.lesson ? ' current' : ''), l);
+    const b = element('button', 'written-item' + (l === guide.lesson ? ' current' : ''), t(l));
     b.onclick = () => showGuide(l).catch(e => $('guideMain').replaceChildren(e.message));
     return b;
   }));
@@ -39,7 +39,7 @@ function guideSection(title, ...content) {
 
 function guideList(tag, texts) {
   const list = document.createElement(tag);
-  list.append(...texts.map(t => element('li', '', t)));
+  list.append(...texts.map(text => element('li', '', text)));
   return list;
 }
 
@@ -54,7 +54,7 @@ function guideTable(head, rows) {
 
 function showPattern(p, problems) {
   const section = guideSection, items = guideList;
-  const table = guideTable(['When the question asks…', 'What changes', 'Problem'], p.variations.map(([when, change, title]) => {
+  const table = guideTable([t('When the question asks…'), t('What changes'), t('Problem')], p.variations.map(([when, change, title]) => {
     const problem = problems.find(q => q.title.startsWith(title));
     if (!problem) return [when, change, title];
     const open = element('button', 'link', title);
@@ -63,9 +63,9 @@ function showPattern(p, problems) {
   }));
 
   const template = document.createElement('details');
-  template.append(element('summary', '', 'Show the code template (try a problem first: it can give one away)'), element('pre', 'guide-code', p.template));
+  template.append(element('summary', '', t('Show the code template (try a problem first: it can give one away)')), element('pre', 'guide-code', p.template));
 
-  const marks = { due: '↻ due for review', solved: '✓ solved', started: '• started', new: 'new' };
+  const marks = { due: t('↻ due for review'), solved: t('✓ solved'), started: t('• started'), new: t('new') };
   const list = element('ul', 'guide-problems', '');
   list.append(...problems.map(q => {
     const li = element('li', '', '');
@@ -75,18 +75,18 @@ function showPattern(p, problems) {
     return li;
   }));
 
-  const quizLink = element('button', '', 'Quiz: name the pattern');
-  quizLink.title = 'Read a problem as a story and say which pattern fits';
+  const quizLink = element('button', '', t('Quiz: name the pattern'));
+  quizLink.title = t('Read a problem as a story and say which pattern fits');
   quizLink.onclick = () => showTrack('quiz');
   $('guideMain').replaceChildren(
-    element('h2', '', p.lesson.replace(/^\d+\.\s*/, '')),
+    element('h2', '', lessonTitle(p.lesson)),
     element('p', 'guide-summary', p.summary),
-    section('How to spot it', items('ul', p.spot)),
-    section('Steps', items('ol', p.steps)),
-    section('How it changes from problem to problem', table),
-    section('Template', template),
-    section('Common mistakes', items('ul', p.mistakes)),
-    section('Problems in this lesson', list),
+    section(t('How to spot it'), items('ul', p.spot)),
+    section(t('Steps'), items('ol', p.steps)),
+    section(t('How it changes from problem to problem'), table),
+    section(t('Template'), template),
+    section(t('Common mistakes'), items('ul', p.mistakes)),
+    section(t('Problems in this lesson'), list),
     quizLink);
   $('guideMain').scrollTop = 0;
 }

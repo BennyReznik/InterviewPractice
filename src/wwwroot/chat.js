@@ -32,7 +32,7 @@ function bubble(from, text, extra = '') {
 // "Connect another AI app": for people who'd rather use their AI app's own window, over MCP.
 function otherAppLink(text) {
   const p = element('p', 'chat-other', text + ' ');
-  const b = element('button', 'chat-link', 'Connect another AI app');
+  const b = element('button', 'chat-link', t('Connect another AI app'));
   b.type = 'button';
   // The dialog first, so closing the chat doesn't bring back the "Start here" box behind it.
   b.onclick = async () => { await openAgentDialog(); openChat(false); };
@@ -42,16 +42,16 @@ function otherAppLink(text) {
 
 // Ready-made messages for an empty conversation.
 const examples = {
-  coding: ['Check my solution', 'Give me a hint', 'Why does my code fail a test?', 'Is my trace table right?'],
-  task: ['Review my code like a pull request', 'Give me a hint', 'Why does my code fail a test?', 'Which cases did I miss?'],
-  written: ['Review my answer', 'What key points am I missing?', 'Ask me a follow-up question']
+  coding: [t('Check my solution'), t('Give me a hint'), t('Why does my code fail a test?'), t('Is my trace table right?')],
+  task: [t('Review my code like a pull request'), t('Give me a hint'), t('Why does my code fail a test?'), t('Which cases did I miss?')],
+  written: [t('Review my answer'), t('What key points am I missing?'), t('Ask me a follow-up question')]
 };
 
 function chatWelcome(item) {
   const box = element('div', 'chat-empty');
   box.append(element('p', '', item.kind === 'coding'
-    ? 'Ask for a hint, ask why a test fails, or have your solution checked. Your tutor sees your code, results, trace table and answers.'
-    : 'Have your answer reviewed or ask about the question. Your tutor sees the question, its key points and your answer.'));
+    ? t('Ask for a hint, ask why a test fails, or have your solution checked. Your tutor sees your code, results, trace table and answers.')
+    : t('Have your answer reviewed or ask about the question. Your tutor sees the question, its key points and your answer.')));
   const isTask = item.kind === 'coding' && Boolean(problem?.project);
   for (const text of examples[isTask ? 'task' : item.kind === 'coding' ? 'coding' : 'written']) {
     const b = element('button', 'chat-example', text);
@@ -59,7 +59,7 @@ function chatWelcome(item) {
     b.onclick = () => { $('chatInput').value = text; sendChat(); };
     box.append(b);
   }
-  box.append(otherAppLink('Prefer your own AI app?'));
+  box.append(otherAppLink(t('Prefer your own AI app?')));
   return box;
 }
 
@@ -74,19 +74,19 @@ function withCode(tag, text) {
 function chatSetup(agent) {
   const box = element('div', 'chat-empty chat-setup');
   if (!chat.local) {
-    box.append(element('strong', '', 'The chat needs the downloaded version'),
-      element('p', '', "InterviewPractice is running in Docker, which can't run the AI tools on your computer. Use the downloaded InterviewPractice for the chat, or connect your AI app instead."),
+    box.append(element('strong', '', t('The chat needs the downloaded version')),
+      element('p', '', t("InterviewPractice is running in Docker, which can't run the AI tools on your computer. Use the downloaded InterviewPractice for the chat, or connect your AI app instead.")),
       otherAppLink(''));
     return box;
   }
   const steps = element('ol', '');
-  steps.append(...agent.setup.map(s => withCode('li', s)), element('li', '', 'Come back here and press Check again.'));
-  const again = element('button', '', 'Check again');
+  steps.append(...agent.setup.map(s => withCode('li', t(s))), element('li', '', t('Come back here and press Check again.')));
+  const again = element('button', '', t('Check again'));
   again.type = 'button';
   again.onclick = async () => { await loadChatAgents(); showChat(); };
-  box.append(element('strong', '', `${agent.name} isn't installed on this computer`),
-    element('p', '', `The chat runs ${agent.name}'s command-line tool on this computer, with your own account and no API key. Set it up once:`),
-    steps, again, otherAppLink('Use Claude Desktop, Copilot, Cursor or another AI app instead?'));
+  box.append(element('strong', '', t("{0} isn't installed on this computer", agent.name)),
+    element('p', '', t("The chat runs {0}'s command-line tool on this computer, with your own account and no API key. Set it up once:", agent.name)),
+    steps, again, otherAppLink(t('Use Claude Desktop, Copilot, Cursor or another AI app instead?')));
   return box;
 }
 
@@ -98,25 +98,25 @@ function showAgents() {
   const row = $('chatAgents');
   row.hidden = !chat.local || !chat.agents.length;
   const current = chosenAgent();
-  row.replaceChildren(element('span', 'chat-agents-label', 'AI:'));
+  row.replaceChildren(element('span', 'chat-agents-label', t('AI:')));
   if (current?.available && !chat.picking) {
     row.removeAttribute('role');
-    const change = element('button', 'chat-switch', 'Switch');
+    const change = element('button', 'chat-switch', t('Switch'));
     change.type = 'button';
-    change.title = 'Choose another AI';
+    change.title = t('Choose another AI');
     change.onclick = () => { chat.picking = true; showChat(); };
     row.append(element('strong', '', current.name), change);
     return;
   }
   row.setAttribute('role', 'radiogroup');
-  row.setAttribute('aria-label', 'The AI that answers');
+  row.setAttribute('aria-label', t('The AI that answers'));
   for (const a of chat.agents) {
     const b = element('button', a.id === chat.agentId ? 'chat-agent selected' : 'chat-agent', a.name);
     b.type = 'button';
     b.setAttribute('role', 'radio');
     b.setAttribute('aria-checked', String(a.id === chat.agentId));
-    b.title = a.available ? `Chat with ${a.name}` : `${a.name} isn't installed on this computer. Choose it to see how to set it up.`;
-    if (!a.available) b.append(element('span', 'chat-badge', 'not installed'));
+    b.title = a.available ? t('Chat with {0}', a.name) : t("{0} isn't installed on this computer. Choose it to see how to set it up.", a.name);
+    if (!a.available) b.append(element('span', 'chat-badge', t('not installed')));
     b.onclick = () => chooseAgent(a);
     row.append(b);
   }
@@ -133,7 +133,7 @@ function chooseAgent(agent) {
 function showChat() {
   const item = openItem();
   chat.key = item ? chatKey(item) : '';
-  $('chatAbout').textContent = item ? 'About: ' + chatSubject() : '';
+  $('chatAbout').textContent = item ? t('About:') + ' ' + chatSubject() : '';
   showAgents();
   const log = $('chatLog');
   const agent = chosenAgent();
@@ -141,11 +141,11 @@ function showChat() {
   if (!chat.local) {
     log.replaceChildren(chatSetup(null));
   } else if (!agent) {
-    log.replaceChildren(element('p', 'chat-empty', 'InterviewPractice is not responding. Close the chat and open it again.'));
+    log.replaceChildren(element('p', 'chat-empty', t('InterviewPractice is not responding. Close the chat and open it again.')));
   } else if (!agent.available) {
     log.replaceChildren(chatSetup(agent));
   } else if (!item) {
-    log.replaceChildren(element('p', 'chat-empty', 'Open a problem or question first.'));
+    log.replaceChildren(element('p', 'chat-empty', t('Open a problem or question first.')));
   } else {
     const history = chatHistory(item);
     log.replaceChildren(...(history.length ? history.map(m => bubble(m.from, m.text)) : [chatWelcome(item)]));
@@ -153,19 +153,19 @@ function showChat() {
   // The reply as it arrives, and what the agent is doing meanwhile.
   if (chat.busy && chat.live.key === chat.key) {
     if (chat.live.text) log.append(bubble('ai', chat.live.text));
-    log.append(bubble('ai', `${chat.live.activity || agentName() + ' is thinking'}…`, 'waiting'));
+    log.append(bubble('ai', `${chat.live.activity ? t(chat.live.activity) : t('{0} is thinking', agentName())}…`, 'waiting'));
   }
   log.scrollTop = log.scrollHeight;
   const ready = available && item && !chat.busy;
   $('chatInput').disabled = !ready;
   document.querySelectorAll('.chat-example').forEach(b => b.disabled = !ready);
   // While it answers, Send becomes Stop.
-  $('chatSend').textContent = chat.busy ? 'Stop' : 'Send';
+  $('chatSend').textContent = chat.busy ? t('Stop') : t('Send');
   $('chatSend').classList.toggle('primary', !chat.busy);
   $('chatSend').disabled = !chat.busy && !ready;
 }
 
-const agentName = () => chosenAgent()?.name ?? 'Your agent';
+const agentName = () => chosenAgent()?.name ?? t('Your agent');
 
 // Which AIs are installed. The first time: your last choice if it's installed, else the first installed one,
 // else your last choice (or the first) so its setup shows. A choice made in this page is kept.
@@ -188,8 +188,8 @@ async function loadChatAgents() {
 function pinChat(pinned) {
   document.body.classList.toggle('chat-pinned', pinned);
   $('chatPin').setAttribute('aria-pressed', String(pinned));
-  $('chatPin').textContent = pinned ? 'Unpin' : 'Pin to bottom';
-  $('chatPin').title = pinned ? 'Show the chat as a small window again' : 'Pin the chat across the bottom of the page, full width';
+  $('chatPin').textContent = pinned ? t('Unpin') : t('Pin to bottom');
+  $('chatPin').title = pinned ? t('Show the chat as a small window again') : t('Pin the chat across the bottom of the page, full width');
   localStorage.setItem('chatPinned', pinned ? '1' : '');
 }
 
@@ -264,16 +264,16 @@ async function sendChat() {
     else await saveAnswer().catch(() => {});
     const response = await fetch('/api/chat', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: chat.stop.signal,
-      body: JSON.stringify({ agent: chat.agentId, message, history, kind: item.kind, id: item.id })
+      body: JSON.stringify({ agent: chat.agentId, message, history, kind: item.kind, id: item.id, lang: LANG })
     });
     if (!response.ok || !response.body) {
       const data = await response.json().catch(() => ({}));
-      throw new Error(data.error || `The chat failed (${response.status}).`);
+      throw new Error(data.error ? t(data.error) : t('The chat failed ({0}).', response.status));
     }
     for await (const e of chatEvents(response.body)) {
       if (e.type === 'text') { chat.live.text += e.text; chat.live.activity = ''; }
       else if (e.type === 'tool') chat.live.activity = e.text;
-      else if (e.type === 'error') error = e.text;
+      else if (e.type === 'error') error = t(e.text);
       if (!$('chatPanel').hidden && chat.key === chat.live.key) showChat();
     }
   } catch (e) {
@@ -283,7 +283,7 @@ async function sendChat() {
   const text = chat.live.text.trim();
   chat.busy = false;
   // The reply is kept, also a part of one. Errors aren't: they'd be sent to the agent as part of the conversation next time.
-  if (text) keepChat(item, [...chatHistory(item), { from: 'ai', text: stopped ? text + ' (stopped)' : text }]);
+  if (text) keepChat(item, [...chatHistory(item), { from: 'ai', text: stopped ? text + ' ' + t('(stopped)') : text }]);
   if (!$('chatPanel').hidden) showChat();
   if (error && chat.key === chatKey(item)) { $('chatLog').append(bubble('error', error)); $('chatLog').scrollTop = $('chatLog').scrollHeight; }
   if (!error && !stopped) updateAgentHint();

@@ -4,9 +4,9 @@ function createDiagram(host, onChange) {
   const NS = 'http://www.w3.org/2000/svg';
   const VW = 1000, VH = 560, W = 150, H = 54;
   const types = {
-    client: ['Client', '#3794ff'], balancer: ['Load balancer', '#b5cea8'], service: ['Service', '#4ec9b0'],
-    database: ['Database', '#c586c0'], cache: ['Cache', '#d7ba7d'], queue: ['Queue', '#ce9178'],
-    storage: ['Storage', '#9cdcfe'], external: ['External', '#9d9d9d'], note: ['Note', '#6a6a6a']
+    client: [t('Client'), '#3794ff'], balancer: [t('Load balancer'), '#b5cea8'], service: [t('Service'), '#4ec9b0'],
+    database: [t('Database'), '#c586c0'], cache: [t('Cache'), '#d7ba7d'], queue: [t('Queue'), '#ce9178'],
+    storage: [t('Storage'), '#9cdcfe'], external: [t('External'), '#9d9d9d'], note: [t('Note'), '#6a6a6a']
   };
   let nodes = [], edges = [], selected = null, drag = null, nextId = 1;
 
@@ -21,24 +21,25 @@ function createDiagram(host, onChange) {
   const toolbar = element('div', 'diagram-tools', '');
   for (const [type, [name, color]] of Object.entries(types)) {
     const b = element('button', 'add-box', '+ ' + name);
-    b.style.borderLeftColor = color;
-    b.title = `Add a ${name.toLowerCase()} box`;
+    b.style.borderInlineStartColor = color;
+    b.title = t('Add a box: {0}', name);
     b.onclick = () => add(type);
     toolbar.append(b);
   }
   const label = element('input', '', '');
-  label.placeholder = 'Select a box or arrow to name it';
-  label.setAttribute('aria-label', 'Name of the selected box or arrow');
+  label.placeholder = t('Select a box or arrow to name it');
+  label.setAttribute('aria-label', t('Name of the selected box or arrow'));
   label.maxLength = 80;
-  const remove = element('button', '', 'Delete');
-  remove.title = 'Delete the selected box or arrow (Delete key)';
-  const clear = element('button', '', 'Clear');
+  label.dir = 'auto';
+  const remove = element('button', '', t('Delete'));
+  remove.title = t('Delete the selected box or arrow (Delete key)');
+  const clear = element('button', '', t('Clear'));
   toolbar.append(label, remove, clear);
 
-  const svg = make('svg', { viewBox: `0 0 ${VW} ${VH}`, class: 'diagram', tabindex: '0', role: 'img', 'aria-label': 'Diagram' });
+  const svg = make('svg', { viewBox: `0 0 ${VW} ${VH}`, class: 'diagram', tabindex: '0', role: 'img', 'aria-label': t('Diagram'), direction: 'ltr' });
   const defs = make('defs');
   make('path', { d: 'M0,0 L10,5 L0,10 z', fill: '#c8c8c8' }, make('marker', { id: 'arrow', viewBox: '0 0 10 10', refX: '10', refY: '5', markerWidth: '8', markerHeight: '8', orient: 'auto-start-reverse' }, defs));
-  const help = element('p', 'note', 'Add boxes with the buttons, drag them to move. Drag from the blue dot on a box to another box to draw an arrow. Click a box or arrow, then type its name above.');
+  const help = element('p', 'note', t('Add boxes with the buttons, drag them to move. Drag from the blue dot on a box to another box to draw an arrow. Click a box or arrow, then type its name above.'));
   // On a narrow window the drawing keeps a readable size and scrolls sideways.
   const scroll = element('div', 'diagram-scroll', '');
   scroll.append(svg);
@@ -109,7 +110,7 @@ function createDiagram(host, onChange) {
 
   function render() {
     svg.replaceChildren(defs);
-    if (!nodes.length) make('text', { x: VW / 2, y: VH / 2, class: 'diagram-empty', 'text-anchor': 'middle' }, svg).textContent = 'Start with the boxes above: for example Client, Service and Database.';
+    if (!nodes.length) make('text', { x: VW / 2, y: VH / 2, class: 'diagram-empty', 'text-anchor': 'middle' }, svg).textContent = t('Start with the boxes above: for example Client, Service and Database.');
     edges.forEach((e, index) => {
       const a = nodes.find(n => n.id === e.from), b = nodes.find(n => n.id === e.to);
       if (!a || !b) return;
@@ -205,12 +206,14 @@ function createDiagram(host, onChange) {
   label.addEventListener('keydown', e => { if (e.key === 'Enter') svg.focus(); });
   remove.onclick = deleteSelected;
   clear.onclick = () => {
-    if (clear.textContent !== 'Confirm clear') {
-      clear.textContent = 'Confirm clear';
-      setTimeout(() => clear.textContent = 'Clear', 3000);
+    if (!clear.dataset.confirm) {
+      clear.dataset.confirm = '1';
+      clear.textContent = t('Confirm clear');
+      setTimeout(() => { delete clear.dataset.confirm; clear.textContent = t('Clear'); }, 3000);
       return;
     }
-    clear.textContent = 'Clear';
+    delete clear.dataset.confirm;
+    clear.textContent = t('Clear');
     nodes = []; edges = [];
     select(null);
     onChange();

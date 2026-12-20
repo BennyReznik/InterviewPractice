@@ -5,8 +5,8 @@ let aiPath = null;
 
 async function loadPath() {
   if (!aiPath) {
-    const response = await fetch('ai-path.json');
-    if (!response.ok) throw new Error('The AI engineer path could not be loaded.');
+    const response = await fetch(dataFile('ai-path.json'));
+    if (!response.ok) throw new Error(t('The AI engineer path could not be loaded.'));
     aiPath = await response.json();
   }
   return aiPath;
@@ -22,7 +22,7 @@ async function showPath(lesson) {
 
   $('guideIntro').textContent = data.intro;
   $('guideNav').replaceChildren(...data.stages.map(s => {
-    const b = element('button', 'written-item' + (s === stage ? ' current' : ''), s.lesson.replace(/^AI /, ''));
+    const b = element('button', 'written-item' + (s === stage ? ' current' : ''), t(s.lesson).replace(/^AI /, ''));
     b.onclick = () => showPath(s.lesson).catch(e => $('guideMain').replaceChildren(e.message));
     return b;
   }));
@@ -31,27 +31,27 @@ async function showPath(lesson) {
 }
 
 function showStage(stage, tasks, questions) {
-  const marks = { due: '↻ due for review', solved: '✓ solved', started: '• started', new: 'new' };
+  const marks = { due: t('↻ due for review'), solved: t('✓ solved'), started: t('• started'), new: t('new') };
   const solved = tasks.filter(t => ['solved', 'due'].includes(t.status)).length;
   const answered = questions.filter(q => q.answered).length;
 
   const build = element('ol', 'guide-problems', '');
   build.append(...tasks.map(t => pathLink(t.title, t.status, marks[t.status] ?? '', () => openFromGuide(t.id))));
   const ask = element('ul', 'guide-problems', '');
-  ask.append(...questions.map(q => pathLink(q.question, q.answered ? 'solved' : 'new', q.answered ? '✓ answered' : '', () => openPathQuestion(q.id))));
+  ask.append(...questions.map(q => pathLink(q.question, q.answered ? 'solved' : 'new', q.answered ? t('✓ answered') : '', () => openPathQuestion(q.id))));
 
   $('guideMain').replaceChildren(
-    element('h2', '', stage.lesson.replace(/^AI \d+\.\s*/, '')),
+    element('h2', '', lessonTitle(stage.lesson)),
     element('p', 'guide-summary', stage.summary),
-    element('p', 'note', `${solved} of ${tasks.length} tasks solved, ${answered} of ${questions.length} questions answered`),
+    element('p', 'note', t('{0} of {1} tasks solved, {2} of {3} questions answered', solved, tasks.length, answered, questions.length)),
     ...stage.sections.map(s => guideSection(s.title,
-      ...(s.text ?? []).map(t => element('p', '', t)),
+      ...(s.text ?? []).map(text => element('p', '', text)),
       ...(s.items ? [guideList('ul', s.items)] : []),
       ...(s.steps ? [guideList('ol', s.steps)] : []),
       ...(s.table ? [guideTable(s.table.head, s.table.rows)] : []),
       ...(s.code ? [element('pre', 'guide-code', s.code)] : []))),
-    guideSection('Build it', element('p', 'note', 'Write one method in a small project. Start with the first one.'), build),
-    guideSection('Interview questions', element('p', 'note', 'Answer in your own words, then compare with the key points.'), ask));
+    guideSection(t('Build it'), element('p', 'note', t('Write one method in a small project. Start with the first one.')), build),
+    guideSection(t('Interview questions'), element('p', 'note', t('Answer in your own words, then compare with the key points.')), ask));
   $('guideMain').scrollTop = 0;
 }
 

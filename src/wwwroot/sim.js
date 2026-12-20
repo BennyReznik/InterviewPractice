@@ -69,7 +69,7 @@ const simIsInt = value => /^-?\d+$/.test(value);
 
 function openSimulation() {
   if (loading || !problem.hasSimulation) return;
-  $('simTitle').textContent = `Simulation: ${problem.title}`;
+  $('simTitle').textContent = t('Simulation: {0}', problem.title);
   const select = $('simTest'), previous = select.value;
   select.replaceChildren(...problem.examples.map((name, i) => new Option(name.length > 60 ? name.slice(0, 60) + '…' : name, `example-${i}`)));
   if ([...select.options].some(o => o.value === previous)) select.value = previous;
@@ -81,21 +81,21 @@ function openSimulation() {
 
 function simShowCounts() {
   $('simCounts').textContent = solutionShown
-    ? 'You saw the code in this attempt, so "How did it go?" will suggest "Saw the solution".'
-    : 'This is the reference solution running on an example. Watching it counts as help when "How did it go?" asks, and showing the code counts as seeing the solution.';
+    ? t('You saw the code in this attempt, so "How did it go?" will suggest "Saw the solution".')
+    : t('This is the reference solution running on an example. Watching it counts as help when "How did it go?" asks, and showing the code counts as seeing the solution.');
 }
 
 // focusPlay: when the window opens, so the arrow keys step instead of changing the example.
 async function simLoad(focusPlay = false) {
   simStop();
   sim = null;
-  $('simView').replaceChildren(element('p', 'note', 'Running the solution…'));
+  $('simView').replaceChildren(element('p', 'note', t('Running the solution…')));
   $('simSay').textContent = '';
   $('simBar').replaceChildren();
   try {
     const response = await api(`/${problem.id}/simulate`, { method: 'POST', body: JSON.stringify({ test: $('simTest').value }) });
     const test = response.result.tests?.[0];
-    if (!test) throw new Error(response.result.diagnostics?.[0]?.message || "The solution couldn't run.");
+    if (!test) throw new Error(response.result.diagnostics?.[0]?.message || t("The solution couldn't run."));
     const lines = response.code.replace(/\n$/, '').split('\n');
     sim = { steps: test.steps || [], test, lines, html: null, index: 0 };
     if (!simulated) { simulated = true; changed(); }
@@ -105,7 +105,7 @@ async function simLoad(focusPlay = false) {
         .catch(() => {});
     }
     simShowStep(0);
-    if (focusPlay) [...$('simBar').querySelectorAll('button')].find(b => b.textContent.includes('Play'))?.focus();
+    if (focusPlay) $('simBar').querySelector('.sim-play')?.focus();
   } catch (e) {
     $('simView').replaceChildren(element('p', 'bad', e.message));
   }
@@ -114,7 +114,7 @@ async function simLoad(focusPlay = false) {
 function simShowCode(show) {
   $('simCodeBox').hidden = !show;
   $('simCode').setAttribute('aria-pressed', String(show));
-  $('simCode').textContent = show ? 'Hide the code' : 'Show the code';
+  $('simCode').textContent = show ? t('Hide the code') : t('Show the code');
   document.querySelector('#simDialog .sim-body').classList.toggle('with-code', show);
   if (show) simDrawCode();
 }
@@ -122,7 +122,7 @@ function simShowCode(show) {
 function simToggleCode() {
   const show = $('simCodeBox').hidden;
   if (show && !solutionShown) {
-    if (!confirm('Showing the code counts as seeing the solution: "How did it go?" will suggest "Saw the solution", and the problem comes back tomorrow. Show it?')) return;
+    if (!confirm(t('Showing the code counts as seeing the solution: "How did it go?" will suggest "Saw the solution", and the problem comes back tomorrow. Show it?'))) return;
     solutionShown = true;
     changed();
     simShowCounts();
@@ -153,15 +153,16 @@ function simShowStep(index) {
   const finished = index === last;
   const step = steps[Math.min(index, last - 1)];
   const before = !finished && index > 0 ? steps[index - 1].vars : null;
-  $('simView').replaceChildren(...(step ? simDraw(step.vars, before, steps[0].vars) : [element('p', 'note', 'No steps were recorded.')]));
-  $('simSay').textContent = finished ? simOutcome(test) : index === 0 ? 'The solution starts with the example as its input.' : simChanges(step.vars, before);
+  $('simView').replaceChildren(...(step ? simDraw(step.vars, before, steps[0].vars) : [element('p', 'note', t('No steps were recorded.'))]));
+  $('simSay').textContent = finished ? simOutcome(test) : index === 0 ? t('The solution starts with the example as its input.') : simChanges(step.vars, before);
   simDrawBar(index, last);
   simDrawCode();
 }
 
 function simOutcome(test) {
   if (test.error) return test.error;
-  return test.status === 'passed' ? `Finished: it returns ${test.actual}, the expected answer.` : `Finished: it returns ${test.actual}, expected ${test.expected}.`;
+  return test.status === 'passed' ? t('Finished: it returns {0}, the expected answer.', ltr(test.actual))
+    : t('Finished: it returns {0}, expected {1}.', ltr(test.actual), ltr(test.expected));
 }
 
 function simDrawBar(index, last) {
@@ -172,15 +173,15 @@ function simDrawBar(index, last) {
     b.disabled = target === index || target < 0 || target > last;
     return b;
   };
-  const play = element('button', '', simTimer ? '⏸ Pause' : '▶ Play');
+  const play = element('button', 'sim-play', simTimer ? t('⏸ Pause') : t('▶ Play'));
   play.onclick = simPlay;
   const slider = document.createElement('input');
   Object.assign(slider, { type: 'range', min: 0, max: last, value: index });
-  slider.setAttribute('aria-label', 'Step');
+  slider.setAttribute('aria-label', t('Step'));
   slider.oninput = () => { simStop(); simShowStep(Number(slider.value)); };
-  const where = element('span', 'note', index < last ? `Step ${index + 1} of ${last}` : 'Finished');
-  $('simBar').replaceChildren(button('⏮', 'First step', 0), button('◀', 'Previous step', index - 1), play,
-    button('▶', 'Next step', index + 1), button('⏭', 'Last step', last), slider, where);
+  const where = element('span', 'note', index < last ? t('Step {0} of {1}', index + 1, last) : t('Finished'));
+  $('simBar').replaceChildren(button('⏮', t('First step'), 0), button('◀', t('Previous step'), index - 1), play,
+    button('▶', t('Next step'), index + 1), button('⏭', t('Last step'), last), slider, where);
 }
 
 function simPlay() {
@@ -220,7 +221,7 @@ function simDraw(vars, before, inputs) {
     }
     const block = element('div', 'sim-block', '');
     // A .NET Stack lists its top item first.
-    block.append(element('div', 'sim-name', v.name + (/stack/i.test(v.name) && shape.kind === 'array' ? ' (top first)' : '')));
+    block.append(element('div', 'sim-name', v.name + (/stack/i.test(v.name) && shape.kind === 'array' ? ' ' + t('(top first)') : '')));
     if (shape.kind === 'map') block.append(simMap(shape, prevShape?.kind === 'map' ? prevShape : null, before !== null && before !== undefined));
     else if (shape.kind === 'grid') block.append(simGrid(shape, prevShape?.kind === 'grid' ? prevShape : null));
     else block.append(simCells(shape, prevShape && prevShape.kind === shape.kind ? prevShape : null, shape.kind === 'list' || !inputLengths.has(shape.items.length) ? [] : pointers, before));
@@ -242,7 +243,7 @@ function simCells(shape, prevShape, pointers, before) {
     cell.append(value, element('div', 'sim-index', String(k)), element('div', 'sim-pointer', here.map(p => p.name).join(' ')));
     wrap.append(cell);
   });
-  if (!shape.items.length) wrap.append(element('span', 'note', 'empty'));
+  if (!shape.items.length) wrap.append(element('span', 'note', t('empty')));
   return wrap;
 }
 
@@ -262,7 +263,7 @@ function simGrid(shape, prevShape) {
 
 function simMap(shape, prevShape, hasBefore) {
   const table = element('table', 'sim-map', '');
-  if (!shape.entries.length) table.append(element('tr', 'note', 'empty'));
+  if (!shape.entries.length) table.append(element('tr', 'note', t('empty')));
   for (const [key, value] of shape.entries) {
     const was = prevShape?.entries.find(e => e[0] === key);
     const tr = document.createElement('tr');
@@ -273,32 +274,33 @@ function simMap(shape, prevShape, hasBefore) {
   return table;
 }
 
-// What changed since the step before, in a sentence.
+// What changed since the step before, in a sentence. Names and values keep their left-to-right order in Hebrew (ltr()).
 function simChanges(vars, before) {
   const parts = [];
   for (const v of vars) {
     const prev = before.find(b => b.name === v.name);
     if (prev?.value === v.value) continue;
-    if (!prev) { parts.push(`${v.name} starts as ${simShort(v.value)}`); continue; }
+    const name = ltr(v.name);
+    if (!prev) { parts.push(t('{0} starts as {1}', name, ltr(simShort(v.value)))); continue; }
     const shape = simShape(v.value), was = simShape(prev.value);
     if (shape.kind === 'map' && was.kind === 'map') {
       const added = shape.entries.filter(e => !was.entries.some(w => w[0] === e[0]));
       const updated = shape.entries.filter(e => was.entries.some(w => w[0] === e[0] && w[1] !== e[1]));
       const removed = was.entries.filter(w => !shape.entries.some(e => e[0] === w[0]));
-      added.forEach(e => parts.push(`${v.name} gets ${e[0]} → ${e[1]}`));
-      updated.forEach(e => parts.push(`${v.name}[${e[0]}] is now ${e[1]}`));
-      removed.forEach(e => parts.push(`${v.name} loses ${e[0]}`));
+      added.forEach(e => parts.push(t('{0} gets {1}', name, ltr(`${e[0]} → ${e[1]}`))));
+      updated.forEach(e => parts.push(t('{0} is now {1}', ltr(`${v.name}[${e[0]}]`), ltr(e[1]))));
+      removed.forEach(e => parts.push(t('{0} loses {1}', name, ltr(e[0]))));
       continue;
     }
     if (shape.kind === 'array' && was.kind === 'array') {
-      if (shape.items.length === was.items.length + 1 && was.items.every((x, k) => x === shape.items[k])) { parts.push(`${v.name} gets ${shape.items.at(-1)} at the end`); continue; }
-      if (shape.items.length === was.items.length - 1 && shape.items.every((x, k) => x === was.items[k])) { parts.push(`${v.name} drops ${was.items.at(-1)} from the end`); continue; }
+      if (shape.items.length === was.items.length + 1 && was.items.every((x, k) => x === shape.items[k])) { parts.push(t('{0} gets {1} at the end', name, ltr(shape.items.at(-1)))); continue; }
+      if (shape.items.length === was.items.length - 1 && shape.items.every((x, k) => x === was.items[k])) { parts.push(t('{0} drops {1} from the end', name, ltr(was.items.at(-1)))); continue; }
       const diff = shape.items.map((x, k) => x !== was.items[k] ? k : -1).filter(k => k >= 0);
-      if (shape.items.length === was.items.length && diff.length === 1) { parts.push(`${v.name}[${diff[0]}] is now ${shape.items[diff[0]]}`); continue; }
+      if (shape.items.length === was.items.length && diff.length === 1) { parts.push(t('{0} is now {1}', ltr(`${v.name}[${diff[0]}]`), ltr(shape.items[diff[0]]))); continue; }
     }
-    parts.push(`${v.name} is now ${simShort(v.value)}`);
+    parts.push(t('{0} is now {1}', name, ltr(simShort(v.value))));
   }
-  if (!parts.length) return 'Nothing changes in this step: it checks a condition or moves to the next line.';
+  if (!parts.length) return t('Nothing changes in this step: it checks a condition or moves to the next line.');
   return parts.join(', ') + '.'; // not capitalized: it starts with a variable's name
 }
 

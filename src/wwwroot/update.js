@@ -14,17 +14,17 @@ async function showUpdate() {
   if (r?.status !== 200) return;
   const update = await r.json();
   if (localStorage.getItem('updateLater') === update.version) return;
-  $('updateNow').textContent = 'Update now';
+  $('updateNow').textContent = t('Update now');
   for (const id of ['updateNow', 'updateWhere', 'updateLater']) $(id).disabled = false;
   const say = text => { $('updateText').textContent = text; };
-  const intro = `InterviewPractice ${update.version} is out (you have ${update.current}).`;
-  say(intro + ' ' + (update.canInstall ? 'Updating takes about a minute, and your progress comes with you.'
-    : update.download ? 'Download it, close this app, then unzip the new version and start it: your progress comes with it.'
-    : 'Close this app, then unzip the new version and start it: your progress comes with it.'));
+  const intro = t('InterviewPractice {0} is out (you have {1}).', update.version, update.current);
+  say(intro + ' ' + (update.canInstall ? t('Updating takes about a minute, and your progress comes with you.')
+    : update.download ? t('Download it, close this app, then unzip the new version and start it: your progress comes with it.')
+    : t('Close this app, then unzip the new version and start it: your progress comes with it.')));
   // The zip for this computer downloads straight away; without one, the link opens the release page.
   $('updateLink').href = update.download ?? update.url;
   if (update.download) $('updateLink').removeAttribute('target');
-  $('updateLink').textContent = update.canInstall ? 'Download it yourself' : 'Download it';
+  $('updateLink').textContent = update.canInstall ? t('Download it yourself') : t('Download it');
   $('updateLink').hidden = update.canInstall;
   $('updateNotes').href = update.url;
   $('updateNotes').hidden = !update.download;
@@ -35,23 +35,23 @@ async function showUpdate() {
 
   const busy = on => { updating = on; for (const id of ['updateNow', 'updateWhere', 'updateLater']) $(id).disabled = on; };
   const failed = message => {
-    say(message);
+    say(t(message));
     busy(false);
-    $('updateNow').textContent = 'Try again';
+    $('updateNow').textContent = t('Try again');
     $('updateLink').hidden = false;
   };
   const steps = {
-    downloading: s => `Downloading InterviewPractice ${update.version}… ${s.percent}%`,
-    checking: () => 'Checking the download…',
-    unzipping: () => 'Unzipping…',
+    downloading: s => t('Downloading InterviewPractice {0}… {1}%', update.version, s.percent),
+    checking: () => t('Checking the download…'),
+    unzipping: () => t('Unzipping…'),
   };
 
   $('updateNow').onclick = async () => {
     busy(true);
-    say('Saving your work…');
+    say(t('Saving your work…'));
     await Promise.all([save().catch(() => {}), saveAnswer().catch(() => {})]);
     const started = await fetch('/api/update/install', { method: 'POST' }).catch(() => null);
-    if (!started?.ok) return failed((await started?.json().catch(() => null))?.error ?? 'The app is not responding.');
+    if (!started?.ok) return failed((await started?.json().catch(() => null))?.error ?? t('The app is not responding.'));
     say(steps.downloading({ percent: 0 }));
     let folder = '';
     for (;;) {
@@ -64,12 +64,12 @@ async function showUpdate() {
     }
     // The new version starts on this address once this one has stopped; then this page reloads into it.
     // A new program's first start can wait for the antivirus to check it (about half a minute on Windows).
-    say(`Starting InterviewPractice ${update.version}… The first start can take up to a minute while your computer checks the new program. This page reloads by itself.`);
+    say(t('Starting InterviewPractice {0}… The first start can take up to a minute while your computer checks the new program. This page reloads by itself.', update.version));
     for (const until = Date.now() + 90_000; Date.now() < until;) {
       await pause(1000);
       if ((await getJson('/api/app'))?.version === update.version) return location.reload();
     }
-    say(`InterviewPractice ${update.version} didn't start by itself. Start it from ${folder || 'the folder it was unzipped in'}: your work is there.`);
+    say(t("InterviewPractice {0} didn't start by itself. Start it from {1}: your work is there.", update.version, folder || t('the folder it was unzipped in')));
   };
 }
 showUpdate();
@@ -84,7 +84,7 @@ setInterval(showUpdate, 30 * 60 * 1000);
   const [app, s] = await Promise.all([getJson('/api/app'), getJson('/api/settings')]);
   if (app?.label) {
     $('appVersion').textContent = app.label;
-    $('appVersion').title = s ? app.labelTitle : app.labelTitle.replace(' Opens Settings.', '');
+    $('appVersion').title = t(s ? app.labelTitle : app.labelTitle.replace(' Opens Settings.', ''));
     $('appVersion').classList.toggle('static', !s);
     if (s) $('appVersion').onclick = openSettings;
     $('appVersion').hidden = false;
@@ -99,26 +99,27 @@ async function openSettings() {
   if (!s) return;
   $('updateFolder').value = s.folder ?? '';
   $('updateFolder').placeholder = s.defaultFolder;
-  $('updateFolderNote').textContent = 'Each update is unzipped here, in a new folder such as InterviewPractice-2.0.0. ' +
-    `Leave it empty for the folder this version is in (${s.defaultFolder}).`;
+  $('updateFolderNote').textContent = t('Each update is unzipped here, in a new folder such as InterviewPractice-2.0.0.') + ' ' +
+    t('Leave it empty for the folder this version is in ({0}).', s.defaultFolder);
   $('updateFolderPick').hidden = !s.canPick;
   $('removeOld').checked = s.removeOld;
-  $('removeOldLabel').textContent = s.removeLabel;
-  $('settingsAbout').textContent = `Version ${s.version}, in ${s.appFolder}. Your work is saved in ${s.workFolder}; updates never change it.`;
+  $('removeOldLabel').textContent = t(s.removeLabel);
+  $('settingsAbout').textContent = t('Version {0}, in {1}. Your work is saved in {2}; updates never change it.', s.version, s.appFolder, s.workFolder);
   $('settingsResult').textContent = '';
   $('settingsDialog').showModal();
 }
 
 $('updateFolderPick').onclick = async () => {
   $('updateFolderPick').disabled = true;
-  $('settingsResult').textContent = 'Choose a folder in the window that opened.';
+  $('settingsResult').textContent = t('Choose a folder in the window that opened.');
   try {
     const r = await fetch('/api/settings/pick-folder', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ start: $('updateFolder').value || null })
     }).catch(() => null);
     if (r?.status === 200) $('updateFolder').value = (await r.json()).folder;
-    $('settingsResult').textContent = r?.status === 200 ? 'Press Save to keep it.' : r?.status === 204 ? ''
-      : (await r?.json().catch(() => null))?.error ?? 'The folder window didn\'t open. Type the folder\'s path instead.';
+    const error = r?.status === 200 || r?.status === 204 ? null : (await r?.json().catch(() => null))?.error;
+    $('settingsResult').textContent = r?.status === 200 ? t('Press Save to keep it.') : r?.status === 204 ? ''
+      : t(error ?? "The folder window didn't open. Type the folder's path instead.");
   } finally {
     $('updateFolderPick').disabled = false;
   }
@@ -129,7 +130,7 @@ $('settingsSave').onclick = async () => {
     method: 'PUT', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ folder: $('updateFolder').value.trim() || null, removeOld: $('removeOld').checked })
   }).catch(() => null);
-  $('settingsResult').textContent = r?.ok ? 'Saved.' : (await r?.json().catch(() => null))?.error ?? 'The app is not responding.';
+  $('settingsResult').textContent = r?.ok ? t('Saved.') : t((await r?.json().catch(() => null))?.error ?? 'The app is not responding.');
 };
 
 $('settingsClose').onclick = () => $('settingsDialog').close();

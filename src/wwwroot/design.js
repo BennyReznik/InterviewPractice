@@ -3,12 +3,12 @@
 // Uses $ and element() from app.js, guideSection(), guideList() and guideTable() from patterns.js, and currentTrack
 // from menu.js. The examples are coloured by Monaco once it has loaded.
 let designData = null;
-const designOverview = 'Overview';
+const designOverview = 'Overview'; // the page's key; shown translated
 
 async function loadDesign() {
   if (!designData) {
-    const response = await fetch('design-patterns.json');
-    if (!response.ok) throw new Error('The design patterns could not be loaded.');
+    const response = await fetch(dataFile('design-patterns.json'));
+    if (!response.ok) throw new Error(t('The design patterns could not be loaded.'));
     designData = await response.json();
   }
   return designData;
@@ -24,12 +24,12 @@ async function showDesign(name) {
 
   $('guideIntro').textContent = data.intro;
   const link = n => {
-    const b = element('button', 'written-item' + (n === chosen ? ' current' : ''), n);
+    const b = element('button', 'written-item' + (n === chosen ? ' current' : ''), n === designOverview ? t('Overview') : n);
     b.onclick = () => openDesign(n);
     return b;
   };
   $('guideNav').replaceChildren(link(designOverview), ...data.groups.flatMap(g =>
-    [element('div', 'guide-group', g), ...data.patterns.filter(p => p.group === g).map(p => link(p.name))]));
+    [element('div', 'guide-group', t(g)), ...data.patterns.filter(p => p.group === g).map(p => link(p.name))]));
   if (chosen === designOverview) showDesignOverview(data);
   else showDesignPattern(data.patterns.find(p => p.name === chosen));
   $('guideMain').scrollTop = 0;
@@ -45,7 +45,7 @@ function showDesignOverview(data) {
     return [b, ...cells];
   });
   $('guideMain').replaceChildren(
-    element('h2', '', 'Design patterns'),
+    element('h2', '', t('Design patterns')),
     element('p', 'guide-summary', data.overview.summary),
     guideSection(table.title, guideTable(table.table.head, rows)),
     ...rest.map(s => guideSection(s.title, guideList('ul', s.items))));
@@ -55,16 +55,16 @@ function showDesignPattern(p) {
   const code = element('pre', 'guide-code', p.code);
   if (window.monaco) monaco.editor.colorize(p.code, 'csharp', { tabSize: 4 }).then(html => { code.innerHTML = html; }).catch(() => {});
   const points = document.createElement('details');
-  points.append(element('summary', '', 'Show the key points (answer it yourself first)'), guideList('ul', p.interview.points));
+  points.append(element('summary', '', t('Show the key points (answer it yourself first)')), guideList('ul', p.interview.points));
   $('guideMain').replaceChildren(
     element('h2', '', p.name),
-    element('p', 'note', p.group),
+    element('p', 'note', t(p.group)),
     element('p', 'guide-summary', p.summary),
-    guideSection('The problem', ...p.problem.map(t => element('p', '', t))),
-    guideSection('Use it when', guideList('ul', p.use)),
-    guideSection('Skip it when', guideList('ul', p.avoid)),
-    guideSection('Example', code),
-    guideSection('In .NET', guideList('ul', p.dotnet)),
-    guideSection('Common mistakes', guideList('ul', p.mistakes)),
-    guideSection('In an interview', element('p', 'design-question', p.interview.question), points));
+    guideSection(t('The problem'), ...p.problem.map(text => element('p', '', text))),
+    guideSection(t('Use it when'), guideList('ul', p.use)),
+    guideSection(t('Skip it when'), guideList('ul', p.avoid)),
+    guideSection(t('Example'), code),
+    guideSection(t('In .NET'), guideList('ul', p.dotnet)),
+    guideSection(t('Common mistakes'), guideList('ul', p.mistakes)),
+    guideSection(t('In an interview'), element('p', 'design-question', p.interview.question), points));
 }

@@ -9,7 +9,7 @@ const menuIcons = { coding: '💻', patterns: '📖', quiz: '🧩', 'design-patt
 function openMenu(open, remember = true) {
   document.body.classList.toggle('menu-open', open);
   $('menuButton').setAttribute('aria-expanded', open);
-  $('menuButton').title = open ? 'Show only the icons' : 'Show the names';
+  $('menuButton').title = open ? t('Show only the icons') : t('Show the names');
   if (remember && !narrowScreen.matches) localStorage.setItem('menu', open ? 'open' : 'closed');
 }
 
@@ -38,7 +38,32 @@ function markMenu(track) {
   if (narrowScreen.matches) openMenu(false);
 }
 
-[['coding', 'Coding'], ['patterns', 'Pattern guide'], ['quiz', 'Name the pattern'], ['design-patterns', 'Design patterns'], ['path', 'AI engineer path']].forEach(([t, n]) => addMenuItem(t, n));
+[['coding', t('Coding')], ['patterns', t('Pattern guide')], ['quiz', t('Name the pattern')], ['design-patterns', t('Design patterns')], ['path', t('AI engineer path')]].forEach(([track, name]) => addMenuItem(track, name));
+
+// The language switch, at the bottom of the menu: English or Hebrew (i18n.js). It saves your work, then reloads the page.
+{
+  const b = document.createElement('button');
+  b.id = 'langButton';
+  b.className = 'lang-button';
+  b.lang = LANG === 'he' ? 'en' : 'he';
+  b.title = LANG === 'he' ? 'Switch to English' : 'עבור לעברית';
+  b.setAttribute('aria-label', b.title);
+  const icon = document.createElement('span');
+  icon.className = 'menu-icon';
+  icon.setAttribute('aria-hidden', 'true');
+  icon.textContent = '🌐';
+  const name = document.createElement('span');
+  name.className = 'menu-name';
+  name.textContent = LANG === 'he' ? 'English' : 'עברית';
+  b.append(icon, name);
+  b.onclick = async () => {
+    b.disabled = true;
+    await Promise.all([save().catch(() => {}), saveAnswer().catch(() => {})]);
+    localStorage.setItem('lang', LANG === 'he' ? 'en' : 'he');
+    location.reload();
+  };
+  $('sideMenu').append(b);
+}
 markMenu('coding');
 openMenu(!narrowScreen.matches && localStorage.getItem('menu') !== 'closed', false);
 $('menuButton').onclick = () => openMenu(!document.body.classList.contains('menu-open'));

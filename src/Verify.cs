@@ -381,6 +381,9 @@ public static class Verify
         var designGroups = design["groups"]!.AsArray().Select(g => g!.GetValue<string>()).ToList();
         var designPatterns = design["patterns"]!.AsArray().Select(p => p!).ToList();
         static int Count(System.Text.Json.Nodes.JsonNode p, string name) => p[name]!.AsArray().Count;
+        var web = Path.Combine(AppContext.BaseDirectory, "wwwroot");
+        var hebrewMissing = HebrewMissing(web);
+        var hebrewGuides = HebrewGuideDifferences(web);
         var designErrors = designPatterns.SelectMany(p => Judge.Errors(Judge.CompilationFor(null, Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText(
             Judge.UsingsAsGlobal() + "\n" + p["code"]!.GetValue<string>())).GetDiagnostics(), "").Select(e => $"{p["name"]}: {e.Message}")).ToList();
         static List<int> Ids(System.Text.Json.Nodes.JsonNode stage, string name) => stage[name]!.AsArray().Select(i => i!.GetValue<int>()).ToList();
@@ -431,6 +434,12 @@ public static class Verify
                     && p["interview"]!["question"]!.GetValue<string>().EndsWith('?') && Count(p["interview"]!, "points") >= 3)
                 && design["overview"]!["sections"]![0]!["table"]!["rows"]!.AsArray().Count == designPatterns.Count),
             ("design patterns: every example compiles" + string.Concat(designErrors.Select(e => " " + e)), designErrors.Count == 0),
+            ("Hebrew: every text of the page and every t('…') in the scripts has a translation in he.js" + string.Concat(hebrewMissing.Select(k => $" \"{k}\"")),
+                hebrewMissing.Count == 0),
+            ("Hebrew: each guide has a Hebrew copy with the same parts, and the same code, names, lessons and ids" + string.Concat(hebrewGuides.Select(d => " " + d)),
+                hebrewGuides.Count == 0),
+            ("Hebrew: the tutor is asked to answer in Hebrew only when the app is in Hebrew",
+                Chat.LanguageNote("he").Contains("answer in Hebrew") && Chat.LanguageNote("en") == "" && Chat.LanguageNote(null) == ""),
             ("tasks: no trace table or complexities are needed to submit", tasks.All(t => CodingPractice.SubmitError(t, new Work("", "", "", "", 0, 0)) is null)
                 && CodingPractice.SubmitError(problems[1], new Work("", "", "", "", 0, 0)) is not null),
             ("submit: skipping the trace and questions still needs both complexities, but no trace rows",
@@ -616,5 +625,70 @@ public static class Verify
         foreach (var scratch in new[] { logRoot, fakeHome })
             try { Directory.Delete(scratch, recursive: true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
         return results;
+    }
+
+    /// <summary>The interface texts without a Hebrew translation: each t('…') in the scripts, and each text, title, placeholder
+    /// and aria-label of index.html (i18n.js translates those when the page loads). Texts built at run time aren't seen here.</summary>
+    static List<string> HebrewMissing(string web)
+    {
+        var he = File.ReadAllText(Path.Combine(web, "he.js"));
+        int start = he.IndexOf("\nconst HE = ") + "\nconst HE = ".Length, end = he.IndexOf("\n};", start) + 2;
+        var known = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(he[start..end])!;
+        var keys = new HashSet<string>();
+        static string Unescape(string s) => System.Text.RegularExpressions.Regex.Replace(s, @"\\(.)", "$1");
+        foreach (var file in Directory.GetFiles(web, "*.js").Where(f => Path.GetFileName(f) != "he.js"))
+            foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(file),
+                @"\bt\(\s*(?:'((?:[^'\\\n]|\\.)*)'|""((?:[^""\\\n]|\\.)*)"")"))
+                keys.Add(Unescape(m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value));
+        var html = System.Text.RegularExpressions.Regex.Replace(File.ReadAllText(Path.Combine(web, "index.html")), @"<script[\s\S]*?</script>|<style[\s\S]*?</style>", "");
+        static bool Words(string s) => System.Text.RegularExpressions.Regex.IsMatch(s, "[A-Za-z]{2}");
+        foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(html, ">([^<]+)<"))
+            if (System.Text.RegularExpressions.Regex.Replace(m.Groups[1].Value, @"\s+", " ").Trim() is var text && Words(text)) keys.Add(text);
+        foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(html, "(?:title|placeholder|aria-label)=\"([^\"]+)\""))
+            if (Words(m.Groups[1].Value)) keys.Add(m.Groups[1].Value);
+        return keys.Where(k => !known.ContainsKey(k)).Order().ToList();
+    }
+
+    /// <summary>Where a guide's Hebrew copy (patterns.he.json and the others) differs from the English one in what must stay
+    /// the same: its shape, and the code, names, lessons and ids that the page and the checks look things up by.</summary>
+    static List<string> HebrewGuideDifferences(string web)
+    {
+        string[] same = ["lesson", "template", "code", "name", "group", "groups", "tasks", "questions"];
+        var differences = new List<string>();
+        void Walk(System.Text.Json.Nodes.JsonNode? a, System.Text.Json.Nodes.JsonNode? b, string path, string key)
+        {
+            switch (a)
+            {
+                case System.Text.Json.Nodes.JsonArray list when b is System.Text.Json.Nodes.JsonArray other && list.Count == other.Count:
+                    for (int i = 0; i < list.Count; i++) Walk(list[i], other[i], $"{path}[{i}]", key);
+                    break;
+                case System.Text.Json.Nodes.JsonObject obj when b is System.Text.Json.Nodes.JsonObject other && obj.Select(p => p.Key).SequenceEqual(other.Select(p => p.Key)):
+                    foreach (var (name, value) in obj) Walk(value, other[name], $"{path}.{name}", name);
+                    break;
+                case System.Text.Json.Nodes.JsonValue when b is System.Text.Json.Nodes.JsonValue:
+                    if ((same.Contains(key) || a.GetValueKind() != System.Text.Json.JsonValueKind.String) && a.ToJsonString() != b.ToJsonString()) differences.Add(path);
+                    break;
+                default:
+                    differences.Add(path);
+                    break;
+            }
+        }
+        foreach (var name in new[] { "patterns", "design-patterns", "ai-path" })
+        {
+            var hePath = Path.Combine(web, name + ".he.json");
+            if (!File.Exists(hePath)) { differences.Add(name + ".he.json is missing"); continue; }
+            var en = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(Path.Combine(web, name + ".json")));
+            var he = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(hePath));
+            Walk(en, he, name, "");
+            if (differences.Count > 0) continue;
+            // The problems a lesson's table links to, and the patterns the overview links to, are found by their English names.
+            if (name == "patterns")
+                differences.AddRange(en!["patterns"]!.AsArray().SelectMany((p, i) => p!["variations"]!.AsArray().Select((v, j) => (i, j, v)))
+                    .Where(x => x.v![2]!.GetValue<string>() != he!["patterns"]![x.i]!["variations"]![x.j]![2]!.GetValue<string>()).Select(x => $"{name}: problem {x.v![2]}"));
+            if (name == "design-patterns")
+                differences.AddRange(en!["overview"]!["sections"]![0]!["table"]!["rows"]!.AsArray().Select((r, i) => (i, r))
+                    .Where(x => x.r![0]!.GetValue<string>() != he!["overview"]!["sections"]![0]!["table"]!["rows"]![x.i]![0]!.GetValue<string>()).Select(x => $"{name}: overview row {x.i}"));
+        }
+        return differences;
     }
 }

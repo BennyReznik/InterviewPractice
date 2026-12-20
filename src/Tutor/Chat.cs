@@ -5,7 +5,8 @@ using System.Text.Json;
 namespace Practice;
 
 public record ChatTurn(string From, string Text);
-public record ChatRequest(string Agent, string Message, List<ChatTurn>? History, string Kind, int Id);
+/// <summary>A message from the chat window. Lang: the app's language, "en" or "he" (Hebrew); the tutor answers in it.</summary>
+public record ChatRequest(string Agent, string Message, List<ChatTurn>? History, string Kind, int Id, string? Lang = null);
 /// <param name="Setup">How to install it and sign in, shown when it isn't installed. `code` marks commands.</param>
 public record ChatAgent(string Id, string Name, bool Available, string[] Setup);
 
@@ -71,10 +72,21 @@ public static class Chat
 
     const string WithoutTools = "- No tools are available; everything you need is below.";
 
+    /// <summary>With the app in Hebrew: the problems stay in English, but the tutor answers in Hebrew.</summary>
+    const string InHebrew = """
+        - The app is in Hebrew: answer in Hebrew, even though the problem is in English. Keep code, identifiers and
+          technical terms that Israeli developers say in English (such as two pointers, sliding window, edge case,
+          O(n)) in English.
+        """;
+
+    /// <summary>The line about the language to answer in: only for Hebrew; otherwise nothing, and the tutor answers in English.</summary>
+    public static string LanguageNote(string? lang) => lang == "he" ? "\n" + InHebrew.TrimEnd() : "";
+
     /// <summary>The whole prompt: instructions, the open problem or question with the user's work, the chat so far, and the message.</summary>
     public static string Prompt(WorkStore store, ChatRequest r, bool tools = false)
     {
         var text = new StringBuilder(Instructions).Append('\n').Append(tools ? WithTools : WithoutTools)
+            .Append(LanguageNote(r.Lang))
             .Append("\n\n## The user's current work\n").Append(WorkSummary.ForChat(store, r.Kind, r.Id)).Append("\n\n");
         var history = (r.History ?? []).TakeLast(MaxHistory).ToList();
         if (history.Count > 0)

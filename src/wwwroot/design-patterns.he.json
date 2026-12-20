@@ -1,0 +1,729 @@
+{
+  "intro": "תבניות עיצוב (Design patterns) הן פתרונות עם שם לבעיות שחוזרות שוב ושוב בקוד מונחה עצמים. כל עמוד מסביר איזו בעיה התבנית פותרת, מתי להשתמש בה ומתי לא, מראה דוגמה קטנה ב-C#, ומסתיים בשאלת ראיון.",
+  "groups": [
+    "Creational",
+    "Structural",
+    "Behavioral",
+    "Common in .NET"
+  ],
+  "overview": {
+    "summary": "תבנית היא שם לפתרון שאפשר להסביר במשפט אחד. בראיון, השם חשוב פחות מלדעת איזו בעיה היא פותרת ומה המחיר שלה.",
+    "sections": [
+      {
+        "title": "התבניות כאן",
+        "table": {
+          "head": [
+            "תבנית",
+            "סוג",
+            "במשפט אחד"
+          ],
+          "rows": [
+            [
+              "Singleton",
+              "יצירה",
+              "מוודאים שלמחלקה יש בדיוק מופע אחד, ונותנים לכולם את אותו מופע."
+            ],
+            [
+              "Factory",
+              "יצירה",
+              "מקום אחד מחליט איזו מחלקה ליצור, כך שהקוראים מכירים רק את הממשק."
+            ],
+            [
+              "Builder",
+              "יצירה",
+              "בונים אובייקט מורכב צעד אחר צעד, ובודקים אותו פעם אחת בסוף."
+            ],
+            [
+              "Adapter",
+              "מבנה",
+              "מתאימים מחלקה עם הממשק הלא נכון לממשק שהקוד שלך מצפה לו."
+            ],
+            [
+              "Decorator",
+              "מבנה",
+              "מוסיפים התנהגות לאובייקט על ידי עטיפה שלו באובייקט אחר עם אותו ממשק."
+            ],
+            [
+              "Facade",
+              "מבנה",
+              "נותנים ממשק פשוט לקבוצת מחלקות שצריך להשתמש בהן יחד."
+            ],
+            [
+              "Proxy",
+              "מבנה",
+              "עומדים במקום אובייקט אחר, כדי לשלוט מתי ואיך מגיעים אליו."
+            ],
+            [
+              "Composite",
+              "מבנה",
+              "מתייחסים לקבוצת אובייקטים כמו לאובייקט אחד, כך שאפשר לטפל בעצים בקריאה אחת."
+            ],
+            [
+              "Strategy",
+              "התנהגות",
+              "שמים כל גרסה של אלגוריתם במחלקה משלה, ובוחרים אחת בזמן ריצה."
+            ],
+            [
+              "Observer",
+              "התנהגות",
+              "אובייקטים נרשמים לאירועים של אובייקט אחר, כך שהוא לא צריך להכיר אותם."
+            ],
+            [
+              "Command",
+              "התנהגות",
+              "הופכים בקשה לאובייקט, כך שאפשר לשים אותה בתור, לרשום אותה, לבטל אותה או להריץ אותה אחר כך."
+            ],
+            [
+              "Template Method",
+              "התנהגות",
+              "מקבעים את צעדי האלגוריתם במחלקת בסיס, ונותנים למחלקות יורשות למלא חלק מהם."
+            ],
+            [
+              "State",
+              "התנהגות",
+              "אובייקט משנה את ההתנהגות שלו כשהמצב שלו משתנה, עם מחלקה אחת לכל מצב."
+            ],
+            [
+              "Chain of Responsibility",
+              "התנהגות",
+              "מעבירים בקשה לאורך שרשרת של מטפלים, שכל אחד מהם יכול לטפל בה, לשנות אותה או להעביר אותה הלאה."
+            ],
+            [
+              "Dependency injection",
+              "נפוצות ב-.NET",
+              "נותנים למחלקה את מה שהיא צריכה דרך הבנאי, במקום שהיא תיצור או תמצא את זה בעצמה."
+            ],
+            [
+              "Repository",
+              "נפוצות ב-.NET",
+              "מסתירים איך הנתונים נשמרים מאחורי ממשק דמוי אוסף, במילים של התחום עצמו."
+            ]
+          ]
+        }
+      },
+      {
+        "title": "שלושת הסוגים",
+        "items": [
+          "תבניות יצירה מחליטות איך אובייקטים נוצרים, כך שהקוראים לא תלויים במחלקות המדויקות.",
+          "תבניות מבנה מחברות אובייקטים לאובייקטים גדולים יותר: עטיפה, התאמה, קיבוץ.",
+          "תבניות התנהגות מחלקות עבודה והחלטות בין אובייקטים: מי עושה מה, ולמי מודיעים."
+        ]
+      },
+      {
+        "title": "איך מדברים על תבניות בראיון",
+        "items": [
+          "מתחילים מהבעיה: \"ה-switch המשיך לגדול, אז כל כלל הפך למחלקה\". אחר כך נותנים לתבנית שם.",
+          "אומרים מה היא עולה: יותר מחלקות, יותר עקיפות, קשה יותר לעקוב.",
+          "נותנים דוגמה אמיתית, רצוי מ-.NET או מהעבודה שלך.",
+          "אומרים מתי לא היית משתמש בה. לדעת את הגבולות מראה יותר מלדעת את השמות.",
+          "מזכירים את העיקרון שמאחוריה: תלות בממשקים, העדפת הרכבה (composition) על ירושה, מחלקות פתוחות להרחבה וסגורות לשינוי."
+        ]
+      },
+      {
+        "title": "תבניות שאתה כבר משתמש בהן ב-.NET",
+        "items": [
+          "כל ממשק שאתה רושם ב-Program.cs הוא dependency injection.",
+          "Middleware הוא chain of responsibility, ו-event הוא observer.",
+          "StringBuilder ו-WebApplication.CreateBuilder הם builders; IHttpClientFactory הוא factory.",
+          "Streams שעטופים ב-streams הם decorators, ו-IComparer<T> הוא strategy."
+        ]
+      }
+    ]
+  },
+  "patterns": [
+    {
+      "name": "Singleton",
+      "group": "Creational",
+      "summary": "מוודאים שלמחלקה יש בדיוק מופע אחד, ונותנים לכולם את אותו מופע.",
+      "problem": [
+        "יש דברים שצריכים להתקיים פעם אחת: ההגדרות של האפליקציה, cache שכל הבקשות חולקות, מאגר חיבורים (connection pool). אם כל קורא היה יוצר אחד משלו, הם לא היו מסכימים זה עם זה או מבזבזים זיכרון.",
+        "Singleton מסתיר את הבנאי שלו ומחלק מופע משותף אחד. ב-.NET מודרני כמעט אף פעם לא כותבים את זה בעצמך: רושמים את המחלקה פעם אחת ב-DI container, והוא יוצר מופע אחד ומעביר אותו לכל מי שצריך."
+      ],
+      "use": [
+        "אובייקט משותף אחד הוא באמת המודל הנכון, כמו cache או pool.",
+        "היצירה שלו יקרה, ואין בו מצב ששייך למשתמש או לבקשה אחת."
+      ],
+      "avoid": [
+        "יש בו נתונים לכל משתמש או לכל בקשה: הם דולפים בין משתמשים.",
+        "אתה רק רוצה משתנה גלובלי. Instance סטטי מסתיר את התלות ומקשה על בדיקות."
+      ],
+      "code": "// The classic way: a private constructor and one lazy, thread-safe instance.\npublic sealed class AppSettings\n{\n    private static readonly Lazy<AppSettings> _instance = new(() => new AppSettings());\n    public static AppSettings Instance => _instance.Value;\n\n    private AppSettings() { } // nobody else can create one\n\n    public string Currency { get; } = \"EUR\";\n}\n\n// The usual way in ASP.NET Core: an ordinary class, made once by the container.\npublic interface IClock { DateTime UtcNow { get; } }\npublic class SystemClock : IClock { public DateTime UtcNow => DateTime.UtcNow; }\n\npublic class InvoiceService(IClock clock)\n{\n    public string Stamp(int invoiceId) => $\"Invoice {invoiceId}, {clock.UtcNow:yyyy-MM-dd}\";\n}\n\n// In Program.cs:  builder.Services.AddSingleton<IClock, SystemClock>();\n// In a test:      new InvoiceService(new FixedClock(...)): no global state to reset.",
+      "dotnet": [
+        "services.AddSingleton<T>() יוצר מופע אחד לכל האפליקציה.",
+        "Lazy<T> יוצר משהו פעם אחת, בשימוש הראשון, בצורה בטוחה בין threads.",
+        "IHttpClientFactory, IMemoryCache ו-ILogger<T> הם בדרך כלל singletons."
+      ],
+      "mistakes": [
+        "Singleton שתלוי בשירות scoped, כמו DbContext: הוא מחזיק לנצח את זה של הבקשה הראשונה (\"captive dependency\").",
+        "מצב שמשתנה בלי נעילה: כל הבקשות רצות עליו באותו זמן.",
+        "Double-checked locking שנכתב ביד: Lazy<T> או שדה static readonly כבר עושים את זה נכון."
+      ],
+      "interview": {
+        "question": "מה זה singleton, ומה הבעיות שלו?",
+        "points": [
+          "מופע אחד של מחלקה, שכולם חולקים",
+          "הצורה הקלאסית: בנאי פרטי ומופע סטטי, שבטוח בין threads בעזרת Lazy<T>",
+          "בעיות: מצב גלובלי מוסתר, קשה להחליף בבדיקות, מצב משותף שמשתנה בין threads",
+          "ב-.NET עדיף לרשום מחלקה רגילה כ-singleton ב-DI container",
+          "אף פעם לא שומרים בו נתונים של בקשה או שירותים scoped"
+        ]
+      }
+    },
+    {
+      "name": "Factory",
+      "group": "Creational",
+      "summary": "מקום אחד מחליט איזו מחלקה ליצור, כך שהקוראים מכירים רק את הממשק.",
+      "problem": [
+        "קוד שיוצר אובייקטים עם new קשור בדיוק למחלקות האלה. כשהבחירה תלויה בנתונים, כמו הערוץ שהלקוח בחר, אותו switch מגיע להרבה מקומות.",
+        "Factory שם את הבחירה הזאת במקום אחד. הקוראים מבקשים INotifier ולא יודעים איזו מחלקה קיבלו. ערוץ חדש זה מחלקה חדשה אחת ושורה חדשה אחת ב-factory."
+      ],
+      "use": [
+        "המחלקה שצריך ליצור תלויה בקלט או בהגדרות.",
+        "יצירת האובייקט דורשת כמה צעדים שהקוראים לא צריכים לחזור עליהם."
+      ],
+      "avoid": [
+        "יש מימוש אחד ואין שום סימן לשני: new פשוט יותר.",
+        "ה-DI container כבר יכול לבחור וליצור אותו בשבילך."
+      ],
+      "code": "public interface INotifier { string Send(string to, string text); }\n\npublic class EmailNotifier : INotifier { public string Send(string to, string text) => $\"Email to {to}: {text}\"; }\npublic class SmsNotifier : INotifier { public string Send(string to, string text) => $\"SMS to {to}: {text[..Math.Min(text.Length, 160)]}\"; }\npublic class PushNotifier : INotifier { public string Send(string to, string text) => $\"Push to {to}: {text}\"; }\n\n// The one place that knows the classes.\npublic static class NotifierFactory\n{\n    public static INotifier Create(string channel) => channel switch\n    {\n        \"email\" => new EmailNotifier(),\n        \"sms\" => new SmsNotifier(),\n        \"push\" => new PushNotifier(),\n        _ => throw new ArgumentException($\"Unknown channel: {channel}\", nameof(channel)),\n    };\n}\n\npublic static class FactoryDemo\n{\n    public static List<string> Run() =>\n        [NotifierFactory.Create(\"email\").Send(\"dana\", \"Your order shipped\"),\n         NotifierFactory.Create(\"sms\").Send(\"+1555\", \"Your order shipped\")];\n}",
+      "dotnet": [
+        "IHttpClientFactory.CreateClient(\"github\") יוצר HttpClient מוגדר.",
+        "ILoggerFactory.CreateLogger(\"Orders\") יוצר logger.",
+        "DbProviderFactory יוצר חיבורים ופקודות למסד נתונים."
+      ],
+      "mistakes": [
+        "Factory שגדל ל-switch ענק עם לוגיקה עסקית בתוכו.",
+        "מחזירים מחלקות קונקרטיות: ואז הקוראים תלויים בהן בכל מקרה.",
+        "מוסיפים factory \"ליתר ביטחון\" למחלקה עם מימוש אחד."
+      ],
+      "interview": {
+        "question": "מה ההבדל בין simple factory, תבנית Factory Method ו-Abstract Factory?",
+        "points": [
+          "Simple factory: מתודה אחת שבוחרת ויוצרת מחלקה לפי קלט, כמו Create(\"email\")",
+          "Factory Method: מחלקת בסיס קוראת למתודת Create אבסטרקטית, וכל מחלקה יורשת מחליטה מה ליצור",
+          "Abstract Factory: ממשק שיוצר משפחה של אובייקטים קשורים, כמו הכפתורים והחלונות של ערכת עיצוב אחת",
+          "שלושתן מסתירות את המחלקות הקונקרטיות מאחורי ממשק",
+          "ב-.NET, ה-DI container ו-IHttpClientFactory מחליפים הרבה פעמים factories שנכתבו ביד"
+        ]
+      }
+    },
+    {
+      "name": "Builder",
+      "group": "Creational",
+      "summary": "בונים אובייקט מורכב צעד אחר צעד, ובודקים אותו פעם אחת בסוף.",
+      "problem": [
+        "אובייקט עם הרבה הגדרות אופציונליות מוביל לבנאים עם עשרה פרמטרים, חצי מהם null, בסדר שאף אחד לא זוכר.",
+        "ל-Builder יש מתודה קריאה אחת לכל הגדרה. Build() בודק שהשילוב הגיוני ומחזיר את האובייקט הגמור, בדרך כלל immutable."
+      ],
+      "use": [
+        "לאובייקט יש הרבה חלקים או הגדרות אופציונליים.",
+        "חלק מהשילובים לא תקינים, וצריך לתפוס אותם במקום אחד."
+      ],
+      "avoid": [
+        "לאובייקט יש שניים או שלושה ערכי חובה: בנאי או record ברורים יותר.",
+        "Object initializers או ביטויי \"with\" של C# כבר קריאים מספיק."
+      ],
+      "code": "public record RequestSpec(string Method, string Url, IReadOnlyDictionary<string, string> Headers, string Body, TimeSpan Timeout);\n\npublic class RequestBuilder(string url)\n{\n    private string _method = \"GET\";\n    private string _body = \"\";\n    private TimeSpan _timeout = TimeSpan.FromSeconds(30);\n    private readonly Dictionary<string, string> _headers = new();\n\n    public RequestBuilder Post(string body) { _method = \"POST\"; _body = body; return this; }\n    public RequestBuilder Header(string name, string value) { _headers[name] = value; return this; }\n\n    public RequestBuilder Timeout(TimeSpan timeout)\n    {\n        if (timeout <= TimeSpan.Zero) throw new ArgumentOutOfRangeException(nameof(timeout));\n        _timeout = timeout;\n        return this;\n    }\n\n    // Checks the whole combination once, and returns an object that can't change.\n    public RequestSpec Build()\n    {\n        if (_method == \"POST\" && !_headers.ContainsKey(\"Content-Type\"))\n            throw new InvalidOperationException(\"A POST needs a Content-Type header.\");\n        return new(_method, url, new Dictionary<string, string>(_headers), _body, _timeout);\n    }\n}\n\npublic static class BuilderDemo\n{\n    public static RequestSpec Run() => new RequestBuilder(\"https://api.example.com/orders\")\n        .Post(\"{\\\"sku\\\":\\\"A1\\\"}\")\n        .Header(\"Content-Type\", \"application/json\")\n        .Timeout(TimeSpan.FromSeconds(5))\n        .Build();\n}",
+      "dotnet": [
+        "StringBuilder בונה מחרוזת חלק אחרי חלק.",
+        "WebApplication.CreateBuilder(args) מגדיר שירותים, ואז Build() יוצר את האפליקציה.",
+        "UriBuilder, ConfigurationBuilder ו-HostBuilder."
+      ],
+      "mistakes": [
+        "Build() שלא בודק כלום: אז זו רק דרך ארוכה לקרוא לבנאי.",
+        "משתמשים שוב באותו builder לשני אובייקטים שחולקים אחר כך את אותה רשימה.",
+        "Builder למחלקה עם שני שדות."
+      ],
+      "interview": {
+        "question": "מתי היית משתמש ב-builder במקום בבנאי?",
+        "points": [
+          "הרבה פרמטרים אופציונליים, או פרמטרים שקל להתבלבל ביניהם",
+          "כללים על שילובים, שנבדקים פעם אחת ב-Build()",
+          "התוצאה יכולה להיות immutable, בזמן שה-builder אוסף ערכים צעד אחר צעד",
+          "קריאות קריאות עם צעדים שיש להם שם",
+          "ב-C#, records עם מאפייני init ו-\"with\" הופכים builder להרבה פעמים למיותר"
+        ]
+      }
+    },
+    {
+      "name": "Adapter",
+      "group": "Structural",
+      "summary": "מתאימים מחלקה עם הממשק הלא נכון לממשק שהקוד שלך מצפה לו.",
+      "problem": [
+        "אתה משתמש ב-SDK של ספק או בקוד ישן שאי אפשר לשנות. למתודות שלו יש שמות אחרים, יחידות אחרות ושגיאות אחרות ממה שהקוד שלך משתמש בהן.",
+        "Adapter מממש את הממשק שלך ומתרגם כל קריאה למחלקה האחרת. שאר הקוד אף פעם לא רואה את הטיפוסים של הספק, כך שאפשר לבדוק אותו עם fake ולהחליף ספק אחר כך."
+      ],
+      "use": [
+        "אתה קורא לספרייה או לשירות שהממשק שלהם לא מתאים לשלך.",
+        "אתה רוצה להשאיר את הטיפוסים של הספק מחוץ לקוד העסקי."
+      ],
+      "avoid": [
+        "שני הצדדים שלך: שנה אחד מהם במקום."
+      ],
+      "code": "// The interface the app uses.\npublic interface IPaymentGateway { PaymentResult Charge(string customerId, decimal amount); }\npublic record PaymentResult(bool Ok, string Reference);\n\n// A vendor's SDK we can't change: amounts in cents, its own names, and it throws.\npublic class LegacyPayClient\n{\n    public string MakePayment(string account, long cents)\n    {\n        if (cents <= 0) throw new InvalidOperationException(\"Amount must be positive\");\n        return $\"LP-{account}-{cents}\";\n    }\n}\n\n// The adapter: translates names, units and errors.\npublic class LegacyPayAdapter(LegacyPayClient client) : IPaymentGateway\n{\n    public PaymentResult Charge(string customerId, decimal amount)\n    {\n        try\n        {\n            return new(true, client.MakePayment(customerId, (long)Math.Round(amount * 100)));\n        }\n        catch (InvalidOperationException)\n        {\n            return new(false, \"\");\n        }\n    }\n}\n\npublic static class AdapterDemo\n{\n    public static PaymentResult Run()\n    {\n        IPaymentGateway gateway = new LegacyPayAdapter(new LegacyPayClient());\n        return gateway.Charge(\"c-42\", 19.99m);\n    }\n}",
+      "dotnet": [
+        "StreamReader מתאים Stream של בייטים ל-TextReader של תווים.",
+        "עטיפה של SDK של ספק מאחורי ממשק משלך, כמו IEmailSender מעל ה-client של ספק מייל."
+      ],
+      "mistakes": [
+        "נותנים לחריגות ולטיפוסים של הספק לדלוף דרך ה-adapter.",
+        "שמים כללים עסקיים ב-adapter: הוא צריך רק לתרגם."
+      ],
+      "interview": {
+        "question": "מה ההבדל בין adapter, decorator ו-facade?",
+        "points": [
+          "Adapter: משנה את הממשק, כך שמחלקה מתאימה לזה שאתה מצפה לו",
+          "Decorator: שומר על אותו ממשק ומוסיף התנהגות סביבו",
+          "Facade: ממשק חדש ופשוט יותר מעל כמה מחלקות",
+          "שלושתם עוטפים אובייקטים אחרים; ההבדל הוא בכוונה",
+          "דוגמה: adapter מעל SDK תשלומים, decorator של cache מעל repository, facade של checkout מעל מלאי, תשלום ומשלוח"
+        ]
+      }
+    },
+    {
+      "name": "Decorator",
+      "group": "Structural",
+      "summary": "מוסיפים התנהגות לאובייקט על ידי עטיפה שלו באובייקט אחר עם אותו ממשק.",
+      "problem": [
+        "אתה רוצה caching, לוגים או ניסיונות חוזרים סביב מחלקה, בלי לשנות אותה ובלי מחלקה יורשת לכל שילוב.",
+        "Decorator מממש את אותו ממשק, מחזיק את האובייקט הפנימי, ומוסיף משהו לפני או אחרי שהוא מעביר את הקריאה הלאה. Decorators נערמים: לוגים סביב cache סביב מסד הנתונים האמיתי."
+      ],
+      "use": [
+        "מוסיפים התנהגות רוחבית: caching, לוגים, ניסיונות חוזרים, מדידת זמן, בדיקות.",
+        "רוצים לשלב אותן בחופשיות, או להפעיל אותן לפי הגדרות."
+      ],
+      "avoid": [
+        "הממשק גדול: כל decorator צריך להעביר הלאה כל מתודה.",
+        "קשה לעקוב אחרי הסדר של הרבה עטיפות אחת על השנייה."
+      ],
+      "code": "public record Product(int Id, string Name, decimal Price);\npublic interface IProductRepository { Product Find(int id); }\n\npublic class DbProductRepository : IProductRepository\n{\n    public int Queries { get; private set; }\n    public Product Find(int id) { Queries++; return new(id, $\"Product {id}\", 9.99m); } // pretend this is a database\n}\n\n// Same interface, adds caching.\npublic class CachedProductRepository(IProductRepository inner) : IProductRepository\n{\n    private readonly Dictionary<int, Product> _cache = new();\n    public Product Find(int id)\n    {\n        if (!_cache.TryGetValue(id, out var product)) _cache[id] = product = inner.Find(id);\n        return product;\n    }\n}\n\n// Same interface, adds logging.\npublic class LoggedProductRepository(IProductRepository inner, List<string> log) : IProductRepository\n{\n    public Product Find(int id) { log.Add($\"Find {id}\"); return inner.Find(id); }\n}\n\npublic static class DecoratorDemo\n{\n    public static int Run()\n    {\n        var db = new DbProductRepository();\n        IProductRepository repo = new LoggedProductRepository(new CachedProductRepository(db), new List<string>());\n        repo.Find(1); repo.Find(1); repo.Find(2);\n        return db.Queries; // 2: the second Find(1) came from the cache\n    }\n}",
+      "dotnet": [
+        "Streams: new GZipStream(new BufferedStream(fileStream), ...) מוסיף דחיסה ו-buffering.",
+        "DelegatingHandler עוטף את ה-handler של HttpClient בניסיונות חוזרים, לוגים או headers של הזדהות.",
+        "ספריות כמו Scrutor מוסיפות services.Decorate<IRepo, CachedRepo>() ל-DI container."
+      ],
+      "mistakes": [
+        "Decorator שמשנה את המשמעות של המתודה, ולא רק מוסיף סביבה.",
+        "שוכחים שהסדר חשוב: cache מחוץ ללוגים רושם פחות קריאות.",
+        "משתמשים בירושה במקום: מחלקה יורשת לכל שילוב לא מחזיקה מעמד."
+      ],
+      "interview": {
+        "question": "איך היית מוסיף caching ל-repository בלי לשנות אותו?",
+        "points": [
+          "Decorator: מחלקה עם אותו ממשק שעוטפת את ה-repository האמיתי",
+          "הוא בודק קודם את ה-cache, קורא ל-repository הפנימי כשאין, ושומר את התוצאה",
+          "רושמים אותו סביב האמיתי ב-DI, כך שהקוראים לא משתנים",
+          "חושבים על תפוגה, ביטול תוקף בכתיבות, ומגבלות זיכרון",
+          "Decorators אחרים, כמו לוגים או ניסיונות חוזרים, נערמים באותה דרך"
+        ]
+      }
+    },
+    {
+      "name": "Facade",
+      "group": "Structural",
+      "summary": "נותנים ממשק פשוט לקבוצת מחלקות שצריך להשתמש בהן יחד.",
+      "problem": [
+        "ביצוע הזמנה נוגע במלאי, בתשלומים, במשלוחים ובמייל, בסדר הנכון, עם ניקוי כשצעד נכשל. אם כל קורא עושה את זה בעצמו, הצעדים מועתקים ונשכחים.",
+        "Facade מציע מתודה אחת, PlaceOrder, ועושה את הצעדים בפנים. הקוראים תלויים במחלקה אחת, והחלקים שמאחוריה יכולים להשתנות."
+      ],
+      "use": [
+        "הקוראים חוזרים על אותו רצף קריאות לכמה מחלקות.",
+        "רוצים נקודת כניסה ברורה לתת-מערכת."
+      ],
+      "avoid": [
+        "הוא רק מעביר קריאה אחת למחלקה אחת: זו שכבה בשביל כלום."
+      ],
+      "code": "public class Inventory\n{\n    public bool Reserve(string sku, int quantity) => quantity <= 10;\n    public void Release(string sku, int quantity) { }\n}\npublic class Payments { public string Charge(string customer, decimal amount) => amount < 1000 ? \"PAY-1\" : null; }\npublic class Shipping { public string Schedule(string address) => \"SHIP-1\"; }\npublic class Emails { public List<string> Sent { get; } = new(); public void Confirm(string customer, string shipment) => Sent.Add($\"{customer}: {shipment}\"); }\n\npublic record CheckoutResult(bool Ok, string Message);\n\n// One method for the whole sequence, including the clean-up when payment fails.\npublic class Checkout(Inventory inventory, Payments payments, Shipping shipping, Emails emails)\n{\n    public CheckoutResult PlaceOrder(string customer, string sku, int quantity, decimal total, string address)\n    {\n        if (!inventory.Reserve(sku, quantity)) return new(false, \"Out of stock\");\n        if (payments.Charge(customer, total) is null)\n        {\n            inventory.Release(sku, quantity);\n            return new(false, \"Payment declined\");\n        }\n        var shipment = shipping.Schedule(address);\n        emails.Confirm(customer, shipment);\n        return new(true, shipment);\n    }\n}",
+      "dotnet": [
+        "File.ReadAllText מסתיר פתיחה של stream, reader, פענוח וסגירה.",
+        "HttpClient.GetStringAsync מסתיר בקשות, תשובות וקריאת תוכן.",
+        "Application service באפליקציה בשכבות הוא הרבה פעמים facade מעל הדומיין והתשתית."
+      ],
+      "mistakes": [
+        "Facade שהוא \"god class\" ומחזיק גם את כל הכללים העסקיים.",
+        "מכריחים כל קורא לעבור דרך ה-facade, גם את אלה שצריכים את הפרטים."
+      ],
+      "interview": {
+        "question": "מתי facade עוזר, ומתי הוא הופך לבעיה?",
+        "points": [
+          "הוא עוזר כשצריך לקרוא לכמה מחלקות יחד בסדר קבוע",
+          "הוא נותן לקוראים נקודת כניסה אחת, פשוטה ויציבה, ומסתיר את החלקים",
+          "הוא הופך לבעיה כשהוא גדל ל-god class עם כל הלוגיקה",
+          "הכללים נשארים בחלקים; ה-facade מתאם",
+          "קוראים שצריכים יותר שליטה עדיין יכולים להשתמש בחלקים ישירות"
+        ]
+      }
+    },
+    {
+      "name": "Proxy",
+      "group": "Structural",
+      "summary": "עומדים במקום אובייקט אחר, כדי לשלוט מתי ואיך מגיעים אליו.",
+      "problem": [
+        "יש אובייקטים שיקר ליצור, שנמצאים רחוק, או שלא כל אחד מורשה להשתמש בהם. הקוראים לא צריכים להתעסק בזה.",
+        "ל-Proxy יש אותו ממשק והוא מחליט על הגישה: יוצר את האובייקט האמיתי רק כשצריך (virtual proxy), בודק הרשאות (protection proxy), או קורא למכונה אחרת (remote proxy)."
+      ],
+      "use": [
+        "יצירת האובייקט האמיתי איטית והרבה פעמים לא נחוצה.",
+        "צריך לבדוק גישה, או שהאובייקט האמיתי נמצא במכונה אחרת."
+      ],
+      "avoid": [
+        "הסתרה של קריאת רשת איטית גורמת לקוראים לחשוב שהיא זולה: היה כן לגבי המחיר."
+      ],
+      "code": "public interface IReport\n{\n    string Title { get; }\n    string Body();\n}\n\npublic class DatabaseReport : IReport\n{\n    public static int Loaded;\n    private readonly string _body;\n    public DatabaseReport(string title) { Title = title; Loaded++; _body = $\"Rows for {title}\"; } // slow in real life\n    public string Title { get; }\n    public string Body() => _body;\n}\n\n// Virtual proxy: knows the title at once, loads the report only when the body is read.\npublic class LazyReport(string title) : IReport\n{\n    private DatabaseReport _real;\n    public string Title => title;\n    public string Body() => (_real ??= new DatabaseReport(title)).Body();\n}\n\n// Protection proxy: same interface, checks who may read it.\npublic class ProtectedReport(IReport inner, Func<bool> mayRead) : IReport\n{\n    public string Title => inner.Title;\n    public string Body() => mayRead() ? inner.Body() : throw new UnauthorizedAccessException(\"Managers only.\");\n}\n\npublic static class ProxyDemo\n{\n    public static int Run()\n    {\n        var reports = Enumerable.Range(1, 100).Select(i => (IReport)new LazyReport($\"Report {i}\")).ToList();\n        var titles = reports.Select(r => r.Title).ToList(); // the list shows titles only\n        reports[0].Body();\n        return DatabaseReport.Loaded; // 1, not 100\n    }\n}",
+      "dotnet": [
+        "ה-proxies של lazy loading ב-Entity Framework Core טוענים ישות קשורה כשקוראים אותה בפעם הראשונה.",
+        "Client של gRPC או WCF הוא remote proxy: קוראים למתודות, והוא שולח הודעות.",
+        "DispatchProxy יוצר proxies בזמן ריצה, למשל לצורך לוגים."
+      ],
+      "mistakes": [
+        "Lazy loading בתוך לולאה: שאילתה אחת לכל פריט (בעיית N+1).",
+        "מתבלבלים עם decorator: proxy שולט בגישה לאובייקט; decorator מוסיף התנהגות."
+      ],
+      "interview": {
+        "question": "מה זה proxy, ובמה הוא שונה מ-decorator?",
+        "points": [
+          "אובייקט עם אותו ממשק ששולט בגישה לאובייקט האמיתי",
+          "סוגים: virtual (יוצר בשימוש הראשון), protection (בודק גישה), remote (קורא למכונה אחרת), caching",
+          "Decorator מוסיף התנהגות ובדרך כלל הקורא הוא שמערים אותם",
+          "Proxy בדרך כלל מנהל בעצמו את החיים או המיקום של האובייקט האמיתי",
+          "דוגמה: ה-proxies של lazy loading ב-EF Core, ושאילתות ה-N+1 שהם יכולים לגרום"
+        ]
+      }
+    },
+    {
+      "name": "Composite",
+      "group": "Structural",
+      "summary": "מתייחסים לקבוצת אובייקטים כמו לאובייקט אחד, כך שאפשר לטפל בעצים בקריאה אחת.",
+      "problem": [
+        "חבילה בחנות מכילה מוצרים וחבילות אחרות. תפריט מכיל פריטים ותתי-תפריטים. קוד מלא ב\"אם זו קבוצה, תעבור עליה בלולאה\" קל לטעות בו.",
+        "עלים וקבוצות מממשים את אותו ממשק. קבוצה מעבירה את הקריאה לילדים שלה ומשלבת את התשובות, כך שהקורא שואל את ראש העץ פעם אחת."
+      ],
+      "use": [
+        "הנתונים הם עץ של חלקים ושלמים.",
+        "הקוראים צריכים להתייחס לפריט בודד ולקבוצה באותה דרך."
+      ],
+      "avoid": [
+        "המבנה הוא לא עץ, או שקבוצות ופריטים צריכים פעולות שונות מאוד."
+      ],
+      "code": "public interface IPriced\n{\n    string Name { get; }\n    decimal Price();\n}\n\npublic record Item(string Name, decimal UnitPrice) : IPriced\n{\n    public decimal Price() => UnitPrice;\n}\n\n// A group holds items or other groups, and answers by asking its children.\npublic class Bundle(string name, decimal discount) : IPriced\n{\n    private readonly List<IPriced> _parts = new();\n    public string Name => name;\n    public Bundle Add(IPriced part) { _parts.Add(part); return this; }\n    public decimal Price() => Math.Round(_parts.Sum(p => p.Price()) * (1 - discount), 2);\n}\n\npublic static class CompositeDemo\n{\n    public static decimal Run()\n    {\n        var accessories = new Bundle(\"Accessories\", 0.10m).Add(new Item(\"Mouse\", 20m)).Add(new Item(\"Bag\", 30m));\n        var office = new Bundle(\"Home office\", 0.05m).Add(new Item(\"Laptop\", 900m)).Add(accessories);\n        return office.Price(); // the caller doesn't care how deep it goes\n    }\n}",
+      "dotnet": [
+        "עצי UI ב-WPF, ב-WinForms וב-Blazor: גם פאנל וגם כפתור הם אלמנטים.",
+        "IConfiguration: section מכיל ערכים ו-sections אחרים.",
+        "Expression trees ועצי התחביר של Roslyn."
+      ],
+      "mistakes": [
+        "שמים Add ו-Remove בממשק של העלה, שם הם יכולים רק לזרוק חריגה.",
+        "עצים עמוקים מאוד או עם מעגלים: הרקורסיה יכולה לגלוש או לא להיגמר."
+      ],
+      "interview": {
+        "question": "איך היית ממדל חבילת מוצרים שיכולה להכיל חבילות אחרות?",
+        "points": [
+          "Composite: ממשק אחד לפריטים בודדים ולחבילות",
+          "חבילה מחזיקה רשימה של הממשק הזה ומשלבת את התשובות של הילדים שלה, כמו המחיר",
+          "הקוראים שואלים את האובייקט העליון פעם אחת, לא משנה מה העומק",
+          "מתגוננים מפני מעגלים, כמו חבילה שמכילה את עצמה",
+          "מחליטים איפה ההנחות חלות, ומעגלים פעם אחת, בנקודה ברורה"
+        ]
+      }
+    },
+    {
+      "name": "Strategy",
+      "group": "Behavioral",
+      "summary": "שמים כל גרסה של אלגוריתם במחלקה משלה, ובוחרים אחת בזמן ריצה.",
+      "problem": [
+        "עלות המשלוח תלויה באפשרות שהלקוח בחר, ואפשרויות חדשות ממשיכות להגיע. switch שגדל בתוך ה-checkout מערבב את כל הכללים יחד.",
+        "כל כלל הופך למחלקה עם אותו ממשק. ה-checkout מקבל אחת וקורא לה, בלי לדעת איזו. אפשרות חדשה היא מחלקה חדשה, ואפשר לבדוק כל אחת לבד."
+      ],
+      "use": [
+        "יש כמה דרכים לעשות את אותו דבר, שנבחרות לפי נתונים או הגדרות.",
+        "Switch על טיפוס ממשיך לגדול, ובענפים יש לוגיקה אמיתית."
+      ],
+      "avoid": [
+        "יש שני מקרים פשוטים שלא ישתנו: if ברור יותר.",
+        "Func<> מספיק: ב-C# lambda היא הרבה פעמים ה-strategy הכי קלה."
+      ],
+      "code": "public interface IShippingCost { decimal For(decimal weightKg, decimal orderTotal); }\n\npublic class StandardShipping : IShippingCost { public decimal For(decimal weightKg, decimal orderTotal) => 5m + weightKg * 1.2m; }\npublic class ExpressShipping : IShippingCost { public decimal For(decimal weightKg, decimal orderTotal) => 15m + weightKg * 2m; }\n\n// Strategies can wrap other strategies.\npublic class FreeOver(decimal threshold, IShippingCost otherwise) : IShippingCost\n{\n    public decimal For(decimal weightKg, decimal orderTotal) => orderTotal >= threshold ? 0 : otherwise.For(weightKg, orderTotal);\n}\n\n// The checkout doesn't know which rule it has.\npublic class Checkout(IShippingCost shipping)\n{\n    public decimal Total(decimal items, decimal weightKg) => items + shipping.For(weightKg, items);\n}\n\npublic static class StrategyDemo\n{\n    public static List<decimal> Run() =>\n    [\n        new Checkout(new StandardShipping()).Total(40m, 2m),                        // 47.4\n        new Checkout(new FreeOver(50m, new ExpressShipping())).Total(60m, 2m),      // 60\n    ];\n\n    // The same idea with a delegate: often enough in C#.\n    public static List<string> Sorted(List<string> names, Comparison<string> order)\n    {\n        var copy = names.ToList();\n        copy.Sort(order);\n        return copy;\n    }\n}",
+      "dotnet": [
+        "IComparer<T> ו-Comparison<T> מחליטים איך List<T>.Sort מסדר פריטים.",
+        "IEqualityComparer<T>, כמו StringComparer.OrdinalIgnoreCase בשביל Dictionary.",
+        "שיטות הזדהות (authentication schemes) ו-password hashers ב-ASP.NET Core."
+      ],
+      "mistakes": [
+        "גורמים לקורא לבחור את ה-strategy עם אותו switch שניסית להוריד: בוחרים פעם אחת, ב-factory או ב-DI.",
+        "Strategies שצריכות הרבה מצב משותף מהקורא: הממשק נהיה מסורבל."
+      ],
+      "interview": {
+        "question": "איך היית מוריד switch גדול שמחשב מחירים אחרת לכל סוג לקוח?",
+        "points": [
+          "Strategy: ממשק אחד, מחלקה אחת לכל כלל תמחור",
+          "בוחרים את המחלקה פעם אחת, עם factory, Dictionary או DI, לפי סוג הלקוח",
+          "הקוד הקורא פשוט קורא לממשק",
+          "אפשר לבדוק כל כלל לבד, וכללים חדשים לא נוגעים בישנים (עקרון open/closed)",
+          "לכללים קטנים, Dictionary של Func<> מספיק"
+        ]
+      }
+    },
+    {
+      "name": "Observer",
+      "group": "Behavioral",
+      "summary": "אובייקטים נרשמים לאירועים של אובייקט אחר, כך שהוא לא צריך להכיר אותם.",
+      "problem": [
+        "כשמתבצעת הזמנה, נקודות נאמנות, מיילים ואנליטיקה צריכים להגיב. אם שירות ההזמנות קורא לכל אחד מהם, הוא תלוי בכולם ומשתנה בכל תגובה חדשה.",
+        "שירות ההזמנות מעלה אירוע. מי שמתעניין נרשם. השירות לא יודע מי מקשיב, ותגובה חדשה היא מנוי חדש."
+      ],
+      "use": [
+        "כמה חלקים צריכים להגיב למשהו, והרשימה משתנה עם הזמן.",
+        "המפרסם לא צריך להיות תלוי בתגובות."
+      ],
+      "avoid": [
+        "הסדר של התגובות חשוב, או שאחת צריכה להצליח לפני הבאה: קוראים להן במפורש.",
+        "התגובות צריכות לשרוד קריסה או לרוץ על שרתים אחרים: משתמשים במקום זה בתור הודעות."
+      ],
+      "code": "public class OrderPlacedEventArgs(int orderId, decimal total) : EventArgs\n{\n    public int OrderId { get; } = orderId;\n    public decimal Total { get; } = total;\n}\n\npublic class OrderService\n{\n    public event EventHandler<OrderPlacedEventArgs> OrderPlaced;\n\n    public void Place(int orderId, decimal total)\n    {\n        // ... save the order ...\n        OrderPlaced?.Invoke(this, new OrderPlacedEventArgs(orderId, total));\n    }\n}\n\npublic class LoyaltyPoints\n{\n    public int Points { get; private set; }\n    public void OnOrderPlaced(object sender, OrderPlacedEventArgs e) => Points += (int)(e.Total / 10);\n}\n\npublic class ObserverDemo\n{\n    public static int Run()\n    {\n        var orders = new OrderService();\n        var loyalty = new LoyaltyPoints();\n        var mails = new List<string>();\n\n        orders.OrderPlaced += loyalty.OnOrderPlaced;\n        orders.OrderPlaced += (_, e) => mails.Add($\"Thanks for order {e.OrderId}\");\n\n        orders.Place(1, 120m);\n        orders.OrderPlaced -= loyalty.OnOrderPlaced; // unsubscribe, or the publisher keeps it alive\n        orders.Place(2, 80m);\n        return loyalty.Points; // 12: only the first order counted\n    }\n}",
+      "dotnet": [
+        "Events של C# ו-EventHandler<T>.",
+        "INotifyPropertyChanged ב-data binding של WPF ו-MAUI.",
+        "IObservable<T> ו-IObserver<T>, ו-Reactive Extensions (Rx).",
+        "IOptionsMonitor<T>.OnChange לשינויים בהגדרות."
+      ],
+      "mistakes": [
+        "שוכחים לבטל רישום: מפרסם שחי הרבה זמן מחזיק כל מנוי בזיכרון.",
+        "מנוי שזורק חריגה עוצר את אלה שאחריו.",
+        "אירועים שמפעילים אירועים שמפעילים אירועים: קשה לעקוב אחרי הזרימה ולדבג אותה."
+      ],
+      "interview": {
+        "question": "איך events ב-C# קשורים לתבנית Observer, ומה יכול להשתבש איתם?",
+        "points": [
+          "Event הוא תבנית Observer שבנויה בשפה: += נרשם, -= מבטל רישום",
+          "המפרסם לא מכיר את המנויים שלו, אז תגובות חדשות לא משנות אותו",
+          "דליפות זיכרון: המפרסם מחזיק הפניה לכל מנוי עד שהוא מבטל רישום",
+          "חריגה ב-handler אחד עוצרת את השאר; ה-handlers רצים על ה-thread של המפרסם, אחד אחרי השני",
+          "לעבודה בין שירותים או כזאת שאסור שתאבד, משתמשים במקום זה ב-message broker"
+        ]
+      }
+    },
+    {
+      "name": "Command",
+      "group": "Behavioral",
+      "summary": "הופכים בקשה לאובייקט, כך שאפשר לשים אותה בתור, לרשום אותה, לבטל אותה או להריץ אותה אחר כך.",
+      "problem": [
+        "עורך צריך undo ו-redo. מערכת משימות צריכה לשמור עבודה ולהריץ אותה אחר כך. קריאה רגילה למתודה נעלמת אחרי שהיא רצה.",
+        "אובייקט command מחזיק את כל מה שצריך כדי לבצע את הפעולה, והרבה פעמים גם כדי לבטל אותה. Invoker מריץ commands ושומר אותם בהיסטוריה, בלי לדעת מה כל אחד עושה."
+      ],
+      "use": [
+        "צריך undo ו-redo, היסטוריה, או תור של עבודה.",
+        "בקשות נשלחות במקום אחד ומטופלות במקום אחר."
+      ],
+      "avoid": [
+        "קריאה רגילה למתודה עושה את העבודה, ואין צורך לשמור כלום."
+      ],
+      "code": "public interface ICommand\n{\n    void Execute();\n    void Undo();\n}\n\npublic class TextDocument { public StringBuilder Text { get; } = new(); }\n\npublic class InsertText(TextDocument doc, int at, string text) : ICommand\n{\n    public void Execute() => doc.Text.Insert(at, text);\n    public void Undo() => doc.Text.Remove(at, text.Length);\n}\n\npublic class DeleteText(TextDocument doc, int at, int length) : ICommand\n{\n    private string _deleted = \"\";\n    public void Execute() { _deleted = doc.Text.ToString(at, length); doc.Text.Remove(at, length); }\n    public void Undo() => doc.Text.Insert(at, _deleted);\n}\n\n// The invoker: runs commands and keeps the history.\npublic class Editor\n{\n    private readonly Stack<ICommand> _done = new();\n    private readonly Stack<ICommand> _undone = new();\n\n    public void Run(ICommand command) { command.Execute(); _done.Push(command); _undone.Clear(); }\n    public void Undo() { if (_done.TryPop(out var c)) { c.Undo(); _undone.Push(c); } }\n    public void Redo() { if (_undone.TryPop(out var c)) { c.Execute(); _done.Push(c); } }\n}\n\npublic static class CommandDemo\n{\n    public static string Run()\n    {\n        var doc = new TextDocument();\n        var editor = new Editor();\n        editor.Run(new InsertText(doc, 0, \"Hello world\"));\n        editor.Run(new DeleteText(doc, 5, 6));\n        editor.Undo();\n        return doc.Text.ToString(); // \"Hello world\"\n    }\n}",
+      "dotnet": [
+        "ICommand ב-WPF וב-MAUI: כפתור מריץ command, שאומר אם הוא יכול לרוץ.",
+        "Requests ו-handlers של MediatR: שולחים אובייקט בקשה, ו-handler מריץ אותו.",
+        "ספריות של משימות רקע כמו Hangfire שומרות את הקריאה ומריצות אותה אחר כך."
+      ],
+      "mistakes": [
+        "Command שמחזיק הפניות לאובייקטים שמשתנים לפני שהוא רץ או מבוטל.",
+        "Undo שלא מחזיר בדיוק את מה ש-Execute שינה, כמו טקסט שנמחק.",
+        "עוטפים כל קריאה למתודה ב-command \"בשביל הארכיטקטורה\"."
+      ],
+      "interview": {
+        "question": "איך היית מממש undo ו-redo באפליקציה?",
+        "points": [
+          "תבנית Command: כל פעולה היא אובייקט עם Execute ו-Undo",
+          "שתי מחסניות: done ו-undone. Run דוחף ל-done ומנקה את undone",
+          "Undo מוציא מ-done, מבטל, ודוחף ל-undone; redo עושה את ההפך",
+          "ה-command שומר את מה שהוא צריך כדי לבטל, כמו הטקסט שנמחק",
+          "חלופה: שומרים תמונות מצב (Memento), שזה פשוט יותר אבל צורך יותר זיכרון"
+        ]
+      }
+    },
+    {
+      "name": "Template Method",
+      "group": "Behavioral",
+      "summary": "מקבעים את צעדי האלגוריתם במחלקת בסיס, ונותנים למחלקות יורשות למלא חלק מהם.",
+      "problem": [
+        "ייבוא CSV וייבוא JSON עוברים את אותם צעדים: קריאה, בדיקה של כל שורה, שמירה, דיווח. העתקה של הצעדים לכל importer אומרת לתקן באג בכל עותק.",
+        "למחלקת הבסיס יש מתודה אחת עם הסדר הקבוע של הצעדים. חלק מהצעדים אבסטרקטיים, וחלק virtual עם ברירת מחדל (hooks). המחלקות היורשות ממלאות רק את מה ששונה."
+      ],
+      "use": [
+        "כמה מחלקות מריצות את אותם צעדים, ורק מעט צעדים שונים.",
+        "רוצים לשלוט בסדר, כדי שמחלקות יורשות לא יוכלו לדלג על צעד."
+      ],
+      "avoid": [
+        "רק צעד אחד שונה: מעבירים אותו כ-strategy או כ-Func<> במקום לרשת.",
+        "עצי ירושה עמוקים, שבהם קשה לראות איזו מחלקה עושה מה."
+      ],
+      "code": "public abstract class DataImporter\n{\n    // The template method: the steps and their order are fixed here.\n    public int Import(string text)\n    {\n        int saved = 0;\n        foreach (var row in Parse(text))\n        {\n            if (!IsValid(row)) continue;\n            Save(row);\n            saved++;\n        }\n        return saved;\n    }\n\n    protected abstract IEnumerable<string[]> Parse(string text);\n    protected abstract void Save(string[] row);\n\n    // A hook: a default that subclasses may change.\n    protected virtual bool IsValid(string[] row) => row.All(cell => cell.Length > 0);\n}\n\npublic class CsvImporter(List<string> saved) : DataImporter\n{\n    protected override IEnumerable<string[]> Parse(string text) =>\n        text.Split('\\n', StringSplitOptions.RemoveEmptyEntries).Skip(1).Select(line => line.Trim().Split(','));\n    protected override void Save(string[] row) => saved.Add(string.Join(\" | \", row));\n}\n\npublic static class TemplateMethodDemo\n{\n    public static int Run() => new CsvImporter(new List<string>()).Import(\"name,email\\nDana,dana@example.com\\nSam,\\n\"); // 1: Sam has no email\n}",
+      "dotnet": [
+        "BackgroundService: דורסים את ExecuteAsync, ומחלקת הבסיס מטפלת בהפעלה ובעצירה.",
+        "Stream: כל stream ממלא את Read ו-Write, ו-ReadAsync ו-CopyTo נבנים מעליהן.",
+        "מחלקות בסיס Controller ו-PageModel עם מתודות לדריסה."
+      ],
+      "mistakes": [
+        "מחלקות יורשות דורסות את ה-template method עצמה ומשנות את הסדר.",
+        "יותר מדי hooks, כך שאף אחד לא יודע אילו מהם מחלקה יורשת חייבת למלא.",
+        "בוחרים בירושה במקום שבו הרכבה (Strategy) הייתה גמישה יותר."
+      ],
+      "interview": {
+        "question": "מה ההבדל בין Template Method ל-Strategy?",
+        "points": [
+          "שתיהן נותנות לחלק מהאלגוריתם להשתנות",
+          "Template Method משתמשת בירושה: מחלקת בסיס מקבעת את הצעדים, ומחלקות יורשות ממלאות חלק",
+          "Strategy משתמשת בהרכבה: כל החלק המשתנה הוא אובייקט שמועבר פנימה",
+          "Strategy יכולה להשתנות בזמן ריצה ולהשתלב בחופשיות רבה יותר; Template Method קבועה לכל מחלקה",
+          "כשיש ספק, עדיפה הרכבה; Template Method מתאימה ל-frameworks כמו BackgroundService"
+        ]
+      }
+    },
+    {
+      "name": "State",
+      "group": "Behavioral",
+      "summary": "אובייקט משנה את ההתנהגות שלו כשהמצב שלו משתנה, עם מחלקה אחת לכל מצב.",
+      "problem": [
+        "הזמנה יכולה להיות חדשה, משולמת, נשלחה או בוטלה, ומה שמותר לעשות תלוי בזה. תנאי if על הסטטוס מתפזרים בכל מתודה, וסטטוס חדש אומר לבדוק את כולם.",
+        "כל מצב הוא מחלקה שיודעת אילו פעולות מותרות ואיזה מצב בא אחר כך. ההזמנה מחזיקה את המצב הנוכחי שלה ומעבירה אליו כל פעולה."
+      ],
+      "use": [
+        "ההתנהגות תלויה מאוד בסטטוס, עם הרבה כללים על מה יכול לקרות אחר כך.",
+        "אותן בדיקות סטטוס מופיעות בהרבה מתודות."
+      ],
+      "avoid": [
+        "יש שלושה מצבים וכללים פשוטים: enum ו-switch, או טבלה של מעברים מותרים, ברורים יותר."
+      ],
+      "code": "public abstract class OrderState\n{\n    public abstract string Name { get; }\n    public virtual OrderState Pay() => throw NotAllowed(\"pay\");\n    public virtual OrderState Ship() => throw NotAllowed(\"ship\");\n    public virtual OrderState Cancel() => throw NotAllowed(\"cancel\");\n    private InvalidOperationException NotAllowed(string action) => new($\"You can't {action} an order that is {Name}.\");\n}\n\npublic class NewOrder : OrderState\n{\n    public override string Name => \"new\";\n    public override OrderState Pay() => new PaidOrder();\n    public override OrderState Cancel() => new CancelledOrder();\n}\n\npublic class PaidOrder : OrderState\n{\n    public override string Name => \"paid\";\n    public override OrderState Ship() => new ShippedOrder();\n    public override OrderState Cancel() => new CancelledOrder(); // a refund would happen here\n}\n\npublic class ShippedOrder : OrderState { public override string Name => \"shipped\"; }\npublic class CancelledOrder : OrderState { public override string Name => \"cancelled\"; }\n\npublic class Order\n{\n    public OrderState State { get; private set; } = new NewOrder();\n    public void Pay() => State = State.Pay();\n    public void Ship() => State = State.Ship();\n    public void Cancel() => State = State.Cancel();\n}\n\npublic static class StateDemo\n{\n    public static string Run()\n    {\n        var order = new Order();\n        order.Pay();\n        order.Ship();\n        try { order.Cancel(); } catch (InvalidOperationException e) { return e.Message; } // \"You can't cancel an order that is shipped.\"\n        return order.State.Name;\n    }\n}",
+      "dotnet": [
+        "ספריות כמו Stateless מתארות מצבים ומעברים כהגדרות.",
+        "מנועי workflow ו-sagas במערכות מבוזרות הם מכונות מצבים."
+      ],
+      "mistakes": [
+        "מצבים שמשנים ישירות את הנתונים של ההזמנה, ואז הכללים מתפזרים שוב.",
+        "שמירה במסד נתונים: שומרים את שם המצב, ויוצרים מחדש את המחלקה בטעינה.",
+        "מחלקה לכל מצב בשביל מתג עם שני מצבים."
+      ],
+      "interview": {
+        "question": "איך היית ממדל הזמנה שעוברת בין חדשה, משולמת, נשלחה ובוטלה?",
+        "points": [
+          "מכונת מצבים: רושמים את המצבים, הפעולות, ואילו מעברים מותרים",
+          "תבנית State: מחלקה אחת לכל מצב, וכל אחת מחליטה מה כל פעולה עושה",
+          "או טבלת מעברים: (מצב, פעולה) → המצב הבא, שקל לקרוא ולבדוק",
+          "פעולות לא חוקיות נכשלות בצורה ברורה, כמו ביטול של הזמנה שנשלחה",
+          "שומרים את המצב כערך במסד הנתונים, ומחזיקים את תופעות הלוואי (החזרים, מיילים) ליד המעברים"
+        ]
+      }
+    },
+    {
+      "name": "Chain of Responsibility",
+      "group": "Behavioral",
+      "summary": "מעבירים בקשה לאורך שרשרת של מטפלים, שכל אחד מהם יכול לטפל בה, לשנות אותה או להעביר אותה הלאה.",
+      "problem": [
+        "כל בקשה צריכה להירשם בלוג, לעבור בדיקה של משתמש מחובר ושל מגבלת גודל לפני שהיא מגיעה ל-endpoint. אם שמים את כל זה בכל endpoint, זה חוזר בכל מקום.",
+        "כל בדיקה היא handler שמקבל את הבקשה ואת ה-handler הבא. הוא יכול לענות בעצמו (לעצור את השרשרת) או לקרוא לבא. השרשרת נבנית פעם אחת, לפי הסדר."
+      ],
+      "use": [
+        "כמה צעדים עצמאיים צריכים לרוץ לפי הסדר על כל בקשה.",
+        "כל צעד יכול לעצור את הבקשה מוקדם."
+      ],
+      "avoid": [
+        "כל הצעדים תמיד רצים ואף אחד לא יכול לעצור: רשימה פשוטה של צעדים מספיקה."
+      ],
+      "code": "public record Request(string Path, string User, string Body);\npublic delegate string Handler(Request request);\n\npublic static class Steps\n{\n    public static Func<Handler, Handler> Log(List<string> log) => next => request =>\n    {\n        log.Add($\"-> {request.Path}\");\n        var response = next(request);\n        log.Add($\"<- {response}\");\n        return response;\n    };\n\n    public static Func<Handler, Handler> RequireUser() => next => request =>\n        request.User is null ? \"401 Sign in first\" : next(request);\n\n    public static Func<Handler, Handler> LimitSize(int max) => next => request =>\n        request.Body.Length > max ? \"413 Too large\" : next(request);\n}\n\npublic static class Pipeline\n{\n    // Wraps the endpoint from the last step to the first, so the first step runs first.\n    public static Handler Build(Handler endpoint, params Func<Handler, Handler>[] steps) =>\n        steps.Reverse().Aggregate(endpoint, (next, step) => step(next));\n}\n\npublic static class ChainDemo\n{\n    public static List<string> Run()\n    {\n        var log = new List<string>();\n        Handler app = Pipeline.Build(r => $\"200 Saved for {r.User}\", Steps.Log(log), Steps.RequireUser(), Steps.LimitSize(100));\n        app(new Request(\"/orders\", \"dana\", \"{}\"));\n        app(new Request(\"/orders\", null, \"{}\"));\n        return log; // -> /orders, <- 200 Saved for dana, -> /orders, <- 401 Sign in first\n    }\n}",
+      "dotnet": [
+        "Middleware של ASP.NET Core: app.Use(async (context, next) => { ...; await next(); }).",
+        "שרשראות DelegatingHandler של HttpClient.",
+        "Pipeline behaviors של MediatR סביב request handlers."
+      ],
+      "mistakes": [
+        "הסדר חשוב: authentication לפני authorization, טיפול בחריגות ראשון.",
+        "Handler ששוכח לקרוא ל-next, והבקשה נעצרת בשקט.",
+        "עבודה אחרי next() שמניחה שהבקשה הצליחה."
+      ],
+      "interview": {
+        "question": "איך עובד middleware ב-ASP.NET Core?",
+        "points": [
+          "Chain of responsibility: כל middleware מקבל את ה-context ואת ה-delegate הבא",
+          "הוא יכול לפעול לפני ואחרי הקריאה ל-next, או לענות בעצמו ולעצור את השרשרת",
+          "ה-pipeline נבנה פעם אחת בעלייה, לפי הסדר של קריאות ה-Use",
+          "הסדר חשוב: טיפול בחריגות קודם, אחר כך routing, authentication, authorization, endpoints",
+          "דוגמאות לעצירה מוקדמת: קבצים סטטיים, CORS preflight, authentication שנכשל"
+        ]
+      }
+    },
+    {
+      "name": "Dependency injection",
+      "group": "Common in .NET",
+      "summary": "נותנים למחלקה את מה שהיא צריכה דרך הבנאי, במקום שהיא תיצור או תמצא את זה בעצמה.",
+      "problem": [
+        "מחלקה שיוצרת בעצמה את החיבור למסד הנתונים ואת ה-client של המייל אי אפשר לבדוק בלעדיהם, וכל החלפה של מימוש אומרת לשנות את המחלקה.",
+        "המחלקה מבקשת ממשקים בבנאי שלה. מישהו אחר, בדרך כלל ה-DI container בעלייה, מחליט אילו מימושים ליצור וכמה זמן הם חיים."
+      ],
+      "use": [
+        "כמעט תמיד ב-ASP.NET Core ובאפליקציות hosted אחרות.",
+        "כל דבר שמדבר עם העולם החיצון: מסדי נתונים, HTTP, קבצים, השעון, מייל."
+      ],
+      "avoid": [
+        "ערכים פשוטים ואובייקטי נתונים: record לא צריך שירותים מוזרקים.",
+        "הזרקה של service locator (IServiceProvider) ושליפה ממנו מסתירות שוב את התלויות."
+      ],
+      "code": "public interface IEmailSender { void Send(string to, string text); }\npublic interface IUserStore { bool Exists(string email); void Add(string email); }\n\n// The class asks for what it needs; it doesn't know the implementations.\npublic class SignupService(IUserStore users, IEmailSender email)\n{\n    public bool SignUp(string address)\n    {\n        if (users.Exists(address)) return false;\n        users.Add(address);\n        email.Send(address, \"Welcome!\");\n        return true;\n    }\n}\n\n// In a test: simple fakes, no database or mail server.\npublic class FakeEmailSender : IEmailSender\n{\n    public List<string> Sent { get; } = new();\n    public void Send(string to, string text) => Sent.Add(to);\n}\n\npublic class InMemoryUserStore : IUserStore\n{\n    private readonly HashSet<string> _emails = new(StringComparer.OrdinalIgnoreCase);\n    public bool Exists(string email) => _emails.Contains(email);\n    public void Add(string email) => _emails.Add(email);\n}\n\npublic static class DependencyInjectionDemo\n{\n    public static int Run()\n    {\n        var email = new FakeEmailSender();\n        var service = new SignupService(new InMemoryUserStore(), email);\n        service.SignUp(\"dana@example.com\");\n        service.SignUp(\"DANA@example.com\"); // already there\n        return email.Sent.Count; // 1\n    }\n}\n\n// In Program.cs:\n//   builder.Services.AddScoped<IUserStore, SqlUserStore>();      // one per request\n//   builder.Services.AddSingleton<IEmailSender, SmtpEmailSender>(); // one for the app\n//   builder.Services.AddScoped<SignupService>();",
+      "dotnet": [
+        "Microsoft.Extensions.DependencyInjection: AddTransient (חדש בכל פעם), AddScoped (אחד לכל בקשה), AddSingleton (אחד לכל האפליקציה).",
+        "Controllers, handlers של minimal API ו-hosted services מקבלים את התלויות שלהם מה-container.",
+        "IOptions<T> מזריק הגדרות באותה דרך."
+      ],
+      "mistakes": [
+        "Captive dependency: singleton שמחזיק שירות scoped, כמו DbContext.",
+        "בנאים עם עשר תלויות: המחלקה עושה יותר מדי; מפצלים אותה.",
+        "שליפה מ-IServiceProvider בכל מקום בקוד (ה-anti-pattern של service locator)."
+      ],
+      "interview": {
+        "question": "מה הם ה-lifetimes של שירותים ב-ASP.NET Core, ומה זה captive dependency?",
+        "points": [
+          "Transient: מופע חדש בכל פעם שמבקשים אותו",
+          "Scoped: מופע אחד לכל בקשה (לכל scope); DbContext הוא scoped",
+          "Singleton: מופע אחד לכל האפליקציה; חייב להיות בטוח בין threads",
+          "Captive dependency: שירות שחי יותר זמן מחזיק שירות שחי פחות, כמו singleton שמחזיק DbContext, שאז משותף בין בקשות",
+          "בסביבת פיתוח ה-container יכול לבדוק את זה כשהוא מאמת scopes"
+        ]
+      }
+    },
+    {
+      "name": "Repository",
+      "group": "Common in .NET",
+      "summary": "מסתירים איך הנתונים נשמרים מאחורי ממשק דמוי אוסף, במילים של התחום עצמו.",
+      "problem": [
+        "קוד עסקי מלא בשאילתות SQL או Entity Framework קשור למסד הנתונים, חוזר על שאילתות, וקשה לבדוק אותו.",
+        "Repository מציע מתודות במילים של התחום, כמו FindByEmail או ActiveCustomers. הקוד העסקי משתמש בממשק הזה; מחלקה אחת מממשת אותו עם מסד הנתונים, ואחרת בזיכרון בשביל בדיקות."
+      ],
+      "use": [
+        "שאילתות חוזרות, או שהקוד העסקי לא צריך לדעת על מסד הנתונים.",
+        "רוצים לבדוק כללים עסקיים בלי מסד נתונים."
+      ],
+      "avoid": [
+        "Repository גנרי ודק מעל Entity Framework Core: DbContext כבר הוא repository ו-unit of work.",
+        "אפליקציות CRUD פשוטות, שבהן השכבה הנוספת מוסיפה קוד ולא ערך."
+      ],
+      "code": "public record Customer(int Id, string Name, string Email, bool Active);\n\n// The domain's words, not the database's.\npublic interface ICustomerRepository\n{\n    Customer Find(int id);\n    Customer FindByEmail(string email);\n    IReadOnlyList<Customer> Active();\n    void Add(Customer customer);\n}\n\n// For tests, and for trying ideas without a database.\npublic class InMemoryCustomerRepository : ICustomerRepository\n{\n    private readonly Dictionary<int, Customer> _byId = new();\n\n    public Customer Find(int id) => _byId.GetValueOrDefault(id);\n    public Customer FindByEmail(string email) =>\n        _byId.Values.FirstOrDefault(c => c.Email.Equals(email, StringComparison.OrdinalIgnoreCase));\n    public IReadOnlyList<Customer> Active() => _byId.Values.Where(c => c.Active).OrderBy(c => c.Name).ToList();\n    public void Add(Customer customer) => _byId.Add(customer.Id, customer);\n}\n\n// The real one would use EF Core:\n//   public Customer FindByEmail(string email) => db.Customers.SingleOrDefault(c => c.Email == email);\n\npublic class ReminderService(ICustomerRepository customers)\n{\n    public List<string> Recipients() => customers.Active().Select(c => c.Email).ToList();\n}\n\npublic static class RepositoryDemo\n{\n    public static List<string> Run()\n    {\n        var repo = new InMemoryCustomerRepository();\n        repo.Add(new Customer(1, \"Sam\", \"sam@example.com\", true));\n        repo.Add(new Customer(2, \"Ari\", \"ari@example.com\", false));\n        return new ReminderService(repo).Recipients(); // only Sam\n    }\n}",
+      "dotnet": [
+        "Entity Framework Core: DbSet<T> מתפקד כ-repository, ו-DbContext.SaveChanges כ-unit of work.",
+        "הרבה צוותים מוסיפים repositories מעל EF Core בדומיינים מורכבים, ומוותרים עליהם באפליקציות קטנות."
+      ],
+      "mistakes": [
+        "מחזירים IQueryable<T>: מסד הנתונים דולף החוצה שוב, ושאילתות מתפזרות באפליקציה.",
+        "IRepository<T> גנרי עם Get, Add ו-Delete בלבד: הוא לא מסתיר שום דבר שימושי.",
+        "שומרים בכל מתודה של repository, ואז אי אפשר לשמור פעולה עסקית אחת כשלם."
+      ],
+      "interview": {
+        "question": "כדאי להוסיף שכבת repository מעל Entity Framework Core?",
+        "points": [
+          "DbContext כבר הוא unit of work, ו-DbSet הוא repository",
+          "Repository עוזר כשהשאילתות מורכבות או חוזרות, או כשאסור לדומיין להכיר את EF",
+          "הוא עולה קוד נוסף, ו-repository גנרי ודק מוסיף מעט",
+          "לא מחזירים IQueryable, אחרת ההפשטה דולפת",
+          "לבדיקות, ה-providers של EF Core בזיכרון או SQLite הם חלופה, עם מגבלות משלהם"
+        ]
+      }
+    }
+  ]
+}
