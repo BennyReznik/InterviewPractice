@@ -601,6 +601,7 @@ async function load(id) {
     $('results').replaceChildren(reviewNote(), questionsReminder());
     $('saved').textContent = '';
     localStorage.setItem('lastProblem', id);
+    sessionStorage.setItem('openProblem', JSON.stringify({ id, day: today() })); // a reload of this tab reopens it
     showTimer();
     detailsShown = detailsShownOnLoad();
     applyMask();
@@ -1237,8 +1238,11 @@ require(['vs/editor/editor.main'], async () => {
     const list = await loadList();
     const last = Number(localStorage.getItem('lastProblem'));
     const remembered = list.find(p => p.id === last);
-    // Reviews start only when chosen, not because the problem was the last one open.
-    const first = remembered && remembered.status !== 'due' ? remembered : list.find(p => p.status !== 'due') || list[0];
+    // A reload goes back to the problem this tab had open that day, also a review you're in the middle of.
+    const open = (() => { try { return JSON.parse(sessionStorage.getItem('openProblem')); } catch { return null; } })();
+    const reloaded = open?.day === today() ? list.find(p => p.id === open.id) : null;
+    // Otherwise reviews start only when chosen, not because the problem was the last one open.
+    const first = reloaded ?? (remembered && remembered.status !== 'due' ? remembered : list.find(p => p.status !== 'due') || list[0]);
     await load(first.id);
   } catch (e) {
     message(e.message);
