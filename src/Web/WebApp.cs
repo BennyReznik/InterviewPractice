@@ -478,7 +478,7 @@ public static class WebApp
         {
             if (!problems.TryGetValue(id, out var p)) return Results.NotFound();
             var o = await practice.RunAsync(p, input);
-            return o.Outcome == Outcome.Ok ? Results.Json(new { o.Revision, o.Result, o.Review, ReviewChoices = Reviews.Choices(o.Review) }, Problems.Json) : NotDone(o);
+            return o.Outcome == Outcome.Ok ? Results.Json(new { o.Revision, o.Result, o.Review, ReviewChoices = Reviews.Choices(o.Review), o.Complexity }, Problems.Json) : NotDone(o);
         });
 
         // Test ids: "example-0" for the first example, "own-0" for the first own test.

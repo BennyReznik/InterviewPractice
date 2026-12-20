@@ -52,6 +52,21 @@ const insideO = value => {
 };
 const bigO = value => insideO(value) ? `O(${insideO(value)})` : '';
 
+// After a submit, each complexity box turns green if it matches the reference solution, or red with the expected
+// answer under it. check: { time: { correct, expected }, space: ... } from the server, or null to clear both.
+// Changing a box clears its color.
+function showComplexity(check, ids = ['time', 'space']) {
+  for (const id of ids) {
+    const answer = check?.[id];
+    $(id).classList.toggle('answer-right', answer?.correct === true);
+    $(id).classList.toggle('answer-wrong', answer?.correct === false);
+    if (answer?.correct === false) $(id).setAttribute('aria-invalid', 'true'); else $(id).removeAttribute('aria-invalid');
+    $(id + 'Expected').hidden = !answer;
+    $(id + 'Expected').textContent = !answer ? '' : answer.correct ? t('Correct') : t('Expected: {0}', answer.expected);
+    $(id + 'Expected').classList.toggle('wrong', answer?.correct === false);
+  }
+}
+
 // Hints: one at a time, each only after a warning. The count is saved and sent with each attempt.
 let hintsShown = 0;
 // The simulation (sim.js): watched in this attempt, and whether its code was shown. Each counts toward how the review went.
@@ -616,6 +631,7 @@ async function load(id) {
     $('traceLabel').replaceChildren(...traceLabelParts(problem.tracePrompt), element('span', 'trace-rows', ' ' + t('(at least {0} rows)', problem.traceRows)));
     $('time').value = insideO(problem.work.time);
     $('space').value = insideO(problem.work.space);
+    showComplexity(null);
     $('trace').value = problem.work.trace;
     showRows(problem.work.rows || []);
     $('customs').replaceChildren();
@@ -992,6 +1008,7 @@ async function run(submit) {
     problem.reviewChoices = response.reviewChoices;
     showMistake(); // after a pass the note moves to the results, where it can be changed
     showResult(response.result, submit);
+    if (submit) showComplexity(response.complexity);
     const list = await loadList();
     if (submit && response.result.status === 'passed') {
       showNext(list);
@@ -1216,6 +1233,7 @@ require(['vs/editor/editor.main'], async () => {
   });
   ['time', 'space', 'trace'].forEach(id => $(id).addEventListener('input', changed));
   ['time', 'space'].forEach(id => $(id).addEventListener('input', clearMissing));
+  ['time', 'space'].forEach(id => $(id).addEventListener('input', () => showComplexity(null, [id])));
   ['time', 'space'].forEach(id => $(id).addEventListener('blur', () => {
     const inside = insideO($(id).value);
     if (inside !== $(id).value) $(id).value = inside;

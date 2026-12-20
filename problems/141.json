@@ -10,6 +10,7 @@
   "traceHelp": ["the value slow is at (it moves one node per step)", "the value fast is at (it moves two nodes per step), or null", "yes if slow and fast are now the same node: a cycle"],
   "questions": ["If there's a cycle, why must fast catch up with slow? Why can't it jump over slow forever?", "Why does the loop check fast != null && fast.next != null?", "A HashSet of visited nodes also works. Compare its space with the two pointers.", "Why compare the nodes (slow == fast) and not their values? Try [1, 1, 1] with no cycle."],
   "hints": ["If you keep following next and never reach null, how could you notice that you're going round?", "Send two pointers along the list: slow moves one node, fast moves two. With a cycle, what happens to the gap between them?", "slow = fast = head. While fast != null && fast.next != null: slow = slow.next; fast = fast.next.next; if (slow == fast) return true. After the loop, return false."],
+  "complexity": { "time": ["n"], "space": ["1"] },
   "tests": [
     { "name": "Example", "args": [[3, 2, 0, -4], 1], "expected": true, "example": true },
     { "name": "Back to the first node", "args": [[1, 2], 0], "expected": true, "example": true },

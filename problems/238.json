@@ -10,6 +10,7 @@
   "traceHelp": ["the index you're on", "the product of every number before index i (1 if there are none)", "the product of every number after index i (1 if there are none)", "product of left × product of right"],
   "questions": ["Dividing the total product by nums[i] looks simpler. Why does it fail with a 0 in the array?", "Why does the product of nothing start at 1 and not 0?", "How can you get O(1) extra space, not counting the answer array?"],
   "hints": ["answer[i] is everything before i multiplied by everything after i. Can you compute those two parts separately?", "One pass from the left gives the product before each index. One pass from the right gives the product after it.", "Fill answer[i] with the product of the left part (starting at 1). Then walk from the right with a running product, multiplying answer[i] by it before updating it."],
+  "complexity": { "time": ["n"], "space": ["1","n"] },
   "tests": [
     { "name": "Example", "args": [[1, 2, 3, 4]], "expected": [24, 12, 8, 6], "example": true },
     { "name": "With a zero", "args": [[-1, 1, 0, -3, 3]], "expected": [0, 0, 9, 0, 0], "example": true },

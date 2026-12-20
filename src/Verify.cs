@@ -442,6 +442,15 @@ public static class Verify
                 Chat.LanguageNote("he").Contains("answer in Hebrew") && Chat.LanguageNote("en") == "" && Chat.LanguageNote(null) == ""),
             ("tasks: no trace table or complexities are needed to submit", tasks.All(t => CodingPractice.SubmitError(t, new Work("", "", "", "", 0, 0)) is null)
                 && CodingPractice.SubmitError(problems[1], new Work("", "", "", "", 0, 0)) is not null),
+            ("submit: every problem has its time and space complexity, and the answer is checked however it's written",
+                problems.Values.Where(p => p.Project is null).All(p => p.Complexity is { Time.Count: > 0, Space.Count: > 0 })
+                && tasks.All(t => t.Complexity is null && Complexity.Check(t, new Work("", "O(n)", "O(1)", "", 0, 0)) is null)
+                && Complexity.Check(problems[1], new Work("", "O(N)", "o( n )", "", 0, 0)) is { Time.Correct: true, Space.Correct: true }
+                && Complexity.Check(problems[1], new Work("", "O(n²)", "O(1)", "", 0, 0)) is { Time: { Correct: false, Expected: "O(n)" }, Space.Correct: false }
+                && Complexity.Check(problems[853], new Work("", "O(n * log(n))", "O(n)", "", 0, 0)) is { Time.Correct: true }
+                && Complexity.Check(problems[15], new Work("", "O(n^2)", "O(1)", "", 0, 0)) is { Time.Correct: true, Space.Correct: true }
+                && Complexity.Check(problems[74], new Work("", "O(log(m*n))", "O(1)", "", 0, 0)) is { Time.Correct: true }
+                && Complexity.Check(problems[704], new Work("", "O(log2 n)", "", "", 0, 0)) is { Time.Correct: true, Space.Correct: false }),
             ("submit: skipping the trace and questions still needs both complexities, but no trace rows",
                 CodingPractice.SubmitError(problems[1], new Work("", "O(n)", "O(n)", "", 0, 0, SkipTrace: true)) is null
                 && CodingPractice.SubmitError(problems[1], new Work("", "", "O(n)", "", 0, 0, SkipTrace: true)) is not null

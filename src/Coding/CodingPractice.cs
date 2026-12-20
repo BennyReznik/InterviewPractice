@@ -15,7 +15,8 @@ public record SimulateInput(string? Test);
 
 /// <summary>How an action went. Invalid and RunnerDown carry a message for the user.</summary>
 public enum Outcome { Ok, Invalid, Conflict, RunnerDown }
-public record RunOutcome(Outcome Outcome, string? Error = null, int Revision = 0, JudgeResult? Result = null, Review? Review = null, Mistake? Mistake = null);
+public record RunOutcome(Outcome Outcome, string? Error = null, int Revision = 0, JudgeResult? Result = null, Review? Review = null, Mistake? Mistake = null,
+    ComplexityCheck? Complexity = null);
 
 /// <summary>
 /// What you do with a coding problem: run or submit it, debug one test, and start a review. The website calls
@@ -74,7 +75,8 @@ public class CodingPractice(WorkStore store, CodeRunner runner, ILogger<CodingPr
             }
             log.LogInformation("Problem {Id} solved; next review {Due}", p.Id, store.LoadReview(p)?.Due);
         }
-        return new(Outcome.Ok, Revision: saved.Revision, Result: result, Review: store.LoadReview(p));
+        return new(Outcome.Ok, Revision: saved.Revision, Result: result, Review: store.LoadReview(p),
+            Complexity: input.Submit ? Complexity.Check(p, saved) : null);
     }
 
     /// <summary>Runs one test with the debugger. Test ids: "example-0" for the first example, "own-0" for the first own test.</summary>

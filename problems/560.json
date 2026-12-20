@@ -10,6 +10,7 @@
   "traceHelp": ["the index you're on", "the sum of nums[0] to nums[i]", "the earlier prefix sum that would leave exactly k: prefix sum - k", "how many times that earlier prefix sum has been seen (0 if never)", "the total number of runs found so far", "every prefix sum seen so far with its count, such as {0: 1, 1: 1}"],
   "questions": ["Why doesn't a sliding window work here? Try nums = [1, -1, 0], k = 0.", "Why does the dictionary start with {0: 1}? Which runs would be missed without it?", "Why look up prefix - k before adding the current prefix sum to the dictionary? Try [0, 0, 0] with k = 0."],
   "hints": ["The sum of the run from j + 1 to i is prefix[i] - prefix[j]. When is that equal to k?", "At index i you need to know how many earlier prefix sums equal prefix[i] - k. What structure counts how often each value has appeared?", "Keep a Dictionary<int, int> of prefix sum → times seen, starting with {0: 1}. For each number: add it to the running sum, add dict[sum - k] (if present) to the count, then increase dict[sum]."],
+  "complexity": { "time": ["n"], "space": ["n"] },
   "tests": [
     { "name": "Example", "args": [[1, 1, 1], 2], "expected": 2, "example": true },
     { "name": "Runs of different lengths", "args": [[1, 2, 3], 3], "expected": 2, "example": true },

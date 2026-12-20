@@ -10,6 +10,7 @@
   "traceHelp": ["the value in the current node", "the value in the next node, saved before you change the link (null if there is none)", "the value in the prev node, after it moves", "the values from prev to the end of the reversed list, such as 2 → 1"],
   "questions": ["Why must you save curr.next before changing it?", "Where are prev and curr when the loop ends, and why do you return prev?", "A recursive version also works. What does it cost in space, and what could happen on a list of a million nodes?", "What are the time and space costs of the loop version?"],
   "hints": ["Walk the list once. At each node, which way should its next point instead?", "Keep three pointers: prev (the reversed part so far), curr, and next (the rest of the list, saved before you change curr.next).", "prev = null, curr = head. While curr != null: next = curr.next; curr.next = prev; prev = curr; curr = next. Return prev."],
+  "complexity": { "time": ["n"], "space": ["1"] },
   "tests": [
     { "name": "Example", "args": [[1, 2, 3, 4, 5]], "expected": [5, 4, 3, 2, 1], "example": true },
     { "name": "Two nodes", "args": [[1, 2]], "expected": [2, 1], "example": true },

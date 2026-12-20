@@ -10,6 +10,7 @@
   "traceHelp": ["the value fast is at, or dummy or null", "the value slow is at, or dummy", "what happens: fast moves n + 1 ahead, both move one, or stop and set slow.next = slow.next.next"],
   "questions": ["Why does keeping fast n + 1 nodes ahead leave slow just before the node to remove?", "What does the dummy node fix? Try [1, 2] with n = 2.", "Compare with counting the length first and then walking to the node. How many passes does each take, and is either better in Big-O?", "What are the time and space costs?"],
   "hints": ["To remove a node you need the node before it. How far from the end is that one?", "Use two pointers with a fixed gap: when the front one falls off the end, the back one is just before the node to remove. A dummy node before head handles removing the head.", "dummy.next = head; fast = slow = dummy. Move fast n + 1 times. While fast != null: move both. Then slow.next = slow.next.next. Return dummy.next."],
+  "complexity": { "time": ["n"], "space": ["1"] },
   "tests": [
     { "name": "Example", "args": [[1, 2, 3, 4, 5], 2], "expected": [1, 2, 3, 5], "example": true },
     { "name": "The only node", "args": [[1], 1], "expected": [], "example": true },

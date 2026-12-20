@@ -26,7 +26,8 @@ https://github.com/user-attachments/assets/1d881343-19e2-433d-bc87-04aff488ca22
 
 Each problem has edge cases, and most have a large input that is too slow for a brute-force solution. In the
 binary search lesson only Koko Eating Bananas has one: a single search that reads every number still takes well
-under a millisecond, so tests can't tell O(n) from O(log n) there. Your complexity answer and the review can.
+under a millisecond, so tests can't tell O(n) from O(log n) there. Your complexity answer and the review can: Submit
+compares each complexity box with the best solution and turns it green, or red with the expected answer under it.
 Car Fleet has none either: sorting is needed anyway, and the rest is one pass. In the linked list lesson, the
 middle, cycle and n-th-from-the-end problems have none: counting the nodes first is O(n) too, so only your answer
 and the review can tell one pass from two.

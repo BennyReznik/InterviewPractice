@@ -10,6 +10,7 @@
   "traceHelp": ["the value slow is at", "the value fast is at, or null", "what happens next: both move (slow one node, fast two), or stop because fast or fast.next is null"],
   "questions": ["Why is slow in the middle when fast reaches the end?", "With an even number of nodes, which middle do you get? How would you change the loop to get the first one?", "Why check fast != null before fast.next != null?", "Compare this with counting the nodes first and then walking half way. Is either one better in Big-O?"],
   "hints": ["Two people walk the list, one twice as fast as the other. Where is the slow one when the fast one finishes?", "slow moves one node and fast moves two, while fast can still take two steps.", "slow = fast = head. While fast != null && fast.next != null: slow = slow.next; fast = fast.next.next. Return slow."],
+  "complexity": { "time": ["n"], "space": ["1"] },
   "tests": [
     { "name": "Odd length", "args": [[1, 2, 3, 4, 5]], "expected": [3, 4, 5], "example": true },
     { "name": "Even length: the second middle", "args": [[1, 2, 3, 4, 5, 6]], "expected": [4, 5, 6], "example": true },

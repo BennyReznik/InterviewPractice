@@ -10,6 +10,7 @@
   "traceHelp": ["the first index still possible", "the last index still possible", "the middle index between them", "the number at mid", "what the code does next: found, left = mid + 1, or right = mid - 1"],
   "questions": ["When target isn't there, the loop ends with left = right + 1. Why is left then the index where target belongs?", "What changes compared with Binary Search (704)? Which line is different?", "What should happen when target is larger than every number? Check that your code returns nums.Length."],
   "hints": ["Start from Binary Search. The only new part is what to return when target isn't found.", "When the loop ends without finding target, left and right have crossed. Every number before left is smaller than target, and every number from left on is larger.", "Use the same loop as Binary Search (left <= right, left = mid + 1, right = mid - 1), and return left instead of -1 after the loop."],
+  "complexity": { "time": ["log n"], "space": ["1"] },
   "tests": [
     { "name": "Found", "args": [[1, 3, 5, 6], 5], "expected": 2, "example": true },
     { "name": "Goes in the middle", "args": [[1, 3, 5, 6], 2], "expected": 1, "example": true },

@@ -10,6 +10,7 @@
   "traceHelp": ["the first index still possible", "the last index still possible", "the middle index between them", "the number at mid", "what the code does next: found, left = mid + 1, or right = mid - 1"],
   "questions": ["Why is the loop condition left <= right and not left < right? Which case does < miss?", "Why left = mid + 1 and right = mid - 1, not left = mid and right = mid? What can happen with left = mid?", "Why is binary search O(log n)? About how many checks does it need for a million numbers?", "Why do some people write mid = left + (right - left) / 2 instead of (left + right) / 2?"],
   "hints": ["Look at the middle number first. If it's smaller than target, which half can you forget about?", "Keep two indexes, left and right, for the part that could still hold target. Each check halves that part.", "while (left <= right): mid = (left + right) / 2. If nums[mid] == target return mid; if it's smaller, left = mid + 1; otherwise right = mid - 1. After the loop, return -1."],
+  "complexity": { "time": ["log n"], "space": ["1"] },
   "tests": [
     { "name": "Example", "args": [[-1, 0, 3, 5, 9, 12], 9], "expected": 4, "example": true },
     { "name": "Not there", "args": [[-1, 0, 3, 5, 9, 12], 2], "expected": -1, "example": true },

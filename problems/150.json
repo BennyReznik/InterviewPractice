@@ -10,6 +10,7 @@
   "traceHelp": ["the token you're on", "what the code does: push the number, or pop two numbers, work them out and push the result", "the stack after this step, from bottom to top"],
   "questions": ["Why does a stack fit postfix? When you meet an operator, where are its two numbers?", "For - and / the order matters. Which popped number goes first, and why?", "How does your code tell the number \"-2\" from the operator \"-\"?", "What are the time and space costs? Which input makes the stack biggest?"],
   "hints": ["Read the tokens from left to right. When you meet an operator, which numbers does it work on?", "Keep the numbers on a stack until an operator needs them. An operator takes the top two, works them out and puts the result back.", "For each token: if it's + - * or /, b = Pop(), a = Pop(), push a op b; otherwise push int.Parse(token). At the end, return the one number left."],
+  "complexity": { "time": ["n"], "space": ["n"] },
   "tests": [
     { "name": "Example", "args": [["2", "1", "+", "3", "*"]], "expected": 9, "example": true },
     { "name": "Division", "args": [["4", "13", "5", "/", "+"]], "expected": 6, "example": true },

@@ -10,6 +10,7 @@
   "traceHelp": ["the operation, such as push 3 or getMin", "the values on the stack after it, from bottom to top", "what you keep to know the minimum after it: the min stack, or the minimum stored with each value", "what Top or GetMin returns, or blank for push and pop"],
   "questions": ["Why isn't one min variable enough? What happens to it when you pop the smallest number?", "If each entry keeps the minimum of itself and everything below it, why is that still right after any number of pops?", "With a separate min stack that you push to only when the new value is smaller (<), what goes wrong with push 1, push 1, pop, getMin? How does <= fix it?", "What do Push, Pop, Top and GetMin each cost, and how much extra space does keeping the minimum take?"],
   "hints": ["After a pop, the minimum must go back to what it was before that push. Where could you have saved that?", "Save, with each value, the minimum at the moment it was pushed: in a second stack, or as pairs (value, minimum so far).", "Push: min = stack is empty ? val : Math.Min(val, the min on top); push (val, min). Pop: pop. Top: the value on top. GetMin: the min on top."],
+  "complexity": { "time": ["1"], "space": ["n"] },
   "tests": [
     { "name": "Example", "args": [["push", "push", "push", "getMin", "pop", "top", "getMin"], [-2, 0, -3, 0, 0, 0, 0]], "expected": [-3, 0, -2], "example": true },
     { "name": "The minimum is popped", "args": [["push", "push", "getMin", "pop", "getMin"], [2, 1, 0, 0, 0]], "expected": [1, 2], "example": true },

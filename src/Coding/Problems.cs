@@ -15,13 +15,44 @@ public record Problem(
     List<string>? Variants = null, // the same problem told as an interview story, without naming the pattern
     PatternClue? Pattern = null, // why the lesson's pattern fits, for the pattern quiz
     Project? Project = null, // a real-world task: the project around the code you write
-    bool Cycle = false) // each test's last argument is pos: the first list's last node links back to node pos (-1: none)
+    bool Cycle = false, // each test's last argument is pos: the first list's last node links back to node pos (-1: none)
+    Complexity? Complexity = null) // the answers Submit accepts for the complexity boxes
 {
     public string Key => $"{Id}-{Slug}";
 
     /// <summary>The names the tests use, so the editor won't rename them.</summary>
     public List<string> Keep => Project?.Keep ?? [Method];
 }
+
+/// <summary>The time and space of the reference solution, as written inside O( ): the first of each is the one shown,
+/// the rest are other ways to write it (and, for space, the same answer counted another way, such as with the output).
+/// Space is the memory beyond the input.</summary>
+public record Complexity(List<string> Time, List<string> Space)
+{
+    /// <summary>Whether each answer (such as "O(n log n)") matches; null for a real-world task, which has no boxes.</summary>
+    public static ComplexityCheck? Check(Problem p, Work work) => p.Complexity is not { } c ? null
+        : new(Grade(work.Time, c.Time), Grade(work.Space, c.Space));
+
+    static ComplexityAnswer Grade(string answer, List<string> accepted) =>
+        new(accepted.Any(a => Same(a, answer)), $"O({accepted[0]})");
+
+    /// <summary>"O(N log2 N)", "n*logn" and "n log(n)" are the same answer: case, spaces, *, ·, the base of the log
+    /// and the brackets around a log's argument don't matter, and n^2 is n².</summary>
+    public static bool Same(string a, string b) => Normal(a) == Normal(b) && Normal(a) != "";
+
+    static string Normal(string answer)
+    {
+        var s = answer.Trim().ToLowerInvariant();
+        if (System.Text.RegularExpressions.Regex.Match(s, @"^o\s*\((.*)\)$") is { Success: true } m) s = m.Groups[1].Value;
+        s = System.Text.RegularExpressions.Regex.Replace(s, @"[\s*·×⋅]", "");
+        s = s.Replace("^2", "²").Replace("^3", "³").Replace("lg", "log").Replace("ln", "log");
+        s = System.Text.RegularExpressions.Regex.Replace(s, @"log_?2", "log");
+        return System.Text.RegularExpressions.Regex.Replace(s, @"log\((\w+)\)", "log$1");
+    }
+}
+
+public record ComplexityAnswer(bool Correct, string Expected);
+public record ComplexityCheck(ComplexityAnswer Time, ComplexityAnswer Space);
 
 public record ProjectFile(string Name, string Code);
 

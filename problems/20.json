@@ -10,6 +10,7 @@
   "traceHelp": ["the index you're on", "the character at that index", "what the code does: push it (an opening bracket), or check the top and pop (a closing bracket)", "the stack after this step, from bottom to top"],
   "questions": ["Why does a stack fit here? What about brackets makes the one opened last the one that must close first?", "Why isn't counting each kind of bracket enough? Try \"([)]\".", "A closing bracket needs two checks before you pop. What are they? And what must be true of the stack at the end?", "What are the time and space costs, and which input makes the stack as big as it can get?"],
   "hints": ["Read from left to right. When you meet a closing bracket, which opening bracket must it match?", "Keep the opening brackets that aren't closed yet. The newest one is the one that must close next: that's a stack.", "Push each opening bracket. For a closing one: if the stack is empty, or its top isn't the matching opener, return false; otherwise pop. At the end, return stack.Count == 0."],
+  "complexity": { "time": ["n"], "space": ["n"] },
   "tests": [
     { "name": "Example", "args": ["()[]{}"], "expected": true, "example": true },
     { "name": "Wrong kind", "args": ["(]"], "expected": false, "example": true },

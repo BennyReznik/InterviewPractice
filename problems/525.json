@@ -10,6 +10,7 @@
   "traceHelp": ["the index you're on", "the number at that index", "the running total, adding -1 for a 0 and +1 for a 1", "the earliest index where this balance appeared before, or new if it's the first time", "the longest equal run so far: i - first seen at"],
   "questions": ["Why does counting 0 as -1 turn \"as many 0s as 1s\" into \"the run sums to 0\"?", "When the same balance appears at index j and later at index i, why does the run from j + 1 to i have equal 0s and 1s?", "Why keep only the first index of each balance, and never overwrite it?"],
   "hints": ["What if you count each 0 as -1 and each 1 as +1? What does a run with equal 0s and 1s add up to?", "Keep a running balance. If the balance at i equals the balance at some earlier j, the run between them sums to 0.", "Dictionary<int, int> of balance → first index, starting with {0: -1}. At each i: if the balance is in it, best = Math.Max(best, i - dict[balance]); otherwise store i."],
+  "complexity": { "time": ["n"], "space": ["n"] },
   "tests": [
     { "name": "Example", "args": [[0, 1]], "expected": 2, "example": true },
     { "name": "Two answers of the same length", "args": [[0, 1, 0]], "expected": 2, "example": true },

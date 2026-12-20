@@ -10,6 +10,7 @@
   "traceHelp": ["index of the left pointer at the start of the step", "index of the right pointer at the start of the step", "the two characters at left and right, such as a and a", "what the code does: skip left, skip right, match and move both, or return false"],
   "questions": ["Two pointers versus building a cleaned, reversed copy: what does each cost in space?", "What does your code return for a string with no letters or digits, such as \",.\"? Why?", "Why do the loops that skip punctuation also need to check left < right?"],
   "hints": ["Can you compare the string with itself from both ends, without making a cleaned copy?", "Put one pointer at the start and one at the end. What do you do when a pointer is on a space or a comma?", "While left < right: skip characters that aren't char.IsLetterOrDigit, compare char.ToLower of both, then move both pointers inward."],
+  "complexity": { "time": ["n"], "space": ["1"] },
   "tests": [
     { "name": "Palindrome", "args": ["No lemon, no melon"], "expected": true, "example": true },
     { "name": "Not a palindrome", "args": ["ab"], "expected": false, "example": true },

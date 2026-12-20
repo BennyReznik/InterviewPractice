@@ -8,6 +8,8 @@ const HE = {
  "Opens Settings.": "פותח את ההגדרות.",
  "Language": "שפה",
  "Editor": "עורך הקוד",
+ "Correct": "נכון",
+ "Expected: {0}": "הצפוי: {0}",
  "Smaller code text": "הקטנת הטקסט של הקוד",
  "Bigger code text": "הגדלת הטקסט של הקוד",
  "Text size": "גודל הטקסט",

@@ -10,6 +10,7 @@
   "traceHelp": ["the first index that could still be the smallest", "the last index that could still be the smallest", "the middle index between them", "the number at mid", "the number at right, which you compare with", "what the code does next: left = mid + 1 (the drop is to the right of mid) or right = mid (mid could be the smallest)"],
   "questions": ["Why compare nums[mid] with nums[right], and not with nums[left]? Try both on an array that isn't rotated.", "Why right = mid and not right = mid - 1?", "Why does the loop run while left < right, and what is nums[left] when it stops?", "What would break if the array could contain repeated numbers, such as [3, 3, 1, 3]?"],
   "hints": ["A rotated sorted array is two sorted runs. The smallest number is where the second run starts. How can one comparison with mid tell you which run mid is in?", "If nums[mid] > nums[right], the drop is somewhere to the right of mid. Otherwise mid is in the second run, so the smallest is mid or to its left.", "while (left < right): mid = (left + right) / 2; if nums[mid] > nums[right], left = mid + 1; else right = mid. Return nums[left]."],
+  "complexity": { "time": ["log n"], "space": ["1"] },
   "tests": [
     { "name": "Example", "args": [[3, 4, 5, 1, 2]], "expected": 1, "example": true },
     { "name": "Rotated by four", "args": [[4, 5, 6, 7, 0, 1, 2]], "expected": 0, "example": true },

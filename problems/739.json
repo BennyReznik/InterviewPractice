@@ -10,6 +10,7 @@
   "traceHelp": ["the day you're on", "the temperature that day", "the waiting days that day i answers, each as day: i - day, or blank", "the days still waiting for a warmer day, as indexes, from bottom to top"],
   "questions": ["What does the stack hold, and why are its temperatures always falling from bottom to top?", "Why keep indexes on the stack, not temperatures?", "There's a while loop inside the for loop. Why is the whole thing still O(n)?", "Why pop only while the new temperature is strictly higher (>), not >=? Try [70, 70, 71]."],
   "hints": ["Checking every later day for each day is O(n²). On a given day, which earlier days are still waiting for a warmer one?", "Keep the waiting days on a stack. A warmer day answers every waiting day on top that is colder than it.", "For each i: while the stack isn't empty and temperatures[i] > temperatures[stack.Peek()]: j = Pop(), answer[j] = i - j. Then push i. Days left on the stack keep 0."],
+  "complexity": { "time": ["n"], "space": ["n"] },
   "tests": [
     { "name": "Example", "args": [[73, 74, 75, 71, 69, 72, 76, 73]], "expected": [1, 1, 4, 2, 1, 1, 0, 0], "example": true },
     { "name": "Getting warmer", "args": [[30, 40, 50, 60]], "expected": [1, 1, 1, 0], "example": true },
