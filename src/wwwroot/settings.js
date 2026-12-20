@@ -40,11 +40,7 @@ function showEditorSettings() {
   $('editorFontSample').style.fontSize = editorFontSize() + 'px';
 }
 
-$('editorFontSize').oninput = () => {
-  localStorage.setItem('editorFontSize', $('editorFontSize').value);
-  monaco.editor.getEditors().forEach(e => e.updateOptions({ fontSize: editorFontSize() }));
-  showEditorSettings();
-};
+$('editorFontSize').oninput = () => setEditorFontSize(Number($('editorFontSize').value));
 
 // AI tutor: the same choice as Switch in the chat. One that isn't installed shows how to set it up.
 async function showTutorSettings() {
@@ -68,7 +64,7 @@ async function showTutorSettings() {
   $('settingsAgentNote').replaceChildren(...(agent && !agent.available ? [chatSetup(agent)] : []));
 }
 
-$('settingsClose').onclick = () => $('settingsDialog').close();
+$('settingsClose').onclick = $('settingsX').onclick = () => $('settingsDialog').close();
 
 // After a language switch, Settings opens again where it was.
 {

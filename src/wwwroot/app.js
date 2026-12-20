@@ -282,11 +282,27 @@ function askConfirm(title, text, yes) {
   });
 }
 
-// The editors' text size, chosen in Settings (settings.js): 14 until you change it.
+// The editors' text size, chosen with A− and A+ at the editor's corner or in Settings (settings.js): 14 until you change it.
 function editorFontSize() {
   const size = Number(localStorage.getItem('editorFontSize'));
   return size >= 12 && size <= 24 ? size : 14;
 }
+
+function setEditorFontSize(size) {
+  localStorage.setItem('editorFontSize', String(Math.min(24, Math.max(12, size))));
+  if (window.monaco) monaco.editor.getEditors().forEach(e => e.updateOptions({ fontSize: editorFontSize() }));
+  showFontButtons();
+  if ($('settingsDialog').open) showEditorSettings();
+}
+
+function showFontButtons() {
+  $('fontSmaller').disabled = editorFontSize() <= 12;
+  $('fontBigger').disabled = editorFontSize() >= 24;
+}
+
+$('fontSmaller').onclick = () => setEditorFontSize(editorFontSize() - 1);
+$('fontBigger').onclick = () => setEditorFontSize(editorFontSize() + 1);
+showFontButtons();
 
 function save() {
   clearTimeout(saveTimer);

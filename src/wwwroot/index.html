@@ -92,6 +92,10 @@
       <div class="editor-wrap">
         <div id="fileView" role="tabpanel" aria-label="Project file, read-only" hidden></div>
         <div id="editor" aria-label="Code editor"></div>
+        <div class="editor-zoom" role="group" aria-label="Text size">
+          <button id="fontSmaller" title="Smaller code text" aria-label="Smaller code text">A−</button>
+          <button id="fontBigger" title="Bigger code text" aria-label="Bigger code text">A+</button>
+        </div>
         <div id="editorMask" hidden>
           <p id="solvingAdvice"><b>Read the problem first.</b> Ask your questions, name the pattern and plan your approach, as you would
             in the interview. The timer starts when you start solving.</p>
@@ -213,6 +217,7 @@
     <div class="dialog-buttons"><button id="confirmYes" class="primary"></button><button id="confirmNo">Cancel</button></div>
   </dialog>
   <dialog id="settingsDialog" aria-labelledby="settingsTitle">
+    <button id="settingsX" class="dialog-x" aria-label="Close" title="Close">✕</button>
     <h2 id="settingsTitle">Settings</h2>
     <section id="settingsLanguage">
     <h3>Language</h3>

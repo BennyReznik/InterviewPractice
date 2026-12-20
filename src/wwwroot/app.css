@@ -266,6 +266,10 @@ body.panel-hidden #right { display: none; }
 #description { padding: 10px 14px; white-space: pre-wrap; max-height: 30vh; overflow: auto; }
 .editor-wrap { flex: 1; min-height: 260px; position: relative; display: flex; flex-direction: column; }
 #editor { flex: 1; min-height: 260px; }
+.editor-zoom { position: absolute; right: 22px; bottom: 20px; z-index: 5; display: flex; gap: 2px; opacity: .7; }
+.editor-zoom:hover, .editor-zoom:focus-within { opacity: 1; }
+.editor-zoom button { padding: 2px 8px; font-size: 13px; background: #2a2a2a; border-color: #444; }
+body.editor-masked .editor-zoom { display: none; }
 /* Until the attempt starts, the editor is covered and the timer waits. The description above stays readable. */
 body.editor-masked #editor { filter: blur(6px); opacity: .35; pointer-events: none; }
 #editorMask { position: absolute; top: 40px; left: 50%; translate: -50% 0; width: min(420px, calc(100% - 32px));
@@ -411,10 +415,11 @@ button.link.version:hover { color: #dcdcdc; text-decoration: underline; backgrou
 button.link.version[hidden] { display: none; }
 button.link.version.static { cursor: default; text-decoration: none; }
 /* The simulation (sim.js): the reference solution's steps, drawn as cells, pointers, maps and values. */
-#simDialog { position: relative; }
+#simDialog, #settingsDialog { position: relative; }
 .dialog-x { position: absolute; top: 10px; right: 12px; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 5px; background: none; color: #aaa; font-size: 16px; line-height: 1; }
 .dialog-x:hover { background: #333; color: #fff; }
-#simDialog h2 { padding-right: 34px; }
+#simDialog h2, #settingsDialog h2 { padding-right: 34px; }
+#settingsX { position: sticky; top: 0; float: right; z-index: 1; margin: -8px -10px 0 0; background: #1f1f1f; }
 #simDialog { max-width: 1000px; width: calc(100% - 40px); background: #1f1f1f; color: #dcdcdc; border: 1px solid #444; border-radius: 8px; padding: 18px 22px; }
 #simDialog::backdrop { background: rgba(0, 0, 0, .6); }
 #simDialog h2 { margin: 0 0 4px; font-size: 18px; }
