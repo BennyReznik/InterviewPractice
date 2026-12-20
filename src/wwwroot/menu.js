@@ -50,7 +50,7 @@ function markMenu(track) {
   const icon = document.createElement('span');
   icon.className = 'menu-icon';
   icon.setAttribute('aria-hidden', 'true');
-  icon.textContent = '⚙';
+  icon.textContent = '⚙️';
   const name = document.createElement('span');
   name.className = 'menu-name';
   name.textContent = t('Settings');

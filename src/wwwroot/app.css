@@ -9,8 +9,8 @@ body.menu-open #sideMenu { width: 200px; }
 body.menu-open { padding-left: 200px; }
 .menu-button { display: block; width: 40px; height: 34px; margin: 0 0 10px; padding: 0; font-size: 18px; line-height: 1; background: none; border: 0; border-radius: 5px; color: #dcdcdc; }
 .menu-button:hover { background: #2a2d2e; }
-#trackList button { display: flex; align-items: center; gap: 10px; width: 100%; margin-bottom: 2px; padding: 7px 9px; text-align: start; white-space: nowrap; background: none; border: 0; border-radius: 5px; color: #dcdcdc; font: inherit; }
-#trackList button:hover { background: #2a2d2e; }
+#trackList button, #settingsButton { display: flex; align-items: center; gap: 10px; width: 100%; margin-bottom: 2px; padding: 7px 9px; text-align: start; white-space: nowrap; background: none; border: 0; border-radius: 5px; color: #dcdcdc; font: inherit; }
+#trackList button:hover, #settingsButton:hover { background: #2a2d2e; }
 #trackList button[aria-current] { background: #094771; color: #fff; }
 .menu-icon { flex: none; width: 22px; text-align: center; font-size: 17px; line-height: 1; }
 body:not(.menu-open) .menu-name { display: none; }
@@ -438,7 +438,7 @@ button.link.version.static { cursor: default; text-decoration: none; }
 /* Hebrew (i18n.js): the page runs right to left. Code, the editor, values and the simulation's drawings stay left to right,
    and text that can be in either language (problems, hints, your answers, the tutor's replies) takes the direction of its
    own first letters. */
-.settings-button { margin-top: 10px; }
+#settingsButton { margin-top: 8px; border-top: 1px solid #333; border-radius: 0 0 5px 5px; padding-top: 9px; }
 [dir=rtl] .monaco-editor, [dir=rtl] #editor, [dir=rtl] #fileView, [dir=rtl] pre, [dir=rtl] code, [dir=rtl] .big-o,
 [dir=rtl] #rows, [dir=rtl] .scroll:has(> #rows), [dir=rtl] #customs textarea, [dir=rtl] #simView, [dir=rtl] .sim-picture, [dir=rtl] .stepper input[type=range],
 [dir=rtl] .vars, [dir=rtl] #fileTabs, [dir=rtl] #timer { direction: ltr; }
