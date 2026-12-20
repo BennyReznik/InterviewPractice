@@ -2,6 +2,8 @@
 // checks can read it (Verify.cs): every t('…') in the scripts and every text of index.html needs an entry here.
 const HE = {
  "Interview practice": "תרגול לראיונות",
+ "Start over": "להתחיל מחדש",
+ "Starts a new round with new questions. Your answers so far are kept.": "מתחיל סבב חדש עם שאלות חדשות. התשובות שלך עד עכשיו נשמרות.",
  "What to practice": "מה לתרגל",
  "Menu names": "שמות בתפריט",
  "Show only the icons": "הצגת הסמלים בלבד",

@@ -2,7 +2,22 @@
 // The server picks the questions and keeps the results (PatternQuiz.cs). Uses $, element() and today() from app.js,
 // loadGuide() and openFromGuide() from patterns.js and showTrack() from written.js.
 // answers: one per answered question; answer: the one on screen, null while its question is open.
-const quiz = { round: null, answers: [], answer: null, busy: false };
+// The round is kept in this tab (sessionStorage), so a reload or a language switch continues it, on the same day.
+const quiz = { round: null, answers: [], answer: null, busy: false, ...restoredQuiz() };
+
+function restoredQuiz() {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem('quizRound'));
+    return saved?.day === today() && saved.round ? { round: saved.round, answers: saved.answers, answer: saved.answer } : {};
+  } catch {
+    return {};
+  }
+}
+
+function keepQuiz() {
+  const { round, answers, answer } = quiz;
+  try { sessionStorage.setItem('quizRound', JSON.stringify({ day: today(), round, answers, answer })); } catch { }
+}
 const patternName = lessonTitle;
 const grades = { right: t('✓ Right'), works: t('✓ That works too'), wrong: t('✗ Not this one') };
 
@@ -29,6 +44,7 @@ async function newRound(scope = localStorage.getItem('quizScope')) {
   let round = await quizApi(`?today=${today()}&scope=${scope ?? 'solved'}`);
   if (!scope && round.questions.length < 10) round = await quizApi(`?today=${today()}&scope=${scope = 'all'}`);
   Object.assign(quiz, { round: { ...round, scope: scope ?? 'solved' }, answers: [], answer: null });
+  keepQuiz();
   drawQuiz();
 }
 
@@ -62,7 +78,14 @@ function quizHead() {
     newRound(scope.value).catch(e => drawQuiz(e.message));
   };
   label.append(scope);
-  head.append(element('h2', '', t('Name the pattern')), label);
+  // A round continues after a reload; this starts a new one on purpose.
+  const restart = element('button', '', t('Start over'));
+  restart.id = 'quizRestart';
+  restart.title = t('Starts a new round with new questions. Your answers so far are kept.');
+  restart.onclick = () => newRound(round.scope).catch(e => drawQuiz(e.message));
+  const controls = element('div', 'quiz-controls', '');
+  controls.append(label, restart);
+  head.append(element('h2', '', t('Name the pattern')), controls);
   return head;
 }
 
@@ -132,6 +155,7 @@ async function answerQuiz(said) {
     quiz.answer = { ...result, id: question.id, said, sign };
     quiz.answers.push(quiz.answer);
     round.summary = result.summary;
+    keepQuiz();
     drawQuiz();
     $('quizNext').focus(); // so Enter goes on
   } catch (e) {
@@ -143,6 +167,7 @@ async function answerQuiz(said) {
 
 function nextQuizQuestion() {
   quiz.answer = null;
+  keepQuiz();
   drawQuiz();
   $('quizView').scrollTop = 0;
   $('quizMain').querySelector('.quiz-story, #quizAgain')?.focus({ preventScroll: true });
