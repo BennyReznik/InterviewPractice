@@ -220,11 +220,11 @@ main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 3
 .feedback-head { font-size: 12px; color: #9cc7f0; margin-bottom: 4px; }
 .feedback-new { margin-inline-start: 8px; padding: 0 6px; border-radius: 8px; background: #3794ff; color: #fff; font-weight: 600; }
 .feedback-text { white-space: pre-wrap; overflow-wrap: anywhere; }
-#agentDialog, #settingsDialog, #speechDialog { max-width: 680px; width: calc(100% - 40px); background: #1f1f1f; color: #dcdcdc; border: 1px solid #444; border-radius: 8px; padding: 18px 22px; }
-#agentDialog::backdrop, #settingsDialog::backdrop, #speechDialog::backdrop { background: rgba(0, 0, 0, .6); }
-#agentDialog h2, #settingsDialog h2, #speechDialog h2 { margin-top: 0; font-size: 18px; }
-#agentDialog h3, #settingsDialog h3, #speechDialog h3 { margin: 14px 0 4px; font-size: 14px; }
-#agentDialog p, #settingsDialog p, #speechDialog p { margin: 4px 0; }
+#agentDialog, #settingsDialog { max-width: 680px; width: calc(100% - 40px); background: #1f1f1f; color: #dcdcdc; border: 1px solid #444; border-radius: 8px; padding: 18px 22px; }
+#agentDialog::backdrop, #settingsDialog::backdrop { background: rgba(0, 0, 0, .6); }
+#agentDialog h2, #settingsDialog h2 { margin-top: 0; font-size: 18px; }
+#agentDialog h3, #settingsDialog h3 { margin: 14px 0 4px; font-size: 14px; }
+#agentDialog p, #settingsDialog p { margin: 4px 0; }
 .copy-row { display: flex; gap: 8px; align-items: flex-start; }
 .copy-row code, .copy-row pre { flex: 1; margin: 0; padding: 6px 8px; background: #2d2d30; border-radius: 4px; font: 13px/1.5 Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
 .agent-choices { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -383,13 +383,17 @@ summary { cursor: pointer; }
 #settingsResult { min-height: 1.4em; color: #9cc7f0; }
 .dialog-buttons { display: flex; gap: 8px; margin-top: 10px; }
 /* Read aloud (speak.js): a small 🔊 after a title, in the description's corner and under the tutor's replies. */
-.read-aloud { margin-inline-start: 8px; padding: 0 6px; font-size: 13px; line-height: 1.6; vertical-align: middle; background: transparent; border-color: #444; }
+.read-aloud { margin-inline-start: 8px; padding: 1px 8px; font-size: 15px; line-height: 1.6; vertical-align: middle; background: transparent; border-color: #444; }
 .read-aloud.on { border-color: #4f8cff; background: #1d3557; }
-.read-aloud.corner { float: inline-end; margin: 0 0 4px 8px; }
+.read-aloud.corner { float: inline-end; margin: 0 0 4px 8px; padding: 3px 11px; font-size: 18px; }
 #writtenQuestion + .read-aloud { align-self: flex-start; margin: 4px 0 0; }
 .chat-msg .read-aloud { display: block; margin: 6px 0 0; }
-#speechDialog { max-width: 520px; }
-#speechDialog label { display: block; margin-top: 10px; }
+#settingsDialog { max-height: calc(100vh - 40px); overflow: auto; }
+#settingsDialog section + section { margin-top: 16px; padding-top: 4px; border-top: 1px solid #333; }
+.settings-choices { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+.settings-choices button[aria-checked="true"] { border-color: #4f8cff; background: #1d3357; font-weight: 600; }
+#settingsAgentNote .chat-setup { margin-top: 8px; }
+#settingsSpeech label { display: block; margin-top: 10px; }
 .voice-row { display: flex; gap: 8px; }
 .voice-row select { flex: 1; min-width: 0; }
 #speechRate { width: 100%; }
@@ -434,8 +438,7 @@ button.link.version.static { cursor: default; text-decoration: none; }
 /* Hebrew (i18n.js): the page runs right to left. Code, the editor, values and the simulation's drawings stay left to right,
    and text that can be in either language (problems, hints, your answers, the tutor's replies) takes the direction of its
    own first letters. */
-.lang-button { margin-top: 10px; }
-#speechButton { display: block; margin-top: 6px; }
+.settings-button { margin-top: 10px; }
 [dir=rtl] .monaco-editor, [dir=rtl] #editor, [dir=rtl] #fileView, [dir=rtl] pre, [dir=rtl] code, [dir=rtl] .big-o,
 [dir=rtl] #rows, [dir=rtl] .scroll:has(> #rows), [dir=rtl] #customs textarea, [dir=rtl] #simView, [dir=rtl] .sim-picture, [dir=rtl] .stepper input[type=range],
 [dir=rtl] .vars, [dir=rtl] #fileTabs, [dir=rtl] #timer { direction: ltr; }

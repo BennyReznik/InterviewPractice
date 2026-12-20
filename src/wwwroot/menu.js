@@ -40,47 +40,22 @@ function markMenu(track) {
 
 [['coding', t('Coding')], ['patterns', t('Pattern guide')], ['quiz', t('Name the pattern')], ['design-patterns', t('Design patterns')], ['path', t('AI engineer path')]].forEach(([track, name]) => addMenuItem(track, name));
 
-// The language switch, at the bottom of the menu: English or Hebrew (i18n.js). It saves your work, then reloads the page.
+// Settings, at the bottom of the menu (settings.js): the language, the AI tutor, read aloud and updates.
 {
   const b = document.createElement('button');
-  b.id = 'langButton';
-  b.className = 'lang-button';
-  b.lang = LANG === 'he' ? 'en' : 'he';
-  b.title = LANG === 'he' ? 'Switch to English' : 'עבור לעברית';
-  b.setAttribute('aria-label', b.title);
+  b.id = 'settingsButton';
+  b.className = 'settings-button';
+  b.title = t('Settings: language, AI tutor, read aloud and updates');
+  b.setAttribute('aria-label', t('Settings'));
   const icon = document.createElement('span');
   icon.className = 'menu-icon';
   icon.setAttribute('aria-hidden', 'true');
-  icon.textContent = '🌐';
+  icon.textContent = '⚙';
   const name = document.createElement('span');
   name.className = 'menu-name';
-  name.textContent = LANG === 'he' ? 'English' : 'עברית';
+  name.textContent = t('Settings');
   b.append(icon, name);
-  b.onclick = async () => {
-    b.disabled = true;
-    await Promise.all([save().catch(() => {}), saveAnswer().catch(() => {})]);
-    localStorage.setItem('lang', LANG === 'he' ? 'en' : 'he');
-    location.reload();
-  };
-  $('sideMenu').append(b);
-}
-
-// Read aloud (speak.js): the voices and the speed.
-{
-  const b = document.createElement('button');
-  b.id = 'speechButton';
-  b.className = 'lang-button';
-  b.title = t('Read aloud: voices and speed');
-  b.setAttribute('aria-label', b.title);
-  const icon = document.createElement('span');
-  icon.className = 'menu-icon';
-  icon.setAttribute('aria-hidden', 'true');
-  icon.textContent = '🔊';
-  const name = document.createElement('span');
-  name.className = 'menu-name';
-  name.textContent = t('Read aloud');
-  b.append(icon, name);
-  b.onclick = () => openSpeechDialog();
+  b.onclick = () => openSettings();
   $('sideMenu').append(b);
 }
 markMenu('coding');

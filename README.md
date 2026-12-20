@@ -110,7 +110,7 @@ the app downloads the new version, checks it against the SHA-256 that GitHub lis
 the current one (as `InterviewPractice-{version}`), and starts it. The page reloads into the new version with your
 progress, and the old version's folder goes to the Recycle Bin (Windows) or the Trash (Mac), or is deleted (Linux).
 Only a folder that holds just the app is removed; one with anything else in it stays where it is.
-**⚙ Settings** chooses another folder for new versions, or keeps the old version.
+**⚙ Settings** (at the bottom of the left menu) chooses another folder for new versions, or keeps the old version.
 
 Updating by hand also works: unzip the new version anywhere and start it. If an older version is still running,
 it stops and the new one takes its place (from version 1.9; with an older one, close its page first). You can
@@ -197,13 +197,15 @@ The first build downloads the .NET and Node images and takes a few minutes. Afte
 - **Format the code**, as in Visual Studio: **Ctrl+K, Ctrl+D** (or Shift+Alt+F) fixes the indentation, puts braces on
   their own lines and adds spaces around operators, the way Visual Studio lays out C#. Ctrl+Z undoes it.
 - `Console.WriteLine` output is shown under each test.
-- **עברית / English**, at the bottom of the left menu, switches the app between English and Hebrew (right to left).
+- **⚙ Settings**, at the bottom of the left menu (or the version at the top right), holds the language, the AI tutor,
+  read aloud and, in the downloaded version, updates. Each choice applies at once.
+- **Language** (in Settings) switches the app between English and Hebrew (right to left).
   In Hebrew the menus, buttons and messages, the pattern guide, the design patterns and the AI engineer path are in
   Hebrew, and the tutor answers in Hebrew with the technical terms in English. Problems, hints, written questions and
   code stay in English, as in most interviews. The app remembers your choice.
 - **🔊 Read aloud**: the button on the problem, on each guide page and section, on a written question and under each
   of the tutor's replies reads it with your browser's own voices (nothing is sent anywhere). Hebrew sentences get a
-  Hebrew voice and English ones an English voice, and code isn't read. **Read aloud** in the left menu chooses the
+  Hebrew voice and English ones an English voice, and code isn't read. **Read aloud** in Settings chooses the
   voices and the speed. Edge has the most natural voices, Hebrew included; other browsers use the voices installed in
   your system (in Windows: Settings → Time & language → Speech → Add voices).
 
@@ -225,7 +227,7 @@ top edge to change its height. The app remembers both.
 The app runs your AI's own command-line tool on your computer: Claude Code (`claude`), Codex CLI (`codex`) or
 Gemini CLI (`gemini`). Choose yours at the top of the chat: one that isn't installed yet is marked, and choosing it
 shows how to install it and sign in once in a terminal (then **Check again**). Once it works, the chat shows its
-name; **Switch** chooses another.
+name; **Switch** chooses another. **AI tutor** in Settings makes the same choice.
 
 Your work goes into each message: the problem, your code, your newest run, your complexities, trace and
 answers (or your written answer and diagram). The agent runs in an empty folder.

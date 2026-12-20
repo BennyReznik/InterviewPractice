@@ -1,7 +1,7 @@
 // Read aloud: a 🔊 button on the problem, the guides, the written questions and the tutor's replies. It uses the
 // browser's own voices (speechSynthesis), so nothing is sent anywhere. Each sentence is read with a Hebrew voice when it
 // has Hebrew letters and an English one otherwise, so the English problems are read in English in the Hebrew app too.
-// Code blocks are left out. The voices and speed are chosen in the dialog that the menu's "Read aloud" opens.
+// Code blocks are left out. The voices and speed are chosen in Settings (settings.js).
 // Uses $ and element() from app.js and t() and LANG from i18n.js.
 const speech = window.speechSynthesis ?? null;
 let speaking = null; // the button whose text is being read
@@ -69,7 +69,7 @@ function speak(text, button) {
   stopSpeaking();
   const parts = sentences(text);
   if (!parts.length) return;
-  if (!voiceFor(hasHebrew(text))) { openSpeechDialog(hasHebrew(text)); return; } // tells you how to add one
+  if (!voiceFor(hasHebrew(text))) { openSettings('settingsSpeech', hasHebrew(text)); return; } // tells you how to add one
   const run = speakRun;
   speaking = button;
   if (button) setSpeaking(button, true);
@@ -131,9 +131,9 @@ function withReadButton(bubbleElement) {
   return bubbleElement;
 }
 
-// The dialog: a voice for Hebrew and for English, the speed, and how to add a voice that's missing.
-function openSpeechDialog(missingHebrew = null) {
-  const dialog = $('speechDialog');
+// The Read aloud part of Settings (settings.js): a voice for Hebrew and for English, the speed, and how to add a
+// voice that's missing.
+function fillSpeechSettings(missingHebrew = null) {
   const fill = () => {
     for (const hebrew of [true, false]) {
       const select = $(hebrew ? 'voiceHe' : 'voiceEn');
@@ -152,7 +152,6 @@ function openSpeechDialog(missingHebrew = null) {
   $('speechMissing').textContent = missingHebrew === null ? ''
     : missingHebrew ? t('There is no Hebrew voice in this browser yet.') : t('There is no English voice in this browser yet.');
   $('speechNone').hidden = Boolean(speech);
-  dialog.showModal();
 }
 
 {
@@ -166,5 +165,5 @@ function openSpeechDialog(missingHebrew = null) {
     localStorage.setItem('speechRate', $('speechRate').value);
     $('speechRateValue').textContent = `${Number($('speechRate').value).toFixed(1)}×`;
   };
-  $('speechClose').onclick = () => { stopSpeaking(); $('speechDialog').close(); };
+  $('settingsDialog').addEventListener('close', stopSpeaking); // a voice being tried stops with the window
 }

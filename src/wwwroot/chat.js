@@ -83,7 +83,7 @@ function chatSetup(agent) {
   steps.append(...agent.setup.map(s => withCode('li', t(s))), element('li', '', t('Come back here and press Check again.')));
   const again = element('button', '', t('Check again'));
   again.type = 'button';
-  again.onclick = async () => { await loadChatAgents(); showChat(); };
+  again.onclick = async () => { await loadChatAgents(); showChat(); if ($('settingsDialog').open) showTutorSettings(); };
   box.append(element('strong', '', t("{0} isn't installed on this computer", agent.name)),
     element('p', '', t("The chat runs {0}'s command-line tool on this computer, with your own account and no API key. Set it up once:", agent.name)),
     steps, again, otherAppLink(t('Use Claude Desktop, Copilot, Cursor or another AI app instead?')));
@@ -117,12 +117,14 @@ function showAgents() {
     b.setAttribute('aria-checked', String(a.id === chat.agentId));
     b.title = a.available ? t('Chat with {0}', a.name) : t("{0} isn't installed on this computer. Choose it to see how to set it up.", a.name);
     if (!a.available) b.append(element('span', 'chat-badge', t('not installed')));
-    b.onclick = () => chooseAgent(a);
+    b.onclick = () => pickChatAgent(a);
     row.append(b);
   }
 }
 
-function chooseAgent(agent) {
+// Named apart from agent.js's chooseAgent() (the "Connect another AI app" window): a second function with the same
+// name would replace that one. Also used by Settings (settings.js).
+function pickChatAgent(agent) {
   chat.agentId = agent.id;
   localStorage.setItem('chatAgent', agent.id);
   chat.picking = !agent.available; // a working AI closes the list; one that isn't installed keeps it open

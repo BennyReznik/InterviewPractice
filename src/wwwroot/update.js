@@ -1,4 +1,5 @@
-// The downloaded version's update bar and settings. Uses $ and save() from app.js, and saveAnswer() from written.js.
+// The downloaded version's update bar, and the Updates part of Settings (settings.js). Uses $ and save() from app.js,
+// and saveAnswer() from written.js.
 
 const pause = ms => new Promise(done => setTimeout(done, ms));
 const getJson = url => fetch(url).then(r => r.ok ? r.json() : null).catch(() => null);
@@ -29,7 +30,7 @@ async function showUpdate() {
   $('updateNotes').href = update.url;
   $('updateNotes').hidden = !update.download;
   $('updateNow').hidden = $('updateWhere').hidden = !update.canInstall;
-  $('updateWhere').onclick = openSettings;
+  $('updateWhere').onclick = () => openSettings('settingsUpdates');
   $('updateLater').onclick = () => { localStorage.setItem('updateLater', update.version); $('update').hidden = true; };
   $('update').hidden = false;
 
@@ -75,28 +76,24 @@ async function showUpdate() {
 showUpdate();
 setInterval(showUpdate, 30 * 60 * 1000);
 
-// Settings of the downloaded version (the button shows only there): where new versions go, and what happens to the
-// old one after an update. A web page can't see the computer's folders, so "Browse…" asks the app to open the
-// system's folder window.
+// The version you have, at the right of the header: a release's number, or in Docker the release and commit it was
+// built from (see WebApp.Label). It opens Settings (settings.js).
 (async () => {
-  // The version you have, at the right of the header: a release's number, or in Docker the release and commit it
-  // was built from (see WebApp.Label). Where there are settings (the downloaded version), it opens them.
-  const [app, s] = await Promise.all([getJson('/api/app'), getJson('/api/settings')]);
-  if (app?.label) {
-    $('appVersion').textContent = app.label;
-    $('appVersion').title = t(s ? app.labelTitle : app.labelTitle.replace(' Opens Settings.', ''));
-    $('appVersion').classList.toggle('static', !s);
-    if (s) $('appVersion').onclick = openSettings;
-    $('appVersion').hidden = false;
-  }
-  if (!s) return;
-  $('settingsButton').hidden = false;
-  $('settingsButton').onclick = openSettings;
+  const app = await getJson('/api/app');
+  if (!app?.label) return;
+  $('appVersion').textContent = app.label;
+  $('appVersion').title = t(app.labelTitle.replace(' Opens Settings.', '')) + ' ' + t('Opens Settings.');
+  $('appVersion').onclick = () => openSettings();
+  $('appVersion').hidden = false;
 })();
 
-async function openSettings() {
+// The Updates part of Settings, in the downloaded version only (Docker has no /api/settings): where new versions go,
+// and what happens to the old one after an update. A web page can't see the computer's folders, so "Browse…" asks the
+// app to open the system's folder window. Returns the About text, or null where there are no update settings.
+async function fillUpdateSettings() {
   const s = await getJson('/api/settings');
-  if (!s) return;
+  $('settingsUpdates').hidden = !s;
+  if (!s) return null;
   $('updateFolder').value = s.folder ?? '';
   $('updateFolder').placeholder = s.defaultFolder;
   $('updateFolderNote').textContent = t('Each update is unzipped here, in a new folder such as InterviewPractice-2.0.0.') + ' ' +
@@ -104,9 +101,8 @@ async function openSettings() {
   $('updateFolderPick').hidden = !s.canPick;
   $('removeOld').checked = s.removeOld;
   $('removeOldLabel').textContent = t(s.removeLabel);
-  $('settingsAbout').textContent = t('Version {0}, in {1}. Your work is saved in {2}; updates never change it.', s.version, s.appFolder, s.workFolder);
   $('settingsResult').textContent = '';
-  $('settingsDialog').showModal();
+  return t('Version {0}, in {1}. Your work is saved in {2}; updates never change it.', s.version, s.appFolder, s.workFolder);
 }
 
 $('updateFolderPick').onclick = async () => {
@@ -133,4 +129,4 @@ $('settingsSave').onclick = async () => {
   $('settingsResult').textContent = r?.ok ? t('Saved.') : t((await r?.json().catch(() => null))?.error ?? 'The app is not responding.');
 };
 
-$('settingsClose').onclick = () => $('settingsDialog').close();
+// Closing Settings is in settings.js.

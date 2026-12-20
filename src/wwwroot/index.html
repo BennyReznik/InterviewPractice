@@ -40,7 +40,6 @@
     <span id="saved" role="status"></span>
     </div>
     <button id="appVersion" class="link version" hidden></button>
-    <button id="settingsButton" title="Where updates go, and where your work is saved" hidden>⚙ Settings</button>
   </header>
   <div id="update" role="status" hidden>
     <span id="updateText"></span>
@@ -207,8 +206,24 @@
     <p class="note">→ and ← also step, and Space plays or pauses. Changed values are highlighted.</p>
     <div class="dialog-buttons"><button id="simClose">Close</button></div>
   </dialog>
-  <dialog id="speechDialog" aria-labelledby="speechTitle">
-    <h2 id="speechTitle">Read aloud</h2>
+  <dialog id="settingsDialog" aria-labelledby="settingsTitle">
+    <h2 id="settingsTitle">Settings</h2>
+    <section id="settingsLanguage">
+    <h3>Language</h3>
+    <div class="settings-choices" role="radiogroup" aria-label="Language">
+      <button id="langEn" role="radio" lang="en">English</button>
+      <button id="langHe" role="radio" lang="he">עברית</button>
+    </div>
+    <p class="note">The page reloads in the language you choose. Problems, hints and code stay in English, as in most interviews.</p>
+    </section>
+    <section id="settingsTutor">
+    <h3>AI tutor</h3>
+    <p class="note">The AI that answers in the chat. It runs on this computer with your own account, so there's no API key.</p>
+    <div id="settingsAgents" class="settings-choices" role="radiogroup" aria-label="The AI that answers"></div>
+    <div id="settingsAgentNote"></div>
+    </section>
+    <section id="settingsSpeech">
+    <h3>Read aloud</h3>
     <p class="note">The 🔊 buttons read the problem, the guides, the written questions and the tutor's replies with your browser's own voices. Code isn't read.</p>
     <p id="speechMissing" class="speech-missing" hidden></p>
     <p id="speechNone" class="speech-missing" hidden>This browser can't read aloud. Use Edge or Chrome.</p>
@@ -220,10 +235,8 @@
     <p id="voiceEnMissing" class="note" hidden>No English voice yet. Add one in your system's speech settings, then restart the browser.</p>
     <label for="speechRate">Speed <span id="speechRateValue" dir="ltr"></span></label>
     <input id="speechRate" type="range" min="0.6" max="1.8" step="0.1">
-    <div class="dialog-buttons"><button id="speechClose">Close</button></div>
-  </dialog>
-  <dialog id="settingsDialog" aria-labelledby="settingsTitle">
-    <h2 id="settingsTitle">Settings</h2>
+    </section>
+    <section id="settingsUpdates" hidden>
     <h3>Updates</h3>
     <label for="updateFolder">New versions go in</label>
     <div class="folder-row">
@@ -233,13 +246,14 @@
     <p id="updateFolderNote" class="note"></p>
     <label><input type="checkbox" id="removeOld"> <span id="removeOldLabel"></span></label>
     <p class="note">Only a folder that holds just the app is removed. Anything else in it, such as your own files, keeps it where it is.</p>
+    <div class="dialog-buttons"><button id="settingsSave" class="primary">Save</button></div>
+    <p id="settingsResult" role="status"></p>
+    </section>
+    <section id="settingsAboutBox">
     <h3>About</h3>
     <p id="settingsAbout" class="note"></p>
-    <p id="settingsResult" role="status"></p>
-    <div class="dialog-buttons">
-      <button id="settingsSave" class="primary">Save</button>
-      <button id="settingsClose">Close</button>
-    </div>
+    </section>
+    <div class="dialog-buttons"><button id="settingsClose">Close</button></div>
   </dialog>
   <script src="vs/loader.js"></script>
   <script src="he.js"></script>
@@ -258,5 +272,6 @@
   <script src="update.js"></script>
   <script src="sim.js"></script>
   <script src="speak.js"></script>
+  <script src="settings.js"></script>
 </body>
 </html>
