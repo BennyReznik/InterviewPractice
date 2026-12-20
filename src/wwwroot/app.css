@@ -3,10 +3,10 @@ html, body { height: 100%; margin: 0; }
 body { display: flex; flex-direction: column; background: #181818; color: #dcdcdc; font: 14px/1.5 "Segoe UI", sans-serif; }
 header { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 8px 12px; border-bottom: 1px solid #333; }
 /* The menu on the left (menu.js): always there, small with icons or wide with names. On a narrow screen the wide one covers the page. */
-#sideMenu { position: fixed; top: 0; inset-inline-start: 0; bottom: 0; width: 52px; z-index: 7; overflow: hidden auto; padding: 8px 6px; background: #1b1b1b; border-inline-end: 1px solid #333; }
-body { padding-inline-start: 52px; }
+#sideMenu { position: fixed; top: 0; left: 0; bottom: 0; width: 52px; z-index: 7; overflow: hidden auto; padding: 8px 6px; background: #1b1b1b; border-right: 1px solid #333; }
+body { padding-left: 52px; }
 body.menu-open #sideMenu { width: 200px; }
-body.menu-open { padding-inline-start: 200px; }
+body.menu-open { padding-left: 200px; }
 .menu-button { display: block; width: 40px; height: 34px; margin: 0 0 10px; padding: 0; font-size: 18px; line-height: 1; background: none; border: 0; border-radius: 5px; color: #dcdcdc; }
 .menu-button:hover { background: #2a2d2e; }
 #trackList button { display: flex; align-items: center; gap: 10px; width: 100%; margin-bottom: 2px; padding: 7px 9px; text-align: start; white-space: nowrap; background: none; border: 0; border-radius: 5px; color: #dcdcdc; font: inherit; }
@@ -16,7 +16,7 @@ body.menu-open { padding-inline-start: 200px; }
 body:not(.menu-open) .menu-name { display: none; }
 #menuBackdrop { display: none; }
 @media (max-width: 800px) {
-  body.menu-open { padding-inline-start: 52px; }
+  body.menu-open { padding-left: 52px; }
   body.menu-open #sideMenu { z-index: 40; width: min(240px, 80vw); box-shadow: 8px 0 24px rgb(0 0 0 / 0.5); }
   body.menu-open #menuBackdrop { display: block; position: fixed; inset: 0; z-index: 39; background: rgb(0 0 0 / 0.45); }
 }
@@ -48,9 +48,9 @@ button.nudge::after {
 .hint-actions { display: flex; gap: 8px; }
 @media (prefers-reduced-motion: reduce) { button.nudge::after { animation: none; } }
 /* The chat window, at the bottom right: your agent answers questions about what is open. */
-.chat-button { position: fixed; inset-inline-end: 16px; bottom: 16px; z-index: 30; padding: 10px 16px; border-radius: 20px; border-color: #4f8cff; box-shadow: 0 6px 20px rgb(0 0 0 / 0.4); }
+.chat-button { position: fixed; right: 16px; bottom: 16px; z-index: 30; padding: 10px 16px; border-radius: 20px; border-color: #4f8cff; box-shadow: 0 6px 20px rgb(0 0 0 / 0.4); }
 .chat-panel {
-  position: fixed; inset-inline-end: 16px; bottom: 16px; z-index: 31; width: min(400px, calc(100vw - 32px)); height: min(540px, calc(100vh - 32px));
+  position: fixed; right: 16px; bottom: 16px; z-index: 31; width: min(400px, calc(100vw - 32px)); height: min(540px, calc(100vh - 32px));
   display: flex; flex-direction: column; background: #1f1f1f; border: 1px solid #4f8cff; border-radius: 10px; box-shadow: 0 12px 32px rgb(0 0 0 / 0.5);
 }
 .chat-panel[hidden] { display: none; }
@@ -429,7 +429,8 @@ button.link.version.static { cursor: default; text-decoration: none; }
 [dir=rtl] :is(#description, #hints li, #questions li, #writtenQuestion, #writtenPoints li, #writtenList, #writtenGroup, #writtenIntro,
   .quiz-story, .quiz-feedback p, .chat-msg, .feedback-text, #traceLabel, #traceGuideList, .test, #due, #mistakeNote, .mistake-text,
   .guide-table td, #writtenAnswer, #chatInput, .mistake-field input, #chatAbout) { unicode-bidi: plaintext; text-align: start; }
-[dir=rtl] .panel-toggle svg { transform: scaleX(-1); }
-[dir=rtl] body.panel-hidden .panel-toggle svg { transform: none; }
+/* The editor stays on the left and the panel on the right, as in English; each side keeps Hebrew right to left inside. */
+[dir=rtl] main { direction: ltr; }
+[dir=rtl] #left, [dir=rtl] #right { direction: rtl; }
 [dir=rtl] .stepper { direction: ltr; }
 [dir=rtl] .stepper > span { unicode-bidi: plaintext; }

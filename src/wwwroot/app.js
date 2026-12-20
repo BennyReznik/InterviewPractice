@@ -271,7 +271,9 @@ function save() {
     if (!dirty) return;
     dirty = false;
     try {
-      await api(`/${problem.id}/work`, { method: 'PUT', body: JSON.stringify(work()) });
+      const sent = work();
+      await api(`/${problem.id}/work`, { method: 'PUT', body: JSON.stringify(sent) });
+      savedSeconds = sent.seconds;
       if (!dirty) $('saved').textContent = t('Saved');
     } catch (e) {
       dirty = true;
@@ -284,7 +286,17 @@ function save() {
 // The timer counts only while the problem is on screen, not in the pattern guide, the quiz or the written questions.
 const codingShown = () => !['written', 'guide', 'quiz'].some(c => document.body.classList.contains(c));
 
-let paused = false;
+// Pausing is remembered for the attempt in this browser, so a refresh keeps the timer stopped.
+// The running time is saved when the page closes or reloads, so it doesn't go back to the last save.
+let paused = false, savedSeconds = 0;
+function saveTimeOnLeave() {
+  if (!problem || loading || dirty || seconds === savedSeconds) return;
+  savedSeconds = seconds;
+  // keepalive: the browser finishes the request after the page is gone.
+  fetch(`/api/problems/${problem.id}/work`, { method: 'PUT', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(work()) })
+    .then(r => r.json()).then(body => { if (body.revision !== undefined) revision = body.revision; }).catch(() => {});
+}
+const pausedKey = () => 'paused:' + problem.id;
 function setPaused(on) {
   paused = on;
   $('pause').textContent = on ? t('Resume') : t('Pause');
@@ -556,8 +568,8 @@ async function load(id) {
     }
     problem = next;
     revision = problem.work.revision;
-    seconds = problem.work.seconds;
-    setPaused(false);
+    seconds = savedSeconds = problem.work.seconds;
+    setPaused(localStorage.getItem(pausedKey()) === attemptMarker());
     revealed = false;
     story = problem.variants.length ? problem.variants[Math.floor(Math.random() * problem.variants.length)] : '';
     showDescription();
@@ -1190,7 +1202,10 @@ require(['vs/editor/editor.main'], async () => {
   $('hintCancel').onclick = () => { $('hintWarning').hidden = true; $('hint').focus(); };
   $('hintShow').onclick = () => { hintsShown++; showHints(); changed(); $('hints').lastElementChild?.scrollIntoView({ block: 'nearest' }); };
   $('restart').onclick =() => { seconds = 0; showTimer(); changed(); };
-  $('pause').onclick = () => { setPaused(!paused); if (paused) changed(); }; // saves the time when pausing
+  $('pause').onclick = () => { // saves the time when pausing
+    setPaused(!paused);
+    if (paused) { localStorage.setItem(pausedKey(), attemptMarker()); changed(); } else localStorage.removeItem(pausedKey());
+  };
   $('suggest').checked = localStorage.getItem('suggest') !== 'off';
   const applySuggest = () => {
     const on = $('suggest').checked;
@@ -1260,5 +1275,5 @@ require(['vs/editor/editor.main'], async () => {
 const pageId = crypto.randomUUID?.() ?? String(Math.random()).slice(2);
 const pageState = state => navigator.sendBeacon(`/api/page/${pageId}/${state}`);
 pageState('open');
-addEventListener('pagehide', () => pageState('closed'));
+addEventListener('pagehide', () => { saveTimeOnLeave(); pageState('closed'); });
 addEventListener('pageshow', e => { if (e.persisted) pageState('open'); });
