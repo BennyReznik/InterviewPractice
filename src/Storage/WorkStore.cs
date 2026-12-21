@@ -163,6 +163,35 @@ public class WorkStore(string root)
         }
     }
 
+    string EarlierPath(string track, int id) => Path.Combine(Root, track, "earlier", $"{id}.json");
+
+    /// <summary>The answers you had before each "Answer again", the oldest first.</summary>
+    public List<EarlierAnswer> LoadEarlier(string track, int id) => File.Exists(EarlierPath(track, id))
+        ? JsonSerializer.Deserialize<List<EarlierAnswer>>(File.ReadAllText(EarlierPath(track, id)), Practice.Problems.Json)!
+        : [];
+
+    /// <summary>"Answer again": the answer, with the tutor's feedback on it, moves to the earlier ones and the question starts
+    /// empty. Returns null if a newer copy was saved elsewhere. An empty answer has nothing to keep, so it stays as it is.</summary>
+    public WrittenWork? AnswerAgain(string track, int id, int? revision = null)
+    {
+        lock (SaveLock)
+        {
+            var work = LoadAnswer(track, id);
+            if (revision is { } r && r != work.Revision) return null;
+            if (!HasContent(work)) return work;
+            // Kept first, then emptied: if the app stops in between, the answer is there twice, not lost.
+            static string Content(string answer, Diagram? diagram) => JsonSerializer.Serialize(new { answer, diagram });
+            var earlier = LoadEarlier(track, id).Where(e => Content(e.Answer, e.Diagram) != Content(work.Answer, work.Diagram)).ToList();
+            earlier.Add(new(work.Answer, File.GetLastWriteTimeUtc(AnswerPath(track, id)), work.Diagram, LoadFeedback(track, id)));
+            Directory.CreateDirectory(Path.GetDirectoryName(EarlierPath(track, id))!);
+            Write(EarlierPath(track, id), JsonSerializer.Serialize(earlier, Pretty));
+            var empty = new WrittenWork("", work.Revision + 1);
+            Write(AnswerPath(track, id), JsonSerializer.Serialize(empty, Pretty));
+            File.Delete(FeedbackPath(track, id));
+            return empty;
+        }
+    }
+
     // Feedback from an AI agent. kind is "coding" (id = problem id) or a written track such as "ai".
 
     public bool IsKnown(string kind, int id) =>

@@ -127,6 +127,11 @@ body.written #writtenView { flex: 1; min-height: 0; display: grid; grid-template
 #writtenAnswer { flex: 1; min-height: 220px; resize: vertical; line-height: 1.6; }
 #writtenAnswer.short { flex: none; min-height: 150px; }
 .written-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+#writtenAllAgain { width: 100%; }
+#writtenEarlier summary { cursor: pointer; color: #a0a0a0; }
+.earlier-answer { margin-top: 8px; padding: 10px 12px; border: 1px solid #333; border-radius: 6px; }
+.earlier-answer .earlier-text { margin: 6px 0; white-space: pre-wrap; line-height: 1.6; unicode-bidi: plaintext; text-align: start; }
+.earlier-answer ul { margin: 6px 0; direction: ltr; text-align: left; }
 #writtenStatus { color: #a0a0a0; font-size: 13px; }
 #diagramBox[hidden] { display: none; }
 .diagram-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; }

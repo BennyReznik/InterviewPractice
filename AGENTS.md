@@ -28,6 +28,7 @@ their work. The rules below are the same either way.
 | `src/wwwroot/ai-path.json` | the AI engineer path: for each stage the lesson, and the ids of its tasks (in `problems/projects/`) and questions (in `questions/ai.json`) |
 | `questions/{track}.json` | written questions, such as AI questions, with the key points of a good answer |
 | `work/{track}/{id}.json` | their answer to one written question |
+| `work/{track}/earlier/{id}.json` | their answers from before **Answer again**. When it isn't empty, say what improved, once you've reviewed the new answer |
 | `verify/` | reference solutions: **don't open these while tutoring** |
 
 ## Commands

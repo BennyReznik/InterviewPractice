@@ -92,6 +92,10 @@ cache, queue, storage, external, note), drag them into place, and drag from the 
 box to draw an arrow. Click a box or arrow to name it; Delete removes it. Then explain the design in writing.
 The tutor reviews the diagram's boxes and arrows together with your explanation.
 
+**Answer again** empties an answer so you can write it from memory, and keeps the old one, with the tutor's feedback on it,
+under **Earlier answers**. You can bring it back. The button above the list does the same for a whole subject. Answers are
+never emptied by themselves.
+
 ## Get started
 
 ### Download (nothing to install)
@@ -300,6 +304,7 @@ old `work` folder into the work folder (see [Download](#download-nothing-to-inst
 | `work/latest.json` | the latest run, or the latest written answer you saved |
 | `work/ai/{id}.json` | your answer to an AI question |
 | `work/design/{id}.json` | your design answer and diagram |
+| `work/ai/earlier/`, `work/design/earlier/` | your answers from before **Answer again**, with the tutor's feedback on them |
 | `work/feedback/` | feedback from your AI tutor |
 | `work/agent.json` | when your AI tutor first answered; until then **Ask your tutor** is pointed out |
 | `work/logs/` | a log file per day, kept for 14 days: runs and results, reviews, AI agent calls, warnings and errors (never your code or answers) |

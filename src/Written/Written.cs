@@ -18,6 +18,9 @@ public record Diagram(List<DiagramNode> Nodes, List<DiagramEdge> Edges);
 /// <summary>Your saved answer. Revision protects against two tabs overwriting each other.</summary>
 public record WrittenWork(string Answer, int Revision, Diagram? Diagram = null);
 
+/// <summary>An answer you had before you chose "Answer again". At: when you last saved it. Feedback: the tutor's review of it.</summary>
+public record EarlierAnswer(string Answer, DateTime At, Diagram? Diagram = null, Feedback? Feedback = null);
+
 public static class Written
 {
     public const int MaxAnswer = 20_000;

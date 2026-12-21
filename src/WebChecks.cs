@@ -82,6 +82,7 @@ public static class WebChecks
         static async Task<JsonNode> Json(HttpResponseMessage r) => JsonNode.Parse(await r.Content.ReadAsStringAsync())!;
         // The saved revision now, so each check starts from the real state, whatever the ones before it did.
         async Task<int> Revision() => (await Json(await http.GetAsync("/api/problems/1")))["work"]!["revision"]!.GetValue<int>();
+        var store = new WorkStore(work); // reads and writes the same files as the site
         JsonNode Latest() => JsonNode.Parse(File.ReadAllText(Path.Combine(work, "latest.json")))!;
 
         await Check("site: the page, the problem list and a problem load", async () =>
@@ -229,6 +230,38 @@ public static class WebChecks
             var saved = await Put("/api/written/ai/1", new JsonObject { ["answer"] = "Embeddings map text to vectors.", ["revision"] = 0 });
             return saved.StatusCode == HttpStatusCode.OK
                 && Latest()["kind"]!.GetValue<string>() == "written" && Latest()["answer"]!.GetValue<string>().Contains("vectors");
+        });
+        await Check("site: 'Answer again' empties an answer and keeps it, with the tutor's feedback, under the earlier ones", async () =>
+        {
+            async Task<JsonNode> Item(int id) => await Json(await http.GetAsync($"/api/written/ai/{id}"));
+            Task<HttpResponseMessage> Save(int id, string text, int revision) => Put($"/api/written/ai/{id}", new JsonObject { ["answer"] = text, ["revision"] = revision });
+            Task<HttpResponseMessage> Again(int id, int revision) => Post($"/api/written/ai/{id}/again", new JsonObject { ["revision"] = revision });
+            await Save(3, "First try.", 0);
+            store.SaveFeedback("ai", 3, new("Add an example.", DateTime.UtcNow, "Test"));
+            var stale = await Again(3, 0);
+            var once = await Again(3, 1);
+            var emptied = await Item(3);
+            var twice = await Again(3, 2); // nothing to keep: no empty entry
+            await Save(3, "Second try.", 2);
+            await Again(3, 3);
+            await Save(3, "First try.", 4); // brought back: listed once
+            await Again(3, 5);
+            var texts = (await Item(3))["earlier"]!.AsArray().Select(e => e!["answer"]!.GetValue<string>()).ToList();
+            return stale.StatusCode == HttpStatusCode.Conflict && once.IsSuccessStatusCode && twice.IsSuccessStatusCode
+                && emptied["answer"]!.GetValue<string>() == "" && emptied["earlier"]!.AsArray().Count == 1
+                && emptied["earlier"]![0]!["feedback"]!["text"]!.GetValue<string>() == "Add an example." && store.LoadFeedback("ai", 3) is null
+                && texts.SequenceEqual(["Second try.", "First try."]);
+        });
+        await Check("site: 'Answer again' for a subject leaves the other subjects' answers alone", async () =>
+        {
+            var items = store.Tracks["ai"].Items;
+            var (inside, outside) = (items[0], items.First(i => i.Group != items[0].Group && !WorkStore.HasContent(store.LoadAnswer("ai", i.Id)) && store.LoadEarlier("ai", i.Id).Count == 0));
+            foreach (var item in new[] { inside, outside }) store.SaveAnswer("ai", item.Id, store.LoadAnswer("ai", item.Id) with { Answer = "Mine." });
+            var reply = await Post("/api/written/ai/again", new JsonObject { ["group"] = inside.Group });
+            return reply.IsSuccessStatusCode && (await Json(reply))["count"]!.GetValue<int>() >= 1
+                && store.LoadAnswer("ai", inside.Id).Answer == "" && store.LoadEarlier("ai", inside.Id)[^1].Answer == "Mine."
+                && store.LoadAnswer("ai", outside.Id).Answer == "Mine." && store.LoadEarlier("ai", outside.Id).Count == 0
+                && (await Post("/api/written/nothing/again", new JsonObject())).StatusCode == HttpStatusCode.NotFound;
         });
         await Check("chat: an empty message and an unknown problem are refused before any agent runs", async () =>
         {

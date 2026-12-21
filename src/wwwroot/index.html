@@ -58,6 +58,7 @@
     <nav id="writtenNav">
       <p id="writtenIntro" class="note"></p>
       <label class="subject">Subject <select id="writtenSubject"></select></label>
+      <button id="writtenAllAgain" hidden></button>
       <div id="writtenList"></div>
     </nav>
     <div id="writtenMain">
@@ -67,6 +68,7 @@
       <textarea id="writtenAnswer" aria-label="Your answer" placeholder="Your answer, as you would say it in the interview: short and concrete, with an example from your own work if you have one."></textarea>
       <div class="written-actions">
         <button id="writtenShowPoints" title="Write your answer first, then compare">Show key points</button>
+        <button id="writtenAgain" title="Start with an empty answer. This one is kept under Earlier answers.">Answer again</button>
         <span id="writtenStatus" role="status"></span>
       </div>
       <div id="writtenFeedback" class="feedback" hidden></div>
@@ -75,6 +77,7 @@
         <p class="note">A good answer covers most of these. Which did you miss?</p>
         <ul id="writtenPoints"></ul>
       </div>
+      <details id="writtenEarlier" hidden><summary></summary><div></div></details>
     </div>
   </section>
   <section id="guideView" aria-label="Pattern guide">

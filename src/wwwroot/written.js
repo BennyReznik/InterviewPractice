@@ -123,14 +123,86 @@ async function openQuestion(id) {
   $('writtenPointsBox').hidden = true;
   $('writtenShowPoints').textContent = t('Show key points');
   writtenStatus('');
+  showEarlier();
   localStorage.setItem('written-' + written.track, id);
   markCurrent();
   if (!written.hasDiagram) $('writtenAnswer').focus();
 }
 
+// "Answer again": the answer moves to the earlier ones and the box starts empty.
+async function answerAgain() {
+  await saveAnswer();
+  const { current, track } = written;
+  const result = await writtenApi(`/${track}/${current.id}/again`, { method: 'POST', body: JSON.stringify({ revision: written.revision }) });
+  if (written.current !== current) return;
+  written.revision = result.revision;
+  current.earlier = result.earlier;
+  $('writtenAnswer').value = '';
+  if (written.hasDiagram) written.editor.load(null);
+  $('writtenPointsBox').hidden = true;
+  $('writtenShowPoints').textContent = t('Show key points');
+  showEarlier();
+  markCurrent();
+  refreshFeedback();
+  writtenStatus(t('Your earlier answer is kept below.'));
+  $('writtenAnswer').focus();
+}
+
+// The same for every answered question in the list: a subject, or all of them.
+async function answerAllAgain() {
+  await saveAnswer();
+  const count = visibleItems().filter(i => i.answered).length;
+  if (!await askConfirm(t('Answer these questions again?'),
+    t('Answers to empty: {0}. Each one is kept in its question, under "Earlier answers".', count), t('Answer again'))) return;
+  const { track } = written;
+  await writtenApi(`/${track}/again`, { method: 'POST', body: JSON.stringify({ group: $('writtenSubject').value || null }) });
+  if (written.track !== track) return;
+  written.current = null; // loads the list and the open question again
+  await loadWrittenList(track);
+  refreshFeedback();
+}
+
+// The answers from before each "Answer again", the newest first. Closed until you open it, so it doesn't give them away.
+function showEarlier() {
+  const box = $('writtenEarlier'), earlier = written.current?.earlier ?? [];
+  box.hidden = !earlier.length;
+  box.open = false;
+  box.querySelector('summary').textContent = t('Earlier answers ({0})', earlier.length);
+  box.querySelector('div').replaceChildren(...earlier.toReversed().map(e => {
+    const entry = element('div', 'earlier-answer', '');
+    entry.append(element('div', 'note', new Date(e.at).toLocaleString(LANG === 'he' ? 'he-IL' : undefined)));
+    if (e.answer.trim()) entry.append(element('p', 'earlier-text', e.answer));
+    if (e.diagramText.length) {
+      const list = element('ul', '', '');
+      list.append(...e.diagramText.map(line => element('li', '', line)));
+      entry.append(list);
+    }
+    if (e.feedback) entry.append(element('div', 'feedback-head', t('AI tutor feedback')), markdown(e.feedback.text, 'feedback-text'));
+    const back = element('button', '', t('Bring this answer back'));
+    back.onclick = () => bringBack(e).catch(error => writtenStatus(error.message));
+    entry.append(back);
+    return entry;
+  }));
+}
+
+// What's in the box now becomes an earlier answer, so nothing is lost.
+async function bringBack(earlier) {
+  const { current } = written;
+  await answerAgain();
+  if (written.current !== current) return;
+  $('writtenAnswer').value = earlier.answer;
+  if (written.hasDiagram) written.editor.load(earlier.diagram);
+  written.dirty = true;
+  await saveAnswer();
+}
+
 function markCurrent() {
   const item = written.items?.find(i => i.id === written.current?.id);
   if (item) item.answered = hasContent();
+  $('writtenAgain').disabled = !hasContent();
+  const answered = written.items ? visibleItems().filter(i => i.answered).length : 0;
+  $('writtenAllAgain').hidden = !answered;
+  $('writtenAllAgain').textContent = $('writtenSubject').value ? t('Answer this subject again ({0})', answered) : t('Answer all again ({0})', answered);
   document.querySelectorAll('.written-item').forEach(b => {
     const isCurrent = Number(b.dataset.id) === written.current?.id;
     b.classList.toggle('current', isCurrent);
@@ -179,6 +251,8 @@ function togglePoints() {
 (async () => {
   $('writtenAnswer').addEventListener('input', answerChanged);
   $('writtenShowPoints').onclick = togglePoints;
+  $('writtenAgain').onclick = () => answerAgain().catch(e => writtenStatus(e.message));
+  $('writtenAllAgain').onclick = () => answerAllAgain().catch(e => writtenStatus(e.message));
   $('writtenSubject').onchange = () => chooseSubject().catch(e => writtenStatus(e.message));
   addEventListener('beforeunload', e => { if (written.dirty) { saveAnswer().catch(() => {}); e.preventDefault(); } });
   try {

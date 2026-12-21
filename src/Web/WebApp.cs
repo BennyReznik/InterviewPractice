@@ -8,6 +8,8 @@ public record ClientError(string? Message, string? Source, int? Line, string? St
 public record FolderRequest(string? Start);
 /// <summary>An answer in the pattern quiz. Said: the lesson picked, or null for "I don't know".</summary>
 public record QuizInput(int Story, string? Said, DateOnly Today);
+public record AnswerAgainInput(int Revision);
+public record AnswerAllAgainInput(string? Group);
 
 public static class WebApp
 {
@@ -449,7 +451,12 @@ public static class WebApp
             return Results.Ok(new { Grade = grade, Note = note, p.Lesson, p.Title, p.Pattern?.Why, Summary = PatternQuiz.Summary(problems, store.LoadQuiz()) });
         });
 
-        // Written questions, such as AI and system design questions. Answers are saved in work/{track}/{id}.json.
+        // An earlier answer as the page shows it: the diagram also as lines of text.
+        List<object> Earlier(string track, int id) => store.LoadEarlier(track, id)
+            .Select(object (e) => new { e.Answer, e.At, e.Diagram, DiagramText = Written.Describe(e.Diagram), e.Feedback }).ToList();
+
+        // Written questions, such as AI and system design questions. Answers are saved in work/{track}/{id}.json,
+        // and the ones from before "Answer again" in work/{track}/earlier/{id}.json.
         app.MapGet("/api/written", () => tracks.Values.Select(t => new { t.Track, t.Title }));
 
         app.MapGet("/api/written/{track}", (string track) => !tracks.TryGetValue(track, out var t)
@@ -460,7 +467,23 @@ public static class WebApp
         {
             if (store.FindItem(track, id) is not { } item) return Results.NotFound();
             var work = store.LoadAnswer(track, id);
-            return Results.Ok(new { item.Id, item.Group, item.Question, item.Points, work.Answer, work.Revision, work.Diagram });
+            return Results.Ok(new { item.Id, item.Group, item.Question, item.Points, work.Answer, work.Revision, work.Diagram, Earlier = Earlier(track, id) });
+        });
+
+        app.MapPost("/api/written/{track}/{id:int}/again", (string track, int id, AnswerAgainInput input) =>
+        {
+            if (store.FindItem(track, id) is null) return Results.NotFound();
+            return store.AnswerAgain(track, id, input.Revision) is { } empty
+                ? Results.Ok(new { empty.Revision, Earlier = Earlier(track, id) }) : Results.Conflict();
+        });
+
+        // Every answered question of a subject, or of the whole track without a group.
+        app.MapPost("/api/written/{track}/again", (string track, AnswerAllAgainInput input) =>
+        {
+            if (!tracks.TryGetValue(track, out var t)) return Results.NotFound();
+            var answered = t.Items.Where(i => (input.Group is null || i.Group == input.Group) && WorkStore.HasContent(store.LoadAnswer(track, i.Id))).ToList();
+            foreach (var item in answered) store.AnswerAgain(track, item.Id);
+            return Results.Ok(new { answered.Count });
         });
 
         app.MapPut("/api/written/{track}/{id:int}", (string track, int id, WrittenWork work) =>
