@@ -34,7 +34,8 @@ public static class Trees
         var values = node?.Deserialize<int?[]>() ?? [];
         if (values.Length == 0 || values[0] is null) return null;
         var (_, left, right) = Fields(type);
-        object New(int value) => Activator.CreateInstance(type, value, null, null)!;
+        var constructor = type.GetConstructors().Single(c => c.GetParameters().Length == 3); // looked up once: a test can have a million nodes
+        object New(int value) => constructor.Invoke([value, null, null]);
         var root = New(values[0]!.Value);
         var parents = new Queue<object>([root]);
         int i = 1;

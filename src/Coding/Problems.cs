@@ -144,7 +144,7 @@ public static class Generators
             Enumerable.Range(0, 200_000).ToArray(),
             Enumerable.Range(0, 100_000).Select(i => 2 * i).ToArray(), Enumerable.Range(0, 100_000).Select(i => 2 * i + 1).ToArray()),
         "reorder-large" => Reorder(200_000),
-        "diameter-large" => Diameter(4_000, 18),
+        "diameter-large" => Diameter(4_000, 20),
         "kth-smallest-large" => KthSmallest(17),
         "rate-limit-large" => RateLimit(200_000, 60_000),
         _ => throw new InvalidDataException($"Unknown generator '{name}'")
