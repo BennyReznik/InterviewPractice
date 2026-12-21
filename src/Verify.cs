@@ -264,6 +264,11 @@ public static class Verify
         var forever = await Judge.DebugAsync(problems[125], "public bool IsPalindrome(string s) { int n = 0; while (true) n++; }", problems[125].Tests[0]);
         var fancy = await Judge.DebugAsync(problems[125], "public bool IsPalindrome(string s) { Span<char> a = stackalloc char[2]; foreach (var c in s) switch (c) { case ' ': continue; default: a[0] = c; break; } return Local(s); static bool Local(string x) { var t = x.Length; return t >= 0; } }", problems[125].Tests[0]);
         var reversed = await Judge.DebugAsync(problems[206], File.ReadAllText(Path.Combine(dir, "206.reference.passed.cs")), problems[206].Tests[0]);
+        var queued = await Judge.DebugAsync(problems[102], File.ReadAllText(Path.Combine(dir, "102.reference.passed.cs")), problems[102].Tests[0]);
+        var inverted = await Judge.DebugAsync(problems[226], File.ReadAllText(Path.Combine(dir, "226.reference.passed.cs")), problems[226].Tests[0]);
+        var shared = await Judge.RunAsync(problems[226], "public TreeNode InvertTree(TreeNode root) { if (root != null) root.left = root.right = root; return root; }", submit: false);
+        var (oddTree, _) = CustomTests.Parse(problems[104], [new("[1, null, null, 4]", "1")]);
+        var unattached = await Judge.RunAsync(problems[104], File.ReadAllText(Path.Combine(dir, "104.reference.passed.cs")), submit: false, oddTree);
         var looped = await Judge.DebugAsync(problems[141], File.ReadAllText(Path.Combine(dir, "141.reference.passed.cs")), problems[141].Tests[0]);
         // Every coding problem has a simulation: its reference solution, laid out one statement to a line, runs with the debugger.
         var notSimulated = new List<string>();
@@ -365,7 +370,7 @@ public static class Verify
             || (p.Pattern.Also ?? []).Keys.Intersect((p.Pattern.Not ?? []).Keys).Any()).Select(p => p.Id).ToList();
         var giveaways = exercises.SelectMany(p => p.Variants!.Select((_, i) => (p.Id, Story: PatternQuiz.StoryOf(p, i))))
             .Where(s => s.Story == "" || System.Text.RegularExpressions.Regex.IsMatch(s.Story,
-                @"\b(stack|window|prefix|hash\w*|dictionary|pointers?|linked|binary)\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase)).Select(s => s.Id).ToList();
+                @"\b(stack|window|prefix|hash\w*|dictionary|pointers?|linked|binary|trees?)\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase)).Select(s => s.Id).ToList();
         var quizDay = new DateOnly(2026, 1, 10);
         var quizPool = exercises;
         QuizResult Asked(int daysAgo, string last) => new(1, last == PatternQuiz.Wrong ? 0 : 1, quizDay.AddDays(-daysAgo), last, null, 0);
@@ -560,6 +565,10 @@ public static class Verify
             ("debugger handles switch, Span and local functions", fancy.Status == "passed" && fancy.Tests[0].Steps!.Count > 0),
             ("debugger shows a linked list as 1 → 2 → 3", reversed.Status == "passed" && ShowsVar(reversed, "2 → 1")),
             ("debugger shows where a cycle goes back to", looped.Status == "passed" && ShowsVar(looped, "(back to node 1)")),
+            ("debugger shows a tree level by level, and a queue of nodes as their values", inverted.Status == "passed" && ShowsVar(inverted, "tree [4, 7, 2, 9, 6, 3, 1]") && ShowsVar(inverted, "tree [4, 7, 7, 6, 9, 6, 9]")
+                && queued.Status == "passed" && ShowsVar(queued, "tree [3, 9, 20, null, null, 15, 7]") && queued.Tests[0].Steps!.Any(s => s.Vars.Any(v => v.Name == "queue" && v.Value == "[9, 20]"))),
+            ("trees: a returned tree whose nodes loop is an error, not an endless run", shared.Status == "runtime-error" && shared.Tests[0].Error!.Contains("isn't a tree")),
+            ("trees: an own test with values under a missing node is refused", unattached.Tests[^1] is { Custom: true, Status: "runtime-error" } odd && odd.Error!.Contains("does not match")),
             ("every problem has at least two follow-up questions", problems.Values.All(p => p.Questions is { Count: >= 2 } q && q.All(s => !string.IsNullOrWhiteSpace(s)))),
             ("written questions load, with unique ids and at least three key points each", Written.Load() is { Count: > 0 } tracks &&
                 tracks.Values.All(t => t.Items.Count > 0 && t.Items.Select(i => i.Id).Distinct().Count() == t.Items.Count &&

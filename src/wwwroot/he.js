@@ -50,6 +50,7 @@ const HE = {
  "5. Binary search": "5. חיפוש בינארי",
  "6. Stack": "6. מחסנית",
  "7. Linked list": "7. רשימה מקושרת",
+ "8. Trees": "8. עצים",
  "AI 1. Answers from documents": "AI 1. תשובות ממסמכים",
  "AI 2. Calling a model": "AI 2. קריאה למודל",
  "AI 3. Tools and agents": "AI 3. כלים וסוכנים",

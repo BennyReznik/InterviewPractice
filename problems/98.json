@@ -1,0 +1,26 @@
+{
+  "id": 98, "slug": "validate-binary-search-tree", "title": "Validate Binary Search Tree", "lesson": "8. Trees", "order": 5,
+  "description": "root is the top node of a binary tree with at least one node. Return true if it's a valid binary search tree: for every node, all values in its left subtree are smaller than its own, and all values in its right subtree are bigger. Equal values aren't allowed. TreeNode is defined for you, as on LeetCode: each node has val, left and right. The tests write a tree level by level, with null where a child is missing.\n\nroot = [2, 1, 3] → true\nroot = [5, 1, 4, null, null, 3, 6] → false (4 is right of 5 but smaller)",
+  "variants": ["A guessing game asks \"higher or lower?\" at each step: the lower branch must only hold numbers below the current one, and the higher branch only numbers above it. Someone edited the game by hand. Check that no number ended up in a branch it can't be in.\n\nIn the code: root is the first number, left is the lower branch and right the higher one. Return true if every number is where it can be found.", "A library's sign system sends you left for smaller shelf numbers and right for bigger ones, at every sign. After a renovation, check that following the signs still leads to every shelf.\n\nIn the code: root is the first sign, and left and right are the next ones. Return true if every shelf can be reached by its number."],
+  "pattern": { "why": "Each turn narrows what may come below it. Pass that range down: a number must fit the limits set by every turn above it, not only the last one.", "not": { "5. Binary search": "The rule is the one that binary search relies on, but you aren't looking for one number. You have to check every one.", "6. Stack": "A stack can hold the places still to check, but the point is the range each of them must fit." } },
+  "method": "IsValidBST", "compare": "exact",
+  "starter": "// TreeNode is defined for you:\n// public class TreeNode { public int val; public TreeNode left; public TreeNode right; public TreeNode(int val = 0, TreeNode left = null, TreeNode right = null) }\n\npublic bool IsValidBST(TreeNode root)\n{\n    \n}\n",
+  "tracePrompt": "Trace of [5, 1, 7, null, null, 4, 8]: one row per node you check, left side first, until one fails",
+  "traceColumns": ["node", "lowest allowed", "highest allowed", "fits?"], "traceRows": 4,
+  "traceHelp": ["the node you check now", "its value must be bigger than this; none if there's no limit", "its value must be smaller than this; none if there's no limit", "yes, or no and you can stop"],
+  "questions": ["Why isn't it enough to compare each node with its two children? Give a tree that breaks it.", "Which limit changes when you go left, and which when you go right?", "A node can hold int.MinValue or int.MaxValue. What goes wrong if you start with those as the limits?", "An in-order walk also works. What would you check there?", "What are the time and space costs?"],
+  "hints": ["In [5, 1, 7, null, null, 4, 8], every node is fine next to its own children. Which node is wrong, and which node above says so?", "Give each call the range its values must be in. Going left lowers the top of the range, and going right raises the bottom.", "bool InRange(node, int? low, int? high): null is true; if node.val <= low or node.val >= high, false; otherwise InRange(node.left, low, node.val) && InRange(node.right, node.val, high). Start with no limits."],
+  "complexity": { "time": ["n"], "space": ["h", "n"] },
+  "tests": [
+    { "name": "Example", "args": [[2, 1, 3]], "expected": true, "example": true },
+    { "name": "A child on the wrong side", "args": [[5, 1, 4, null, null, 3, 6]], "expected": false, "example": true },
+    { "name": "Too small for the node two levels up", "args": [[5, 1, 7, null, null, 4, 8]], "expected": false },
+    { "name": "Too big for the node two levels up", "args": [[5, 3, 8, 2, 6]], "expected": false },
+    { "name": "One node", "args": [[0]], "expected": true },
+    { "name": "Equal values", "args": [[2, 2]], "expected": false },
+    { "name": "Equal on the right", "args": [[2, null, 2]], "expected": false },
+    { "name": "The largest int", "args": [[2147483647]], "expected": true },
+    { "name": "The smallest int, with a right child", "args": [[-2147483648, null, 2147483647]], "expected": true },
+    { "name": "Three levels", "args": [[8, 4, 12, 2, 6, 10, 14]], "expected": true }
+  ]
+}

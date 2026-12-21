@@ -70,11 +70,12 @@ public static class Judge
         return (before + code + after, before.Length);
     }
 
-    /// <summary>Compiled with every solution, so linked list problems can use ListNode as on LeetCode.</summary>
-    internal static readonly SyntaxTree ListNodeTree = CSharpSyntaxTree.ParseText(Lists.Source, path: "ListNode.cs");
+    /// <summary>Compiled with every solution, so linked list and tree problems can use ListNode and TreeNode as on LeetCode.</summary>
+    internal static readonly SyntaxTree[] NodeTypes =
+        [CSharpSyntaxTree.ParseText(Lists.Source, path: "ListNode.cs"), CSharpSyntaxTree.ParseText(Trees.Source, path: "TreeNode.cs")];
 
-    /// <summary>What is compiled next to the code: ListNode, and a project's other files with its tests.</summary>
-    internal static SyntaxTree[] TreesAround(Project? project) => project is null ? [ListNodeTree]
+    /// <summary>What is compiled next to the code: ListNode and TreeNode, or a project's other files with its tests.</summary>
+    internal static SyntaxTree[] TreesAround(Project? project) => project is null ? NodeTypes
         : [.. project.Files.Append(new(Project.TestsFile, project.Tests)).Select(f => CSharpSyntaxTree.ParseText(f.Code, path: f.Name))];
 
     internal static CSharpCompilation CompilationFor(Project? project, params SyntaxTree[] trees) =>
@@ -91,7 +92,7 @@ public static class Judge
             {
                 var pos = d.Location.GetMappedLineSpan().StartLinePosition;
                 // In another file of the project, the error comes from something this code lacks or declares again.
-                if (d.Location.SourceTree?.FilePath is { Length: > 0 } file and not "ListNode.cs")
+                if (d.Location.SourceTree?.FilePath is { Length: > 0 } file and not ("ListNode.cs" or "TreeNode.cs"))
                     return new Diagnostic(1, 1, (file == Project.TestsFile ? "The tests can't use this code. Keep the names and parameters from the starter code. " : $"In {file}: ")
                         + $"{d.Id}: {d.GetMessage()}");
                 return new Diagnostic(Math.Clamp(pos.Line + 1, 1, lastLine), pos.Character + 1, $"{d.Id}: {d.GetMessage()}");

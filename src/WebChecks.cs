@@ -310,7 +310,7 @@ public static class WebChecks
             var question = solved["questions"]!.AsArray().Single()!;
             return due["solved"]!.GetValue<int>() == 0 && due["all"]!.GetValue<int>() == all["all"]!.GetValue<int>() - 1
                 && question["id"]!.GetValue<int>() == 1 && !question["text"]!.GetValue<string>().Contains("In the code") && question["title"] is null
-                && all["questions"]!.AsArray().Count == 10 && all["lessons"]!.AsArray().Count == 7
+                && all["questions"]!.AsArray().Count == 10 && all["lessons"]!.AsArray().Count == 8
                 && wrong["grade"]!.GetValue<string>() == "wrong" && wrong["note"]!.GetValue<string>().Contains("trap") && wrong["why"] is not null
                 && right["grade"]!.GetValue<string>() == "right" && saved["asked"]!.GetValue<int>() == 2 && saved["right"]!.GetValue<int>() == 1
                 && prefix["asked"]!.GetValue<int>() == 1 && prefix["right"]!.GetValue<int>() == 1

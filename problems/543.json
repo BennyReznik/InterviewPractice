@@ -1,0 +1,23 @@
+{
+  "id": 543, "slug": "diameter-of-binary-tree", "title": "Diameter of Binary Tree", "lesson": "8. Trees", "order": 3,
+  "description": "root is the top node of a binary tree with at least one node. Return the length of the longest path between any two nodes, counted in edges (the lines between nodes). The path may or may not go through the root. TreeNode is defined for you, as on LeetCode: each node has val, left and right. The tests write a tree level by level, with null where a child is missing.\n\nroot = [1, 2, 3, 4, 5] → 3 (4 → 2 → 1 → 3)\nroot = [1, 2] → 1",
+  "variants": ["A cave has one entrance, and every chamber leads on to at most two deeper chambers. Which two chambers are the farthest apart? Count the passages you walk through to get from one to the other.\n\nIn the code: root is the entrance chamber, and left and right are the deeper ones. Return the number of passages.", "An office network starts at one switch, and each switch feeds up to two more. A message between two switches goes up to a shared one and down again. What is the largest number of cables a message can cross?\n\nIn the code: root is the first switch, and left and right are the ones it feeds. Return the number of cables."],
+  "pattern": { "why": "The longest way that turns at a place is the depth of its two sides together. Every place can work out its own from the depths below it, in one walk.", "not": { "4. Prefix sum": "Distances from the start do add up along one line, but here the best way turns somewhere, and you don't know where. Ask each place for the depths under it.", "2. Two pointers": "Two walkers need a line with two ends. Here the ways split at each place." } },
+  "method": "DiameterOfBinaryTree", "compare": "exact",
+  "starter": "// TreeNode is defined for you:\n// public class TreeNode { public int val; public TreeNode left; public TreeNode right; public TreeNode(int val = 0, TreeNode left = null, TreeNode right = null) }\n\npublic int DiameterOfBinaryTree(TreeNode root)\n{\n    \n}\n",
+  "tracePrompt": "Trace of [1, 2, 3, 4, 5]: one row per node, in the order their calls return. The height of a leaf is 1",
+  "traceColumns": ["node", "left height", "right height", "best so far"], "traceRows": 5,
+  "traceHelp": ["the node whose call returns now; children come before their parent", "the height of its left side in nodes (0 for null)", "the height of its right side in nodes (0 for null)", "the longest path found so far: the larger of the old best and left + right"],
+  "questions": ["What does each call return, and what does it only record on the way? Why aren't they the same?", "Give a tree where the longest path doesn't go through the root.", "Calling a separate height method at every node also works. What does it cost on a long chain, and why?", "What are the time and space costs of doing it in one walk?"],
+  "hints": ["Take one node. What's the longest path that has that node as its highest point?", "It's the height of the left side plus the height of the right side. The height method already visits every node, so it can check this on the way.", "int best = 0; int Height(node): if null return 0; left = Height(node.left); right = Height(node.right); best = Math.Max(best, left + right); return 1 + Math.Max(left, right). Call Height(root) and return best."],
+  "complexity": { "time": ["n"], "space": ["h", "n"] },
+  "tests": [
+    { "name": "Example", "args": [[1, 2, 3, 4, 5]], "expected": 3, "example": true },
+    { "name": "Two nodes", "args": [[1, 2]], "expected": 1, "example": true },
+    { "name": "One node", "args": [[1]], "expected": 0 },
+    { "name": "The path misses the root", "args": [[1, 2, null, 3, 4, 5, null, null, 6]], "expected": 4 },
+    { "name": "A chain", "args": [[1, 2, null, 3, null, 4]], "expected": 3 },
+    { "name": "A full tree", "args": [[1, 2, 3, 4, 5, 6, 7]], "expected": 4 }
+  ],
+  "generated": ["diameter-large"]
+}

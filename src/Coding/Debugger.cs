@@ -144,10 +144,11 @@ public static class Snapshot
                 null => "null",
                 char c => $"'{c}'",
                 _ when Lists.IsList(value.GetType()) => Lists.Describe(value, MaxItems),
+                _ when Trees.IsTree(value.GetType()) => Trees.Describe(value, MaxItems),
                 string s => JsonSerializer.Serialize(s, Options),
                 System.Text.StringBuilder sb => JsonSerializer.Serialize(sb.ToString(), Options),
-                IDictionary d => Collection(Entries(d).Select(e => $"{Describe(e.Key)}: {Describe(e.Value)}"), "{", "}"),
-                IEnumerable e => Collection(e.Cast<object?>().Select(Describe), "[", "]"),
+                IDictionary d => Collection(Entries(d).Select(e => $"{Item(e.Key)}: {Item(e.Value)}"), "{", "}"),
+                IEnumerable e => Collection(e.Cast<object?>().Select(Item), "[", "]"),
                 _ when value.GetType().IsPrimitive || value is decimal => Convert.ToString(value, System.Globalization.CultureInfo.InvariantCulture)!,
                 _ => JsonSerializer.Serialize(value, value.GetType(), Options)
             };
@@ -158,6 +159,9 @@ public static class Snapshot
             return value?.ToString() ?? "null";
         }
     }
+
+    // A queue or stack of tree nodes shows each node's value, not the whole tree under it.
+    static string Item(object? value) => value is not null && Trees.IsTree(value.GetType()) ? Trees.DescribeNode(value) : Describe(value);
 
     // Not Cast<DictionaryEntry>(): that enumerates a Dictionary as KeyValuePairs, which aren't entries.
     static IEnumerable<DictionaryEntry> Entries(IDictionary dictionary)

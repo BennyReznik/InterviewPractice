@@ -1,6 +1,6 @@
 // The simulation: the server runs the reference solution on one example with the debugger, and each step is drawn
 // here. Arrays and strings are cells with their index variables (i, j, left, right…) under them, maps are tables,
-// linked lists are nodes with arrows, and the other variables are values. What changed since the step before is
+// linked lists are nodes with arrows, trees are circles with lines to their children, and the other variables are values. What changed since the step before is
 // highlighted and said in a sentence. The code stays hidden until asked for. Debug (app.js) draws your own code's
 // steps with simDraw and simChanges too.
 // Watching counts as help when the review asks how it went; showing the code counts as seeing the solution.
@@ -55,6 +55,7 @@ function simShape(value) {
     });
     if (entries.every(Boolean)) return { kind: 'map', entries };
   }
+  if (value.startsWith('tree [') && value.endsWith(']')) return { kind: 'tree', nodes: simSplit(value.slice(6, -1)) };
   if (value.includes(' → ')) return { kind: 'list', items: value.split(' → ') };
   if (value.startsWith('"') && value.endsWith('"') && value.length > 2) {
     try {
@@ -247,6 +248,7 @@ function simDraw(vars, before, inputs) {
     // A .NET Stack lists its top item first.
     block.append(element('div', 'sim-name', v.name + (/stack/i.test(v.name) && shape.kind === 'array' ? ' ' + t('(top first)') : '')));
     if (shape.kind === 'map') block.append(simMap(shape, prevShape?.kind === 'map' ? prevShape : null, before !== null && before !== undefined));
+    else if (shape.kind === 'tree') block.append(simTree(shape, prevShape?.kind === 'tree' ? prevShape : null, Boolean(before)));
     else if (shape.kind === 'grid') block.append(simGrid(shape, prevShape?.kind === 'grid' ? prevShape : null));
     else block.append(simCells(shape, prevShape && prevShape.kind === shape.kind ? prevShape : null, shape.kind === 'list' || !inputLengths.has(shape.items.length) ? [] : pointers, before));
     blocks.push(block);
@@ -269,6 +271,53 @@ function simCells(shape, prevShape, pointers, before) {
   });
   if (!shape.items.length) wrap.append(element('span', 'note', t('empty')));
   return wrap;
+}
+
+// A tree, from its values level by level: null is a missing child, and "…" means it goes on.
+// Each node gets its own column, in left-to-right order, so a left child is always left of its parent.
+function simTree(shape, prevShape, hasBefore) {
+  const make = (text, index, depth) => ({ text, index, depth, left: null, right: null });
+  const root = make(shape.nodes[0], 0, 0), nodes = [root], waiting = [root];
+  let i = 1;
+  while (waiting.length && i < shape.nodes.length) {
+    const parent = waiting.shift();
+    for (const side of ['left', 'right']) {
+      const text = shape.nodes[i];
+      if (text !== undefined && text !== 'null') {
+        parent[side] = make(text, i, parent.depth + 1);
+        nodes.push(parent[side]);
+        waiting.push(parent[side]);
+      }
+      i++;
+    }
+  }
+  let column = 0;
+  (function place(node) {
+    if (!node) return;
+    place(node.left);
+    node.x = column++ * 30 + 22;
+    node.y = node.depth * 52 + 22;
+    place(node.right);
+  })(root);
+  const width = column * 30 + 14, height = Math.max(...nodes.map(n => n.y)) + 22;
+  const svg = (tag, attributes, text = '') => {
+    const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [name, value] of Object.entries(attributes)) e.setAttribute(name, value);
+    e.textContent = text;
+    return e;
+  };
+  const picture = svg('svg', { class: 'sim-tree', width, height, viewBox: `0 0 ${width} ${height}`, role: 'img', 'aria-label': shape.nodes.join(', ') });
+  for (const n of nodes)
+    for (const child of [n.left, n.right])
+      if (child) picture.append(svg('line', { x1: n.x, y1: n.y, x2: child.x, y2: child.y }));
+  // With the same node on top, what moved or changed under it. Another node on top is a move to another part of the tree.
+  const sameTop = prevShape?.nodes[0] === shape.nodes[0];
+  for (const n of nodes) {
+    const changed = hasBefore && (sameTop ? prevShape.nodes[n.index] !== n.text : n === root);
+    picture.append(svg('circle', { cx: n.x, cy: n.y, r: 18, class: changed ? 'changed' : '' }),
+      svg('text', { x: n.x, y: n.y + 5, class: changed ? 'changed' : '', ...(n.text.length > 3 ? { textLength: 30, lengthAdjust: 'spacingAndGlyphs' } : {}) }, n.text));
+  }
+  return picture;
 }
 
 function simGrid(shape, prevShape) {

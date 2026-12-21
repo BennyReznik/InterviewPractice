@@ -1,0 +1,23 @@
+{
+  "id": 104, "slug": "maximum-depth-of-binary-tree", "title": "Maximum Depth of Binary Tree", "lesson": "8. Trees", "order": 1,
+  "description": "root is the top node of a binary tree, or null if the tree is empty. Return its depth: the number of nodes on the longest path from the root down to a leaf. TreeNode is defined for you, as on LeetCode: each node has val, left and right. The tests write a tree level by level, with null where a child is missing.\n\nroot = [3, 9, 20, null, null, 15, 7] → 3 (3 → 20 → 15)\nroot = [1, null, 2] → 2\nroot = [] → 0",
+  "variants": ["A company chart shows who reports to whom, and every manager has at most two direct reports. How many levels are there from the CEO down to the lowest employee?\n\nIn the code: root is the CEO, and left and right are the people who report to them. Return the number of levels.", "In a knockout tournament, each match was reached by the winners of up to two earlier matches. Some players skipped rounds, so the sides aren't even. What is the largest number of matches in a row, counting back from the final?\n\nIn the code: root is the final, and left and right are the matches before it. Return the number of matches on the longest way back."],
+  "pattern": { "why": "Each person has others under them, and the answer for one follows from the answers for the two below: 1 + the larger of them.", "not": { "6. Stack": "You can keep the nodes still to visit on a stack yourself, but that's only a way to walk the tree. The idea is that each answer comes from the two below it.", "7. Linked list": "A chain has one next item. Here each item has two, so you need the longer of two ways." } },
+  "method": "MaxDepth", "compare": "exact",
+  "starter": "// TreeNode is defined for you:\n// public class TreeNode { public int val; public TreeNode left; public TreeNode right; public TreeNode(int val = 0, TreeNode left = null, TreeNode right = null) }\n\npublic int MaxDepth(TreeNode root)\n{\n    \n}\n",
+  "tracePrompt": "Trace of [3, 9, 20, null, null, 15, 7]: one row per node, in the order their calls return",
+  "traceColumns": ["node", "left depth", "right depth", "returns"], "traceRows": 5,
+  "traceHelp": ["the node whose call returns now; the leaves come before their parent", "what the call on the left child returned (0 for null)", "what the call on the right child returned (0 for null)", "1 + the larger of the two"],
+  "questions": ["Why is the answer for null 0, and not an error? What does that save you from checking?", "How deep can the recursion get for n nodes, in the best and the worst case? What does that say about the space?", "How would you solve it level by level with a queue? When would you prefer that?", "What are the time and space costs?"],
+  "hints": ["If someone told you the depth of the left side and of the right side, how would you get the depth of the whole tree?", "Write what an empty tree returns first. Then call the same method on root.left and root.right.", "if (root == null) return 0; return 1 + Math.Max(MaxDepth(root.left), MaxDepth(root.right));"],
+  "complexity": { "time": ["n"], "space": ["h", "n"] },
+  "tests": [
+    { "name": "Example", "args": [[3, 9, 20, null, null, 15, 7]], "expected": 3, "example": true },
+    { "name": "Only a right child", "args": [[1, null, 2]], "expected": 2, "example": true },
+    { "name": "Empty tree", "args": [[]], "expected": 0 },
+    { "name": "One node", "args": [[5]], "expected": 1 },
+    { "name": "A chain to the left", "args": [[4, 3, null, 2, null, 1]], "expected": 4 },
+    { "name": "The left side is deeper", "args": [[1, 2, 3, 4, null, null, null, 5]], "expected": 4 },
+    { "name": "A full tree", "args": [[1, 2, 3, 4, 5, 6, 7]], "expected": 3 }
+  ]
+}

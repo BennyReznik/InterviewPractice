@@ -144,6 +144,8 @@ public static class Generators
             Enumerable.Range(0, 200_000).ToArray(),
             Enumerable.Range(0, 100_000).Select(i => 2 * i).ToArray(), Enumerable.Range(0, 100_000).Select(i => 2 * i + 1).ToArray()),
         "reorder-large" => Reorder(200_000),
+        "diameter-large" => Diameter(4_000, 18),
+        "kth-smallest-large" => KthSmallest(17),
         "rate-limit-large" => RateLimit(200_000, 60_000),
         _ => throw new InvalidDataException($"Unknown generator '{name}'")
     };
@@ -304,6 +306,31 @@ public static class Generators
         var expected = new int[n];
         for (int i = 0, lo = 0, hi = n - 1; i < n; i++) expected[i] = nums[i % 2 == 0 ? lo++ : hi--];
         return Case("Large input: walking to the end for each step is too slow", expected, nums);
+    }
+
+    // A long chain of single nodes with a full tree at its end: measuring the height again at each chain node walks the
+    // whole tree every time. The longest path goes from the top of the chain to a leaf.
+    static TestCase Diameter(int chain, int levels)
+    {
+        var tree = new List<int?>();
+        for (int i = 0; i < chain; i++) { tree.Add(i % 100); if (i > 0) tree.Add(null); }
+        tree.Add(0);
+        tree.Add(null);
+        tree.AddRange(Enumerable.Range(1, (1 << levels) - 2).Select(i => (int?)(i % 100)));
+        return Case("Large input: measuring the height again at every node is too slow", chain + levels - 1, tree);
+    }
+
+    // A full search tree of 3, 6, 9, …: searching it again for each next number is too slow.
+    static TestCase KthSmallest(int levels)
+    {
+        int n = (1 << levels) - 1, k = n / 2;
+        // Level by level, each row's values are evenly spaced.
+        var tree = Enumerable.Range(0, levels).SelectMany(level =>
+        {
+            int step = 1 << (levels - level);
+            return Enumerable.Range(0, 1 << level).Select(i => 3 * (step / 2 + i * step));
+        }).ToArray();
+        return Case("Large input: searching the whole tree for each next number is too slow", 3 * k, tree, k);
     }
 
     // Deeply nested, so removing one innermost pair per pass ("()" → "") takes n passes.

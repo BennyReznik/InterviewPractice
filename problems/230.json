@@ -1,0 +1,25 @@
+{
+  "id": 230, "slug": "kth-smallest-element-in-a-bst", "title": "Kth Smallest Element in a BST", "lesson": "8. Trees", "order": 6,
+  "description": "root is the top node of a binary search tree: at every node, the left subtree holds smaller values and the right subtree bigger ones. k is between 1 and the number of nodes. Return the k-th smallest value (k = 1 is the smallest). Stop as soon as you have it. TreeNode is defined for you, as on LeetCode: each node has val, left and right. The tests write a tree level by level, with null where a child is missing.\n\nroot = [3, 1, 4, null, 2], k = 1 → 1\nroot = [5, 3, 6, 2, 4, null, null, 1], k = 3 → 3",
+  "variants": ["A game keeps its players by score: from any player, everyone on the left scored less and everyone on the right scored more. Find the player who came k-th from the bottom, without listing everyone.\n\nIn the code: root is the first player, val is the score, and all scores are different. Return the k-th lowest score.", "A shop's price index sends you left for cheaper products and right for more expensive ones, at every product. A customer asks for the k-th cheapest product. Find it without reading the whole index.\n\nIn the code: root is the first product and val is its price; no two prices are the same. Return the k-th lowest price."],
+  "pattern": { "why": "Everything on the left is smaller and everything on the right is bigger, so walking left, then the item, then right visits them in sorted order. Stop at the k-th.", "also": { "6. Stack": "Partly: a stack is how you walk without recursion, holding the items whose turn comes after their left side. The sorted order comes from the tree." }, "not": { "5. Binary search": "You can't jump to the k-th item: nothing tells you how many are on the left. (If each item stored that count, you could.)" } },
+  "method": "KthSmallest", "compare": "exact",
+  "starter": "// TreeNode is defined for you:\n// public class TreeNode { public int val; public TreeNode left; public TreeNode right; public TreeNode(int val = 0, TreeNode left = null, TreeNode right = null) }\n\npublic int KthSmallest(TreeNode root, int k)\n{\n    \n}\n",
+  "tracePrompt": "Trace of [5, 3, 6, 2, 4, null, null, 1], k = 3, with a stack: one row per node you take off it",
+  "traceColumns": ["stack before (top first)", "taken off", "k after"], "traceRows": 3,
+  "traceHelp": ["the values on the stack after going left as far as you can, newest first", "the node you take off now: the next smallest", "how many are still to come; at 0 this node is the answer"],
+  "questions": ["Why does left, node, right visit a search tree in sorted order?", "What does the stack hold at any moment, and why is its top always the next smallest?", "Collecting all the values into a list first also works. What do you save by stopping at the k-th?", "If the tree changes often and you're asked for the k-th again and again, what could you store in each node?", "What are the time and space costs?"],
+  "hints": ["Where is the smallest value of a search tree? And once you've taken it, where is the next one?", "Go left as far as you can, keeping the nodes you pass. The last one you kept is the smallest. After a node, its right side comes next.", "var stack; node = root. Loop: while node != null: push it and go left. Pop a node; k--; if k == 0 return its value. Then node = the popped node's right child."],
+  "complexity": { "time": ["h + k", "k + h", "n"], "space": ["h", "n"] },
+  "tests": [
+    { "name": "Example", "args": [[3, 1, 4, null, 2], 1], "expected": 1, "example": true },
+    { "name": "The third of six", "args": [[5, 3, 6, 2, 4, null, null, 1], 3], "expected": 3, "example": true },
+    { "name": "One node", "args": [[7], 1], "expected": 7 },
+    { "name": "The largest", "args": [[5, 3, 6, 2, 4, null, null, 1], 6], "expected": 6 },
+    { "name": "The root itself", "args": [[2, 1, 3], 2], "expected": 2 },
+    { "name": "In the right side", "args": [[2, 1, 5, null, null, 4, 6], 3], "expected": 4 },
+    { "name": "A chain to the right", "args": [[1, null, 2, null, 3], 2], "expected": 2 },
+    { "name": "Negative values", "args": [[0, -5, 5, -10], 2], "expected": -5 }
+  ],
+  "generated": ["kth-smallest-large"]
+}

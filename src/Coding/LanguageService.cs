@@ -37,6 +37,7 @@ public static class LanguageService
             metadataReferences: Judge.References));
         DocumentId = Workspace.AddDocument(project.Id, "Solution.cs", SourceText.From("")).Id;
         Workspace.AddDocument(project.Id, "ListNode.cs", SourceText.From(Lists.Source)); // as in Judge.CompilationFor
+        Workspace.AddDocument(project.Id, "TreeNode.cs", SourceText.From(Trees.Source));
     }
 
     // The workspace never changes after setup, so each request gets its own immutable copy of the document.

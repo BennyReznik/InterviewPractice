@@ -200,7 +200,7 @@ function quizResults() {
     table([t('Pattern'), t('Right last time')], round.summary.map(s => [patternName(s.lesson), s.asked ? t('{0} of {1}', s.right, s.asked) : t('not asked yet')]))];
 }
 
-// 1 to 7 pick a pattern and 0 gives up, unless you're typing somewhere, such as in the chat.
+// 1 to 8 pick a pattern and 0 gives up, unless you're typing somewhere, such as in the chat.
 addEventListener('keydown', e => {
   if (!document.body.classList.contains('quiz') || !quiz.round || e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
   if (e.target.closest?.('input, textarea, select, dialog') || quiz.answer || quiz.answers.length === quiz.round.questions.length) return;

@@ -23,6 +23,7 @@ https://github.com/user-attachments/assets/1d881343-19e2-433d-bc87-04aff488ca22
 | 5. Binary search | Binary Search, Search Insert Position, Search a 2D Matrix, Koko Eating Bananas, Find Minimum in Rotated Sorted Array, Search in Rotated Sorted Array |
 | 6. Stack | Valid Parentheses, Min Stack, Evaluate Reverse Polish Notation, Daily Temperatures, Car Fleet |
 | 7. Linked list | Reverse Linked List, Merge Two Sorted Lists, Middle of the Linked List, Linked List Cycle, Remove Nth Node From End of List, Reorder List |
+| 8. Trees | Maximum Depth, Invert Binary Tree, Diameter, Level Order Traversal, Validate Binary Search Tree, Kth Smallest Element in a BST |
 
 Each problem has edge cases, and most have a large input that is too slow for a brute-force solution. In the
 binary search lesson only Koko Eating Bananas has one: a single search that reads every number still takes well
@@ -30,17 +31,21 @@ under a millisecond, so tests can't tell O(n) from O(log n) there. Your complexi
 compares each complexity box with the best solution and turns it green, or red with the expected answer under it.
 Car Fleet has none either: sorting is needed anyway, and the rest is one pass. In the linked list lesson, the
 middle, cycle and n-th-from-the-end problems have none: counting the nodes first is O(n) too, so only your answer
-and the review can tell one pass from two.
+and the review can tell one pass from two. In the trees lesson only Diameter and Kth Smallest have one: the other
+solutions visit each node once anyway.
 
 Linked lists use `ListNode` (`val` and `next`), defined for you as on LeetCode. Tests and your own tests write a
 list as an array, such as `[1, 2, 3]`, and the debugger shows it as `1 → 2 → 3`.
+
+Trees use `TreeNode` (`val`, `left` and `right`), also defined for you. A tree is written level by level, with `null`
+for a missing child, such as `[3, 9, 20, null, null, 15, 7]`, and Debug and Simulate draw it.
 
 **Pattern guide** (in the menu on the left; ☰ at its top shows or hides the names next to the icons): for each lesson, how to spot the pattern, the steps from
 the question to the code, how it changes from problem to problem, common mistakes, and a code template (hidden
 until you open it). Each problem links to its lesson's guide, except while it's told as an interview story.
 
 **Name the pattern** (in the same list): a quiz without code. You read a problem as an interview story and pick the
-pattern that fits, with the keys 1 to 7 or a click. Then you see what gives it away, why your pick doesn't fit, or how it
+pattern that fits, with the keys 1 to 8 or a click. Then you see what gives it away, why your pick doesn't fit, or how it
 compares when it works too. A round has 10 questions with the patterns mixed, and the ones you missed come back first, as
 a different story. Ask about problems you've solved, or about all of them. Problems due for review are left out, so the
 quiz can't spoil a review.
@@ -312,7 +317,7 @@ old `work` folder into the work folder (see [Download](#download-nothing-to-inst
 
 1. Add `problems/{id}.json`, copying an existing one. `order` sets its place within the lesson. `compare` is `exact`, `unordered`, `unordered-groups`, or `close` (numbers within 0.00001, for averages).
    For problems that change an argument in place, set `resultArg` to its position. A `ListNode` parameter or result
-   is written as an array; with `"cycle": true`, each test ends with `pos`, and the first list's last node links back to node `pos` (-1: none). Give each trace column a description in `traceHelp`. Add at least two interview `variants`: the same problem as a story,
+   is written as an array, and a `TreeNode` one level by level; with `"cycle": true`, each test ends with `pos`, and the first list's last node links back to node `pos` (-1: none). Give each trace column a description in `traceHelp`. Add at least two interview `variants`: the same problem as a story,
    ending with "In the code:" and what the parameters mean. Add at least two follow-up `questions` and two `hints`, from a small nudge to the main idea.
    Don't name the pattern in the stories. For the pattern quiz, `pattern` says `why` the lesson's pattern fits, which other lessons `also` solve it
    and why tempting ones do `not` fit.

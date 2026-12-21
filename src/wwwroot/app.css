@@ -444,6 +444,12 @@ button.link.version.static { cursor: default; text-decoration: none; }
 .sim-pointer { min-height: 18px; font: 600 13px Consolas, monospace; color: #4f8cff; }
 .sim-list .sim-cell:not(:last-child)::after { content: '→'; position: relative; top: -44px; left: 26px; color: #808080; }
 .sim-list { gap: 18px; }
+.sim-tree { display: block; }
+.sim-tree line { stroke: #555; stroke-width: 1.5; }
+.sim-tree circle { fill: #252526; stroke: #666; }
+.sim-tree circle.changed { fill: #4a412c; stroke: #e5c07b; }
+.sim-tree text { fill: #dcdcdc; font: 14px Consolas, monospace; text-anchor: middle; }
+.sim-tree text.changed { fill: #e5c07b; }
 .sim-grid, .sim-map { border-collapse: collapse; font: 14px Consolas, monospace; }
 .sim-grid td { border: 1px solid #444; padding: 4px 8px; text-align: center; min-width: 32px; }
 .sim-map td { border-bottom: 1px solid #333; padding: 3px 10px; }

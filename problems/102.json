@@ -1,0 +1,23 @@
+{
+  "id": 102, "slug": "binary-tree-level-order-traversal", "title": "Binary Tree Level Order Traversal", "lesson": "8. Trees", "order": 4,
+  "description": "root is the top node of a binary tree, or null. Return the values level by level from the top, each level from left to right, as a list of lists. TreeNode is defined for you, as on LeetCode: each node has val, left and right. The tests write a tree level by level, with null where a child is missing.\n\nroot = [3, 9, 20, null, null, 15, 7] → [[3], [9, 20], [15, 7]]\nroot = [1] → [[1]]\nroot = [] → []",
+  "variants": ["A phone chain spreads news: the first person calls up to two others, each of them calls up to two more, and so on, one round per minute. List who hears the news in each minute, in order.\n\nIn the code: root is the first person, and left and right are the ones they call. Return one list per minute.", "A family wants to print its descendants as a poster: the ancestor on the first row, the children on the second, the grandchildren on the third, always from left to right. Each person has at most two children here.\n\nIn the code: root is the ancestor, and left and right are the children. Return one list per row."],
+  "pattern": { "why": "The answer is grouped by distance from the top. Keep the current row in a queue, take out exactly that many, and add the ones below them for the next row.", "not": { "6. Stack": "A stack takes the newest first, so it dives down one side. Rows need the oldest first: a queue.", "1. Arrays, strings and hashing": "You could collect items in a map by their depth, and that works, but you still have to walk down from the top to learn each depth." } },
+  "method": "LevelOrder", "compare": "exact",
+  "starter": "// TreeNode is defined for you:\n// public class TreeNode { public int val; public TreeNode left; public TreeNode right; public TreeNode(int val = 0, TreeNode left = null, TreeNode right = null) }\n\npublic IList<IList<int>> LevelOrder(TreeNode root)\n{\n    \n}\n",
+  "tracePrompt": "Trace of [3, 9, 20, null, null, 15, 7]: one row per level",
+  "traceColumns": ["queue at the start", "size", "level", "queue at the end"], "traceRows": 3,
+  "traceHelp": ["the values in the queue when the level begins, front first", "how many nodes to take out in this level", "the list this level adds to the answer", "the values in the queue when the level is done"],
+  "questions": ["Why do you save queue.Count before the inner loop? What happens if the loop checks queue.Count itself?", "How large can the queue get for n nodes?", "Can you also do this with recursion? What would each call need to know?", "What are the time and space costs?"],
+  "hints": ["When you've handled a whole level, which nodes come next, and in what order?", "A queue gives them back in that order. At the start of a level it holds exactly that level's nodes, so its size tells you how many to take out.", "If root is null, return an empty list. Enqueue root. While the queue isn't empty: size = queue.Count; repeat size times: dequeue a node, add its value to this level, and enqueue its children that aren't null. Then add the level to the answer."],
+  "complexity": { "time": ["n"], "space": ["n", "w"] },
+  "tests": [
+    { "name": "Example", "args": [[3, 9, 20, null, null, 15, 7]], "expected": [[3], [9, 20], [15, 7]], "example": true },
+    { "name": "One node", "args": [[1]], "expected": [[1]], "example": true },
+    { "name": "Empty tree", "args": [[]], "expected": [] },
+    { "name": "A chain", "args": [[1, 2, null, 3]], "expected": [[1], [2], [3]] },
+    { "name": "A full tree", "args": [[1, 2, 3, 4, 5, 6, 7]], "expected": [[1], [2, 3], [4, 5, 6, 7]] },
+    { "name": "Gaps between nodes", "args": [[1, 2, 3, 4, null, null, 5]], "expected": [[1], [2, 3], [4, 5]] },
+    { "name": "Repeated values", "args": [[1, 1, 1, null, 1]], "expected": [[1], [1, 1], [1]] }
+  ]
+}

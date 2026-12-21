@@ -1,0 +1,23 @@
+{
+  "id": 226, "slug": "invert-binary-tree", "title": "Invert Binary Tree", "lesson": "8. Trees", "order": 2,
+  "description": "root is the top node of a binary tree, or null. Mirror the tree: at every node, swap the left and right children. Return the root. TreeNode is defined for you, as on LeetCode: each node has val, left and right. The tests write a tree level by level, with null where a child is missing.\n\nroot = [4, 2, 7, 1, 3, 6, 9] → [4, 7, 2, 9, 6, 3, 1]\nroot = [2, 1, 3] → [2, 3, 1]\nroot = [] → []",
+  "variants": ["A museum map splits at every junction into a left path and a right path. For visitors who start at the opposite entrance, make the mirror image of the whole map.\n\nIn the code: root is the first junction, and left and right are its paths. Change the map in place and return root.", "A page layout is made of boxes, and each box can be split into a left part and a right part, which can be split again. To support right-to-left languages, mirror the layout at every level.\n\nIn the code: root is the whole page, and left and right are its parts. Change it in place and return root."],
+  "pattern": { "why": "The same small job is done at every junction: swap the two sides, then do the same inside each side.", "not": { "2. Two pointers": "Swapping the two ends mirrors a flat list. Here each side splits again, and every split needs its own swap.", "7. Linked list": "It is relinking in place, but each item has two links, so the work goes on in both directions." } },
+  "method": "InvertTree", "compare": "exact",
+  "starter": "// TreeNode is defined for you:\n// public class TreeNode { public int val; public TreeNode left; public TreeNode right; public TreeNode(int val = 0, TreeNode left = null, TreeNode right = null) }\n\npublic TreeNode InvertTree(TreeNode root)\n{\n    \n}\n",
+  "tracePrompt": "Trace of [4, 2, 7, 1, 3]: one row per node, in the order you visit them",
+  "traceColumns": ["node", "left after", "right after"], "traceRows": 5,
+  "traceHelp": ["the node whose children you swap now", "the value of its left child after the swap, or null", "the value of its right child after the swap, or null"],
+  "questions": ["What goes wrong with root.left = InvertTree(root.right); root.right = InvertTree(root.left);?", "Does it matter whether you swap before or after the two calls? What about between them?", "How would you do it without recursion? Which nodes do you have to remember?", "What are the time and space costs?"],
+  "hints": ["Look at one node only. What must change there, whatever is below it?", "Swap the node's two children, then do the same for each child. An empty tree stays empty.", "if (root == null) return null; swap root.left and root.right (save one of them first); InvertTree(root.left); InvertTree(root.right); return root;"],
+  "complexity": { "time": ["n"], "space": ["h", "n"] },
+  "tests": [
+    { "name": "Example", "args": [[4, 2, 7, 1, 3, 6, 9]], "expected": [4, 7, 2, 9, 6, 3, 1], "example": true },
+    { "name": "Three nodes", "args": [[2, 1, 3]], "expected": [2, 3, 1], "example": true },
+    { "name": "Empty tree", "args": [[]], "expected": [] },
+    { "name": "One node", "args": [[1]], "expected": [1] },
+    { "name": "Only a left child", "args": [[1, 2]], "expected": [1, null, 2] },
+    { "name": "A chain to the right", "args": [[1, null, 2, null, 3]], "expected": [1, 2, null, 3] },
+    { "name": "Uneven sides", "args": [[1, 2, 3, 4]], "expected": [1, 3, 2, null, null, null, 4] }
+  ]
+}

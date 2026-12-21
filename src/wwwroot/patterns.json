@@ -211,6 +211,40 @@
         "Forgetting the dummy node, so removing or replacing the head needs special code.",
         "Comparing values when you mean the same node (slow == fast compares nodes)."
       ]
+    },
+    {
+      "lesson": "8. Trees",
+      "sign": "each item has items under it: folders, a family, an organization, a menu inside a menu.",
+      "summary": "Solve it for the left and right subtrees, then combine: most tree problems are a few lines of recursion.",
+      "spot": [
+        "The input is a TreeNode, or anything where each item has its own children.",
+        "The answer for a node follows from the answers for its two children (height, count, sum, is it valid): recursion.",
+        "The question speaks of levels, or of the closest node to the root: go level by level with a queue.",
+        "It's a binary search tree: smaller values on the left, bigger on the right, so an in-order walk gives them sorted."
+      ],
+      "steps": [
+        "Decide what a call returns to its parent, in one sentence, such as \"the height of this subtree\".",
+        "Write the empty tree first: what is the answer for null?",
+        "Call the left and right children, and trust their answers. Combine them with this node.",
+        "If the final answer isn't what the parent needs (a longest path, say), keep it in a variable outside the recursion.",
+        "Pass down what a child has to know from above, such as the range its value must be in."
+      ],
+      "template": "int Visit(TreeNode node)\n{\n    if (node == null) return 0;       // the empty tree: the smallest answer\n    int left = Visit(node.left);      // trust it for the smaller trees\n    int right = Visit(node.right);\n    return 1 + Math.Max(left, right); // combine, for this node's parent\n}",
+      "variations": [
+        ["Height or count", "1 + the larger of the two sides; an empty tree is 0", "Maximum Depth of Binary Tree"],
+        ["Change the shape", "Swap or relink the children at each node, then do the same below", "Invert Binary Tree"],
+        ["Return one thing, track another", "Return the height, and update the best path on the way", "Diameter of Binary Tree"],
+        ["Level by level", "A queue; read its size first, and take out exactly that many", "Binary Tree Level Order Traversal"],
+        ["Limits from above", "Pass down the lowest and highest value allowed", "Validate Binary Search Tree"],
+        ["In sorted order", "In-order walk of a search tree: left, node, right; stop at the k-th", "Kth Smallest Element in a BST"]
+      ],
+      "mistakes": [
+        "Forgetting the null check, so node.left fails on an empty tree or under a leaf.",
+        "Checking only a node and its children in a search tree: the whole left side must be smaller, not just the left child.",
+        "Calling a height function at every node, which walks the same nodes again: O(n²) on a tree that is one long chain.",
+        "Using queue.Count as the loop's limit while adding to the queue: save it before the loop.",
+        "Saying the recursion takes O(1) space: the calls take O(h), where h is the tree's height."
+      ]
     }
   ]
 }
