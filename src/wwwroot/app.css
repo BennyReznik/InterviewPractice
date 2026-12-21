@@ -450,6 +450,12 @@ button.link.version.static { cursor: default; text-decoration: none; }
 .sim-values { display: flex; flex-wrap: wrap; gap: 6px; }
 .sim-chip { padding: 3px 8px; border: 1px solid #333; border-radius: 5px; font: 13px Consolas, monospace; }
 .sim-chip .sim-name { display: inline; margin: 0; }
+.sim-code-wrap { position: relative; min-width: 0; }
+.sim-copy { position: absolute; top: 7px; right: 16px; z-index: 1; width: 28px; height: 28px; padding: 5px; background: #2a2a2a; border-color: #444; color: #bbb; }
+.sim-copy:hover { color: #fff; }
+.sim-copy svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.sim-copy .done-icon, .sim-copy.done .copy-icon { display: none; }
+.sim-copy.done .done-icon { display: block; stroke: #3fb950; stroke-width: 2; }
 .sim-code { margin: 0; max-height: 52vh; overflow: auto; background: #1e1e1e; border: 1px solid #333; border-radius: 5px; padding: 8px 0; font: 13px/1.5 Consolas, monospace; }
 .sim-code div { padding: 0 10px; white-space: pre; }
 .sim-code div.on { background: rgba(255, 196, 0, .2); }

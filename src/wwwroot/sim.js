@@ -112,7 +112,7 @@ async function simLoad(focusPlay = false) {
 }
 
 function simShowCode(show) {
-  $('simCodeBox').hidden = !show;
+  $('simCodeWrap').hidden = $('simCodeBox').hidden = !show;
   $('simCode').setAttribute('aria-pressed', String(show));
   $('simCode').textContent = show ? t('Hide the code') : t('Show the code');
   document.querySelector('#simDialog .sim-body').classList.toggle('with-code', show);
@@ -131,6 +131,28 @@ async function simToggleCode() {
   }
   simShowCode(show);
 }
+
+// From the source lines, not the box: its text has no line breaks, since each line is its own element.
+// The icon turns into a check mark. If the browser refuses, the code is selected instead, ready for Ctrl+C.
+let simCopyTimer = 0;
+function simCopyLabel(text, done) {
+  $('simCopy').title = text;
+  $('simCopy').setAttribute('aria-label', text);
+  $('simCopy').classList.toggle('done', done);
+}
+
+$('simCopy').onclick = async () => {
+  if (!sim) return;
+  try {
+    await navigator.clipboard.writeText(sim.lines.join('\n'));
+    simCopyLabel(t('Copied'), true);
+  } catch {
+    getSelection().selectAllChildren($('simCodeBox'));
+    simCopyLabel(t('Select and copy'), false);
+  }
+  clearTimeout(simCopyTimer);
+  simCopyTimer = setTimeout(() => simCopyLabel(t('Copy'), false), 2000);
+};
 
 function simDrawCode() {
   if (!sim || $('simCodeBox').hidden) return;
