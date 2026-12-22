@@ -88,6 +88,7 @@
     <article id="guideMain"></article>
   </section>
   <section id="quizView" aria-label="Name the pattern"><div id="quizMain"></div></section>
+  <section id="summaryView" aria-label="Daily summary"><div id="summaryMain"></div></section>
   <main class="coding-only">
     <section id="left">
       <div id="description"></div>
@@ -263,6 +264,35 @@
     <label for="speechRate">Speed <span id="speechRateValue" dir="ltr"></span></label>
     <input id="speechRate" type="range" min="0.6" max="1.8" step="0.1">
     </section>
+    <section id="settingsTelegram">
+    <h3>Daily summary on your phone</h3>
+    <p class="note">Every day, your own Telegram bot sends you what you practiced, where you needed help and what's due. It's free, and it doesn't need your phone number.</p>
+    <div id="telegramNew">
+      <ol>
+        <li>In Telegram, open <a href="https://t.me/BotFather" target="_blank" rel="noopener">@BotFather</a> and send <code>/newbot</code>.</li>
+        <li>Choose a name for your bot, then a username that ends in "bot".</li>
+        <li>BotFather answers with a token. Paste it here. It works like a password, so don't share it.</li>
+      </ol>
+      <label for="telegramToken">Bot token</label>
+      <div class="folder-row"><input id="telegramToken" type="password" autocomplete="off" spellcheck="false" dir="ltr"><button id="telegramConnect">Connect</button></div>
+    </div>
+    <div id="telegramCode" hidden>
+      <p>Now press Start in your bot's chat, so it may write to you: <a id="telegramLink" target="_blank" rel="noopener"></a></p>
+      <p>Is Telegram only on your phone? Search for <b id="telegramBotName" dir="ltr"></b> there, press Start, and send it this code: <code id="telegramCodeText"></code></p>
+      <p class="note">Waiting for your message…</p>
+      <button id="telegramRestart">Use another bot</button>
+    </div>
+    <div id="telegramReady" hidden>
+      <p id="telegramChat"></p>
+      <button id="telegramSend">Send today's summary now</button>
+      <button id="telegramDisconnect">Disconnect</button>
+    </div>
+    <label for="telegramTime">Send it at</label>
+    <input id="telegramTime" type="time" required>
+    <label><input type="checkbox" id="telegramOn"> <span>Send it every day</span></label>
+    <p class="note">The app has to be running at that time. If it wasn't, the summary comes when it starts. The summary goes through Telegram's servers; the token is saved only in your work folder.</p>
+    <p id="telegramResult" role="status"></p>
+    </section>
     <section id="settingsUpdates" hidden>
     <h3>Updates</h3>
     <label for="updateFolder">New versions go in</label>
@@ -299,6 +329,7 @@
   <script src="update.js"></script>
   <script src="sim.js"></script>
   <script src="speak.js"></script>
+  <script src="summary.js"></script>
   <script src="settings.js"></script>
 </body>
 </html>

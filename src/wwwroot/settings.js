@@ -1,7 +1,7 @@
 // Settings (⚙ at the bottom of the menu, or the version at the top right): the language, the editor's text size, the AI tutor, read aloud
 // and, in the downloaded version, updates. Each choice applies at once, except the update folder, which has its own Save.
 // Uses $, element() and save() from app.js, saveAnswer() from written.js, chat, loadChatAgents(), chosenAgent(),
-// chatSetup(), pickChatAgent() and showChat() from chat.js, fillSpeechSettings() from speak.js and
+// chatSetup(), pickChatAgent() and showChat() from chat.js, fillSpeechSettings() from speak.js, showTelegramSettings() from summary.js and
 // fillUpdateSettings() and getJson() from update.js.
 
 // section: the part to scroll to, such as 'settingsSpeech'. missingHebrew: read aloud found no voice for that language.
@@ -9,6 +9,7 @@ async function openSettings(section = null, missingHebrew = null) {
   showLanguageSettings();
   showEditorSettings();
   fillSpeechSettings(missingHebrew);
+  showTelegramSettings();
   const [about, app] = await Promise.all([fillUpdateSettings(), getJson('/api/app'), showTutorSettings()]);
   $('settingsAbout').textContent = about ?? (app?.label ? t('InterviewPractice {0}.', app.label) : '');
   if (!$('settingsDialog').open) $('settingsDialog').showModal();

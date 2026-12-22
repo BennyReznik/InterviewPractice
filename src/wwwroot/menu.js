@@ -4,7 +4,7 @@
 // written.js calls showTrack() on a choice, and adds the written tracks with addMenuItem(). Uses $ from app.js.
 let currentTrack = 'coding';
 const narrowScreen = matchMedia('(max-width: 800px)');
-const menuIcons = { coding: '💻', patterns: '📖', quiz: '🧩', 'design-patterns': '🏛️', path: '🤖', ai: '🧠', design: '🏗️' };
+const menuIcons = { coding: '💻', patterns: '📖', quiz: '🧩', 'design-patterns': '🏛️', path: '🤖', summary: '📅', ai: '🧠', design: '🏗️' };
 
 function openMenu(open, remember = true) {
   document.body.classList.toggle('menu-open', open);
@@ -38,7 +38,7 @@ function markMenu(track) {
   if (narrowScreen.matches) openMenu(false);
 }
 
-[['coding', t('Coding')], ['patterns', t('Pattern guide')], ['quiz', t('Name the pattern')], ['design-patterns', t('Design patterns')], ['path', t('AI engineer path')]].forEach(([track, name]) => addMenuItem(track, name));
+[['coding', t('Coding')], ['patterns', t('Pattern guide')], ['quiz', t('Name the pattern')], ['design-patterns', t('Design patterns')], ['path', t('AI engineer path')], ['summary', t('Daily summary')]].forEach(([track, name]) => addMenuItem(track, name));
 
 // Settings, at the bottom of the menu (settings.js): the language, the AI tutor, read aloud and updates.
 {

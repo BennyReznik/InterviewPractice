@@ -1,4 +1,6 @@
+using System.Globalization;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 
 namespace Practice;
 
@@ -120,6 +122,36 @@ public class WorkStore(string root)
         return last is null ? null : File.ReadAllText(last);
     }
 
+    /// <summary>The submissions for a problem from one moment (UTC) until another, the oldest first. A file that can't be read is left out.</summary>
+    public List<(DateTime At, JsonNode Run)> Attempts(Problem p, DateTime from, DateTime to)
+    {
+        var dir = Path.Combine(Root, p.Key, "attempts");
+        if (!Directory.Exists(dir)) return [];
+        var found = new List<(DateTime, JsonNode)>();
+        foreach (var file in Directory.GetFiles(dir, "*.json").Order(StringComparer.Ordinal))
+        {
+            // The name is the moment it was saved, so other days' files aren't opened. "-before-review" ones don't fit it.
+            if (!DateTime.TryParseExact(Path.GetFileNameWithoutExtension(file), "yyyyMMdd-HHmmssfff", CultureInfo.InvariantCulture,
+                DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var at) || at < from || at >= to) continue;
+            try { if (JsonNode.Parse(File.ReadAllText(file)) is JsonObject run) found.Add((at, run)); }
+            catch (JsonException) { }
+        }
+        return found;
+    }
+
+    // What an AI wrote about a day of practice.
+
+    string AdvicePath(DateOnly day) => Path.Combine(Root, "summary", $"{day:yyyy-MM-dd}.json");
+
+    public Advice? LoadAdvice(DateOnly day) => File.Exists(AdvicePath(day))
+        ? JsonSerializer.Deserialize<Advice>(File.ReadAllText(AdvicePath(day)), Practice.Problems.Json) : null;
+
+    public void SaveAdvice(DateOnly day, Advice advice)
+    {
+        Directory.CreateDirectory(Path.Combine(Root, "summary"));
+        Write(AdvicePath(day), JsonSerializer.Serialize(advice, Pretty));
+    }
+
     // The pattern quiz: how each problem went, by problem id.
 
     string QuizPath => Path.Combine(Root, "quiz.json");
@@ -169,6 +201,10 @@ public class WorkStore(string root)
     public List<EarlierAnswer> LoadEarlier(string track, int id) => File.Exists(EarlierPath(track, id))
         ? JsonSerializer.Deserialize<List<EarlierAnswer>>(File.ReadAllText(EarlierPath(track, id)), Practice.Problems.Json)!
         : [];
+
+    /// <summary>When a question's answers were last changed (UTC): the current one, and those from before "Answer again".</summary>
+    public IEnumerable<DateTime> AnswerTimes(string track, int id) => LoadEarlier(track, id).Select(e => e.At)
+        .Concat(HasContent(LoadAnswer(track, id)) ? [File.GetLastWriteTimeUtc(AnswerPath(track, id))] : []);
 
     /// <summary>"Answer again": the answer, with the tutor's feedback on it, moves to the earlier ones and the question starts
     /// empty. Returns null if a newer copy was saved elsewhere. An empty answer has nothing to keep, so it stays as it is.</summary>

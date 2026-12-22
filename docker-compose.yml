@@ -17,6 +17,9 @@ services:
       - "127.0.0.1:5190:8080"   # this computer only
     volumes:
       - ./work:/work            # your solutions and attempt history
+      - ./certs:/certs:ro       # extra certificates to trust, when an antivirus re-signs HTTPS traffic (see README)
+    environment:
+      SSL_CERT_DIR: /etc/ssl/certs:/certs
     networks: [outside, sandbox]
     depends_on: [runner]
 

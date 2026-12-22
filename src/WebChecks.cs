@@ -263,6 +263,136 @@ public static class WebChecks
                 && store.LoadAnswer("ai", outside.Id).Answer == "Mine." && store.LoadEarlier("ai", outside.Id).Count == 0
                 && (await Post("/api/written/nothing/again", new JsonObject())).StatusCode == HttpStatusCode.NotFound;
         });
+        await Check("site: no two of the page's scripts declare the same name, which would stop the second one from loading", async () =>
+        {
+            var scripts = System.Text.RegularExpressions.Regex.Matches(await http.GetStringAsync("/"), "<script src=\"([a-z0-9]+\\.js)\">").Select(m => m.Groups[1].Value).ToList();
+            var names = new List<string>();
+            foreach (var script in scripts)
+                names.AddRange(System.Text.RegularExpressions.Regex.Matches(await http.GetStringAsync("/" + script), @"^(?:const|let|class|(?:async )?function) (\w+)",
+                    System.Text.RegularExpressions.RegexOptions.Multiline).Select(m => m.Groups[1].Value));
+            return scripts.Count > 15 && names.Count > 100 && names.Distinct().Count() == names.Count;
+        });
+        await Check("daily summary: a day's submits, with what helped, the failed tests and what's due", async () =>
+        {
+            var p = store.Problems[704];
+            object Run(string status, int hints, params string[] failed) => new
+            {
+                Status = status, Seconds = 125, HintsUsed = Enumerable.Repeat("h", hints), FailedRuns = 3, SkippedTraceAndQuestions = true,
+                Tests = failed.Select(f => new { Name = f, Status = "wrong-answer" })
+            };
+            store.SaveAttempt(p, Run("wrong-answer", 0, "Not there"));
+            await Task.Delay(5);
+            store.SaveAttempt(p, Run("passed", 2));
+            store.SaveAttempt(p, new { Code = "old" }, beforeReview: true);
+            var utcDay = DateOnly.FromDateTime(DateTime.UtcNow);
+            var s = await Json(await http.GetAsync($"/api/summary?date={utcDay:yyyy-MM-dd}&timeZone=UTC"));
+            var before = await Json(await http.GetAsync($"/api/summary?date={utcDay.AddDays(-1):yyyy-MM-dd}&timeZone=UTC"));
+            var item = s["problems"]!.AsArray().Single(x => x!["id"]!.GetValue<int>() == 704)!;
+            return item["solved"]!.GetValue<bool>() && item["help"]!.GetValue<bool>() && item["failedTests"]![0]!.GetValue<string>() == "Not there"
+                && string.Join(", ", item["how"]!.AsArray()) == "2 hints, 2 failed runs, 1 wrong submit" && before["problems"]!.AsArray().Count == 0
+                && s["skippedTrace"]!.GetValue<int>() >= 1;
+        });
+        await Check("daily summary: the sending time follows the time zone, also over a clock change", () =>
+        {
+            var zone = DailySummary.Zone("America/New_York");
+            return Task.FromResult(DailySummary.Moment(new(2026, 1, 5), new(21, 0), zone) == new DateTime(2026, 1, 6, 2, 0, 0)
+                && DailySummary.Moment(new(2026, 7, 5), new(21, 0), zone) == new DateTime(2026, 7, 6, 1, 0, 0)
+                && DailySummary.Moment(new(2026, 3, 8), new(2, 30), zone) == new DateTime(2026, 3, 8, 7, 30, 0)
+                && DailySummary.DayOf(new(2026, 1, 6, 2, 0, 0, DateTimeKind.Utc), zone) == new DateOnly(2026, 1, 5));
+        });
+        await Check("daily summary: the message escapes what you wrote, turns Markdown into Telegram's tags and is split when it's long", () =>
+        {
+            var day = new DateOnly(2026, 1, 5);
+            var text = DailySummary.Message(new(day, [new(1, "A < B", "4. Prefix sum", true, true, ["1 hint"], 60, [], "")], [], [new(2, "Q", "4. Prefix sum", "3. Sliding window", false)],
+                [new(3, "Next")], 0, new("## Watch\n- **Sums** in `a<b`", DateTime.UtcNow, null)));
+            var parts = SummarySender.Parts(string.Join("\n", Enumerable.Repeat(new string('x', 99), 100)));
+            return Task.FromResult(text.StartsWith("<b>Monday, 5 January</b>\n1 solved: 0 from memory, 1 with help") && text.Contains("• A &lt; B: 1 hint, 1 min")
+                && text.Contains("• Q: Prefix sum, not Sliding window") && text.Contains("<b>Watch</b>\n• <b>Sums</b> in <code>a&lt;b</code>")
+                && text.Contains("<b>Due by Tuesday, 6 January</b>\n• Next") && parts.Count == 3 && parts.All(x => x.Length <= 4000));
+        });
+        await Check("Telegram: a certificate that isn't trusted is refused, and the message says so", async () =>
+        {
+            using var key = System.Security.Cryptography.RSA.Create(2048);
+            using var made = new System.Security.Cryptography.X509Certificates.CertificateRequest("CN=localhost", key,
+                System.Security.Cryptography.HashAlgorithmName.SHA256, System.Security.Cryptography.RSASignaturePadding.Pkcs1).CreateSelfSigned(DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddDays(1));
+            var builder = WebApplication.CreateBuilder();
+            builder.Logging.ClearProviders();
+            builder.WebHost.ConfigureKestrel(k => k.Listen(IPAddress.Loopback, 0, l => l.UseHttps(made)));
+            await using var server = builder.Build();
+            var called = false;
+            server.MapFallback(() => { called = true; return "{}"; });
+            await server.StartAsync();
+            using var api = new TelegramApi(server.Urls.First());
+            try { await api.CallAsync("1:x", "getMe", new { }); return false; }
+            catch (TelegramException e) { return !called && e.Message.Contains("isn't trusted"); }
+        });
+        await Check("Telegram: connecting with a token and your code, sending once a day, late advice, and the token stays in the app", async () =>
+        {
+            const string token = "123456789:AAbbCCddEEffGGhhIIjjKKllMMnnOOpp";
+            var sent = new List<string>();
+            var updates = new JsonArray();
+            var refuse = false;
+            var builder = WebApplication.CreateBuilder();
+            builder.Logging.ClearProviders();
+            builder.WebHost.UseUrls("http://127.0.0.1:0");
+            await using var telegram = builder.Build(); // stands in for api.telegram.org
+            telegram.MapPost("/bot{token}/{method}", async (string token, string method, HttpRequest request) =>
+            {
+                var body = (await JsonNode.ParseAsync(request.Body))!;
+                if (token != "123456789:AAbbCCddEEffGGhhIIjjKKllMMnnOOpp") return Results.Json(new { ok = false, error_code = 401, description = "Unauthorized" }, statusCode: 401);
+                if (method == "getMe") return Results.Json(new { ok = true, result = new { username = "practice_test_bot" } });
+                if (method == "getUpdates") return Results.Json(new { ok = true, result = updates });
+                if (refuse) return Results.Json(new { ok = false, error_code = 403, description = "Forbidden" }, statusCode: 403);
+                sent.Add($"{body["chat_id"]} {body["parse_mode"]} {body["text"]}");
+                return Results.Json(new { ok = true, result = new { message_id = 1 } });
+            });
+            await telegram.StartAsync();
+            using var api = new TelegramApi(telegram.Urls.First());
+            var folder = Directory.CreateTempSubdirectory("telegram-check-").FullName;
+            var own = new WorkStore(folder);
+            using var sender = new SummarySender(own, api, Microsoft.Extensions.Logging.Abstractions.NullLogger<SummarySender>.Instance);
+            string State() => System.Text.Json.JsonSerializer.Serialize(sender.State());
+            JsonObject Message(int update, string text, long chat, string type) => new()
+            {
+                ["update_id"] = update, ["message"] = new JsonObject { ["text"] = text, ["chat"] = new JsonObject { ["id"] = chat, ["type"] = type, ["first_name"] = "Dana" } }
+            };
+
+            var badToken = await sender.ConnectAsync("hello");
+            var unknownToken = await sender.ConnectAsync("987654321:AAbbCCddEEffGGhhIIjjKKllMMnnOOpp");
+            var tooEarly = await sender.SendNowAsync();
+            await sender.ScheduleAsync(new("21:00", "UTC", true));
+            var connected = await sender.ConnectAsync($" {token} ") is null;
+            var code = JsonNode.Parse(State())!["Code"]!.GetValue<string>();
+            updates.Add(Message(1, "/start", 66, "private")); // someone else
+            updates.Add(Message(2, code, 77, "group"));
+            await sender.CheckAsync();
+            var waited = sent.Count == 0 && State().Contains("\"Connected\":false");
+            updates.Add(Message(3, $"/start {code}", 88, "private"));
+            await sender.CheckAsync();
+            var welcomed = sent.Count == 1 && sent[0].StartsWith("88 HTML Connected") && State().Contains("\"Connected\":true");
+
+            // From here on by the clock given: before the time, at it, again, and when Telegram refuses.
+            var day = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(5);
+            DateTime At(int days, int hour, int minute) => day.AddDays(days).ToDateTime(new(hour, minute), DateTimeKind.Utc);
+            await sender.SendDueAsync(At(-1, 21, 0));
+            var early = await sender.SendDueAsync(At(0, 20, 59));
+            var onTime = await sender.SendDueAsync(At(0, 21, 0));
+            var again = await sender.SendDueAsync(At(0, 21, 1));
+            var one = sent.Count == 3 && sent[2].Contains("No practice today.");
+            await sender.SaveAdviceAsync(day, new("Slow down.", "Test"));
+            var lateAdvice = sent.Count == 4 && sent[3].Contains("Slow down.");
+            refuse = true;
+            var refused = await sender.SendDueAsync(At(1, 21, 0));
+            refuse = false;
+            var tooSoon = await sender.SendDueAsync(At(1, 21, 4));
+            var retried = await sender.SendDueAsync(At(2, 9, 0)); // the next morning: still yesterday's
+            var secret = !State().Contains(token);
+            await sender.DisconnectAsync();
+            var gone = !File.ReadAllText(Path.Combine(folder, "telegram.json")).Contains(token);
+            Directory.Delete(folder, recursive: true);
+            return badToken is not null && unknownToken!.Contains("BotFather") && !unknownToken.Contains("987654321") && tooEarly is not null && connected && waited && welcomed
+                && !early && onTime && !again && one && lateAdvice && !refused && !tooSoon && retried && secret && gone;
+        });
         await Check("chat: an empty message and an unknown problem are refused before any agent runs", async () =>
         {
             var empty = await Post("/api/chat", new JsonObject { ["agent"] = "claude-code", ["message"] = " ", ["kind"] = "coding", ["id"] = 1 });

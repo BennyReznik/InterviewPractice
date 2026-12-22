@@ -160,6 +160,10 @@ public static class WebApp
         // Code runs one test run at a time: in this process when local, otherwise in the runner container.
         builder.Services.AddSingleton(sp => new CodeRunner(local, store.Problems, sp.GetRequiredService<IHttpClientFactory>()));
         builder.Services.AddSingleton<CodingPractice>();
+        // The daily summary, sent to Telegram. TELEGRAM_API (for testing) is another address instead of Telegram's own.
+        builder.Services.AddSingleton(new TelegramApi(Environment.GetEnvironmentVariable("TELEGRAM_API")));
+        builder.Services.AddSingleton<SummarySender>();
+        builder.Services.AddHostedService(sp => sp.GetRequiredService<SummarySender>());
         // AI agents connect here (Model Context Protocol) to read answers and leave feedback.
         Tutor.AddMcp(builder.Services).WithHttpTransport(o => o.Stateless = true);
         var url = $"http://localhost:{LocalPort}";
@@ -373,6 +377,25 @@ public static class WebApp
 
         app.MapGet("/api/feedback/{kind}/{id:int}", (string kind, int id) =>
             store.LoadFeedback(kind, id) is { } f ? Results.Ok(f) : Results.NoContent());
+
+        // The daily summary. For the page: the calendar day. message=true: what the day's Telegram message holds.
+        var sender = app.Services.GetRequiredService<SummarySender>();
+        app.MapGet("/api/summary", (DateOnly date, string? timeZone, bool? message) =>
+        {
+            if (message == true) return sender.ForMessage(date);
+            var zone = DailySummary.Zone(timeZone);
+            return DailySummary.Build(store, date, DailySummary.Moment(date, default, zone), DailySummary.Moment(date.AddDays(1), default, zone), zone);
+        });
+        app.MapPut("/api/summary/{date}/advice", async (DateOnly date, AdviceInput input) => Done(await sender.SaveAdviceAsync(date, input)));
+
+        // Sending it to Telegram: the bot's token, your message to the bot, and when to send (see SummarySender).
+        IResult Done(string? error) => error is null ? Results.Ok(sender.State()) : Results.BadRequest(new { error });
+        app.MapGet("/api/telegram", () => sender.State());
+        app.MapPut("/api/telegram", async (TelegramSchedule input) => Done(await sender.ScheduleAsync(input)));
+        app.MapDelete("/api/telegram", async () => Done(await sender.DisconnectAsync()));
+        app.MapPost("/api/telegram/connect", async (TelegramToken input) => Done(await sender.ConnectAsync(input.Token)));
+        app.MapPost("/api/telegram/check", async () => Done(await sender.CheckAsync()));
+        app.MapPost("/api/telegram/send", async () => Done(await sender.SendNowAsync()));
 
         // Errors in the page's JavaScript, so they show up in the log too.
         app.MapPost("/api/client-error", (ClientError e) =>

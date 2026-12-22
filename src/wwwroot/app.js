@@ -338,7 +338,7 @@ function save() {
 }
 
 // The timer counts only while the problem is on screen, not in the pattern guide, the quiz or the written questions.
-const codingShown = () => !['written', 'guide', 'quiz'].some(c => document.body.classList.contains(c));
+const codingShown = () => !['written', 'guide', 'quiz', 'summary'].some(c => document.body.classList.contains(c));
 
 // Pausing is remembered for the attempt in this browser, so a refresh keeps the timer stopped.
 // The running time is saved when the page closes or reloads, so it doesn't go back to the last save.

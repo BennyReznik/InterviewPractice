@@ -29,6 +29,8 @@ their work. The rules below are the same either way.
 | `questions/{track}.json` | written questions, such as AI questions, with the key points of a good answer |
 | `work/{track}/{id}.json` | their answer to one written question |
 | `work/{track}/earlier/{id}.json` | their answers from before **Answer again**. When it isn't empty, say what improved, once you've reviewed the new answer |
+| `work/summary/{date}.json` | the advice an agent wrote about a day of practice |
+| `work/telegram.json` | has a secret token: **don't open it** |
 | `verify/` | reference solutions: **don't open these while tutoring** |
 
 ## Commands
@@ -64,6 +66,14 @@ their work. The rules below are the same either way.
   The app also has built-in hints (`hints` in `problems/{id}.json`). `hintsShown` in
   `work/{id}-{slug}/notes.json` says how many they've seen, so don't repeat those, and don't
   reveal the ones they haven't opened.
+- **"daily summary"**: get `/api/summary?date=YYYY-MM-DD&message=true` from the app (their local date). It lists what they practiced
+  since the last summary. For each problem, read the submissions of that day in `work/{folder}/attempts/` (failed ones
+  first), and look for what repeats: the same kind of bug, a pattern they don't recognize (also in `quiz`), wrong
+  complexities, skipped traces. Then write, as plain short lists, up to 4 **pitfalls**, each with the problem it came from,
+  and up to 4 things to **do next**. Don't give away a problem in `due`: no pattern name or fix for it, only how to practice.
+  Say nothing you can't point to. Keep it under 1,500 characters, and save it by sending
+  `{"text": "…", "agent": "your name"}` as JSON with PUT to `/api/summary/YYYY-MM-DD/advice`. It appears in the app, and in
+  their Telegram message if they use it. On a day without practice, save nothing.
 - In a review, `hintsUsed` in `latest.json` lists the built-in hints they used. Mention it briefly
   when it's not empty, so they know to re-solve it without hints at the next review.
 - If they read or copied a solution, or you gave them most of it, ask them to choose **Saw the solution**

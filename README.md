@@ -207,6 +207,9 @@ The first build downloads the .NET and Node images and takes a few minutes. Afte
 - **Format the code**, as in Visual Studio: **Ctrl+K, Ctrl+D** (or Shift+Alt+F) fixes the indentation, puts braces on
   their own lines and adds spaces around operators, the way Visual Studio lays out C#. Ctrl+Z undoes it.
 - `Console.WriteLine` output is shown under each test.
+- **📅 Daily summary** (in the menu) shows a day of practice: what you solved from memory, where you needed help and why,
+  your mistakes in the pattern quiz, and what's due by tomorrow. ← and → open other days. An AI agent can add pitfalls and
+  advice: ask it for the "daily summary". To get it on your phone, see [below](#the-daily-summary-on-your-phone).
 - **⚙ Settings**, at the bottom of the left menu (or the version at the top right), holds the language, the editor's
   text size (also A− and A+ at the editor's bottom right), the AI tutor, read aloud and, in the downloaded version,
   updates. Each choice applies at once.
@@ -284,6 +287,32 @@ through `CLAUDE.md`). Type **review** after a run, or **hint** when you're stuck
 `verify/` contains reference solutions. Don't open it if you want to solve the problems yourself. The app ships the passing ones
 in `solutions/`, for the simulation.
 
+## The daily summary on your phone
+
+The app can send the daily summary to you through your own Telegram bot, for free. In **⚙ Settings**, under **Daily summary on
+your phone**:
+
+1. In Telegram, open [@BotFather](https://t.me/BotFather), send `/newbot`, and choose a name and a username for your bot.
+2. Paste the token it gives you into Settings and choose **Connect**. The token is the bot's password: it's saved only in
+   `work/telegram.json`, and the page never shows it again.
+3. Press **Start** in the bot's chat, through the link or by sending the bot the code from Settings.
+4. Choose the time. **Send today's summary now** tries it at once.
+
+How it works, if you're new to bots: a bot is an account that a program controls by calling Telegram's
+[Bot API](https://core.telegram.org/bots/api) with the token. The app uses three calls: `getMe` (which bot is this token
+for?), `getUpdates` (has anyone written to it?) and `sendMessage`. A bot can't write to you first and doesn't see your phone
+number. Your message with the code tells the app your chat's id, and it only ever writes there. The code is in
+`src/Summary/`.
+
+The app has to be running at that time; if it wasn't, the summary comes when it starts. The message is in English. It
+goes through Telegram's servers and names the problems you practiced, not your code.
+
+**"The connection to Telegram isn't trusted", in Docker:** some antivirus programs (such as Avast) and company networks
+re-sign HTTPS traffic with their own certificate. Your system trusts it, but a container doesn't. Either exclude
+`api.telegram.org` in that program, or save its root certificate as a PEM file (`.crt`) in a `certs` folder next to
+`docker-compose.yml`, and run `docker compose up -d` again. Only the website's container then trusts it. Git ignores the folder.
+On Windows, `certmgr.msc` can export it: Trusted Root Certification Authorities → Certificates → All Tasks → Export → Base-64.
+
 ## Coming from an older version
 
 Version 1.5 or older kept the work in a `work` folder next to the program. The first start of a newer version looks
@@ -306,6 +335,8 @@ old `work` folder into the work folder (see [Download](#download-nothing-to-inst
 | `work/design/{id}.json` | your design answer and diagram |
 | `work/ai/earlier/`, `work/design/earlier/` | your answers from before **Answer again**, with the tutor's feedback on them |
 | `work/feedback/` | feedback from your AI tutor |
+| `work/summary/{date}.json` | an AI agent's advice on that day of practice |
+| `work/telegram.json` | your Telegram bot's token, your chat and the sending time. Don't share this file |
 | `work/agent.json` | when your AI tutor first answered; until then **Ask your tutor** is pointed out |
 | `work/logs/` | a log file per day, kept for 14 days: runs and results, reviews, AI agent calls, warnings and errors (never your code or answers) |
 | `questions/` | written questions and their key points |

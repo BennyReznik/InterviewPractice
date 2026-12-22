@@ -33,18 +33,21 @@ async function showTrack(name, lesson) {
   const isQuiz = name === 'quiz';
   const isPath = name === 'path';
   const isDesign = name === 'design-patterns';
-  const isWritten = name !== 'coding' && !isGuide && !isQuiz && !isPath && !isDesign;
+  const isSummary = name === 'summary';
+  const isWritten = name !== 'coding' && !isGuide && !isQuiz && !isPath && !isDesign && !isSummary;
   await saveAnswer().catch(() => {}); // before the track, and with it the diagram setting, changes
   document.body.classList.toggle('written', isWritten);
   document.body.classList.toggle('guide', isGuide || isPath || isDesign);
   $('guideView').setAttribute('aria-label', isPath ? t('AI engineer path') : isDesign ? t('Design patterns') : t('Pattern guide'));
   document.body.classList.toggle('quiz', isQuiz);
+  document.body.classList.toggle('summary', isSummary);
   markMenu(name);
   localStorage.setItem('track', name);
   if (isWritten) await loadWrittenList(name).catch(e => writtenStatus(e.message));
   if (isGuide) await showGuide(lesson).catch(e => $('guideMain').replaceChildren(e.message));
   if (isPath) await showPath(lesson).catch(e => $('guideMain').replaceChildren(e.message));
   if (isDesign) await showDesign(lesson).catch(e => $('guideMain').replaceChildren(e.message));
+  if (isSummary) await showSummary().catch(summaryFailed);
   if (isQuiz) await showQuiz().catch(e => $('quizMain').replaceChildren(e.message));
 }
 
@@ -259,7 +262,7 @@ function togglePoints() {
     const tracks = await writtenApi('');
     tracks.forEach(track => addMenuItem(track.track, t(track.title)));
     const saved = localStorage.getItem('track');
-    if (saved && (['patterns', 'quiz', 'path', 'design-patterns'].includes(saved) || tracks.some(t => t.track === saved))) await showTrack(saved);
+    if (saved && (['patterns', 'quiz', 'path', 'design-patterns', 'summary'].includes(saved) || tracks.some(t => t.track === saved))) await showTrack(saved);
   } catch {
     // Without written questions the page is just the coding practice.
   }
