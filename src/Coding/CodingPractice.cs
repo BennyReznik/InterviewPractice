@@ -16,7 +16,7 @@ public record SimulateInput(string? Test);
 /// <summary>How an action went. Invalid and RunnerDown carry a message for the user.</summary>
 public enum Outcome { Ok, Invalid, Conflict, RunnerDown }
 public record RunOutcome(Outcome Outcome, string? Error = null, int Revision = 0, JudgeResult? Result = null, Review? Review = null, Mistake? Mistake = null,
-    ComplexityCheck? Complexity = null);
+    ComplexityCheck? Complexity = null, SubmitCheck? Check = null);
 
 /// <summary>
 /// What you do with a coding problem: run or submit it, debug one test, and start a review. The website calls
@@ -59,8 +59,16 @@ public class CodingPractice(WorkStore store, CodeRunner runner, ILogger<CodingPr
         log.LogInformation("{Action} problem {Id} ({Title}): {Status}, {Passed}/{Total} tests, {Ms} ms",
             input.Submit ? "Submit" : "Run", p.Id, p.Title, result.Status, result.Passed, result.Total, timer.ElapsedMilliseconds);
 
+        var complexity = input.Submit ? Complexity.Check(p, saved) : null;
+        SubmitCheck? check;
+        lock (store.SaveLock)
+        {
+            check = store.LoadCheck(p);
+            if (input.Submit) store.SaveCheck(p, check = SubmitChecks.After(p, saved, result, complexity, check));
+        }
+
         // latest.json is what an AI tutor reads first; submissions are also kept in attempts.
-        var attempt = WorkSummary.Run(p, saved, result, input.Submit);
+        var attempt = WorkSummary.Run(p, saved, result, input.Submit, check);
         // Failed runs count toward how a review went. A compile error is usually a typo, so it isn't counted.
         if (result.Status is "wrong-answer" or "time-limit" or "runtime-error") store.CountFailedRun(p);
         if (input.Submit) store.SaveAttempt(p, attempt);
@@ -76,7 +84,7 @@ public class CodingPractice(WorkStore store, CodeRunner runner, ILogger<CodingPr
             log.LogInformation("Problem {Id} solved; next review {Due}", p.Id, store.LoadReview(p)?.Due);
         }
         return new(Outcome.Ok, Revision: saved.Revision, Result: result, Review: store.LoadReview(p),
-            Complexity: input.Submit ? Complexity.Check(p, saved) : null);
+            Complexity: complexity, Check: check);
     }
 
     /// <summary>Runs one test with the debugger. Test ids: "example-0" for the first example, "own-0" for the first own test.</summary>
@@ -134,6 +142,7 @@ public class CodingPractice(WorkStore store, CodeRunner runner, ILogger<CodingPr
             if (old.Revision != input.Revision) return new(Outcome.Conflict);
             if (old.Code != p.Starter) store.SaveAttempt(p, old, beforeReview: true);
             store.SaveWork(p, new Work(p.Starter, "", "", "", 0, old.Revision, null, old.Custom), failedRuns: 0);
+            store.SaveCheck(p, null); // the timer starts again
             store.SaveReview(p, review with { Started = true });
         }
         log.LogInformation("Review started: problem {Id} ({Title})", p.Id, p.Title);

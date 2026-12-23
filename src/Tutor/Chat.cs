@@ -52,6 +52,8 @@ public static class Chat
     public static List<ChatAgent> Agents(bool local) =>
         Known.Select(k => new ChatAgent(k.Id, k.Name, local && AgentSetup.FindOnPath(k.Command) is not null, k.Setup)).ToList();
 
+    public static string? NameOf(string agentId) => Known.FirstOrDefault(k => k.Id == agentId).Name;
+
     const string Instructions = """
         You are an interview tutor inside InterviewPractice, an app for practicing coding interviews in C#
         (LeetCode-style problems) and written questions about AI and system design.
@@ -310,6 +312,7 @@ public class ClaudeStream
         "list_items" => "Looking at the problems",
         "get_review_guide" => "Reading the review guide",
         "save_feedback" => "Saving the review next to your work",
+        "save_check" => "Saving whether the trace and answers are right",
         _ => "Working"
     };
 

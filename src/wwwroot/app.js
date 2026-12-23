@@ -238,8 +238,7 @@ function applyEditorMask() {
   $('editorMask').hidden = solving;
   $('editor').inert = !solving;
   ['run', 'submit', 'debug', 'simulate', 'reset', 'pause', 'restart'].forEach(id => $(id).disabled = !solving);
-  $('timer').classList.toggle('waiting', !solving);
-  $('timer').title = solving ? '' : t('Starts when you press Start solving');
+  showTimerState();
 }
 
 function startSolving() {
@@ -353,13 +352,24 @@ function saveTimeOnLeave() {
 const pausedKey = () => 'paused:' + problem.id;
 function setPaused(on) {
   paused = on;
-  $('pause').textContent = on ? t('Resume') : t('Pause');
-  $('pause').setAttribute('aria-pressed', String(on));
-  $('timer').classList.toggle('paused', on);
+  showTimerState();
+}
+
+// The timer waits (not started), counts, is paused, is held after a submit (check.js), or has stopped because all was right.
+function showTimerState() {
+  const stopped = submitCheck?.status === 'right', still = !stopped && (paused || timerHeld());
+  $('pause').textContent = still ? t('Resume') : t('Pause');
+  $('pause').setAttribute('aria-pressed', String(still));
+  $('pause').disabled = !solving || stopped;
+  $('timer').classList.toggle('waiting', !solving);
+  $('timer').classList.toggle('paused', still);
+  $('timer').classList.toggle('stopped', stopped);
+  $('timer').title = !solving ? t('Starts when you press Start solving') : stopped ? t('Stopped: everything was right when you submitted')
+    : timerHeld() ? t('Held until your trace and answers are checked') : '';
 }
 
 function showTimer() {
-  $('timer').textContent = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+  $('timer').textContent = clock(seconds);
 }
 
 // The trace prompt with its example in bold: arrays (also nested), "strings" and values such as target = 7.
@@ -662,6 +672,8 @@ async function load(id) {
     applyMask();
     solving = solvingOnLoad();
     applyEditorMask();
+    applyCheck(problem.check);
+    if (submitCheck?.status === 'waiting') askForCheck(); // a reload stopped the check that was going
     updateProgress();
     dirty = false;
   } finally {
@@ -1008,7 +1020,11 @@ async function run(submit) {
     problem.reviewChoices = response.reviewChoices;
     showMistake(); // after a pass the note moves to the results, where it can be changed
     showResult(response.result, submit);
-    if (submit) showComplexity(response.complexity);
+    if (submit) {
+      showComplexity(response.complexity);
+      applyCheck(response.check, response.result.status === 'passed' ? stillMissing(response.complexity) : '');
+      if (submitCheck?.status === 'waiting') askForCheck();
+    }
     const list = await loadList();
     if (submit && response.result.status === 'passed') {
       showNext(list);
@@ -1259,9 +1275,10 @@ require(['vs/editor/editor.main'], async () => {
   showPanel(localStorage.getItem('panel') !== 'hidden');
   $('hintCancel').onclick = () => { $('hintWarning').hidden = true; $('hint').focus(); };
   $('hintShow').onclick = () => { hintsShown++; showHints(); changed(); $('hints').lastElementChild?.scrollIntoView({ block: 'nearest' }); };
-  $('restart').onclick =() => { seconds = 0; showTimer(); changed(); };
+  $('restart').onclick = () => { clearCheck(); seconds = 0; showTimer(); changed(); };
   $('pause').onclick = () => { // saves the time when pausing
-    setPaused(!paused);
+    if (timerHeld()) { clearCheck(); setPaused(false); } // go on without waiting for the check
+    else setPaused(!paused);
     if (paused) { localStorage.setItem(pausedKey(), attemptMarker()); changed(); } else localStorage.removeItem(pausedKey());
   };
   $('suggest').checked = localStorage.getItem('suggest') !== 'off';
@@ -1287,7 +1304,7 @@ require(['vs/editor/editor.main'], async () => {
   };
   $('problem').onchange = e => { if (e.target.value !== 'mystery') choose(e.target.value); };
   $('random').onclick = () => randomQuestion().catch(e => message(e.message));
-  setInterval(() => { if (!loading && solving && !paused && !document.hidden && codingShown()) { seconds++; showTimer(); } }, 1000);
+  setInterval(() => { if (!loading && solving && !paused && !timerHeld() && !document.hidden && codingShown()) { seconds++; showTimer(); } }, 1000);
   addEventListener('focus', () => { if (!loading) loadList().catch(() => {}); }); // picks up reviews that became due
   addEventListener('beforeunload', e => { if (dirty) { save().catch(() => {}); e.preventDefault(); } });
 

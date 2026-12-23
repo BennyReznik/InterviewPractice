@@ -417,7 +417,7 @@ public static class WebApp
                 ExampleAnswer = p.Tests[0].Expected?.ToJsonString() ?? "null",
                 Examples = p.Tests.Where(t => t.Example).Select(t => $"{t.Name}: {string.Join(", ", t.Args.Select(a => a?.ToJsonString()))}"),
                 HasSimulation = Simulation.Has(p),
-                Review = store.LoadReview(p), ReviewChoices = Reviews.Choices(store.LoadReview(p)), Mistake = store.LoadMistake(p), Work = store.LoadWork(p) }));
+                Review = store.LoadReview(p), ReviewChoices = Reviews.Choices(store.LoadReview(p)), Mistake = store.LoadMistake(p), Work = store.LoadWork(p), Check = store.LoadCheck(p) }));
 
         // Opens a blank editor. The old solution and notes are kept in "attempts".
         app.MapPost("/api/problems/{id:int}/start-review", (int id, StartReviewInput input) =>
@@ -524,7 +524,41 @@ public static class WebApp
         {
             if (!problems.TryGetValue(id, out var p)) return Results.NotFound();
             var o = await practice.RunAsync(p, input);
-            return o.Outcome == Outcome.Ok ? Results.Json(new { o.Revision, o.Result, o.Review, ReviewChoices = Reviews.Choices(o.Review), o.Complexity }, Problems.Json) : NotDone(o);
+            return o.Outcome == Outcome.Ok ? Results.Json(new { o.Revision, o.Result, o.Review, ReviewChoices = Reviews.Choices(o.Review), o.Complexity, o.Check }, Problems.Json) : NotDone(o);
+        });
+
+        // Whether the newest submission is all right, which stops the timer (see SubmitCheck). An AI tutor says it with PUT,
+        // or with the tool save_check. DELETE lets the timer go on: Resume and Restart timer.
+        app.MapGet("/api/problems/{id:int}/check", (int id) =>
+            problems.TryGetValue(id, out var p) ? Results.Ok(new { Check = store.LoadCheck(p) }) : Results.NotFound());
+        app.MapDelete("/api/problems/{id:int}/check", (int id) =>
+        {
+            if (!problems.TryGetValue(id, out var p)) return Results.NotFound();
+            lock (store.SaveLock) store.SaveCheck(p, null);
+            return Results.Ok(new { });
+        });
+        app.MapPut("/api/problems/{id:int}/check", (int id, CheckVerdict verdict) =>
+        {
+            if (!problems.TryGetValue(id, out var p)) return Results.NotFound();
+            if (SubmitChecks.Decide(store, p, verdict) is { } error) return Results.BadRequest(new { error });
+            log.LogInformation("Problem {Id} checked by {Agent}: trace {Trace}, answers {Answers}", id, verdict.Agent ?? "(unnamed)", verdict.TraceCorrect, verdict.AnswersCorrect);
+            return Results.Ok(new { Check = store.LoadCheck(p) });
+        });
+        // The downloaded version asks the chosen agent on this computer by itself.
+        app.MapPost("/api/problems/{id:int}/check/ask", async (int id, AskCheckInput input, CancellationToken token) =>
+        {
+            if (!problems.TryGetValue(id, out var p)) return Results.NotFound();
+            if (!local) return Results.BadRequest(new { error = "The chat needs the downloaded version: Docker can't run the AI agents on your computer." });
+            if (store.LoadCheck(p) is not { Status: SubmitChecks.Waiting } check || store.LastAttempt(p) is not { } submission)
+                return Results.Ok(new { Check = store.LoadCheck(p) });
+            var (ok, reply) = await Chat.AskAsync(input.Agent, SubmitChecks.Prompt(p, submission, input.Lang), token);
+            var verdict = ok ? SubmitChecks.Read(reply, check.Revision, Chat.NameOf(input.Agent) ?? input.Agent) : null;
+            // Refused when they submitted again or resumed meanwhile; then the page gets the check as it is now.
+            if (verdict is not null) SubmitChecks.Decide(store, p, verdict);
+            log.LogInformation("{Agent} checked the trace and answers of problem {Id}: {Result}", input.Agent, id,
+                verdict is null ? "no clear answer" : verdict.TraceCorrect && verdict.AnswersCorrect ? "right" : "wrong");
+            return verdict is not null ? Results.Ok(new { Check = store.LoadCheck(p) })
+                : Results.BadRequest(new { error = ok ? "The AI didn't give a clear answer." : reply });
         });
 
         // Test ids: "example-0" for the first example, "own-0" for the first own test.

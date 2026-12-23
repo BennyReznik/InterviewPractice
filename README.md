@@ -181,7 +181,8 @@ The first build downloads the .NET and Node images and takes a few minutes. Afte
   because a hint gives away part of the solution. Hints you use are saved with your attempt.
 - **Questions to answer** are the follow-up questions an interviewer asks after you solve a problem, such as
   why a step is safe or what changes with different input. Write your answers in the app; the AI tutor checks them.
-  They're optional, but a solved problem shows a reminder while any are unanswered.
+  They're optional, but a solved problem shows a reminder while any are unanswered, and the timer stops only when they're
+  answered or skipped.
 - **Skip trace and questions**, under the complexities, hides the trace table and the follow-up questions for this
   attempt, so Submit needs only the code and the complexities, and the AI tutor doesn't ask for them. **Show trace
   and questions** brings them back. A review starts with them again. In a real-world task it skips only the questions.
@@ -197,7 +198,12 @@ The first build downloads the .NET and Node images and takes a few minutes. Afte
   tutor doesn't get it during a review either, unless you opened it. You can write, change or clear it on any
   solved problem until its next review starts.
 - **Next problem** appears after a passing submit and opens the next unsolved problem in lesson order.
-- **Timer** counts while the tab is open, from **Start solving** on; **Pause** stops it.
+- **Timer** counts while the tab is open, from **Start solving** on; **Pause** stops it. It stops by itself at **Submit** when
+  everything is right: all the tests pass, both complexities are right, and so are the trace table and the answers to the
+  questions. If you skipped the trace and questions, they don't count. An AI has to check the trace and the answers, so the timer
+  is held at the time of Submit until it does. The downloaded version asks the AI you chose in the chat (Claude Code, Codex
+  or Gemini) by itself, which sends it your submission. In Docker, type "review" to your AI tutor. If something is wrong,
+  the timer goes on from there. **Resume** goes on without waiting, and **Restart timer** starts from zero.
 - **Suggestions** come from the C# compiler: members of the right type after a dot, parameter hints after `(`, and errors underlined as you type. Turn the checkbox off to practice without help, as in most interviews.
 - **Snippets**, as in Visual Studio: type `fo`, pick `for` and press Tab (or type `for` and press Tab) to get the whole loop, then Tab moves between the parts to fill in. There are `for`, `forr` (from the end), `foreach`, `while`, `do`, `if`, `else`, `switch` and `cw` (`Console.WriteLine`). They're off with the Suggestions checkbox.
 - **Rename**, as in Visual Studio: put the cursor on a variable, parameter or method of yours and press **F2** (or

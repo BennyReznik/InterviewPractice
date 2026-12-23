@@ -20,6 +20,7 @@ their work. The rules below are the same either way.
 | `work/{id}-{slug}/Solution.cs` | the current code for one problem |
 | `work/{id}-{slug}/attempts/` | earlier submissions, including the code from before a review started |
 | `work/{id}-{slug}/review.json` | the review schedule: gaps of 3, 4, 10, 20 and 30 days, then every 60 days. `last` says how the newest solve went: `memory`, `help` (same gap again) or `solution` (back the next day) |
+| `work/{id}-{slug}/submit-check.json` | whether the newest submission is all right, which stops the timer (also `submitCheck` in `latest.json`). Don't edit it; see "The timer" below |
 | `work/{id}-{slug}/mistake.json` | their note on what went wrong last time, for the next review |
 | `work/quiz.json` | the "Name the pattern" quiz: for each problem, how often it was asked and right, and the newest answer (`said`: the pattern they picked) |
 | `problems/{id}.json` | the description, tests, trace prompt and trace columns |
@@ -61,6 +62,13 @@ their work. The rules below are the same either way.
      clearer note if it's vague. **During a review (`"started": true` in `review.json`) don't mention it**, unless
      `noteShown` in `notes.json` is true: the app hides it until they pass or open it.
   Then say what's good, and suggest optional style improvements separately from the bugs.
+- **The timer**, as part of a "review" of code: when `submitCheck.status` is `waiting`, the timer is held until you say whether
+  the submitted trace table and answers are right. After steps 3 and 5, use the `save_check` tool, or send
+  `{"revision": 12, "traceCorrect": true, "answersCorrect": false, "note": "…", "agent": "your name"}` as JSON with PUT to
+  `/api/problems/{id}/check` on the running app, with `submitCheck.revision` as the revision. Say `true` only when every row, or
+  every answer, is right; different wording is fine. A real-world task has no trace table: say `true`. When something is
+  wrong, `note` says in a sentence which row or question to look at again, without the answer. If you got it wrong, you
+  can turn `false` into `true` with another call.
 - **"hint"**: read `work/{id}-{slug}/Solution.cs` for the problem they're on and give **one small
   hint**: a question, a small input to trace, or the name of the idea. Not the solution.
   The app also has built-in hints (`hints` in `problems/{id}.json`). `hintsShown` in

@@ -82,6 +82,11 @@ public sealed class TutorTools
         the idea), not the solution. hintsUsed lists the app's built-in hints they already opened.
 
         Then call save_feedback with your review, so it appears in the app next to their work.
+
+        THE TIMER: when submitCheck.status is "waiting", the timer is held until you say whether the submitted trace table
+        and answers are right. After checking them (3 and 5), call save_check with submitCheck.revision. Say
+        "right" only when every row and every answer is right; different wording is fine. A "wrong" can be corrected with
+        another call.
         """;
 
     [McpServerTool(Name = "get_review_guide"), Description("How to review the user's work as a tutor: what to check for code, traces, complexity, written answers and design diagrams. Read it before your first review.")]
@@ -154,5 +159,25 @@ public sealed class TutorTools
         store.SaveFeedback(kind, id, new Feedback(feedback, DateTime.UtcNow, agent));
         log.LogInformation("Agent {Agent} saved feedback for {Kind} {Id} ({Length} characters)", agent ?? "(unnamed)", kind, id, feedback.Length);
         return "Saved. The user sees it in the app now.";
+    }
+
+    [McpServerTool(Name = "save_check"), Description("Say whether the trace table and the follow-up answers of a submission are right, when its submitCheck.status is \"waiting\". Both right stops the user's timer; otherwise it goes on.")]
+    public static string SaveCheck(WorkStore store, ILogger<TutorTools> log,
+        [Description("The problem id")] int problemId,
+        [Description("submitCheck.revision of the submission you checked")] int revision,
+        [Description("Whether every row of the trace table is right; true for a real-world task, which has none")] bool traceCorrect,
+        [Description("Whether every follow-up question is answered correctly")] bool answersCorrect,
+        [Description("When something is wrong: one or two sentences on which row or question to look at again, as a hint, not the answer")] string? note = null,
+        [Description("Your name, such as Claude")] string? agent = null)
+    {
+        store.AgentUsed();
+        if (!store.Problems.TryGetValue(problemId, out var p)) return $"Not found: there's no coding problem {problemId}.";
+        if (SubmitChecks.Decide(store, p, new(revision, traceCorrect, answersCorrect, note, agent)) is { } problem)
+        {
+            log.LogWarning("Agent's check of problem {Id} refused: {Reason}", problemId, problem);
+            return "Not saved: " + problem;
+        }
+        log.LogInformation("Agent {Agent} checked problem {Id}: trace {Trace}, answers {Answers}", agent ?? "(unnamed)", problemId, traceCorrect, answersCorrect);
+        return traceCorrect && answersCorrect ? "Saved. The timer stopped." : "Saved. The timer goes on until they submit it right.";
     }
 }

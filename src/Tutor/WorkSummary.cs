@@ -9,7 +9,7 @@ namespace Practice;
 public static class WorkSummary
 {
     /// <summary>A run or submission: what goes into latest.json and, for a submit, into attempts.</summary>
-    public static object Run(Problem p, Work saved, JudgeResult result, bool submit) => new
+    public static object Run(Problem p, Work saved, JudgeResult result, bool submit, SubmitCheck? check = null) => new
     {
         Kind = "coding", ProblemId = p.Id, Problem = p.Title, At = DateTime.UtcNow, Submit = submit, result.Status, result.Passed, result.Total,
         saved.Time, saved.Space, p.TracePrompt, p.TraceColumns, saved.Rows, SkippedTraceAndQuestions = saved.SkipTrace,
@@ -18,6 +18,7 @@ public static class WorkSummary
         ProjectFiles = p.Project?.Files, // only a real-world task has them
         Description = p.Project is null ? null : p.Description, // its rules, which the review checks
         Questions = Answers(p, saved), HintsUsed = HintsUsed(p, saved),
+        SubmitCheck = check, // waiting: the tutor says whether the trace and the answers are right (save_check)
         Notes = saved.Trace, saved.Seconds, saved.Code, result.Diagnostics, result.Tests
     };
 
@@ -33,7 +34,7 @@ public static class WorkSummary
             WatchedSimulation = work.Simulated, SawSolutionCode = work.SolutionShown,
             ProjectFiles = p.Project?.Files, // a real-world task: the read-only files around the code
             Questions = Answers(p, work), HintsUsed = HintsUsed(p, work),
-            Review = review,
+            Review = review, SubmitCheck = store.LoadCheck(p),
             // Left out during a review, so the tutor doesn't give it away before they ask the app for it.
             MistakeNote = review?.Started == true && !work.NoteShown ? null : store.LoadMistake(p)?.Text,
             LastSubmission = store.LastAttempt(p) is { } attempt ? JsonDocument.Parse(attempt).RootElement : (JsonElement?)null

@@ -99,6 +99,19 @@ public class WorkStore(string root)
         else Write(MistakePath(p), JsonSerializer.Serialize(mistake, Pretty));
     }
 
+    // Whether the newest submission is all right, which stops the timer: see SubmitCheck.
+    string CheckPath(Problem p) => Path.Combine(Root, p.Key, "submit-check.json");
+
+    public SubmitCheck? LoadCheck(Problem p) => File.Exists(CheckPath(p))
+        ? JsonSerializer.Deserialize<SubmitCheck>(File.ReadAllText(CheckPath(p)), Practice.Problems.Json)
+        : null;
+
+    public void SaveCheck(Problem p, SubmitCheck? check)
+    {
+        if (check is not null) Write(CheckPath(p), JsonSerializer.Serialize(check, Pretty));
+        else if (File.Exists(CheckPath(p))) File.Delete(CheckPath(p));
+    }
+
     public string StatusOf(Problem p, DateOnly today) => LoadReview(p) switch
     {
         { } r when r.Due <= today => "due",

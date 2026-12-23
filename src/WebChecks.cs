@@ -183,6 +183,55 @@ public static class WebChecks
                 && body["review"]!["due"]!.GetValue<string>() == DateTime.Today.AddDays(3).ToString("yyyy-MM-dd")
                 && Directory.GetFiles(Path.Combine(work, "1-two-sum", "attempts"), "*.json").Length == 1;
         });
+        await Check("site: the timer goes on after a submit with a wrong complexity, unanswered questions or a failed test, and stops when the rest is skipped", async () =>
+        {
+            async Task<JsonNode?> Submit(Action<JsonObject> change)
+            {
+                var w = Work(await Revision(), TwoSum, complete: true);
+                w["seconds"] = 90;
+                change(w);
+                return (await Json(await Post("/api/problems/1/run", new JsonObject { ["work"] = w, ["submit"] = true, ["today"] = today })))["check"];
+            }
+            await http.DeleteAsync("/api/problems/1/check");
+            var unanswered = await Submit(_ => { });
+            var wrongSpace = await Submit(w => { w["skipTrace"] = true; w["space"] = "O(1)"; });
+            var failed = await Submit(w => { w["skipTrace"] = true; w["code"] = "public int[] TwoSum(int[] nums, int target) { return new int[0]; }"; });
+            var skipped = await Submit(w => w["skipTrace"] = true);
+            var later = await Submit(w => { w["skipTrace"] = true; w["seconds"] = 300; }); // stopped already, so the time stays
+            await http.DeleteAsync("/api/problems/1/check");
+            return unanswered is null && wrongSpace is null && failed is null && store.LoadCheck(store.Problems[1]) is null
+                && skipped!["status"]!.GetValue<string>() == "right" && later!["seconds"]!.GetValue<int>() == 90;
+        });
+        await Check("site: with the trace and answers filled in, the timer is held until a tutor says they're right, for that submission only", async () =>
+        {
+            async Task<JsonNode> Submit(int seconds)
+            {
+                var w = Work(await Revision(), TwoSum, complete: true);
+                w["seconds"] = seconds;
+                w["answers"] = new JsonArray("a", "b", "c");
+                return (await Json(await Post("/api/problems/1/run", new JsonObject { ["work"] = w, ["submit"] = true, ["today"] = today })))["check"]!;
+            }
+            Task<HttpResponseMessage> Say(int revision, bool trace) => Put("/api/problems/1/check",
+                new JsonObject { ["revision"] = revision, ["traceCorrect"] = trace, ["answersCorrect"] = true, ["note"] = trace ? "" : "Look at row 2.", ["agent"] = "Check" });
+            var first = await Submit(60);
+            var latest = Latest()["submitCheck"]!["status"]!.GetValue<string>();
+            var wrong = await Json(await Say(first["revision"]!.GetValue<int>(), false));
+            var second = await Submit(75);
+            var stale = await Say(first["revision"]!.GetValue<int>(), true);
+            var incomplete = await Put("/api/problems/1/check", new JsonObject { ["revision"] = second["revision"]!.GetValue<int>() });
+            await Mcp(http, "tools/call", new JsonObject { ["name"] = "save_check", ["arguments"] = new JsonObject
+                { ["problemId"] = 1, ["revision"] = second["revision"]!.GetValue<int>(), ["traceCorrect"] = true, ["answersCorrect"] = true, ["agent"] = "Check" } });
+            var right = (await Json(await http.GetAsync("/api/problems/1/check")))["check"]!;
+            File.Delete(Path.Combine(work, "agent.json")); // the MCP check below starts without an agent
+            await http.DeleteAsync("/api/problems/1/check");
+            return first["status"]!.GetValue<string>() == "waiting" && latest == "waiting"
+                && wrong["check"]!["status"]!.GetValue<string>() == "wrong" && wrong["check"]!["note"]!.GetValue<string>() == "Look at row 2."
+                && stale.StatusCode == HttpStatusCode.BadRequest && incomplete.StatusCode == HttpStatusCode.BadRequest
+                && right["status"]!.GetValue<string>() == "right" && right["seconds"]!.GetValue<int>() == 75;
+        });
+        await Check("timer: an agent's reply is read with text around it, and an unclear one isn't an answer", () => Task.FromResult(
+            SubmitChecks.Read("Here:\n```json\n{\"trace\": true, \"answers\": false, \"note\": \"Question 2\"}\n```", 7, "Test") is { Revision: 7, TraceCorrect: true, AnswersCorrect: false, Note: "Question 2" }
+            && SubmitChecks.Read("Looks good!", 7, "Test") is null && SubmitChecks.Read("{\"trace\": \"yes\"}", 7, "Test") is null));
         await Check("site: debug steps through an example, and refuses a test that doesn't exist", async () =>
         {
             var r = await Post("/api/problems/1/debug", new JsonObject { ["work"] = Work(await Revision(), TwoSum), ["test"] = "example-0" });
@@ -412,7 +461,7 @@ public static class WebChecks
             var feedback = await Json(await http.GetAsync("/api/feedback/coding/1"));
             var after = (await Json(await http.GetAsync("/api/agent-status")))["connected"]!.GetValue<bool>();
             var names = tools["result"]!["tools"]!.AsArray().Select(t => t!["name"]!.GetValue<string>()).ToList();
-            return new[] { "get_latest", "get_coding_problem", "get_written_answer", "save_feedback" }.All(names.Contains)
+            return new[] { "get_latest", "get_coding_problem", "get_written_answer", "save_feedback", "save_check" }.All(names.Contains)
                 && saved["result"] is not null && feedback["agent"]!.GetValue<string>() == "Check" && feedback["text"]!.GetValue<string>().Contains("one pass")
                 && !before && after;
         });
