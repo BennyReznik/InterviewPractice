@@ -399,7 +399,7 @@ public static class WebChecks
             using var api = new TelegramApi(telegram.Urls.First());
             var folder = Directory.CreateTempSubdirectory("telegram-check-").FullName;
             var own = new WorkStore(folder);
-            using var sender = new SummarySender(own, api, Microsoft.Extensions.Logging.Abstractions.NullLogger<SummarySender>.Instance);
+            using var sender = new SummarySender(own, api, Microsoft.Extensions.Logging.Abstractions.NullLogger<SummarySender>.Instance, new SummaryService());
             string State() => System.Text.Json.JsonSerializer.Serialize(sender.State());
             JsonObject Message(int update, string text, long chat, string type) => new()
             {
@@ -441,6 +441,78 @@ public static class WebChecks
             Directory.Delete(folder, recursive: true);
             return badToken is not null && unknownToken!.Contains("BotFather") && !unknownToken.Contains("987654321") && tooEarly is not null && connected && waited && welcomed
                 && !early && onTime && !again && one && lateAdvice && !refused && !tooSoon && retried && secret && gone;
+        });
+        await Check("summary service: Start connects, the next 7 days are uploaded only when they changed, and /stop or disconnecting ends it", async () =>
+        {
+            var calls = new List<(string Path, JsonNode? Body)>();
+            string? key = null, lastSent = null;
+            bool pressedStart = false, down = false;
+            var direct = 0;
+            var builder = WebApplication.CreateBuilder();
+            builder.Logging.ClearProviders();
+            builder.WebHost.UseUrls("http://127.0.0.1:0");
+            await using var server = builder.Build(); // stands in for the service and for Telegram
+            server.MapPost("/bot{token}/{method}", () => { direct++; return Results.Json(new { ok = true, result = new { } }); });
+            server.MapPost("/connect", () => Results.Json(new { key = key = new string('a', 64), code = "abcdefghjk", bot = "service_bot" }));
+            async Task<IResult> Known(HttpRequest r)
+            {
+                if (down) return Results.Json(new { error = "Down." }, statusCode: 500);
+                if (key is null || r.Headers.Authorization != $"Bearer {key}") return Results.Json(new { error = "This app isn't connected to Telegram any more. Connect it again." }, statusCode: 401);
+                calls.Add(($"{r.Method} {r.Path}", r.Method is "GET" or "DELETE" ? null : await JsonNode.ParseAsync(r.Body)));
+                return Results.Json(new { connected = pressedStart, lastSent });
+            }
+            server.MapGet("/state", Known);
+            server.MapPut("/days", Known);
+            server.MapPost("/send", Known);
+            server.MapDelete("/me", Known);
+            await server.StartAsync();
+            using var api = new TelegramApi(server.Urls.First());
+            using var service = new SummaryService(server.Urls.First() + "/");
+            var folder = Directory.CreateTempSubdirectory("service-check-").FullName;
+            using var sender = new SummarySender(new WorkStore(folder), api, Microsoft.Extensions.Logging.Abstractions.NullLogger<SummarySender>.Instance, service);
+            JsonNode State() => JsonNode.Parse(System.Text.Json.JsonSerializer.Serialize(sender.State()))!;
+            bool Connected() => State()["Connected"]!.GetValue<bool>();
+            async Task ConnectAsync() { pressedStart = false; await sender.ConnectServiceAsync(); pressedStart = true; await sender.CheckAsync(); }
+
+            await sender.ScheduleAsync(new("21:00", "UTC", true));
+            await sender.ConnectServiceAsync();
+            var link = State()["Link"]?.GetValue<string>() == "https://t.me/service_bot?start=abcdefghjk" && State()["Qr"]!["Size"]!.GetValue<int>() > 30 && !State().ToJsonString().Contains(key!);
+            await sender.CheckAsync();
+            await sender.SendDueAsync(DateTime.UtcNow);
+            var waits = !Connected() && calls.All(c => c.Path == "GET /state") && await sender.SendNowAsync() is not null;
+            pressedStart = true;
+            await sender.CheckAsync();
+            var first = calls[^1].Path == "PUT /days" ? calls[^1].Body!["days"]!.AsArray() : [];
+            var week = Connected() && first.Count == 7 && DateTimeOffset.FromUnixTimeMilliseconds(first[0]!["sendAt"]!.GetValue<long>()) > DateTimeOffset.UtcNow
+                && first[1]!["sendAt"]!.GetValue<long>() - first[0]!["sendAt"]!.GetValue<long>() == 86_400_000;
+
+            var count = calls.Count;
+            await sender.SendDueAsync(DateTime.UtcNow.AddMinutes(3)); // nothing changed
+            var quiet = calls.Count == count;
+            var day = DateOnly.Parse(first[0]!["day"]!.GetValue<string>());
+            await sender.SaveAdviceAsync(day, new("Slow down.", "Test"));
+            var inMessage = calls[^1].Path == "PUT /days" && calls[^1].Body!["days"]![0]!["parts"]![0]!.GetValue<string>().Contains("Slow down.");
+            lastSent = first[0]!["day"]!.GetValue<string>();
+            await sender.SaveAdviceAsync(day, new("Trace by hand.", "Test"));
+            var late = calls[^1].Path == "POST /send" && calls[^1].Body!["parts"]![0]!.GetValue<string>().Contains("Trace by hand.");
+            await sender.SendNowAsync();
+            var tried = calls[^1].Path == "POST /send" && calls[^1].Body!["parts"]![0]!.GetValue<string>().Contains("No practice today.");
+            await sender.ScheduleAsync(new("20:00", "UTC", false));
+            var off = calls[^1].Path == "PUT /days" && calls[^1].Body!["days"]!.AsArray().Count == 0;
+
+            key = null; // you sent /stop to the bot
+            await sender.ScheduleAsync(new("20:00", "UTC", true));
+            var stopped = !Connected() && State()["Bot"] is null && State()["Error"]!.GetValue<string>().Contains("Connect it again");
+            await ConnectAsync();
+            await sender.DisconnectAsync();
+            var left = !Connected() && calls[^1].Path == "DELETE /me" && State()["Error"] is null && State()["Time"]!.GetValue<string>() == "20:00";
+            await ConnectAsync();
+            down = true;
+            await sender.DisconnectAsync();
+            var leftOffline = !Connected() && State()["Error"]!.GetValue<string>().Contains("/stop");
+            Directory.Delete(folder, recursive: true);
+            return link && waits && week && quiet && inMessage && late && tried && off && stopped && left && leftOffline && direct == 0
+                && SummaryService.Valid("http://example.com") is null && SummaryService.Valid("https://a:b@x.dev") is null && new SummaryService("").Address.StartsWith("https://");
         });
         await Check("chat: an empty message and an unknown problem are refused before any agent runs", async () =>
         {

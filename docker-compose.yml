@@ -20,6 +20,7 @@ services:
       - ./certs:/certs:ro       # extra certificates to trust, when an antivirus re-signs HTTPS traffic (see README)
     environment:
       SSL_CERT_DIR: /etc/ssl/certs:/certs
+      SUMMARY_SERVICE: ${SUMMARY_SERVICE:-}
     networks: [outside, sandbox]
     depends_on: [runner]
 

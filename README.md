@@ -295,14 +295,30 @@ in `solutions/`, for the simulation.
 
 ## The daily summary on your phone
 
-The app can send the daily summary to you through your own Telegram bot, for free. In **⚙ Settings**, under **Daily summary on
-your phone**:
+A Telegram bot can send you the daily summary, for free. In **⚙ Settings**, under **Daily summary on your phone**:
+
+1. Choose **Connect Telegram**, scan the QR code with your phone, and press **Start** in the bot's chat. With Telegram on this
+   computer, open the link instead. Sending the bot the code from Settings works too.
+2. Choose the time. **Send today's summary now** tries it at once.
+
+It comes also when your computer is off: the app uploads the messages of the next 7 days, as they'd be without more
+practice, and again when something changes. A small server sends each one at its time. The message is in English.
+
+**What the server keeps:** your Telegram chat's number, a hash of your app's key, the day of the last summary, and the messages
+until they're sent. They name the problems you practiced and those that are due, and hold an AI's advice if there is any.
+Your code and your answers aren't sent. **Disconnect** in Settings, or `/stop` in the bot's chat, deletes all of it. So does
+blocking the bot, or not using the app for 90 days. Deleted data can stay in the database's backups (D1 Time Travel) for up to 7
+more days; then it's gone.
+
+### With your own bot
+
+Then nothing goes through that server, but the app has to be running at the time you choose; if it wasn't, the summary comes when it
+starts. Under **Use your own bot instead**:
 
 1. In Telegram, open [@BotFather](https://t.me/BotFather), send `/newbot`, and choose a name and a username for your bot.
 2. Paste the token it gives you into Settings and choose **Connect**. The token is the bot's password: it's saved only in
    `work/telegram.json`, and the page never shows it again.
 3. Press **Start** in the bot's chat, through the link or by sending the bot the code from Settings.
-4. Choose the time. **Send today's summary now** tries it at once.
 
 How it works, if you're new to bots: a bot is an account that a program controls by calling Telegram's
 [Bot API](https://core.telegram.org/bots/api) with the token. The app uses three calls: `getMe` (which bot is this token
@@ -310,14 +326,25 @@ for?), `getUpdates` (has anyone written to it?) and `sendMessage`. A bot can't w
 number. Your message with the code tells the app your chat's id, and it only ever writes there. The code is in
 `src/Summary/`.
 
-The app has to be running at that time; if it wasn't, the summary comes when it starts. The message is in English. It
-goes through Telegram's servers and names the problems you practiced, not your code.
-
-**"The connection to Telegram isn't trusted", in Docker:** some antivirus programs (such as Avast) and company networks
+**"The connection … isn't trusted", in Docker:** some antivirus programs (such as Avast) and company networks
 re-sign HTTPS traffic with their own certificate. Your system trusts it, but a container doesn't. Either exclude
-`api.telegram.org` in that program, or save its root certificate as a PEM file (`.crt`) in a `certs` folder next to
+`api.telegram.org` and `workers.dev` in that program, or save its root certificate as a PEM file (`.crt`) in a `certs` folder next to
 `docker-compose.yml`, and run `docker compose up -d` again. Only the website's container then trusts it. Git ignores the folder.
 On Windows, `certmgr.msc` can export it: Trusted Root Certification Authorities → Certificates → All Tasks → Export → Base-64.
+
+### The server
+
+The `cloudflare` folder has the server: a [Cloudflare Worker](https://developers.cloudflare.com/workers/) with a small
+database (D1), within the free plan. Telegram calls it when someone writes to the bot (a "webhook"), and every minute it sends
+the messages that are due. Each app has its own key, which writes only to the chat that pressed Start for it. `npm ci` and
+`npm test` check it on your computer, with a stand-in for Telegram.
+
+To run one of your own, with a bot of its own (Telegram gives a bot's messages either to a server or to an app, not to both):
+
+1. `npm ci`, then `npx wrangler login`.
+2. `npm run deploy` creates the Worker and its database, and shows its address. `npm run database` creates the tables.
+3. `npx wrangler secret put TELEGRAM_TOKEN`, and paste the bot's token.
+4. Start the app with the environment variable `SUMMARY_SERVICE` set to the address. With Docker, put it in a file named `.env`.
 
 ## Coming from an older version
 
@@ -342,9 +369,10 @@ old `work` folder into the work folder (see [Download](#download-nothing-to-inst
 | `work/ai/earlier/`, `work/design/earlier/` | your answers from before **Answer again**, with the tutor's feedback on them |
 | `work/feedback/` | feedback from your AI tutor |
 | `work/summary/{date}.json` | an AI agent's advice on that day of practice |
-| `work/telegram.json` | your Telegram bot's token, your chat and the sending time. Don't share this file |
+| `work/telegram.json` | your Telegram bot's token, your chat, the sending time and the key for the summary server. Don't share this file |
 | `work/agent.json` | when your AI tutor first answered; until then **Ask your tutor** is pointed out |
 | `work/logs/` | a log file per day, kept for 14 days: runs and results, reviews, AI agent calls, warnings and errors (never your code or answers) |
+| `cloudflare/` | the server that sends the daily summary |
 | `questions/` | written questions and their key points |
 | `problems/` | descriptions, starter code and tests |
 | `verify/` | reference and known-bad solutions |

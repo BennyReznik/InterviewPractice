@@ -6,3 +6,4 @@ verify/*
 **/bin
 **/obj
 dist
+cloudflare

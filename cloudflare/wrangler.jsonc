@@ -1,0 +1,15 @@
+// The messaging service: sends InterviewPractice's daily summary to Telegram, also when the user's computer is off.
+// Its secret, the bot's token, isn't here. Set it with: npx wrangler secret put TELEGRAM_TOKEN.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "interview-practice-messages",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "triggers": { "crons": ["* * * * *"] }, // every minute: is a message due?
+  "d1_databases": [{ "binding": "DB", "database_name": "interview-practice-messages", "migrations_dir": "migrations" }],
+  // One address may start 5 connections a minute.
+  "ratelimits": [{ "name": "CONNECTS", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } }],
+  "observability": { "enabled": true }
+}

@@ -162,6 +162,7 @@ public static class WebApp
         builder.Services.AddSingleton<CodingPractice>();
         // The daily summary, sent to Telegram. TELEGRAM_API (for testing) is another address instead of Telegram's own.
         builder.Services.AddSingleton(new TelegramApi(Environment.GetEnvironmentVariable("TELEGRAM_API")));
+        builder.Services.AddSingleton(new SummaryService(Environment.GetEnvironmentVariable("SUMMARY_SERVICE")));
         builder.Services.AddSingleton<SummarySender>();
         builder.Services.AddHostedService(sp => sp.GetRequiredService<SummarySender>());
         // AI agents connect here (Model Context Protocol) to read answers and leave feedback.
@@ -396,6 +397,8 @@ public static class WebApp
         app.MapPost("/api/telegram/connect", async (TelegramToken input) => Done(await sender.ConnectAsync(input.Token)));
         app.MapPost("/api/telegram/check", async () => Done(await sender.CheckAsync()));
         app.MapPost("/api/telegram/send", async () => Done(await sender.SendNowAsync()));
+        // Through the summary service instead, with its bot, also while this computer is off.
+        app.MapPost("/api/telegram/service", async () => Done(await sender.ConnectServiceAsync()));
 
         // Errors in the page's JavaScript, so they show up in the log too.
         app.MapPost("/api/client-error", (ClientError e) =>

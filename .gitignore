@@ -5,3 +5,7 @@ obj/
 # Extra certificates this computer's containers should trust (see README, "The daily summary on your phone")
 /certs/
 /dist/
+node_modules/
+.wrangler/
+.dev.vars*
+.env

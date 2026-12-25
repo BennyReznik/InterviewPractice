@@ -267,8 +267,13 @@
     </section>
     <section id="settingsTelegram">
     <h3>Daily summary on your phone</h3>
-    <p class="note">Every day, your own Telegram bot sends you what you practiced, where you needed help and what's due. It's free, and it doesn't need your phone number.</p>
+    <p class="note">Every day, a Telegram bot sends you what you practiced, where you needed help and what's due, also when this computer is off. It's free, and it doesn't need your phone number.</p>
     <div id="telegramNew">
+      <button id="telegramService" class="primary">Connect Telegram</button>
+      <p class="note">The messages wait on InterviewPractice's server until they're sent. It keeps your chat's number and the messages of the next 7 days, with the names of your problems and any AI advice, but not your code or your answers. Disconnecting deletes all of it. Deleted data can stay in the database's backups for up to 7 more days.</p>
+      <details>
+      <summary>Use your own bot instead</summary>
+      <p class="note">Then nothing goes through that server, but the app has to be running at the time you choose.</p>
       <ol>
         <li>In Telegram, open <a href="https://t.me/BotFather" target="_blank" rel="noopener">@BotFather</a> and send <code>/newbot</code>.</li>
         <li>Choose a name for your bot, then a username that ends in "bot".</li>
@@ -276,12 +281,15 @@
       </ol>
       <label for="telegramToken">Bot token</label>
       <div class="folder-row"><input id="telegramToken" type="password" autocomplete="off" spellcheck="false" dir="ltr"><button id="telegramConnect">Connect</button></div>
+      </details>
     </div>
     <div id="telegramCode" hidden>
-      <p>Now press Start in your bot's chat, so it may write to you: <a id="telegramLink" target="_blank" rel="noopener"></a></p>
-      <p>Is Telegram only on your phone? Search for <b id="telegramBotName" dir="ltr"></b> there, press Start, and send it this code: <code id="telegramCodeText"></code></p>
+      <p>Now press Start in the bot's chat, so it may write to you: <a id="telegramLink" target="_blank" rel="noopener"></a></p>
+      <p>Is Telegram on your phone? Scan this with its camera, and press Start there:</p>
+      <svg id="telegramQr" role="img" aria-label="QR code that opens the bot in Telegram"><rect width="100%" height="100%" fill="#fff"/><path fill="#000"/></svg>
+      <p>If that doesn't work, search for <b id="telegramBotName" dir="ltr"></b> in Telegram, press Start, and send it this code: <code id="telegramCodeText"></code></p>
       <p class="note">Waiting for your message…</p>
-      <button id="telegramRestart">Use another bot</button>
+      <button id="telegramRestart">Cancel</button>
     </div>
     <div id="telegramReady" hidden>
       <p id="telegramChat"></p>
@@ -291,7 +299,7 @@
     <label for="telegramTime">Send it at</label>
     <input id="telegramTime" type="time" required>
     <label><input type="checkbox" id="telegramOn"> <span>Send it every day</span></label>
-    <p class="note">The app has to be running at that time. If it wasn't, the summary comes when it starts. The summary goes through Telegram's servers; the token is saved only in your work folder.</p>
+    <p id="telegramNote" class="note">The app has to be running at that time. If it wasn't, the summary comes when it starts. The summary goes through Telegram's servers; the token is saved only in your work folder.</p>
     <p id="telegramResult" role="status"></p>
     </section>
     <section id="settingsUpdates" hidden>

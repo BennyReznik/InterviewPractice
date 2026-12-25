@@ -1,5 +1,5 @@
 // The daily summary: what you practiced on a day, where you needed help and what's due (DailySummary.cs), with an AI's
-// advice if one wrote it. Also its part of Settings: sending it to your phone with your own Telegram bot (SummarySender.cs).
+// advice if one wrote it. Also its part of Settings: sending it to your phone through Telegram (SummarySender.cs).
 // Uses $, element(), askConfirm() and today() from app.js, currentTrack from menu.js, guideSection() and openFromGuide() from
 // patterns.js, showTrack(), writtenApi() and openQuestion() from written.js, and markdown() from markdown.js.
 const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -84,7 +84,7 @@ async function openSummaryQuestion({ track, id }) {
 }
 
 // Settings: the bot's token, then your first message to the bot, then the time.
-let telegramWait = null;
+let telegramWait = null, telegramService = false;
 
 async function telegram(method, path = '', body) {
   const response = await fetch('/api/telegram' + path, { method, headers: { 'Content-Type': 'application/json' }, body: body && JSON.stringify(body) });
@@ -104,10 +104,14 @@ function showTelegram(s) {
     $('telegramLink').href = s.link;
     $('telegramLink').textContent = t('Open @{0} in Telegram', s.bot);
     $('telegramCodeText').textContent = s.code;
+    $('telegramQr').setAttribute('viewBox', `0 0 ${s.qr?.size ?? 1} ${s.qr?.size ?? 1}`);
+    $('telegramQr').querySelector('path').setAttribute('d', s.qr?.path ?? '');
     $('telegramBotName').textContent = '@' + s.bot;
   }
-  if (s.connected) $('telegramChat').textContent = t('Connected: @{0} writes to {1}.', s.bot, s.chatName ?? '');
+  if (s.connected) $('telegramChat').textContent = s.service ? t('Connected: @{0} writes to you, also when this computer is off.', s.bot) : t('Connected: @{0} writes to {1}.', s.bot, s.chatName ?? '');
   $('telegramResult').textContent = s.error ? t(s.error) : '';
+  $('telegramNote').hidden = !s.bot || s.service; // it says that the app has to be running
+  telegramService = s.service;
   clearTimeout(telegramWait);
   // While Settings is open, looks for your message every 3 seconds.
   if (s.code) telegramWait = setTimeout(() => { if ($('settingsDialog').open) telegramDo('POST', '/check').catch(() => {}); }, 3000);
@@ -126,17 +130,19 @@ const saveTelegramTime = () => {
   if ($('telegramTime').value) telegramDo('PUT', '', { time: $('telegramTime').value, timeZone, on: $('telegramOn').checked }, t('Saved.'));
 };
 $('telegramTime').onchange = $('telegramOn').onchange = saveTelegramTime;
-$('telegramConnect').onclick = async () => {
-  const token = $('telegramToken').value;
-  $('telegramConnect').disabled = true;
+const connectTelegram = async (button, path, body) => {
+  button.disabled = true;
   // The time zone first: the time means nothing without it.
   await telegramDo('PUT', '', { time: $('telegramTime').value || '21:00', timeZone, on: true });
-  await telegramDo('POST', '/connect', { token });
-  $('telegramConnect').disabled = false;
+  await telegramDo('POST', path, body);
+  button.disabled = false;
 };
+$('telegramService').onclick = () => connectTelegram($('telegramService'), '/service');
+$('telegramConnect').onclick = () => connectTelegram($('telegramConnect'), '/connect', { token: $('telegramToken').value });
 $('telegramSend').onclick = () => telegramDo('POST', '/send', undefined, t('Sent. Look at Telegram.'));
 $('telegramRestart').onclick = () => telegramDo('DELETE', '');
 $('telegramDisconnect').onclick = async () => {
-  if (await askConfirm(t('Disconnect Telegram?'), t('The daily summary stops coming, and the token is removed from this computer. The bot itself stays in Telegram; BotFather can delete it.'), t('Disconnect')))
+  if (await askConfirm(t('Disconnect Telegram?'), telegramService ? t('The daily summary stops coming, and your data is deleted from the server.')
+    : t('The daily summary stops coming, and the token is removed from this computer. The bot itself stays in Telegram; BotFather can delete it.'), t('Disconnect')))
     telegramDo('DELETE', '');
 };
