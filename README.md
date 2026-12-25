@@ -471,7 +471,8 @@ downloaded program asks GitHub (api.github.com) whether a newer release is out. 
 you or your work; GitHub sees your IP address, as with any web request. It listens only on your own computer. When you
 use the chat, your message and the open work go to the AI tool you chose (Claude Code, Codex CLI or Gemini CLI),
 which runs with your own account under its own privacy policy. An AI app you connect yourself over MCP can read
-your work the same way.
+your work the same way. If you connect Telegram, the daily summary goes through Telegram, and through the
+[summary server](#the-daily-summary-on-your-phone) unless you use your own bot; that section says what the server keeps.
 
 ## License
 
