@@ -1,6 +1,6 @@
 namespace Practice;
 
-public record RunRequest(int ProblemId, string Code, bool Submit, List<TestCase>? Custom, TestCase? DebugTest = null);
+public record RunRequest(int ProblemId, string Code, bool Submit, List<TestCase>? Custom, TestCase? DebugTest = null, string Lang = Languages.CSharp);
 
 /// <summary>Thrown when the code couldn't be run at all, for example because the runner container is down.</summary>
 public class RunnerUnavailableException(string message, Exception inner) : Exception(message, inner);
@@ -36,6 +36,7 @@ public class CodeRunner(bool local, Dictionary<int, Problem> problems, IHttpClie
     /// <summary>Runs or debugs in this process. Also used by the runner container itself.</summary>
     public async Task<JudgeResult> RunHereAsync(Problem problem, RunRequest r)
     {
+        problem = problem.In(r.Lang);
         await gate.WaitAsync();
         try
         {

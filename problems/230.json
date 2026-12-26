@@ -21,5 +21,10 @@
     { "name": "A chain to the right", "args": [[1, null, 2, null, 3], 2], "expected": 2 },
     { "name": "Negative values", "args": [[0, -5, 5, -10], 2], "expected": -5 }
   ],
-  "generated": ["kth-smallest-large"]
+  "generated": ["kth-smallest-large"],
+  "js": {
+    "hints": {
+      "2": "stack = [], node = root. Loop: while node !== null: push it and go left. Pop a node; k--; if k === 0 return its value. Then node = the popped node's right child."
+    }
+  }
 }

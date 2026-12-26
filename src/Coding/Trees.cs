@@ -4,6 +4,9 @@ using System.Text.Json.Nodes;
 
 namespace Practice;
 
+/// <summary>How to read a tree node, in C# or JavaScript.</summary>
+public record TreeFields(Func<object, string> Val, Func<object, object?> Left, Func<object, object?> Right);
+
 /// <summary>
 /// Tree problems use TreeNode, as on LeetCode. It is compiled with every solution, like ListNode. Tests write a tree
 /// level by level, with null where a child is missing: [3, 9, 20, null, null, 15, 7]. A missing node's own children
@@ -58,17 +61,20 @@ public static class Trees
 
     public static JsonNode ToJson(object? root)
     {
-        var (values, _) = Levels(root, int.MaxValue, value =>
+        if (root is null) return new JsonArray();
+        var (values, _) = Levels(root, FieldsOf(root), int.MaxValue, value =>
             throw new InvalidOperationException($"What you returned isn't a tree: the node {value} can be reached in two ways."));
-        return new JsonArray(values.Select(v => v is { } x ? (JsonNode?)JsonValue.Create(x) : null).ToArray());
+        return new JsonArray(values.Select(v => v is null ? null : (JsonNode?)JsonValue.Create(int.Parse(v))).ToArray());
     }
 
     /// <summary>"tree [3, 9, 20, null, null, 15, 7]" for the debugger; the page draws it (sim.js). In the middle of a swap
     /// a node can hang in two places, and shows in both. If the nodes loop, maxItems ends it.</summary>
-    public static string Describe(object root, int maxItems)
+    public static string Describe(object root, int maxItems) => Describe(root, FieldsOf(root), maxItems);
+
+    public static string Describe(object root, TreeFields fields, int maxItems)
     {
-        var (values, more) = Levels(root, maxItems);
-        var text = string.Join(", ", values.Select(v => v?.ToString() ?? "null"));
+        var (values, more) = Levels(root, fields, maxItems);
+        var text = string.Join(", ", values.Select(v => v ?? "null"));
         return $"tree [{text}{(more ? ", …" : "")}]";
     }
 
@@ -76,25 +82,29 @@ public static class Trees
     public static string DescribeNode(object node) => Convert.ToString(Fields(node.GetType()).Val.GetValue(node))!;
 
     // Level by level, without the nulls at the end. More: maxItems cut it short. onRepeat gets the value of a node reached again.
-    static (List<int?> Values, bool More) Levels(object? root, int maxItems, Action<int>? onRepeat = null)
+    static (List<string?> Values, bool More) Levels(object root, TreeFields fields, int maxItems, Action<string>? onRepeat = null)
     {
-        var values = new List<int?>();
-        if (root is null) return (values, false);
-        var (val, left, right) = Fields(root.GetType());
+        var values = new List<string?>();
         var seen = new HashSet<object>(ReferenceEqualityComparer.Instance);
         var waiting = new Queue<object?>([root]);
         while (waiting.Count > 0 && values.Count < maxItems)
         {
             var node = waiting.Dequeue();
             if (node is null) { values.Add(null); continue; }
-            int value = (int)val.GetValue(node)!;
+            var value = fields.Val(node);
             if (onRepeat is not null && !seen.Add(node)) onRepeat(value);
             values.Add(value);
-            waiting.Enqueue(left.GetValue(node));
-            waiting.Enqueue(right.GetValue(node));
+            waiting.Enqueue(fields.Left(node));
+            waiting.Enqueue(fields.Right(node));
         }
         while (values.Count > 0 && values[^1] is null) values.RemoveAt(values.Count - 1);
         return (values, waiting.Any(n => n is not null));
+    }
+
+    static TreeFields FieldsOf(object node)
+    {
+        var (val, left, right) = Fields(node.GetType());
+        return new(n => Convert.ToString(val.GetValue(n))!, left.GetValue, right.GetValue);
     }
 
     static (FieldInfo Val, FieldInfo Left, FieldInfo Right) Fields(Type type) => (type.GetField("val")!, type.GetField("left")!, type.GetField("right")!);

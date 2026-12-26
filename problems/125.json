@@ -21,5 +21,10 @@
     { "name": "Punctuation at both ends", "args": ["..a.."], "expected": true },
     { "name": "Mismatch near the middle", "args": ["abcxba"], "expected": false }
   ],
-  "generated": ["palindrome-large"]
+  "generated": ["palindrome-large"],
+  "js": {
+    "hints": {
+      "2": "While left < right: skip characters that aren't a letter or digit (/[a-z0-9]/i.test(c)), compare toLowerCase() of both, then move both pointers inward."
+    }
+  }
 }

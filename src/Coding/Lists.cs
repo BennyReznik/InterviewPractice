@@ -71,14 +71,19 @@ public static class Lists
     public static string Describe(object head, int maxItems)
     {
         var (val, next) = Fields(head.GetType());
+        return Describe(head, node => Convert.ToString(val.GetValue(node))!, next.GetValue, maxItems);
+    }
+
+    public static string Describe(object head, Func<object, string> val, Func<object, object?> next, int maxItems)
+    {
         var seen = new Dictionary<object, int>(ReferenceEqualityComparer.Instance);
         var parts = new List<string>();
-        for (object? node = head; node is not null; node = next.GetValue(node))
+        for (object? node = head; node is not null; node = next(node))
         {
             if (seen.TryGetValue(node, out int index)) { parts.Add($"(back to node {index})"); break; }
             if (parts.Count == maxItems) { parts.Add("…"); break; }
             seen[node] = parts.Count;
-            parts.Add(Convert.ToString(val.GetValue(node))!);
+            parts.Add(val(node));
         }
         return string.Join(" → ", parts);
     }

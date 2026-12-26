@@ -50,6 +50,10 @@ jobs:
             > run.json
           curl -sf -X POST http://localhost:5190/api/problems/1/run -H 'Content-Type: application/json' --data @run.json > result.json
           jq -e '.result.status == "passed" and .revision == 1' result.json
+          curl -sf http://localhost:5190/api/problems/1 \
+            | jq --rawfile code verify/1.reference.passed.js '{work: (.work + {code: $code, lang: "javascript"}), submit: false, today: (now | strftime("%Y-%m-%d"))}' \
+            > run.json
+          curl -sf -X POST http://localhost:5190/api/problems/1/run -H 'Content-Type: application/json' --data @run.json | jq -e '.result.status == "passed"'
           echo "The runner container ran Two Sum: $(jq -r '"\(.result.passed)/\(.result.total) tests passed"' result.json)"
 
       - name: Logs, if something failed

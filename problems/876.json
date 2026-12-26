@@ -18,5 +18,13 @@
     { "name": "Two nodes", "args": [[1, 2]], "expected": [2] },
     { "name": "Three nodes", "args": [[1, 2, 3]], "expected": [2, 3] },
     { "name": "Same values", "args": [[7, 7, 7, 7]], "expected": [7, 7] }
-  ]
+  ],
+  "js": {
+    "hints": {
+      "2": "slow = fast = head. While fast !== null && fast.next !== null: slow = slow.next; fast = fast.next.next. Return slow."
+    },
+    "questions": {
+      "2": "Why check fast !== null before fast.next !== null?"
+    }
+  }
 }

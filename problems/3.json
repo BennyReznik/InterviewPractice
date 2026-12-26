@@ -21,5 +21,13 @@
     { "name": "Repeat inside the window", "args": ["dvdf"], "expected": 3 },
     { "name": "Digits and symbols", "args": ["a1!a2@"], "expected": 5 }
   ],
-  "generated": ["substring-large"]
+  "generated": ["substring-large"],
+  "js": {
+    "hints": {
+      "1": "A Set tells you in O(1) whether a character is in the window. Make sure the set always matches the window."
+    },
+    "questions": {
+      "1": "With a Map of each character's last index, left can jump straight past the old copy. Why must it be Math.max(left, last + 1)? Try \"abba\"."
+    }
+  }
 }

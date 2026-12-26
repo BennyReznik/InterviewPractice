@@ -21,5 +21,13 @@
     { "name": "Hours past int's limit", "args": [[1000000000, 1000000000, 1000000000], 2000000000], "expected": 2 },
     { "name": "Big pile, one hour", "args": [[1000000000], 1], "expected": 1000000000 }
   ],
-  "generated": ["koko-large"]
+  "generated": ["koko-large"],
+  "js": {
+    "hints": {
+      "2": "low = 1, high = max pile. while (low < high): speed = Math.floor((low + high) / 2); add up Math.ceil(pile / speed) for every pile. If the total is <= h, high = speed; otherwise low = speed + 1. Return low."
+    },
+    "questions": {
+      "3": "Why does each pile have to be rounded up on its own, and not only the total? And what happens to speed, and to the loop, if you forget Math.floor?"
+    }
+  }
 }

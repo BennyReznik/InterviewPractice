@@ -3,6 +3,7 @@ work
 # Only the reference solutions go in, for the simulation (solutions/ in the app).
 verify/*
 !verify/*.reference.passed.cs
+!verify/*.reference.passed.js
 **/bin
 **/obj
 dist

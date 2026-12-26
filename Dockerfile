@@ -6,7 +6,9 @@ RUN npm pack monaco-editor@0.52.2 && tar xzf monaco-editor-0.52.2.tgz
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 COPY src/Practice.csproj ./
-RUN dotnet restore
+# packages/ is optional: NuGet packages for a computer where the build can't download them (see README, "Checks").
+COPY package[s] /packages/
+RUN dotnet restore $(ls /packages/*.nupkg >/dev/null 2>&1 && echo "--source /packages")
 COPY src/ ./
 RUN dotnet publish -c Release -o /app --no-restore
 
@@ -23,7 +25,7 @@ COPY --from=monaco /m/package/min/vs /out/InterviewPractice/wwwroot/vs
 COPY --from=monaco /m/package/LICENSE /out/InterviewPractice/wwwroot/vs/LICENSE
 COPY problems/ /out/InterviewPractice/problems/
 COPY questions/ /out/InterviewPractice/questions/
-COPY verify/*.reference.passed.cs /out/InterviewPractice/solutions/
+COPY verify/*.reference.passed.cs verify/*.reference.passed.js /out/InterviewPractice/solutions/
 COPY README.md AGENTS.md /out/InterviewPractice/
 RUN cd /out && zip -qry InterviewPractice-$RID.zip InterviewPractice
 
@@ -51,7 +53,7 @@ COPY --from=monaco /m/package/LICENSE ./wwwroot/vs/LICENSE
 COPY problems/ ./problems/
 COPY questions/ ./questions/
 # The reference solutions, for the simulation.
-COPY verify/*.reference.passed.cs ./solutions/
+COPY verify/*.reference.passed.cs verify/*.reference.passed.js ./solutions/
 COPY --from=buildinfo /build.txt ./build.txt
 ENV ASPNETCORE_HTTP_PORTS=8080 DOTNET_EnableDiagnostics=0
 # Settles the work folder's owner for the site, then runs the app (see the script).

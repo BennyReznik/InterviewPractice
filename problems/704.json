@@ -22,5 +22,10 @@
     { "name": "Larger than everything", "args": [[2, 4, 6], 7], "expected": -1 },
     { "name": "Two numbers, second one", "args": [[2, 5], 5], "expected": 1 },
     { "name": "Right, then left, then right again: the range has to shrink", "args": [[0, 1, 2, 3, 4, 5, 6, 7, 8, 9], 4], "expected": 4 }
-  ]
+  ],
+  "js": {
+    "hints": {
+      "2": "while (left <= right): mid = Math.floor((left + right) / 2). If nums[mid] === target return mid; if it's smaller, left = mid + 1; otherwise right = mid - 1. After the loop, return -1."
+    }
+  }
 }

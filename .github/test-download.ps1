@@ -72,6 +72,15 @@ try {
     $run = Invoke-RestMethod "$url/api/problems/1/run" -Method Post -ContentType 'application/json' -Body $body -TimeoutSec 60
     Assert-That ($run.result.status -eq 'passed') "it compiles and runs a solution ($($run.result.status), $($run.result.passed)/$($run.result.total) tests)"
     Assert-That (Test-Path (Join-Path $work '1-two-sum/Solution.cs')) 'it saves the work in the work folder'
+    # JavaScript: a solution, and endless recursion, which needs the big stack its thread asks for on each system.
+    foreach ($case in @('1.reference.passed.js', 'passed'), @('1.stack-overflow.runtime-error.js', 'runtime-error')) {
+        $saved = (Invoke-RestMethod "$url/api/problems/1" -TimeoutSec 30).work
+        $saved.lang = 'javascript'
+        $saved.code = [IO.File]::ReadAllText((Join-Path $PSScriptRoot "../verify/$($case[0])"))
+        $body = @{ work = $saved; submit = $false; today = $today } | ConvertTo-Json -Depth 20
+        $run = Invoke-RestMethod "$url/api/problems/1/run" -Method Post -ContentType 'application/json' -Body $body -TimeoutSec 60
+        Assert-That ($run.result.status -eq $case[1] -and $run.result.tests[0].error -notlike '*crashed*') "it runs $($case[0]) ($($run.result.status))"
+    }
     $sim = Invoke-RestMethod "$url/api/problems/1/simulate" -Method Post -ContentType 'application/json' -Body '{"test":"example-0"}' -TimeoutSec 60
     Assert-That ($sim.result.tests[0].steps.Count -gt 0) 'it simulates the reference solution'
 

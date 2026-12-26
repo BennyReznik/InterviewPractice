@@ -20,5 +20,10 @@
     { "name": "One number", "args": [[1]], "expected": 0 },
     { "name": "The whole array", "args": [[1, 1, 0, 0]], "expected": 4 }
   ],
-  "generated": ["contiguous-large"]
+  "generated": ["contiguous-large"],
+  "js": {
+    "hints": {
+      "2": "A Map of balance → first index, starting with 0 → -1. At each i: if the balance is in it, best = Math.max(best, i - map.get(balance)); otherwise store i."
+    }
+  }
 }

@@ -22,5 +22,13 @@
     { "name": "The largest int", "args": [[2147483647]], "expected": true },
     { "name": "The smallest int, with a right child", "args": [[-2147483648, null, 2147483647]], "expected": true },
     { "name": "Three levels", "args": [[8, 4, 12, 2, 6, 10, 14]], "expected": true }
-  ]
+  ],
+  "js": {
+    "hints": {
+      "2": "inRange(node, low, high): null is true; if node.val <= low or node.val >= high, false; otherwise inRange(node.left, low, node.val) && inRange(node.right, node.val, high). Start with -Infinity and Infinity."
+    },
+    "questions": {
+      "2": "What goes wrong if you start with limits such as -1000000 and 1000000 instead of -Infinity and Infinity?"
+    }
+  }
 }

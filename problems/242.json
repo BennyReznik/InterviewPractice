@@ -19,5 +19,13 @@
     { "name": "One letter", "args": ["z", "z"], "expected": true },
     { "name": "First and last letters of the alphabet", "args": ["azza", "zaza"], "expected": true }
   ],
-  "generated": ["anagram-large"]
+  "generated": ["anagram-large"],
+  "js": {
+    "hints": {
+      "2": "Use a Map from letter to count: add 1 for each letter of s and take 1 away for each letter of t. They are anagrams if every count ends at 0."
+    },
+    "questions": {
+      "1": "An array of 26 numbers and a Map both work for the counts. When would you pick each, and what is the space of each?"
+    }
+  }
 }

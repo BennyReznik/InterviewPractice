@@ -21,5 +21,10 @@
     { "name": "Equal, then warmer", "args": [[70, 70, 71]], "expected": [2, 1, 0] },
     { "name": "One warm day answers several", "args": [[50, 40, 30, 60]], "expected": [3, 2, 1, 0] }
   ],
-  "generated": ["temperatures-large"]
+  "generated": ["temperatures-large"],
+  "js": {
+    "hints": {
+      "2": "For each i: while the stack isn't empty and temperatures[i] > temperatures[the index on top]: j = stack.pop(), answer[j] = i - j. Then push i. Days left on the stack keep 0."
+    }
+  }
 }

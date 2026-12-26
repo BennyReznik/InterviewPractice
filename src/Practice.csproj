@@ -14,10 +14,13 @@
     <OutputType Condition="$(RuntimeIdentifier.StartsWith('win'))">WinExe</OutputType>
   </PropertyGroup>
   <ItemGroup>
+    <None Update="THIRD-PARTY-NOTICES.txt" CopyToPublishDirectory="PreserveNewest" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.0.0" />
     <!-- Completion for the editor: the engine behind IntelliSense -->
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Features" Version="5.0.0" />
     <!-- The MCP server that lets an AI agent review answers (1.x: the documented API) -->
     <PackageReference Include="ModelContextProtocol.AspNetCore" Version="1.4.2" />
+    <!-- Runs the JavaScript solutions -->
+    <PackageReference Include="Jint" Version="4.18.2" />
   </ItemGroup>
 </Project>

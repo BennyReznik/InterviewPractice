@@ -2,16 +2,20 @@ namespace Practice;
 
 /// <summary>Your work on a coding problem: code, complexities, trace notes and rows, own tests and answers.
 /// SkipTrace: this attempt skips the trace table and the follow-up questions (a new review starts without it).
+/// Lang: the language of the code (see Languages).
 /// Simulated: the simulation of the reference solution was watched (help). SolutionShown: its code was shown too.</summary>
 public record Work(string Code, string Time, string Space, string Trace, int Seconds, int Revision,
     List<List<string>>? Rows = null, List<CustomTest>? Custom = null, List<string>? Answers = null, int HintsShown = 0, int FailedRuns = 0,
-    bool NoteShown = false, bool SkipTrace = false, bool Simulated = false, bool SolutionShown = false);
+    bool NoteShown = false, bool SkipTrace = false, bool Simulated = false, bool SolutionShown = false,
+    string Lang = Languages.CSharp);
+public record LanguageInput(string Lang, int Revision);
 public record RunInput(Work Work, bool Submit, DateOnly Today);
-public record StartReviewInput(int Revision, DateOnly Today);
+/// <summary>Lang: the language to write it in this time; without it, the same as last time.</summary>
+public record StartReviewInput(int Revision, DateOnly Today, string? Lang = null);
 public record RateInput(string Rating, DateOnly Today);
 public record MistakeInput(string? Text, DateOnly Today);
 public record DebugInput(Work Work, string Test);
-public record SimulateInput(string? Test);
+public record SimulateInput(string? Test, string? Lang = null);
 
 /// <summary>How an action went. Invalid and RunnerDown carry a message for the user.</summary>
 public enum Outcome { Ok, Invalid, Conflict, RunnerDown }
@@ -37,9 +41,15 @@ public class CodingPractice(WorkStore store, CodeRunner runner, ILogger<CodingPr
             : null;
     }
 
+    /// <summary>Null when the problem can be solved in that language.</summary>
+    public static string? LanguageError(Problem p, string lang) =>
+        p.Languages.Contains(lang) ? null : "This problem can't be solved in that language.";
+
     /// <summary>Saves the work, runs the tests (a submit adds edge cases and large inputs), and records the result.</summary>
     public async Task<RunOutcome> RunAsync(Problem p, RunInput input)
     {
+        if (LanguageError(p, input.Work.Lang) is { } languageError) return new(Outcome.Invalid, languageError);
+        p = p.In(input.Work.Lang);
         if (input.Submit && SubmitError(p, input.Work) is { } submitError) return new(Outcome.Invalid, submitError);
         var (custom, customError) = CustomTests.Parse(p, input.Work.Custom);
         if (customError is not null) return new(Outcome.Invalid, customError);
@@ -49,7 +59,7 @@ public class CodingPractice(WorkStore store, CodeRunner runner, ILogger<CodingPr
         var timer = System.Diagnostics.Stopwatch.StartNew();
         try
         {
-            result = await runner.RunAsync(new RunRequest(p.Id, saved.Code, input.Submit, custom));
+            result = await runner.RunAsync(new RunRequest(p.Id, saved.Code, input.Submit, custom, Lang: p.Lang));
         }
         catch (RunnerUnavailableException e)
         {
@@ -90,6 +100,8 @@ public class CodingPractice(WorkStore store, CodeRunner runner, ILogger<CodingPr
     /// <summary>Runs one test with the debugger. Test ids: "example-0" for the first example, "own-0" for the first own test.</summary>
     public async Task<RunOutcome> DebugAsync(Problem p, DebugInput input)
     {
+        if (LanguageError(p, input.Work.Lang) is { } languageError) return new(Outcome.Invalid, languageError);
+        p = p.In(input.Work.Lang);
         var (custom, customError) = CustomTests.Parse(p, input.Work.Custom);
         var parts = input.Test.Split('-');
         var list = parts[0] == "own" ? custom : p.Tests.Where(t => t.Example).ToList();
@@ -98,7 +110,7 @@ public class CodingPractice(WorkStore store, CodeRunner runner, ILogger<CodingPr
         if (store.SaveWork(p, input.Work) is not { } saved) return new(Outcome.Conflict);
         try
         {
-            var result = await runner.RunAsync(new RunRequest(p.Id, saved.Code, false, null, list[index]));
+            var result = await runner.RunAsync(new RunRequest(p.Id, saved.Code, false, null, list[index], p.Lang));
             log.LogInformation("Debug problem {Id}, test {Test}: {Status}", p.Id, input.Test, result.Status);
             return new(Outcome.Ok, Revision: saved.Revision, Result: result);
         }
@@ -111,8 +123,9 @@ public class CodingPractice(WorkStore store, CodeRunner runner, ILogger<CodingPr
 
     /// <summary>Runs the reference solution with the debugger on one example, for the simulation. Your own work isn't
     /// touched: the page records that you watched it, the next time it saves.</summary>
-    public async Task<(RunOutcome Outcome, string? Code)> SimulateAsync(Problem p, string test)
+    public async Task<(RunOutcome Outcome, string? Code)> SimulateAsync(Problem p, string test, string? lang = null)
     {
+        p = p.In(lang);
         if (Simulation.Code(p) is not { } code) return (new(Outcome.Invalid, "This problem has no simulation."), null);
         var examples = p.Tests.Where(t => t.Example).ToList();
         var parts = test.Split('-');
@@ -120,7 +133,7 @@ public class CodingPractice(WorkStore store, CodeRunner runner, ILogger<CodingPr
             return (new(Outcome.Invalid, "Choose an example to simulate."), null);
         try
         {
-            var result = await runner.RunAsync(new RunRequest(p.Id, code, false, null, examples[index]));
+            var result = await runner.RunAsync(new RunRequest(p.Id, code, false, null, examples[index], p.Lang));
             log.LogInformation("Simulate problem {Id}, {Test}: {Status}", p.Id, test, result.Status);
             return (new(Outcome.Ok, Result: result), code);
         }
@@ -140,8 +153,12 @@ public class CodingPractice(WorkStore store, CodeRunner runner, ILogger<CodingPr
                 return new(Outcome.Invalid, "This problem is not due for review.");
             var old = store.LoadWork(p);
             if (old.Revision != input.Revision) return new(Outcome.Conflict);
-            if (old.Code != p.Starter) store.SaveAttempt(p, old, beforeReview: true);
-            store.SaveWork(p, new Work(p.Starter, "", "", "", 0, old.Revision, null, old.Custom), failedRuns: 0);
+            foreach (var l in p.Languages)
+                if (store.LoadCode(p, l) is var code && code != p.In(l).Starter)
+                    store.SaveAttempt(p, old with { Code = code, Lang = l }, beforeReview: true, l == old.Lang ? null : l);
+            var lang = p.Languages.Contains(input.Lang) ? input.Lang! : old.Lang;
+            store.ClearOtherCode(p, lang);
+            store.SaveWork(p, new Work(p.In(lang).Starter, "", "", "", 0, old.Revision, null, old.Custom, Lang: lang), failedRuns: 0);
             store.SaveCheck(p, null); // the timer starts again
             store.SaveReview(p, review with { Started = true });
         }

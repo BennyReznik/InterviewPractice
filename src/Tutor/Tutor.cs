@@ -47,14 +47,15 @@ public sealed class TutorTools
     const string Guide = """
         How to review, as a tutor (keep it short and plain; use tables for traces):
 
-        CODING (kind "coding"): check, in this order
+        CODING (kind "coding"): "language" is csharp or javascript; keep to that language. Check, in this order
         1. Test results: for each failure, show input, expected and actual, and explain the cause.
         2. The code: point at the line and say what goes wrong. Ask a question or give a hint before giving
            the fix. Show a full solution only if they ask, or after several attempts at the same bug.
         3. The trace table, row by row, against what the code really does on the trace input (tracePrompt,
            traceColumns). Tests don't catch trace mistakes. Watch for inner-loop steps written as separate
            rows when the prompt asks for one row per outer step.
-        4. Time and space complexity: hidden copies (ToLower, ToCharArray, Substring, Split) make space O(n);
+        4. Time and space complexity: hidden copies (ToLower, ToCharArray, Substring, Split; in JavaScript slice, spread,
+           split, toLowerCase) make space O(n);
            answers must include every size (O(n · k log k), O(n + q)); the output array doesn't count as
            extra space only if they say so.
         5. Answers to the follow-up questions (questions), once the solution passes. Don't answer an empty

@@ -19,7 +19,7 @@ public static class WorkSummary
         Description = p.Project is null ? null : p.Description, // its rules, which the review checks
         Questions = Answers(p, saved), HintsUsed = HintsUsed(p, saved),
         SubmitCheck = check, // waiting: the tutor says whether the trace and the answers are right (save_check)
-        Notes = saved.Trace, saved.Seconds, saved.Code, result.Diagnostics, result.Tests
+        Notes = saved.Trace, saved.Seconds, Language = p.Lang, saved.Code, result.Diagnostics, result.Tests
     };
 
     /// <summary>A coding problem with your current work, its review schedule and your newest submission.</summary>
@@ -27,9 +27,10 @@ public static class WorkSummary
     {
         var work = store.LoadWork(p);
         var review = store.LoadReview(p);
+        p = p.In(work.Lang);
         return new
         {
-            Kind = "coding", ProblemId = p.Id, p.Title, p.Lesson, p.Description, work.Code, work.Time, work.Space,
+            Kind = "coding", ProblemId = p.Id, p.Title, p.Lesson, p.Description, Language = p.Lang, work.Code, work.Time, work.Space,
             p.TracePrompt, p.TraceColumns, TraceRows = work.Rows, SkippedTraceAndQuestions = work.SkipTrace,
             WatchedSimulation = work.Simulated, SawSolutionCode = work.SolutionShown,
             ProjectFiles = p.Project?.Files, // a real-world task: the read-only files around the code

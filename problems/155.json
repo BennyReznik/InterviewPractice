@@ -21,5 +21,12 @@
     { "name": "Pushed again after emptying", "args": [["push", "pop", "push", "getMin", "top"], [4, 0, 9, 0, 0]], "expected": [9, 9] },
     { "name": "A bigger number after the minimum was popped", "args": [["push", "push", "pop", "push", "getMin"], [3, 1, 0, 2, 0]], "expected": [2] }
   ],
-  "generated": ["min-stack-large"]
+  "generated": ["min-stack-large"],
+  "js": {
+    "hints": {
+      "2": "push: min = stack is empty ? val : Math.min(val, the min on top); push [val, min]. pop: pop. top: the value on top. getMin: the min on top."
+    },
+    "description": "Write the class MinStack: push(val) adds a number, pop() removes the top number, top() returns the top number, and getMin() returns the smallest number on the stack. Each of the four must take O(1) time. pop, top and getMin are only called when the stack isn't empty.\n\nThe function run under the class is done for you: the tests call it with a list of operations and the values to push, and it returns what top and getMin answered, in order.\n\npush -2, push 0, push -3, getMin, pop, top, getMin → [-3, 0, -2]",
+    "starter": "class MinStack {\n    constructor() {\n        \n    }\n\n    push(val) {\n        \n    }\n\n    pop() {\n        \n    }\n\n    top() {\n        return 0;\n    }\n\n    getMin() {\n        return 0;\n    }\n}\n\n// Done for you: the tests call this. values[i] is used when ops[i] is \"push\".\nfunction run(ops, values) {\n    const stack = new MinStack();\n    const answers = [];\n    for (let i = 0; i < ops.length; i++) {\n        if (ops[i] === \"push\") stack.push(values[i]);\n        else if (ops[i] === \"pop\") stack.pop();\n        else if (ops[i] === \"top\") answers.push(stack.top());\n        else answers.push(stack.getMin());\n    }\n    return answers;\n}\n"
+  }
 }

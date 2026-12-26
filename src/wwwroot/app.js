@@ -40,8 +40,11 @@ async function api(path, options = {}) {
 const work = () => ({
   code: editor.getValue(), time: bigO($('time').value), space: bigO($('space').value),
   trace: $('trace').value, seconds, revision, rows: readRows(), custom: readCustoms(), answers: readAnswers(), hintsShown, noteShown, skipTrace,
-  simulated, solutionShown
+  simulated, solutionShown, lang: problem.language
 });
+
+// The language you last chose above the editor: new problems and reviews open in it.
+const preferredLanguage = () => localStorage.getItem('codeLang') || 'csharp';
 
 // The complexity boxes show a fixed "O(" and ")" around what you type; the saved answer is the whole "O(n)".
 // Typing the O( ) yourself, or an answer saved before this, is unwrapped so it isn't doubled.
@@ -336,6 +339,20 @@ function save() {
   });
 }
 
+// The language menu above the editor. Each language has its own code; the notes, the trace and the time are shared.
+async function switchLanguage(lang) {
+  try {
+    if (solving) changed(); // also saves the time
+    await save();
+    await enqueue(() => api(`/${problem.id}/language`, { method: 'POST', body: JSON.stringify({ lang, revision }) }));
+    localStorage.setItem('codeLang', lang);
+    await load(problem.id);
+  } catch (e) {
+    $('codeLang').value = problem.language;
+    message(e.message);
+  }
+}
+
 // The timer counts only while the problem is on screen, not in the pattern guide, the quiz or the written questions.
 const codingShown = () => !['written', 'guide', 'quiz', 'summary'].some(c => document.body.classList.contains(c));
 
@@ -627,15 +644,19 @@ async function load(id) {
     let next = await api('/' + id);
     // A due problem opens blank. The server keeps the old solution in "attempts".
     if (next.review?.due && next.review.due <= today() && !next.review.started) {
-      await api(`/${id}/start-review`, { method: 'POST', body: JSON.stringify({ revision: next.work.revision, today: today() }) });
+      await api(`/${id}/start-review`, { method: 'POST', body: JSON.stringify({ revision: next.work.revision, today: today(), lang: preferredLanguage() }) });
+      next = await api('/' + id);
+    } else if (next.work.revision === 0 && next.language !== preferredLanguage() && next.languages.includes(preferredLanguage())) {
+      await api(`/${id}/language`, { method: 'POST', body: JSON.stringify({ lang: preferredLanguage(), revision: 0 }) });
       next = await api('/' + id);
     }
+    const same = problem?.id === next.id; // only its language changed: keep the story
     problem = next;
     revision = problem.work.revision;
     seconds = savedSeconds = problem.work.seconds;
     setPaused(localStorage.getItem(pausedKey()) === attemptMarker());
-    revealed = false;
-    story = problem.variants.length ? problem.variants[Math.floor(Math.random() * problem.variants.length)] : '';
+    if (!same) revealed = false;
+    if (!same) story = problem.variants.length ? problem.variants[Math.floor(Math.random() * problem.variants.length)] : '';
     showDescription();
     showProject();
     $('traceLabel').replaceChildren(...traceLabelParts(problem.tracePrompt), element('span', 'trace-rows', ' ' + t('(at least {0} rows)', problem.traceRows)));
@@ -660,6 +681,8 @@ async function load(id) {
     $('questionsBox').open = (problem.work.answers || []).some(a => a.trim());
     debugSession = null;
     debugLine.clear();
+    $('codeLang').value = problem.language;
+    monaco.editor.setModelLanguage(editor.getModel(), problem.language);
     editor.setValue(problem.work.code); // after "problem" changed, so the compiler gets the right project
     fillDebugTests();
     monaco.editor.setModelMarkers(editor.getModel(), 'judge', []);
@@ -1068,7 +1091,7 @@ function scheduleCheck() {
   if (!suggestionsOn()) { monaco.editor.setModelMarkers(model, 'live', []); return; }
   checkTimer = setTimeout(async () => {
     const version = model.getVersionId();
-    const errors = await lang('check', { code: model.getValue() });
+    const errors = model.getLanguageId() === 'javascript' ? await checkJavaScript(model) : await lang('check', { code: model.getValue() });
     if (!errors || model.getVersionId() !== version) return; // typed again meanwhile
     monaco.editor.setModelMarkers(model, 'judge', []); // these replace the errors from the last run
     monaco.editor.setModelMarkers(model, 'live', errors.map(d => {
@@ -1081,7 +1104,113 @@ function scheduleCheck() {
   }, 700);
 }
 
-require.config({ paths: { vs: 'vs' } });
+// JavaScript help comes from the editor's own TypeScript service, in the browser. It knows the types in the starter's comment.
+const jsWorker = async model => (await monaco.languages.typescript.getJavaScriptWorker())(model.uri);
+
+// Syntax errors, and mistakes that are surely mistakes: an unknown name or property, or assigning to a const. Its other
+// type errors would mark code that's fine in JavaScript.
+const jsMistakes = [2304, 2339, 2448, 2451, 2551, 2552, 2588];
+async function checkJavaScript(model) {
+  try {
+    const worker = await jsWorker(model), file = model.uri.toString();
+    const [syntax, types] = await Promise.all([worker.getSyntacticDiagnostics(file), worker.getSemanticDiagnostics(file)]);
+    return [...syntax, ...types.filter(d => jsMistakes.includes(d.code))].map(d => {
+      const at = model.getPositionAt(d.start ?? 0);
+      return { line: at.lineNumber, column: at.column, message: typeof d.messageText === 'string' ? d.messageText : d.messageText.messageText };
+    });
+  } catch {
+    return null; // the code changed meanwhile
+  }
+}
+
+// Suggestions and parameter hints are our own below, because the Suggestions checkbox can't turn the editor's off.
+const jsModes = {
+  completionItems: false, signatureHelp: false, hovers: true, documentSymbols: true, definitions: true, references: true, documentHighlights: true,
+  documentRangeFormattingEdits: true, onTypeFormattingEdits: true, rename: false, diagnostics: false, codeActions: false, inlayHints: false
+};
+
+function setUpJavaScript() {
+  const { javascriptDefaults, ScriptTarget } = monaco.languages.typescript;
+  javascriptDefaults.setModeConfiguration(jsModes);
+  javascriptDefaults.setCompilerOptions({ target: ScriptTarget.ESNext, allowJs: true, checkJs: true, allowNonTsExtensions: true, lib: ['esnext'] });
+  javascriptDefaults.setDiagnosticsOptions({ noSemanticValidation: true, noSyntaxValidation: true, noSuggestionDiagnostics: true });
+  javascriptDefaults.addExtraLib(`
+    declare class ListNode { constructor(val?: number, next?: ListNode | null); val: number; next: ListNode | null; }
+    declare class TreeNode { constructor(val?: number, left?: TreeNode | null, right?: TreeNode | null); val: number; left: TreeNode | null; right: TreeNode | null; }
+    declare var console: { log(...values: any[]): void; info(...values: any[]): void; warn(...values: any[]): void; error(...values: any[]): void; debug(...values: any[]): void; };
+  `, 'interview-practice.d.ts');
+  const kinds = monaco.languages.CompletionItemKind;
+  const kindOf = {
+    var: kinds.Variable, let: kinds.Variable, const: kinds.Variable, 'local var': kinds.Variable, parameter: kinds.Variable, function: kinds.Function,
+    'local function': kinds.Function, method: kinds.Method, property: kinds.Property, getter: kinds.Property, class: kinds.Class, keyword: kinds.Keyword
+  };
+  const parts = list => (list || []).map(p => p.text).join('');
+  monaco.languages.registerCompletionItemProvider('javascript', {
+    triggerCharacters: ['.'],
+    async provideCompletionItems(model, position) {
+      if (!suggestionsOn()) return { suggestions: [] };
+      const word = model.getWordUntilPosition(position), offset = model.getOffsetAt(position);
+      const range = { startLineNumber: position.lineNumber, endLineNumber: position.lineNumber, startColumn: word.startColumn, endColumn: word.endColumn };
+      const found = await (await jsWorker(model)).getCompletionsAtPosition(model.uri.toString(), offset);
+      return {
+        suggestions: (found?.entries || []).filter(e => e.kind !== 'warning').map(e => ({
+          label: e.name, insertText: e.insertText ?? e.name, kind: kindOf[e.kind] ?? kinds.Variable, sortText: e.sortText, range, file: model.uri.toString(), offset
+        }))
+      };
+    },
+    async resolveCompletionItem(item) {
+      if (!item.file) return item;
+      const model = monaco.editor.getModel(monaco.Uri.parse(item.file));
+      const details = model && await (await jsWorker(model)).getCompletionEntryDetails(item.file, item.offset, item.label);
+      return details ? { ...item, detail: parts(details.displayParts), documentation: { value: parts(details.documentation) } } : item;
+    }
+  });
+  monaco.languages.registerSignatureHelpProvider('javascript', {
+    signatureHelpTriggerCharacters: ['(', ','],
+    async provideSignatureHelp(model, position) {
+      if (!suggestionsOn()) return null;
+      const help = await (await jsWorker(model)).getSignatureHelpItems(model.uri.toString(), model.getOffsetAt(position), {});
+      if (!help) return null;
+      return {
+        value: {
+          signatures: help.items.map(s => {
+            const parameters = s.parameters.map(p => ({ label: parts(p.displayParts) }));
+            return { label: parts(s.prefixDisplayParts) + parameters.map(p => p.label).join(parts(s.separatorDisplayParts)) + parts(s.suffixDisplayParts), parameters };
+          }),
+          activeSignature: help.selectedItemIndex, activeParameter: help.argumentIndex
+        },
+        dispose() {}
+      };
+    }
+  });
+  const here = p => new monaco.Range(p.lineNumber, p.column, p.lineNumber, p.column);
+  monaco.languages.registerRenameProvider('javascript', {
+    async resolveRenameLocation(model, position) {
+      const info = await (await jsWorker(model)).getRenameInfo(model.uri.toString(), model.getOffsetAt(position), {});
+      if (!info?.canRename) return { range: here(position), text: '', rejectReason: t("This can't be renamed.") };
+      if (problem?.keep.includes(info.displayName))
+        return { range: here(position), text: '', rejectReason: t('The tests use {0} by name, so it keeps its name.', info.displayName) };
+      const start = model.getPositionAt(info.triggerSpan.start), end = model.getPositionAt(info.triggerSpan.start + info.triggerSpan.length);
+      return { range: monaco.Range.fromPositions(start, end), text: info.displayName };
+    },
+    async provideRenameEdits(model, position, newName) {
+      const file = model.uri.toString();
+      const found = await (await jsWorker(model)).findRenameLocations(file, model.getOffsetAt(position), false, false, true) || [];
+      return {
+        edits: found.filter(l => l.fileName === file).map(l => ({
+          resource: model.uri, versionId: model.getVersionId(),
+          textEdit: {
+            range: monaco.Range.fromPositions(model.getPositionAt(l.textSpan.start), model.getPositionAt(l.textSpan.start + l.textSpan.length)),
+            text: (l.prefixText ?? '') + newName + (l.suffixText ?? '') // { a } becomes { a: b }
+          }
+        }))
+      };
+    }
+  });
+}
+
+// A full address: the editor's JavaScript service runs in a worker, which can't use one relative to the page.
+require.config({ paths: { vs: new URL('vs', document.baseURI).href } });
 require(['vs/editor/editor.main'], async () => {
   const kinds = monaco.languages.CompletionItemKind;
   const kindOf = {
@@ -1110,7 +1239,18 @@ require(['vs/editor/editor.main'], async () => {
   });
   // Code snippets, as in Visual Studio: type "fo", pick "for" and press Tab (or type "for" and press Tab) to get
   // the whole loop. Tab then moves between the parts to fill in. Off with the Suggestions checkbox, like the rest.
-  const snippets = [
+  const jsSnippets = [
+    ['for', 'for loop', 'for (let ${1:i} = 0; ${1:i} < ${2:length}; ${1:i}++) {\n\t$0\n}'],
+    ['forr', 'for loop, from the end to the start', 'for (let ${1:i} = ${2:length} - 1; ${1:i} >= 0; ${1:i}--) {\n\t$0\n}'],
+    ['forof', 'for...of loop', 'for (const ${1:item} of ${2:array}) {\n\t$0\n}'],
+    ['while', 'while loop', 'while (${1:true}) {\n\t$0\n}'],
+    ['do', 'do...while loop', 'do {\n\t$0\n} while (${1:true});'],
+    ['if', 'if statement', 'if (${1:true}) {\n\t$0\n}'],
+    ['else', 'else block', 'else {\n\t$0\n}'],
+    ['switch', 'switch statement', 'switch (${1:value}) {\n\tcase ${2:1}:\n\t\t$0\n\t\tbreak;\n\tdefault:\n\t\tbreak;\n}'],
+    ['cl', 'console.log', 'console.log($0);']
+  ];
+  const csSnippets = [
     ['for', 'for loop', 'for (int ${1:i} = 0; ${1:i} < ${2:length}; ${1:i}++)\n{\n\t$0\n}'],
     ['forr', 'for loop, from the end to the start', 'for (int ${1:i} = ${2:length} - 1; ${1:i} >= 0; ${1:i}--)\n{\n\t$0\n}'],
     ['foreach', 'foreach loop', 'foreach (var ${1:item} in ${2:collection})\n{\n\t$0\n}'],
@@ -1121,7 +1261,7 @@ require(['vs/editor/editor.main'], async () => {
     ['switch', 'switch statement', 'switch (${1:value})\n{\n\tcase ${2:1}:\n\t\t$0\n\t\tbreak;\n\tdefault:\n\t\tbreak;\n}'],
     ['cw', 'Console.WriteLine', 'Console.WriteLine($0);']
   ];
-  monaco.languages.registerCompletionItemProvider('csharp', {
+  for (const [language, snippets] of [['csharp', csSnippets], ['javascript', jsSnippets]]) monaco.languages.registerCompletionItemProvider(language, {
     provideCompletionItems(model, position) {
       if (!suggestionsOn()) return { suggestions: [] };
       const word = model.getWordUntilPosition(position);
@@ -1132,11 +1272,12 @@ require(['vs/editor/editor.main'], async () => {
         suggestions: snippets.map(([label, detail, body]) => ({
           label, detail: `${t(detail)} ${t("(snippet)")}`, kind: kinds.Snippet, insertText: body,
           insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
-          documentation: { value: '```csharp\n' + body.replace(/\$\{\d+:([^}]*)\}/g, '$1').replace(/\$\d/g, '') + '\n```' }, range
+          documentation: { value: '```' + language + '\n' + body.replace(/\$\{\d+:([^}]*)\}/g, '$1').replace(/\$\d/g, '') + '\n```' }, range
         }))
       };
     }
   });
+  setUpJavaScript();
   // Rename (F2, or Ctrl+R Ctrl+R as in Visual Studio): changes a variable, parameter or method of yours everywhere
   // it's used, by meaning, so another variable with the same name elsewhere is left alone. Not tied to the
   // Suggestions checkbox, because it helps edit the code, not solve the problem.
@@ -1226,6 +1367,7 @@ require(['vs/editor/editor.main'], async () => {
   editor.onDidType(text => {
     const p = editor.getPosition(), model = editor.getModel(), line = model.getLineContent(p.lineNumber);
     const before = line.slice(0, p.column - 1);
+    if (model.getLanguageId() !== 'csharp') return;
     if (text === '<' && types.some(t => new RegExp(`\\b${t}<$`).test(before))) {
       editor.executeEdits('generic', [{ range: new monaco.Range(p.lineNumber, p.column, p.lineNumber, p.column), text: '>' }]);
       editor.setPosition(p);
@@ -1302,6 +1444,7 @@ require(['vs/editor/editor.main'], async () => {
       setTimeout(() => { delete b.dataset.confirm; b.textContent = t('Reset code'); }, 3000);
     }
   };
+  $('codeLang').onchange = e => switchLanguage(e.target.value);
   $('problem').onchange = e => { if (e.target.value !== 'mystery') choose(e.target.value); };
   $('random').onclick = () => randomQuestion().catch(e => message(e.message));
   setInterval(() => { if (!loading && solving && !paused && !timerHeld() && !document.hidden && codingShown()) { seconds++; showTimer(); } }, 1000);

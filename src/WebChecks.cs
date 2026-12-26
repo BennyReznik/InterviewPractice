@@ -239,6 +239,56 @@ public static class WebChecks
             var missing = await Post("/api/problems/1/debug", new JsonObject { ["work"] = Work(await Revision(), TwoSum), ["test"] = "own-5" });
             return r.StatusCode == HttpStatusCode.OK && body["result"]!["tests"]!.AsArray().Count == 1 && missing.StatusCode == HttpStatusCode.BadRequest;
         });
+        await Check("site: each language keeps its own code, the attempt goes on, and a task can't be switched", async () =>
+        {
+            const string url = "/api/problems/704", js = "function search(nums, target) { return nums.indexOf(target); }", cs = "public int Search(int[] nums, int target) => Array.IndexOf(nums, target);";
+            async Task<JsonNode> Load() => await Json(await http.GetAsync(url));
+            JsonNode With(JsonNode loaded, string code, string notes)
+            {
+                var w = loaded["work"]!.DeepClone();
+                w["code"] = code; w["trace"] = notes; w["time"] = "O(n)"; w["space"] = "O(1)"; w["skipTrace"] = true;
+                return w;
+            }
+            async Task<HttpResponseMessage> Switch(string lang, string at = url) =>
+                await Post(at + "/language", new JsonObject { ["lang"] = lang, ["revision"] = (await Json(await http.GetAsync(at)))["work"]!["revision"]!.DeepClone() });
+            string Status() => store.StatusOf(store.Problems[704], DateOnly.FromDateTime(DateTime.Today));
+
+            var fresh = await Load();
+            await Switch("javascript");
+            var untouched = Status(); // looking at the other language isn't starting
+            var inJs = await Load();
+            var ran = await Json(await Post(url + "/run", new JsonObject { ["work"] = With(inJs, js, "my notes"), ["submit"] = true, ["today"] = today }));
+            var latest = Latest();
+            await Switch("csharp");
+            var inCs = await Load();
+            await Put(url + "/work", With(inCs, cs, "my notes"));
+            await Switch("javascript");
+            var back = await Load();
+            var debugged = await Json(await Post(url + "/debug", new JsonObject { ["work"] = back["work"]!.DeepClone(), ["test"] = "example-0" }));
+            var simulated = await Json(await Post(url + "/simulate", new JsonObject { ["test"] = "example-0", ["lang"] = "javascript" }));
+            var stale = await Post(url + "/language", new JsonObject { ["lang"] = "csharp", ["revision"] = 0 });
+            var unknown = await Switch("python");
+            var task = await Switch("javascript", "/api/problems/9401");
+
+            // A review starts blank in the chosen language; both solutions are kept.
+            File.WriteAllText(Path.Combine(work, "704-binary-search", "review.json"), new JsonObject
+                { ["firstSolved"] = DateTime.Today.AddDays(-3).ToString("yyyy-MM-dd"), ["stage"] = 0, ["due"] = today, ["started"] = false }.ToJsonString());
+            await Post(url + "/start-review", new JsonObject { ["revision"] = (await Load())["work"]!["revision"]!.DeepClone(), ["today"] = today, ["lang"] = "csharp" });
+            var review = await Load();
+            await Switch("javascript");
+            var other = await Load();
+            var kept = Directory.GetFiles(Path.Combine(work, "704-binary-search", "attempts"), "*-before-review.json").Select(f => JsonNode.Parse(File.ReadAllText(f))!["code"]!.GetValue<string>()).ToList();
+
+            return fresh["language"]!.GetValue<string>() == "csharp" && untouched == "new"
+                && inJs["starter"]!.GetValue<string>().Contains("function search(") && inJs["work"]!["code"]!.GetValue<string>() == inJs["starter"]!.GetValue<string>()
+                && ran["result"]!["status"]!.GetValue<string>() == "passed" && latest["language"]!.GetValue<string>() == "javascript"
+                && inCs["work"]!["code"]!.GetValue<string>() == inCs["starter"]!.GetValue<string>() && inCs["work"]!["trace"]!.GetValue<string>() == "my notes"
+                && back["work"]!["code"]!.GetValue<string>() == js && debugged["result"]!["status"]!.GetValue<string>() == "passed"
+                && simulated["code"]!.GetValue<string>().StartsWith("function search")
+                && stale.StatusCode == HttpStatusCode.Conflict && unknown.StatusCode == HttpStatusCode.BadRequest && task.StatusCode == HttpStatusCode.BadRequest
+                && review["language"]!.GetValue<string>() == "csharp" && review["work"]!["code"]!.GetValue<string>() == review["starter"]!.GetValue<string>()
+                && other["work"]!["code"]!.GetValue<string>() == other["starter"]!.GetValue<string>() && kept.Order().SequenceEqual(new[] { js, cs }.Order());
+        });
         await Check("site: a review can't start before it's due", async () =>
         {
             var r = await Post("/api/problems/1/start-review", new JsonObject { ["revision"] = await Revision(), ["today"] = today });

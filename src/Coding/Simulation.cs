@@ -7,7 +7,7 @@ namespace Practice;
 /// <summary>
 /// The reference solution, for the simulation: the app runs it with the debugger on one example and the page draws
 /// each step (arrays with their pointers, maps, the other variables). The solutions come from verify/ and are copied
-/// next to the app as solutions/{id}.reference.passed.cs. A real-world task has none.
+/// next to the app as solutions/{id}.reference.passed.cs, and .js for JavaScript. A real-world task has none.
 /// </summary>
 public static class Simulation
 {
@@ -15,10 +15,12 @@ public static class Simulation
 
     public static bool Has(Problem p) => p.Project is null && File.Exists(PathFor(p));
 
-    static string PathFor(Problem p) => Path.Combine(Folder, $"{p.Id}.reference.passed.cs");
+    static string PathFor(Problem p) => Path.Combine(Folder, $"{p.Id}.reference.passed.{Languages.Extension(p.Lang)}");
 
-    /// <summary>The solution laid out one statement to a line, so each step lights up one line. Null when there's none.</summary>
-    public static string? Code(Problem p) => Has(p) ? Format(File.ReadAllText(PathFor(p))) : null;
+    /// <summary>The solution laid out one statement to a line, so each step lights up one line. Null when there's none.
+    /// The JavaScript ones are written that way.</summary>
+    public static string? Code(Problem p) => !Has(p) ? null
+        : p.Lang == Languages.JavaScript ? File.ReadAllText(PathFor(p)).ReplaceLineEndings("\n") : Format(File.ReadAllText(PathFor(p)));
 
     /// <summary>One statement to a line, indented with four spaces. Short lists such as new[] { j, i } stay on one line.</summary>
     public static string Format(string code)

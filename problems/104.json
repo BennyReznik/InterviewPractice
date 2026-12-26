@@ -19,5 +19,10 @@
     { "name": "A chain to the left", "args": [[4, 3, null, 2, null, 1]], "expected": 4 },
     { "name": "The left side is deeper", "args": [[1, 2, 3, 4, null, null, null, 5]], "expected": 4 },
     { "name": "A full tree", "args": [[1, 2, 3, 4, 5, 6, 7]], "expected": 3 }
-  ]
+  ],
+  "js": {
+    "hints": {
+      "2": "if (root === null) return 0; return 1 + Math.max(maxDepth(root.left), maxDepth(root.right));"
+    }
+  }
 }

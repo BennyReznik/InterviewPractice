@@ -412,9 +412,10 @@ public static class WebApp
         app.MapGet("/api/problems", (DateOnly today) => problems.Values.OrderBy(p => p.Lesson, StringComparer.Ordinal).ThenBy(p => p.Order).ThenBy(p => p.Id)
             .Select(p => new { p.Id, p.Title, p.Lesson, IsTask = p.Project is not null, Status = store.StatusOf(p, today), store.LoadReview(p)?.Due }));
 
-        app.MapGet("/api/problems/{id:int}", (int id) => !problems.TryGetValue(id, out var p)
+        // In the language the work is in: the starter, the hints and the names differ.
+        app.MapGet("/api/problems/{id:int}", (int id) => problems.GetValueOrDefault(id)?.In(store.LoadWork(problems[id]).Lang) is not { } p
             ? Results.NotFound()
-            : Results.Ok(new { p.Id, p.Title, p.Lesson, p.Description, p.Keep,
+            : Results.Ok(new { p.Id, p.Title, p.Lesson, p.Description, p.Keep, Language = p.Lang, p.Languages,
                 Project = p.Project is { } project ? new { project.Edit, project.Files } : null, Variants = p.Variants ?? [], p.Starter, p.TracePrompt, p.TraceColumns, p.TraceRows, TraceHelp = p.TraceHelp ?? [], Questions = p.Questions ?? [], Hints = p.Hints ?? [],
                 ExampleInput = string.Join("\n", p.Tests[0].Args.Select(a => a?.ToJsonString() ?? "null")),
                 ExampleAnswer = p.Tests[0].Expected?.ToJsonString() ?? "null",
@@ -449,9 +450,18 @@ public static class WebApp
         app.MapPut("/api/problems/{id:int}/work", (int id, Work work) =>
         {
             if (!problems.TryGetValue(id, out var p)) return Results.NotFound();
+            if (CodingPractice.LanguageError(p, work.Lang) is { } error) return Results.BadRequest(new { error });
             if (store.SaveWork(p, work) is { } saved) return Results.Ok(new { saved.Revision });
             log.LogInformation("Save refused for problem {Id}: it was changed in another tab", id);
             return Results.Conflict();
+        });
+
+        // The language menu above the editor. The code in the other language stays in its own file.
+        app.MapPost("/api/problems/{id:int}/language", (int id, LanguageInput input) =>
+        {
+            if (!problems.TryGetValue(id, out var p)) return Results.NotFound();
+            if (CodingPractice.LanguageError(p, input.Lang) is { } error) return Results.BadRequest(new { error });
+            return store.SwitchLanguage(p, input.Lang, input.Revision) is { } saved ? Results.Ok(new { saved.Revision }) : Results.Conflict();
         });
 
         // The pattern quiz: a round of interview stories to name the pattern of. Problems that are due or in review are
@@ -576,7 +586,7 @@ public static class WebApp
         app.MapPost("/api/problems/{id:int}/simulate", async (int id, SimulateInput input) =>
         {
             if (!problems.TryGetValue(id, out var p)) return Results.NotFound();
-            var (o, code) = await practice.SimulateAsync(p, input.Test ?? "");
+            var (o, code) = await practice.SimulateAsync(p, input.Test ?? "", input.Lang);
             return o.Outcome == Outcome.Ok ? Results.Json(new { Code = code, o.Result }, Problems.Json) : NotDone(o);
         });
 

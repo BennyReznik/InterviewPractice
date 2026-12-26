@@ -20,6 +20,7 @@ public static class Child
     {
         var request = JsonSerializer.Deserialize<ChildRequest>(Console.In.ReadLine()!, Problems.Json)!;
         using var reply = new StreamWriter(Console.OpenStandardOutput(), new UTF8Encoding(false)) { AutoFlush = true };
+        if (request.Js is not null) return JsChild.Run(request, reply);
         var type = Assembly.Load(Convert.FromBase64String(request.Assembly)).GetType(request.Type);
         var method = type?.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static)
             .FirstOrDefault(m => m.Name == request.Method);

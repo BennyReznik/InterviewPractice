@@ -19,5 +19,10 @@
     { "name": "Three nodes", "args": [[1, 2, 3]], "expected": [1, 3, 2] },
     { "name": "Six nodes", "args": [[1, 2, 3, 4, 5, 6]], "expected": [1, 6, 2, 5, 3, 4] }
   ],
-  "generated": ["reorder-large"]
+  "generated": ["reorder-large"],
+  "js": {
+    "hints": {
+      "2": "Find the middle with slow/fast; second = reverse(slow.next); slow.next = null. Then first = head; while (second !== null): save first.next and second.next, set first.next = second and second.next = the saved first.next, then move both on."
+    }
+  }
 }

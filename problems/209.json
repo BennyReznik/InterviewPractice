@@ -21,5 +21,10 @@
     { "name": "Sum goes past the target", "args": [7, [5, 5]], "expected": 2 },
     { "name": "One number is more than enough", "args": [3, [1, 5]], "expected": 1 }
   ],
-  "generated": ["min-subarray-large"]
+  "generated": ["min-subarray-large"],
+  "js": {
+    "hints": {
+      "2": "For each right: sum += nums[right]. While sum >= target: record right - left + 1, then sum -= nums[left] and left++. Start the shortest at Infinity and return 0 if it never changes."
+    }
+  }
 }

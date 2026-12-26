@@ -1,7 +1,7 @@
 # InterviewPractice
 
 A local app for practicing for technical interviews: LeetCode-style coding problems, where you write a
-solution, run it against tests, explain its complexity and review it again later; written questions about AI,
+solution in C# or JavaScript, run it against tests, explain its complexity and review it again later; written questions about AI,
 answered in your own words; and system design questions, answered with a diagram and an explanation.
 
 **Free and open source (MIT) · Windows, Mac and Linux · nothing to install · [Download](https://github.com/BennyReznik/InterviewPractice/releases/latest)** ([how to start it](#get-started))
@@ -24,6 +24,8 @@ https://github.com/user-attachments/assets/1d881343-19e2-433d-bc87-04aff488ca22
 | 6. Stack | Valid Parentheses, Min Stack, Evaluate Reverse Polish Notation, Daily Temperatures, Car Fleet |
 | 7. Linked list | Reverse Linked List, Merge Two Sorted Lists, Middle of the Linked List, Linked List Cycle, Remove Nth Node From End of List, Reorder List |
 | 8. Trees | Maximum Depth, Invert Binary Tree, Diameter, Level Order Traversal, Validate Binary Search Tree, Kth Smallest Element in a BST |
+
+You can solve each of them in C# or JavaScript. The real-world tasks, the design patterns and the AI engineer path are in C#.
 
 Each problem has edge cases, and most have a large input that is too slow for a brute-force solution. In the
 binary search lesson only Koko Eating Bananas has one: a single search that reads every number still takes well
@@ -109,7 +111,7 @@ never emptied by themselves.
    10 seconds, so reloading the page or opening a second tab is fine). On Windows no other window opens; starting it
    again while it runs just opens its page.
 
-Everything it needs is inside the folder: .NET, the C# compiler and the editor. It works offline. Your work is
+Everything it needs is inside the folder: .NET, the C# compiler, a JavaScript engine and the editor. It works offline. Your work is
 saved outside the app's folder, so every version finds it: **Documents\InterviewPractice** on Windows and
 **~/InterviewPractice** on Mac and Linux. The page says where the first time it opens.
 
@@ -204,15 +206,20 @@ The first build downloads the .NET and Node images and takes a few minutes. Afte
   is held at the time of Submit until it does. The downloaded version asks the AI you chose in the chat (Claude Code, Codex
   or Gemini) by itself, which sends it your submission. In Docker, type "review" to your AI tutor. If something is wrong,
   the timer goes on from there. **Resume** goes on without waiting, and **Restart timer** starts from zero.
-- **Suggestions** come from the C# compiler: members of the right type after a dot, parameter hints after `(`, and errors underlined as you type. Turn the checkbox off to practice without help, as in most interviews.
-- **Snippets**, as in Visual Studio: type `fo`, pick `for` and press Tab (or type `for` and press Tab) to get the whole loop, then Tab moves between the parts to fill in. There are `for`, `forr` (from the end), `foreach`, `while`, `do`, `if`, `else`, `switch` and `cw` (`Console.WriteLine`). They're off with the Suggestions checkbox.
+- **Language**, above the editor, switches the problem between C# and JavaScript. Each language keeps its own code; the notes,
+  the trace and the time stay as they are. New problems and reviews open in the language you chose last. JavaScript runs in
+  [Jint](https://github.com/sebastienros/jint), which has the modern language (classes, `Map`, `Set`, arrow functions, destructuring) but not Node.js or
+  the browser. It's slower than Node.js, so a test may take 3 seconds instead of 2. Suggestions, errors as you type, renaming and
+  formatting work in both.
+- **Suggestions** come from the C# compiler (in JavaScript, from the editor's own TypeScript service): members of the right type after a dot, parameter hints after `(`, and errors underlined as you type. Turn the checkbox off to practice without help, as in most interviews.
+- **Snippets**, as in Visual Studio: type `fo`, pick `for` and press Tab (or type `for` and press Tab) to get the whole loop, then Tab moves between the parts to fill in. There are `for`, `forr` (from the end), `foreach`, `while`, `do`, `if`, `else`, `switch` and `cw` (`Console.WriteLine`); in JavaScript `forof` instead of `foreach`, and `cl` (`console.log`). They're off with the Suggestions checkbox.
 - **Rename**, as in Visual Studio: put the cursor on a variable, parameter or method of yours and press **F2** (or
   Ctrl+R, Ctrl+R), type the new name and press Enter. Every use changes, and a different variable with the same
   name elsewhere, such as a second loop's `i`, is left alone. Names from .NET such as `Math`, the method the tests
   call, and a new name that's already in use are refused, with the reason.
 - **Format the code**, as in Visual Studio: **Ctrl+K, Ctrl+D** (or Shift+Alt+F) fixes the indentation, puts braces on
-  their own lines and adds spaces around operators, the way Visual Studio lays out C#. Ctrl+Z undoes it.
-- `Console.WriteLine` output is shown under each test.
+  their own lines and adds spaces around operators, the way Visual Studio lays out C#. In JavaScript the braces stay at the end of the line. Ctrl+Z undoes it.
+- `Console.WriteLine` and `console.log` output is shown under each test.
 - **📅 Daily summary** (in the menu) shows a day of practice: what you solved from memory, where you needed help and why,
   your mistakes in the pattern quiz, and what's due by tomorrow. ← and → open other days. An AI agent can add pitfalls and
   advice: ask it for the "daily summary". To get it on your phone, see [below](#the-daily-summary-on-your-phone).
@@ -357,7 +364,7 @@ old `work` folder into the work folder (see [Download](#download-nothing-to-inst
 
 | Path | Contents |
 |---|---|
-| `work/{problem}/Solution.cs` | your current code |
+| `work/{problem}/Solution.cs`, `Solution.js` | your current code in each language |
 | `work/{problem}/notes.json` | your complexities, trace table, answers, own tests and time |
 | `work/{problem}/review.json` | when the problem is due for review |
 | `work/{problem}/mistake.json` | your note on what went wrong, for the next review |
@@ -392,8 +399,10 @@ old `work` folder into the work folder (see [Download](#download-nothing-to-inst
    Don't name the pattern in the stories. For the pattern quiz, `pattern` says `why` the lesson's pattern fits, which other lessons `also` solve it
    and why tempting ones do `not` fit.
    For a new lesson, add its pattern to `src/wwwroot/patterns.json`; a new problem can get a row in its lesson's `variations`.
+   The JavaScript version comes from the C# starter: the types go into a comment, and `TwoSum` becomes `twoSum`. If a hint or question
+   names a C# type or method, write the JavaScript one under `js` (by number, from 0); `js` can also have its own `starter` and `description`.
 2. For a large input, add a generator in `src/Coding/Problems.cs` and list it under `generated`.
-3. Add `verify/{id}.reference.passed.cs`, and at least one bad solution named for the status it should get
+3. Add `verify/{id}.reference.passed.cs` and `verify/{id}.reference.passed.js` (one statement to a line: the simulation shows it), and at least one bad solution named for the status it should get
    (`wrong-answer`, `time-limit`, `runtime-error` or `compile-error`), so the checks know the tests can catch mistakes.
 4. Check everything:
 
@@ -426,6 +435,9 @@ Then add solutions in `verify/` and run the checks, as for a problem (steps 3 an
 - unit checks: review schedules, own tests, editor help, agent setup, the chat's agent commands
 - the website as the page uses it: it starts in the same process, on a free port with a scratch work folder, and the
   checks run, submit, debug, save answers, start reviews, call the MCP tools and refuse other websites' requests
+
+If the build can't download NuGet packages, because an antivirus re-signs HTTPS traffic, put the `.nupkg` files (every package the
+project uses, also indirectly) in a `packages` folder next to the `Dockerfile`. The build then uses only those.
 
 A check that crashes is reported as failed, with why, and the rest still run.
 
@@ -476,8 +488,9 @@ your work the same way. If you connect Telegram, the daily summary goes through 
 
 ## License
 
-[MIT](LICENSE). It uses the [Monaco editor](https://github.com/microsoft/monaco-editor), [Roslyn](https://github.com/dotnet/roslyn)
-and the [MCP C# SDK](https://github.com/modelcontextprotocol/csharp-sdk), which have their own open-source licenses.
+[MIT](LICENSE). It uses the [Monaco editor](https://github.com/microsoft/monaco-editor), [Roslyn](https://github.com/dotnet/roslyn),
+[Jint](https://github.com/sebastienros/jint) with [Acornima](https://github.com/adams85/acornima)
+and the [MCP C# SDK](https://github.com/modelcontextprotocol/csharp-sdk), which have their own open-source licenses (see [THIRD-PARTY-NOTICES.txt](src/THIRD-PARTY-NOTICES.txt)).
 
 ## Safety
 

@@ -20,5 +20,11 @@
     { "name": "Match at the very start", "args": ["ba", "abcd"], "expected": true },
     { "name": "Match at the very end", "args": ["dc", "abcd"], "expected": true }
   ],
-  "generated": ["permutation-large"]
+  "generated": ["permutation-large"],
+  "js": {
+    "hints": {
+      "1": "Slide a window of exactly s1.length over s2, and keep letter counts for the window.",
+      "2": "Count s1 into an array of 26 numbers. For the window, add the letter coming in and remove the letter leaving, then compare the two count arrays (or keep a count of how many letters match)."
+    }
+  }
 }

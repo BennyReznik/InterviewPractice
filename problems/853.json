@@ -20,5 +20,13 @@
     { "name": "Times less than an hour apart", "args": [10, [0, 4], [3, 2]], "expected": 2 },
     { "name": "Same speed", "args": [10, [0, 1, 2], [1, 1, 1]], "expected": 3 },
     { "name": "Given out of order", "args": [10, [6, 8, 0], [3, 1, 5]], "expected": 1 }
-  ]
+  ],
+  "js": {
+    "hints": {
+      "2": "time = (target - position) / speed. Going from nearest to farthest, push a time only if it's bigger than the time on top (a new, slower fleet). Return the stack's size."
+    },
+    "questions": {
+      "2": "Why compare the exact times, and not times rounded with Math.floor? Try target = 10, position = [0, 4], speed = [3, 2]."
+    }
+  }
 }

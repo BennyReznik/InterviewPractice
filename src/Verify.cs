@@ -1,7 +1,7 @@
 namespace Practice;
 
 /// <summary>
-/// Checks the tests themselves. Files are named "{id}.{label}.{expected status}.cs",
+/// Checks the tests themselves. Files are named "{id}.{label}.{expected status}.cs" (or .js for JavaScript),
 /// for example "128.no-start-check.time-limit.cs".
 /// </summary>
 public static class Verify
@@ -16,25 +16,26 @@ public static class Verify
     public static async Task<int> RunAsync(string dir)
     {
         var problems = Problems.Load();
-        var withReference = new HashSet<int>();
+        var withReference = new HashSet<(int, string)>();
         var withBad = new HashSet<int>();
         string[] statuses = ["passed", "wrong-answer", "time-limit", "runtime-error", "compile-error"];
         int failures = 0;
 
-        foreach (var file in Directory.GetFiles(dir, "*.cs").Order())
+        foreach (var file in Directory.GetFiles(dir).Where(f => Path.GetExtension(f) is ".cs" or ".js").Order())
         {
             var parts = Path.GetFileNameWithoutExtension(file).Split('.');
             if (parts.Length < 3 || !int.TryParse(parts[0], out int id) || !problems.ContainsKey(id) || !statuses.Contains(parts[^1]))
             {
                 failures++;
-                Console.WriteLine($"FAIL {Path.GetFileName(file)}: name it {{problem id}}.{{label}}.{{{string.Join("|", statuses)}}}.cs, for a problem that exists");
+                Console.WriteLine($"FAIL {Path.GetFileName(file)}: name it {{problem id}}.{{label}}.{{{string.Join("|", statuses)}}}.cs or .js, for a problem that exists");
                 continue;
             }
             var expected = parts[^1];
+            var lang = Path.GetExtension(file) == ".js" ? Languages.JavaScript : Languages.CSharp;
             JudgeResult result;
             try
             {
-                result = await Judge.RunAsync(problems[id], File.ReadAllText(file), submit: true);
+                result = await Judge.RunAsync(problems[id].In(lang), File.ReadAllText(file), submit: true);
             }
             catch (Exception e)
             {
@@ -44,7 +45,7 @@ public static class Verify
             }
             bool ok = result.Status == expected;
             if (!ok) failures++;
-            if (ok && expected == "passed") withReference.Add(id);
+            if (ok && expected == "passed") withReference.Add((id, lang));
             if (ok && expected != "passed") withBad.Add(id);
 
             var slowest = result.Tests.Count == 0 ? 0 : result.Tests.Max(t => t.Ms);
@@ -55,10 +56,10 @@ public static class Verify
                 foreach (var t in result.Tests.Where(t => t.Status != "passed")) Console.WriteLine($"       {t.Name}: {t.Status} {t.Error} expected {t.Expected} got {t.Actual}");
             }
         }
-        foreach (var p in problems.Values.Where(p => !withReference.Contains(p.Id)))
+        foreach (var (p, lang) in problems.Values.SelectMany(p => p.Languages.Select(l => (p, l))).Where(x => !withReference.Contains((x.p.Id, x.l))))
         {
             failures++;
-            Console.WriteLine($"FAIL {p.Title} has no passing reference solution");
+            Console.WriteLine($"FAIL {p.Title} has no passing reference solution in {lang}");
         }
         // A known-bad solution that the tests catch shows the tests can fail at all.
         foreach (var p in problems.Values.Where(p => !withBad.Contains(p.Id)))
@@ -272,12 +273,32 @@ public static class Verify
         var looped = await Judge.DebugAsync(problems[141], File.ReadAllText(Path.Combine(dir, "141.reference.passed.cs")), problems[141].Tests[0]);
         // Every coding problem has a simulation: its reference solution, laid out one statement to a line, runs with the debugger.
         var notSimulated = new List<string>();
-        foreach (var p in problems.Values.Where(p => p.Project is null).OrderBy(p => p.Id))
+        foreach (var p in problems.Values.Where(p => p.Project is null).OrderBy(p => p.Id).SelectMany(p => p.Languages.Select(p.In)))
         {
-            var file = Path.Combine(dir, $"{p.Id}.reference.passed.cs");
-            var sim = File.Exists(file) ? await Judge.DebugAsync(p, Simulation.Format(File.ReadAllText(file)), p.Tests.FirstOrDefault(t => t.Example) ?? p.Tests[0]) : null;
-            if (sim?.Tests.FirstOrDefault() is not { Status: "passed", Steps.Count: > 1 }) notSimulated.Add($"{p.Id} ({sim?.Status ?? "no reference"})");
+            var file = Path.Combine(dir, $"{p.Id}.reference.passed.{Languages.Extension(p.Lang)}");
+            var sim = !File.Exists(file) ? null : await Judge.DebugAsync(p, p.Lang == Languages.JavaScript ? File.ReadAllText(file) : Simulation.Format(File.ReadAllText(file)), p.Tests.FirstOrDefault(t => t.Example) ?? p.Tests[0]);
+            if (sim?.Tests.FirstOrDefault() is not { Status: "passed", Steps.Count: > 1 }) notSimulated.Add($"{p.Id} {p.Lang} ({sim?.Status ?? "no reference"})");
         }
+        // JavaScript: the same problems, run by Jint.
+        Problem Js(int id) => problems[id].In(Languages.JavaScript);
+        Task<JudgeResult> DebugJs(int id) => Judge.DebugAsync(Js(id), File.ReadAllText(Path.Combine(dir, $"{id}.reference.passed.js")), Js(id).Tests[0]);
+        var jsProblems = problems.Values.Where(p => p.Project is null).Select(p => p.In(Languages.JavaScript)).ToList();
+        var csharpWords = new System.Text.RegularExpressions.Regex(@"Dictionary|HashSet|int\[|int\.M|\.Length|\.Count\b|Math\.M|char\.|Peek|\bdict\b|[^=!]==[^=]|\b(?!Number|ListNode|TreeNode)[A-Z]\w+\((?!\))|\(double\)|\b[=!]= ?null");
+        var csharpTexts = jsProblems.Where(p => p.Hints!.Concat(p.Questions!).Append(p.Description).Append(p.Starter).Any(csharpWords.IsMatch)).Select(p => p.Id).ToList();
+        var jsSum = await DebugJs(1);
+        var jsGroups = await DebugJs(49);
+        var jsList = await DebugJs(206);
+        var jsLoop = await DebugJs(141);
+        var jsTree = await DebugJs(226);
+        var jsQueue = await DebugJs(102);
+        var jsClosure = await DebugJs(543);
+        var jsStack = await DebugJs(155);
+        var jsForever = await Judge.DebugAsync(Js(125), "function isPalindrome(s) { let n = 0; while (true) n++; }", problems[125].Tests[0]);
+        var jsSyntax = await Judge.RunAsync(Js(1), "function twoSum(nums, target) {\n    let x = ;\n}", submit: false);
+        var jsThrown = await Judge.RunAsync(Js(1), "function twoSum(nums, target) {\n    console.log('n =', nums.length, [1, 'ab'], { a: 1 });\n    return nums.none.length;\n}", submit: false);
+        var jsUndefined = await Judge.RunAsync(Js(1), "function twoSum(nums, target) { }", submit: false);
+        var jsOwnNode = await Judge.RunAsync(Js(206), "class ListNode { constructor(val, next) { this.val = val; this.next = next; } }\n" + File.ReadAllText(Path.Combine(dir, "206.reference.passed.js")), submit: false);
+        var jsNet = await Judge.RunAsync(Js(1), "function twoSum() { return [typeof System, typeof importNamespace, typeof require, typeof process, typeof fetch].filter(x => x !== 'undefined').length ? [9] : [8]; }", submit: false);
         bool ShowsVar(JudgeResult r, string text) => r.Tests.FirstOrDefault()?.Steps?.Any(s => s.Vars.Any(v => v.Value.Contains(text))) == true;
         var colorCode = "public int F(int[] a)\n{\n    IList<int> list = new List<int>();\n    Array.Sort(a);\n    return list.Count;\n}";
         var colors = (await LanguageService.ClassifyAsync(new(colorCode), default))
@@ -558,6 +579,23 @@ public static class Verify
                 colors.GetValueOrDefault("Array@3") == "class" && colors.GetValueOrDefault("Sort@3") == "method" &&
                 colors.GetValueOrDefault("a@3") == "parameter" && colors.GetValueOrDefault("list@4") == "variable"),
             ("errors while typing use editor line numbers", errors is [{ Line: 3 }] && clean.Count == 0),
+            ("javascript: every coding problem has a starter with the function the tests call, and the tasks stay in C#",
+                jsProblems.Count == 44 && jsProblems.All(p => p.Starter.Contains($"function {p.Method}(") && p.Keep[0] == p.Method)
+                && Js(1).Starter.Contains("@param {number[]} nums") && Js(15).Starter.Contains("@return {number[][]}") && Js(206).Starter.Contains("@param {ListNode} head")
+                && problems[9001].In(Languages.JavaScript).Lang == Languages.CSharp),
+            ($"javascript: no hint, question or starter names a C# type{(csharpTexts.Count > 0 ? ": " + string.Join(", ", csharpTexts) + " do" : "")}", csharpTexts.Count == 0),
+            ("javascript: the debugger shows maps, lists, cycles, trees, queues and an outer function's variables",
+                jsSum.Tests[0].Steps![0] is { Line: 2, Vars: [{ Name: "nums" }, { Name: "target" }] } && ShowsVar(jsSum, "{3: 0") && ShowsVar(jsGroups, "{\"aet\": [\"eat\"") && ShowsVar(jsList, "2 → 1") && ShowsVar(jsLoop, "(back to node 1)")
+                && ShowsVar(jsTree, "tree [4, 7, 2, 9, 6, 3, 1]") && ShowsVar(jsQueue, "[9, 20]")
+                && ShowsVar(jsStack, "[-2, 0, -3]") && jsStack.Tests[0].Steps!.Any(s => s.Vars.Any(v => v.Name == "this.stack"))
+                && jsClosure.Tests[0].Steps!.Any(s => s.Vars.Any(v => v.Name == "best") && s.Vars.Any(v => v.Name == "node"))),
+            ("javascript: the debugger stops an endless loop", jsForever.Tests.FirstOrDefault()?.Error?.Contains("Stopped after") == true),
+            ("javascript: a syntax error has its line, and a thrown error its line and the output before it",
+                jsSyntax is { Status: "compile-error", Diagnostics: [{ Line: 2 }] } && jsThrown.Tests[0].Error is { } thrown && thrown.StartsWith("TypeError") && thrown.EndsWith("(line 3)")
+                && jsThrown.Tests[0].Output?.Trim() == "n = 4 [1, \"ab\"] {'a': 1}"),
+            ("javascript: a missing return shows as undefined", jsUndefined.Tests[0] is { Status: "wrong-answer", Actual: "undefined" }),
+            ("javascript: a list problem works with LeetCode's own ListNode pasted in", jsOwnNode.Status == "passed"),
+            ("javascript: the code can't reach .NET, files or the network", jsNet.Tests[0].Actual == "[8]"),
             ("debugger records lines and changing values", traced.Status == "passed" && steps.Count >= 6 &&
                 steps[0].Line == 3 && steps.Any(s => s.Line == 6) && steps.Any(s => s.Vars.Any(v => v.Name == "left" && v.Value == "1"))),
             ("debugger keeps line numbers for statements without braces", steps.Any(s => s.Line == 8)),
@@ -671,7 +709,7 @@ public static class Verify
     /// the same: its shape, and the code, names, lessons and ids that the page and the checks look things up by.</summary>
     static List<string> HebrewGuideDifferences(string web)
     {
-        string[] same = ["lesson", "template", "code", "name", "group", "groups", "tasks", "questions"];
+        string[] same = ["lesson", "template", "templateJs", "code", "name", "group", "groups", "tasks", "questions"];
         var differences = new List<string>();
         void Walk(System.Text.Json.Nodes.JsonNode? a, System.Text.Json.Nodes.JsonNode? b, string path, string key)
         {

@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.Json.Serialization;
 
 namespace Practice;
 
@@ -16,8 +17,19 @@ public record Problem(
     PatternClue? Pattern = null, // why the lesson's pattern fits, for the pattern quiz
     Project? Project = null, // a real-world task: the project around the code you write
     bool Cycle = false, // each test's last argument is pos: the first list's last node links back to node pos (-1: none)
-    Complexity? Complexity = null) // the answers Submit accepts for the complexity boxes
+    Complexity? Complexity = null, // the answers Submit accepts for the complexity boxes
+    JsTexts? Js = null) // what it says differently in JavaScript
 {
+    /// <summary>The language this copy of the problem is in: see In.</summary>
+    [JsonIgnore] public string Lang { get; init; } = Practice.Languages.CSharp;
+    [JsonIgnore] public JsCall? Call { get; init; }
+
+    /// <summary>The languages it can be solved in.</summary>
+    [JsonIgnore] public string[] Languages => Project is null ? Practice.Languages.All : [Practice.Languages.CSharp];
+
+    /// <summary>The problem in that language: its starter, the method's name, and texts that name types. A real-world task is always C#.</summary>
+    public Problem In(string? lang) => lang == Practice.Languages.JavaScript && Lang != lang && Project is null ? JavaScript.Of(this) : this;
+
     public string Key => $"{Id}-{Slug}";
 
     /// <summary>The names the tests use, so the editor won't rename them.</summary>
@@ -116,7 +128,7 @@ public static class Generators
         "consecutive-long-run" => LongRun(100_000),
         "consecutive-duplicates" => Duplicates(100_000),
         "two-sum-sorted-large" => TwoSumSorted(200_000),
-        "move-zeroes-large" => MoveZeroes(200_000),
+        "move-zeroes-large" => MoveZeroes(400_000),
         "three-sum-large" => ThreeSum(3_000),
         "three-sum-zeroes" => Case("Many zeroes", new[] { new[] { 0, 0, 0 } }, new int[3_000]),
         "container-large" => Container(200_000),

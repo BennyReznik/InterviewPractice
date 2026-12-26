@@ -19,5 +19,11 @@
     { "name": "Same letters, different counts", "args": [["aab", "abb"]], "expected": [["aab"], ["abb"]] },
     { "name": "Counts need a separator", "args": [["abbbbbbbbbbb", "aaaaaaaaaaab"]], "expected": [["abbbbbbbbbbb"], ["aaaaaaaaaaab"]] }
   ],
-  "generated": ["group-large"]
+  "generated": ["group-large"],
+  "js": {
+    "hints": {
+      "2": "Sort each word's letters to make the key (\"eat\" → \"aet\": [...word].sort().join('')), and add the word to that key's array in a Map. Return the arrays.",
+      "1": "Use that value as a Map key, and keep an array of words for each key."
+    }
+  }
 }

@@ -9,3 +9,5 @@ node_modules/
 .wrangler/
 .dev.vars*
 .env
+# NuGet packages for a docker build that cannot download them (see README, "Checks")
+/packages/

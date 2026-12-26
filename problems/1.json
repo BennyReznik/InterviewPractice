@@ -19,5 +19,13 @@
     { "name": "Negative numbers", "args": [[-4, 7, 1, -6], -10], "expected": [0, 3] },
     { "name": "Zeros", "args": [[0, 4, 0], 0], "expected": [0, 2] }
   ],
-  "generated": ["two-sum-large"]
+  "generated": ["two-sum-large"],
+  "js": {
+    "hints": {
+      "2": "Keep a Map from number to index. For each nums[i], look up target - nums[i] first, then add nums[i]."
+    },
+    "questions": {
+      "0": "Why check for the complement before adding the current number to the Map? What goes wrong with [3, 3] and target 6 if you add first?"
+    }
+  }
 }

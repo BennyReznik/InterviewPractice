@@ -19,5 +19,10 @@
     { "name": "Several pivots: return the leftmost", "args": [[0, 0, 0]], "expected": 0 },
     { "name": "One number", "args": [[5]], "expected": 0 }
   ],
-  "generated": ["pivot-large"]
+  "generated": ["pivot-large"],
+  "js": {
+    "hints": {
+      "2": "Compute total first. Walk i from 0 with leftSum = 0: if leftSum === total - leftSum - nums[i], return i; then leftSum += nums[i]."
+    }
+  }
 }

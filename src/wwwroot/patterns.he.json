@@ -17,6 +17,7 @@
         "עבור על הקלט פעם אחת. קודם מחפשים, אחר כך שומרים, כדי שפריט לא יתאים לעצמו."
       ],
       "template": "var seen = new Dictionary<int, int>(); // value -> index\nfor (int i = 0; i < nums.Length; i++)\n{\n    if (seen.TryGetValue(target - nums[i], out int j)) return [j, i];\n    seen[nums[i]] = i;\n}",
+      "templateJs": "const seen = new Map(); // value -> index\nfor (let i = 0; i < nums.length; i++) {\n    const j = seen.get(target - nums[i]);\n    if (j !== undefined) return [j, i];\n    seen.set(nums[i], i);\n}",
       "variations": [
         ["למצוא זוג שסכומו target", "מחפשים target − x, שומרים x ← אינדקס", "Two Sum"],
         ["אותן אותיות, בכל סדר", "משווים ספירות אותיות (int[26])", "Valid Anagram"],
@@ -45,6 +46,7 @@
         "עוצרים כשהם נפגשים (left < right), או כשהמהיר מגיע לסוף."
       ],
       "template": "int left = 0, right = nums.Length - 1;\nwhile (left < right)\n{\n    int sum = nums[left] + nums[right];\n    if (sum == target) return [left, right];\n    if (sum < target) left++;   // need bigger: everything with this left is too small\n    else right--;               // need smaller: everything with this right is too big\n}",
+      "templateJs": "let left = 0, right = nums.length - 1;\nwhile (left < right) {\n    const sum = nums[left] + nums[right];\n    if (sum === target) return [left, right];\n    if (sum < target) left++;   // need bigger: everything with this left is too small\n    else right--;               // need smaller: everything with this right is too big\n}",
       "variations": [
         ["להשוות את שני הקצוות", "מדלגים על מה שלא נחשב, ואז משווים ומזיזים את שניהם", "Valid Palindrome"],
         ["זוג עם target במערך ממוין", "מזיזים את הצד שמקרב את הסכום", "Two Sum II"],
@@ -75,6 +77,7 @@
         "מעדכנים את התשובה איפה שהחלון תקין: אחרי ההקטנה ב\"הארוך ביותר\", תוך כדי ההקטנה ב\"הקצר ביותר\"."
       ],
       "template": "int left = 0, best = 0;\nfor (int right = 0; right < s.Length; right++)\n{\n    // add s[right] to the window\n    while (/* the window isn't valid */)\n    {\n        // remove s[left] from the window\n        left++;\n    }\n    best = Math.Max(best, right - left + 1);\n}",
+      "templateJs": "let left = 0, best = 0;\nfor (let right = 0; right < s.length; right++) {\n    // add s[right] to the window\n    while (/* the window isn't valid */) {\n        // remove s[left] from the window\n        left++;\n    }\n    best = Math.max(best, right - left + 1);\n}",
       "variations": [
         ["גודל קבוע k", "בכל צעד מוסיפים את הפריט החדש ומורידים את זה שנמצא k אחורה", "Maximum Average Subarray I"],
         ["הזוג הטוב ביותר, קנייה לפני מכירה", "שומרים את המחיר הנמוך עד עכשיו; החלון הוא ממנו ועד היום", "Best Time to Buy and Sell Stock"],
@@ -107,6 +110,7 @@
         "מכניסים קודם את התחילית הריקה, כדי שקטע יוכל להתחיל באינדקס 0: {0: −1} לאינדקס, {0: 1} לספירה."
       ],
       "template": "var seen = new Dictionary<int, int> { [0] = 1 }; // prefix -> how many times (or [0] = -1 for the first index)\nint prefix = 0, count = 0;\nforeach (int x in nums)\n{\n    prefix += x;\n    count += seen.GetValueOrDefault(prefix - k);\n    seen[prefix] = seen.GetValueOrDefault(prefix) + 1;\n}",
+      "templateJs": "const seen = new Map([[0, 1]]); // prefix -> how many times (or [0, -1] for the first index)\nlet prefix = 0, count = 0;\nfor (const x of nums) {\n    prefix += x;\n    count += seen.get(prefix - k) ?? 0;\n    seen.set(prefix, (seen.get(prefix) ?? 0) + 1);\n}",
       "variations": [
         ["סכומים מצטברים", "prefix[i] = prefix[i − 1] + nums[i]", "Running Sum of 1d Array"],
         ["הרבה סכומי טווחים", "מקום אחד נוסף: sum(l..r) = prefix[r + 1] − prefix[l]", "Range Sum Queries"],
@@ -137,6 +141,7 @@
         "ממשיכים כל עוד lo < hi. בסוף, lo הוא ה\"כן\" הראשון. בודקים שהוא באמת כן אם ייתכן שאין כזה."
       ],
       "template": "int lo = 0, hi = nums.Length; // hi = n: the answer can be \"after the end\"\nwhile (lo < hi)\n{\n    int mid = lo + (hi - lo) / 2;\n    if (nums[mid] >= target) hi = mid;  // yes: mid or to its left\n    else lo = mid + 1;                  // no: to the right of mid\n}\nreturn lo; // the first index where the answer is yes",
+      "templateJs": "let lo = 0, hi = nums.length; // hi = n: the answer can be \"after the end\"\nwhile (lo < hi) {\n    const mid = Math.floor((lo + hi) / 2);\n    if (nums[mid] >= target) hi = mid;  // yes: mid or to its left\n    else lo = mid + 1;                  // no: to the right of mid\n}\nreturn lo; // the first index where the answer is yes",
       "variations": [
         ["למצוא ערך", "מחזירים ברגע ש-nums[mid] == target", "Binary Search"],
         ["איפה הוא היה נכנס", "האינדקס הראשון עם nums[i] ≥ target", "Search Insert Position"],
@@ -167,6 +172,7 @@
         "אחר כך דוחפים (push) את הפריט, אם עכשיו גם הוא מחכה. מה שנשאר בסוף לא קיבל תשובה."
       ],
       "template": "var stack = new Stack<int>(); // indexes still waiting for an answer\nfor (int i = 0; i < nums.Length; i++)\n{\n    while (stack.Count > 0 && nums[i] > nums[stack.Peek()])\n    {\n        int j = stack.Pop();\n        answer[j] = i - j; // i answers j\n    }\n    stack.Push(i);\n}",
+      "templateJs": "const stack = []; // indexes still waiting for an answer\nfor (let i = 0; i < nums.length; i++) {\n    while (stack.length > 0 && nums[i] > nums[stack[stack.length - 1]]) {\n        const j = stack.pop();\n        answer[j] = i - j; // i answers j\n    }\n    stack.push(i);\n}",
       "variations": [
         ["זוגות תואמים", "דוחפים פותחים; סוגר צריך להתאים לראש, ואז מוציאים אותו", "Valid Parentheses"],
         ["לזכור את המינימום", "שומרים עם כל ערך את המינימום עד עכשיו, כך ש-pop מחזיר אותו", "Min Stack"],
@@ -197,6 +203,7 @@
         "בודקים את הקצוות: רשימה ריקה, צומת אחד, שני צמתים, ואורך זוגי ואי-זוגי."
       ],
       "template": "ListNode prev = null, curr = head;\nwhile (curr != null)\n{\n    ListNode next = curr.next; // save the rest first\n    curr.next = prev;          // turn this arrow around\n    prev = curr;\n    curr = next;\n}\nreturn prev; // the new head",
+      "templateJs": "let prev = null, curr = head;\nwhile (curr !== null) {\n    const next = curr.next; // save the rest first\n    curr.next = prev;       // turn this arrow around\n    prev = curr;\n    curr = next;\n}\nreturn prev; // the new head",
       "variations": [
         ["היפוך", "prev, curr ו-next שנשמר", "Reverse Linked List"],
         ["מיזוג", "צומת dummy וזנב; מחברים את הצומת הקטן מבין שני הראשונים", "Merge Two Sorted Lists"],
@@ -230,6 +237,7 @@
         "מעבירים למטה את מה שהילד צריך לדעת מלמעלה, כמו הטווח שהערך שלו חייב להיות בו."
       ],
       "template": "int Visit(TreeNode node)\n{\n    if (node == null) return 0;       // the empty tree: the smallest answer\n    int left = Visit(node.left);      // trust it for the smaller trees\n    int right = Visit(node.right);\n    return 1 + Math.Max(left, right); // combine, for this node's parent\n}",
+      "templateJs": "function visit(node) {\n    if (node === null) return 0;      // the empty tree: the smallest answer\n    const left = visit(node.left);    // trust it for the smaller trees\n    const right = visit(node.right);\n    return 1 + Math.max(left, right); // combine, for this node's parent\n}",
       "variations": [
         ["גובה או ספירה", "1 + הצד הגדול מבין השניים; עץ ריק הוא 0", "Maximum Depth of Binary Tree"],
         ["שינוי הצורה", "מחליפים או מחברים מחדש את הילדים בכל צומת, ואז אותו דבר מתחתיו", "Invert Binary Tree"],

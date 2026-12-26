@@ -45,11 +45,35 @@ public class WorkStore(string root)
     public Work LoadWork(Problem p)
     {
         var notes = Path.Combine(Dir(p), "notes.json");
-        var code = Path.Combine(Dir(p), "Solution.cs");
         var work = File.Exists(notes)
             ? JsonSerializer.Deserialize<Work>(File.ReadAllText(notes), Practice.Problems.Json)!
             : new Work("", "", "", "", 0, 0);
-        return work with { Code = File.Exists(code) ? File.ReadAllText(code) : p.Starter };
+        return work with { Code = LoadCode(p, work.Lang) };
+    }
+
+    string CodePath(Problem p, string lang) => Path.Combine(Root, p.Key, Languages.FileOf(lang));
+
+    /// <summary>The code in one language, or its starter. Each language has its own file; Lang in the notes says which one is open.</summary>
+    public string LoadCode(Problem p, string lang) => File.Exists(CodePath(p, lang)) ? File.ReadAllText(CodePath(p, lang)) : p.In(lang).Starter;
+
+    /// <summary>Opens the problem in another language. The rest of the attempt stays: notes, trace, time. Returns null if a
+    /// newer copy was saved elsewhere.</summary>
+    public Work? SwitchLanguage(Problem p, string lang, int revision)
+    {
+        lock (SaveLock)
+        {
+            var work = LoadWork(p);
+            if (work.Revision != revision) return null;
+            var saved = work with { Lang = lang, Revision = revision + 1, Code = LoadCode(p, lang) };
+            Write(Path.Combine(Dir(p), "notes.json"), JsonSerializer.Serialize(saved with { Code = "" }, Pretty));
+            return saved;
+        }
+    }
+
+    /// <summary>Removes the code in every language but this one, when a review starts.</summary>
+    public void ClearOtherCode(Problem p, string lang)
+    {
+        foreach (var other in p.Languages.Where(l => l != lang)) File.Delete(CodePath(p, other));
     }
 
     /// <summary>Returns null if a newer copy was saved elsewhere, for example in another tab. The page doesn't send the
@@ -61,7 +85,7 @@ public class WorkStore(string root)
             var current = LoadWork(p);
             if (current.Revision != work.Revision) return null;
             var saved = work with { Revision = work.Revision + 1, FailedRuns = failedRuns ?? current.FailedRuns };
-            Write(Path.Combine(Dir(p), "Solution.cs"), saved.Code);
+            Write(CodePath(p, saved.Lang), saved.Code);
             Write(Path.Combine(Dir(p), "notes.json"), JsonSerializer.Serialize(saved with { Code = "" }, Pretty));
             return saved;
         }
@@ -116,14 +140,14 @@ public class WorkStore(string root)
     {
         { } r when r.Due <= today => "due",
         not null => "solved",
-        _ => File.Exists(Path.Combine(Root, p.Key, "Solution.cs")) ? "started" : "new"
+        _ => p.Languages.Any(l => File.Exists(CodePath(p, l))) ? "started" : "new"
     };
 
-    /// <summary>Keeps a submission, or (beforeReview) the old work when a review starts with a blank editor.</summary>
-    public void SaveAttempt(Problem p, object value, bool beforeReview = false)
+    /// <summary>Keeps a submission, or (beforeReview) the old work when a review starts with a blank editor. Lang: for code in another language than the one that was open.</summary>
+    public void SaveAttempt(Problem p, object value, bool beforeReview = false, string? lang = null)
     {
         var dir = Directory.CreateDirectory(Path.Combine(Dir(p), "attempts")).FullName;
-        Write(Path.Combine(dir, $"{DateTime.UtcNow:yyyyMMdd-HHmmssfff}{(beforeReview ? "-before-review" : "")}.json"), JsonSerializer.Serialize(value, Pretty));
+        Write(Path.Combine(dir, $"{DateTime.UtcNow:yyyyMMdd-HHmmssfff}{(lang is null ? "" : "-" + lang)}{(beforeReview ? "-before-review" : "")}.json"), JsonSerializer.Serialize(value, Pretty));
     }
 
     /// <summary>The newest submission for a problem, as saved in its attempts folder.</summary>

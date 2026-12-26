@@ -15,8 +15,9 @@ public record JudgeResult(string Status, List<Diagnostic> Diagnostics, List<Test
     public int Total => Tests.Count(t => !t.Custom);
 }
 
-public record ChildRequest(string Assembly, string Method, List<JsonArray> Tests, int? ResultArg, bool Debug = false, bool Cycle = false, string Type = "Solution");
-public record ChildReply(bool Ok, JsonNode? Result, string? Error, string? Output, double Ms, List<DebugStep>? Steps = null);
+public record ChildRequest(string Assembly, string Method, List<JsonArray> Tests, int? ResultArg, bool Debug = false, bool Cycle = false, string Type = "Solution", JsCall? Js = null);
+public record ChildReply(bool Ok, JsonNode? Result, string? Error, string? Output, double Ms, List<DebugStep>? Steps = null,
+    bool TimedOut = false, string? Actual = null); // Actual: what to show when it isn't JSON (undefined)
 
 public static class Judge
 {
@@ -34,12 +35,13 @@ public static class Judge
 
     public static async Task<JudgeResult> RunAsync(Problem problem, string code, bool submit, List<TestCase>? custom = null)
     {
-        var (assembly, diagnostics) = Compile(problem, code);
-        if (assembly is null) return new("compile-error", diagnostics, []);
+        var (request, diagnostics) = Prepare(problem, code);
+        if (request is null) return new("compile-error", diagnostics, []);
 
         // Own tests go last and never decide whether a solution passes: the prediction may be wrong.
         var tests = Problems.TestsFor(problem, submit).Concat(custom ?? []).ToList();
-        var results = await ExecuteAsync(problem, assembly, tests);
+        var (results, syntax) = await ExecuteAsync(problem, request, tests);
+        if (syntax is not null) return new("compile-error", [syntax], []);
         var status = results.FirstOrDefault(r => !r.Custom && r.Status != "passed")?.Status ?? "passed";
         return new(status, [], results);
     }
@@ -47,12 +49,13 @@ public static class Judge
     /// <summary>Runs one test with every step recorded.</summary>
     public static async Task<JudgeResult> DebugAsync(Problem problem, string code, TestCase test)
     {
-        var (assembly, diagnostics) = Compile(problem, code);
-        if (assembly is null) return new("compile-error", diagnostics, []);
-        var (debugAssembly, debugErrors) = Compile(problem, code, debug: true);
-        if (debugAssembly is null)
+        var (request, diagnostics) = Prepare(problem, code);
+        if (request is null) return new("compile-error", diagnostics, []);
+        var (debugRequest, debugErrors) = Prepare(problem, code, debug: true);
+        if (debugRequest is null)
             return new("debug-unsupported", [new(1, 1, "This code compiles, but the debugger can't follow it. " + debugErrors.FirstOrDefault()?.Message)], []);
-        var results = await ExecuteAsync(problem, debugAssembly, [test], debug: true);
+        var (results, syntax) = await ExecuteAsync(problem, debugRequest, [test]);
+        if (syntax is not null) return new("compile-error", [syntax], []);
         return new(results[0].Status, [], results);
     }
 
@@ -114,8 +117,21 @@ public static class Judge
 
     internal static string UsingsAsGlobal() => Usings.Replace("using ", "global using ");
 
-    static async Task<List<TestResult>> ExecuteAsync(Problem problem, byte[] assembly, List<TestCase> tests, bool debug = false)
+    /// <summary>What the child process runs, without the tests. JavaScript isn't compiled: the child reports its syntax errors.</summary>
+    static (ChildRequest? Request, List<Diagnostic> Diagnostics) Prepare(Problem problem, string code, bool debug = false)
     {
+        var request = new ChildRequest("", problem.Method, [], problem.ResultArg, debug, problem.Cycle, problem.Project is null ? "Solution" : Project.TestsClass);
+        if (problem.Call is { } call) return (request with { Js = call with { Code = code } }, []);
+        var (assembly, diagnostics) = Compile(problem, code, debug);
+        return assembly is null ? (null, diagnostics) : (request with { Assembly = Convert.ToBase64String(assembly) }, []);
+    }
+
+    static async Task<(List<TestResult> Results, Diagnostic? Syntax)> ExecuteAsync(Problem problem, ChildRequest request, List<TestCase> tests)
+    {
+        // JavaScript code is timed in the child, without building its inputs, so here it only gets a limit for when the child hangs.
+        bool js = request.Js is not null;
+        var limit = js ? JavaScript.TestLimit : TestLimit;
+        var wait = js ? StartLimit : TestLimit;
         var results = new List<TestResult>();
         var info = new ProcessStartInfo(Environment.ProcessPath!)
         {
@@ -126,19 +142,22 @@ public static class Judge
         if (Path.GetFileNameWithoutExtension(Environment.ProcessPath) == "dotnet")
             info.ArgumentList.Add(typeof(Judge).Assembly.Location);
         info.ArgumentList.Add("child");
-        info.Environment["DOTNET_GCHeapHardLimit"] = "0x10000000"; // 256 MB
+        info.Environment["DOTNET_GCHeapHardLimit"] = js ? "0x20000000" : "0x10000000"; // 512 MB for JavaScript, whose objects are bigger; 256 MB for C#
 
         using var process = Process.Start(info)!;
         var stderr = process.StandardError.ReadToEndAsync();
         string? failure = null;   // set once the process can't continue
         string failureStatus = "runtime-error";
+        void TimedOut()
+        {
+            failureStatus = "time-limit";
+            failure = $"Time limit exceeded ({limit.TotalSeconds} seconds). The loop may never end, or the algorithm may be too slow.";
+        }
         try
         {
-            var request = new ChildRequest(Convert.ToBase64String(assembly), problem.Method, tests.Select(t => t.Args).ToList(), problem.ResultArg, debug, problem.Cycle,
-                problem.Project is null ? "Solution" : Project.TestsClass);
             try
             {
-                await process.StandardInput.WriteLineAsync(JsonSerializer.Serialize(request, Problems.Json));
+                await process.StandardInput.WriteLineAsync(JsonSerializer.Serialize(request with { Tests = tests.Select(t => t.Args).ToList() }, Problems.Json));
                 process.StandardInput.Close();
             }
             catch (IOException) { /* the read below reports the crash */ }
@@ -155,16 +174,15 @@ public static class Judge
                 {
                     if (results.Count == 0) // "ready" line, sent once loading is finished
                         line = await process.StandardOutput.ReadLineAsync().WaitAsync(StartLimit);
+                    if (results.Count == 0 && line?.StartsWith('{') == true) return ([], JsonSerializer.Deserialize<Diagnostic>(line, Problems.Json));
                     if (results.Count > 0 || line is not null)
-                        line = await process.StandardOutput.ReadLineAsync().WaitAsync(TestLimit);
+                        line = await process.StandardOutput.ReadLineAsync().WaitAsync(wait);
                 }
-                catch (TimeoutException)
-                {
-                    failureStatus = "time-limit";
-                    failure = $"Time limit exceeded ({TestLimit.TotalSeconds} seconds). The loop may never end, or the algorithm may be too slow.";
-                }
+                catch (TimeoutException) { TimedOut(); }
+                var reply = line?.StartsWith('{') == true ? JsonSerializer.Deserialize<ChildReply>(line, Problems.Json) : null;
+                if (reply?.TimedOut == true) TimedOut();
 
-                if (failure is null && line is null)
+                if (failure is null && reply is null)
                 {
                     var detail = await Task.WhenAny(stderr, Task.Delay(1000)) == stderr ? stderr.Result : "";
                     failure = "Your code crashed the process. " + Short(detail, 600);
@@ -175,17 +193,16 @@ public static class Judge
                     continue;
                 }
 
-                var reply = JsonSerializer.Deserialize<ChildReply>(line!, Problems.Json)!;
-                var status = !reply.Ok ? "runtime-error"
+                var status = !reply!.Ok ? "runtime-error"
                     : Comparer.Same(problem.Compare, test.Expected, reply.Result) ? "passed" : "wrong-answer";
-                results.Add(Result(problem, test, status, reply.Ok ? Text(reply.Result) : null, reply.Error, reply.Output, reply.Ms) with { Steps = reply.Steps });
+                results.Add(Result(problem, test, status, reply.Ok ? reply.Actual ?? Text(reply.Result) : null, reply.Error, reply.Output, reply.Ms) with { Steps = reply.Steps });
             }
         }
         finally
         {
             try { process.Kill(entireProcessTree: true); } catch (InvalidOperationException) { }
         }
-        return results;
+        return (results, null);
     }
 
     // A task's inputs are objects, so they get more room and a line each.

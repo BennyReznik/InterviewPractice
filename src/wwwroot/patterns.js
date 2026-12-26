@@ -63,7 +63,7 @@ function showPattern(p, problems) {
   }));
 
   const template = document.createElement('details');
-  template.append(element('summary', '', t('Show the code template (try a problem first: it can give one away)')), element('pre', 'guide-code', p.template));
+  template.append(element('summary', '', t('Show the code template (try a problem first: it can give one away)')), element('pre', 'guide-code', preferredLanguage() === 'javascript' ? p.templateJs : p.template));
 
   const marks = { due: t('↻ due for review'), solved: t('✓ solved'), started: t('• started'), new: t('new') };
   const list = element('ul', 'guide-problems', '');

@@ -21,5 +21,15 @@
     { "name": "Even length, no cycle", "args": [[1, 2, 3, 4], -1], "expected": false },
     { "name": "Same values, no cycle", "args": [[1, 1, 1], -1], "expected": false },
     { "name": "The last node points to itself", "args": [[1, 2, 3, 4, 5], 4], "expected": true }
-  ]
+  ],
+  "js": {
+    "hints": {
+      "2": "slow = fast = head. While fast !== null && fast.next !== null: slow = slow.next; fast = fast.next.next; if (slow === fast) return true. After the loop, return false."
+    },
+    "questions": {
+      "1": "Why does the loop check fast !== null && fast.next !== null?",
+      "2": "A Set of visited nodes also works. Compare its space with the two pointers.",
+      "3": "Why compare the nodes (slow === fast) and not their values? Try [1, 1, 1] with no cycle."
+    }
+  }
 }

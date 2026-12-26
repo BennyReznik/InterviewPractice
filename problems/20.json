@@ -23,5 +23,10 @@
     { "name": "Right counts, wrong kinds", "args": ["(}{)"], "expected": false },
     { "name": "Long and valid", "args": ["([]{[()]})"], "expected": true }
   ],
-  "generated": ["parentheses-large"]
+  "generated": ["parentheses-large"],
+  "js": {
+    "hints": {
+      "2": "Push each opening bracket. For a closing one: if the stack is empty, or its top isn't the matching opener, return false; otherwise pop. At the end, return stack.length === 0."
+    }
+  }
 }

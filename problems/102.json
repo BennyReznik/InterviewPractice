@@ -19,5 +19,13 @@
     { "name": "A full tree", "args": [[1, 2, 3, 4, 5, 6, 7]], "expected": [[1], [2, 3], [4, 5, 6, 7]] },
     { "name": "Gaps between nodes", "args": [[1, 2, 3, 4, null, null, 5]], "expected": [[1], [2, 3], [4, 5]] },
     { "name": "Repeated values", "args": [[1, 1, 1, null, 1]], "expected": [[1], [1, 1], [1]] }
-  ]
+  ],
+  "js": {
+    "hints": {
+      "2": "If root is null, return an empty array. Put root in a queue: an array you push to and shift from. While the queue isn't empty: size = queue.length; repeat size times: shift a node, add its value to this level, and push its children that aren't null. Then add the level to the answer."
+    },
+    "questions": {
+      "0": "Why do you save queue.length before the inner loop? What happens if the loop checks queue.length itself?"
+    }
+  }
 }

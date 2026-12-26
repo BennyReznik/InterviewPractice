@@ -285,6 +285,9 @@ body.details-masked .panel-top { display: none; }
 body.panel-hidden main { grid-template-columns: minmax(0, 1fr) 16px; }
 body.panel-hidden #right { display: none; }
 #description { padding: 10px 14px; white-space: pre-wrap; max-height: 30vh; overflow: auto; }
+#langBar { padding: 0 14px 6px; color: #a0a0a0; font-size: 13px; }
+#langBar select { margin-inline-start: 4px; }
+body.task #langBar { display: none; }
 .editor-wrap { flex: 1; min-height: 260px; position: relative; display: flex; flex-direction: column; }
 #editor { flex: 1; min-height: 260px; }
 .editor-zoom { position: absolute; right: 22px; bottom: 20px; z-index: 5; display: flex; gap: 2px; opacity: .7; }

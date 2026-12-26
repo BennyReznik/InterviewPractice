@@ -19,5 +19,10 @@
     { "name": "Repeated values", "args": [[1, 1, 2]], "expected": [2, 1, 1] },
     { "name": "Three nodes", "args": [[3, 2, 1]], "expected": [1, 2, 3] }
   ],
-  "generated": ["reverse-large"]
+  "generated": ["reverse-large"],
+  "js": {
+    "hints": {
+      "2": "prev = null, curr = head. While curr !== null: next = curr.next; curr.next = prev; prev = curr; curr = next. Return prev."
+    }
+  }
 }

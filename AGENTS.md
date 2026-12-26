@@ -16,8 +16,8 @@ their work. The rules below are the same either way.
 
 | Path | Contents |
 |---|---|
-| `work/latest.json` | the latest run or submit: problem, code, complexities, trace rows, notes, test results |
-| `work/{id}-{slug}/Solution.cs` | the current code for one problem |
+| `work/latest.json` | the latest run or submit: problem, language, code, complexities, trace rows, notes, test results |
+| `work/{id}-{slug}/Solution.cs` or `Solution.js` | the current code for one problem, in C# or JavaScript; `lang` in `notes.json` says which is open |
 | `work/{id}-{slug}/attempts/` | earlier submissions, including the code from before a review started |
 | `work/{id}-{slug}/review.json` | the review schedule: gaps of 3, 4, 10, 20 and 30 days, then every 60 days. `last` says how the newest solve went: `memory`, `help` (same gap again) or `solution` (back the next day) |
 | `work/{id}-{slug}/submit-check.json` | whether the newest submission is all right, which stops the timer (also `submitCheck` in `latest.json`). Don't edit it; see "The timer" below |
@@ -53,7 +53,7 @@ their work. The rules below are the same either way.
   3. The trace table, row by row, against what the code actually does on the trace input in
      `problems/{id}.json`. Tests don't catch trace mistakes, so this matters.
   4. The time and space complexity. Watch for hidden copies (`ToLower`, `ToCharArray`, `Substring`,
-     `Split`) that make the space O(n), and for answers that leave out a variable, such as
+     `Split`; in JavaScript `slice`, spread, `split`) that make the space O(n), and for answers that leave out a variable, such as
      O(n) for work that is O(n · k log k).
   5. The answers to the follow-up questions (`questions` in `latest.json`), once the solution
      passes. Say what's right, what's missing or wrong, and ask a follow-up if an answer is vague.
@@ -69,7 +69,7 @@ their work. The rules below are the same either way.
   every answer, is right; different wording is fine. A real-world task has no trace table: say `true`. When something is
   wrong, `note` says in a sentence which row or question to look at again, without the answer. If you got it wrong, you
   can turn `false` into `true` with another call.
-- **"hint"**: read `work/{id}-{slug}/Solution.cs` for the problem they're on and give **one small
+- **"hint"**: read `work/{id}-{slug}/Solution.cs` (or `Solution.js`) for the problem they're on and give **one small
   hint**: a question, a small input to trace, or the name of the idea. Not the solution.
   The app also has built-in hints (`hints` in `problems/{id}.json`). `hintsShown` in
   `work/{id}-{slug}/notes.json` says how many they've seen, so don't repeat those, and don't
@@ -89,6 +89,9 @@ their work. The rules below are the same either way.
 
 ## How to teach
 
+- **Use their language.** `language` in `latest.json` is `csharp` or `javascript`; write hints and code in it. In JavaScript,
+  `js` in `problems/{id}.json` replaces the hints and questions that name C# types. Watch for `sort()` without a compare function,
+  division without `Math.floor`, and `shift()` on a long array, which is O(n).
 - **Hints before answers.** Show a full solution only when they ask for it, or after several
   attempts at the same bug.
 - **Make them trace by hand.** A small example traced step by step finds most bugs.

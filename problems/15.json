@@ -19,5 +19,10 @@
     { "name": "Repeated left and right values", "args": [[-2, 0, 0, 2, 2]], "expected": [[-2, 0, 2]] },
     { "name": "Repeated first value", "args": [[-4, -4, 1, 3, 2, 2]], "expected": [[-4, 1, 3], [-4, 2, 2]] }
   ],
-  "generated": ["three-sum-large", "three-sum-zeroes"]
+  "generated": ["three-sum-large", "three-sum-zeroes"],
+  "js": {
+    "hints": {
+      "1": "Sort first, with nums.sort((a, b) => a - b): sort() alone compares numbers as text. Then for each i, the rest is Two Sum II on the part after i, with target -nums[i]."
+    }
+  }
 }

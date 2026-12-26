@@ -20,5 +20,14 @@
     { "name": "No runs", "args": [[5], 3], "expected": 0 },
     { "name": "Mixed signs", "args": [[3, 4, 7, 2, -3, 1, 4, 2], 7], "expected": 4 }
   ],
-  "generated": ["subarray-sum-large"]
+  "generated": ["subarray-sum-large"],
+  "js": {
+    "hints": {
+      "2": "Keep a Map of prefix sum → times seen, starting with 0 → 1. For each number: add it to the running sum, add map.get(sum - k) (if present) to the count, then increase the count of sum."
+    },
+    "questions": {
+      "1": "Why does the Map start with 0 → 1? Which runs would be missed without it?",
+      "2": "Why look up prefix - k before adding the current prefix sum to the Map? Try [0, 0, 0] with k = 0."
+    }
+  }
 }

@@ -94,14 +94,14 @@ async function simLoad(focusPlay = false) {
   $('simSay').textContent = '';
   $('simBar').replaceChildren();
   try {
-    const response = await api(`/${problem.id}/simulate`, { method: 'POST', body: JSON.stringify({ test: $('simTest').value }) });
+    const response = await api(`/${problem.id}/simulate`, { method: 'POST', body: JSON.stringify({ test: $('simTest').value, lang: problem.language }) });
     const test = response.result.tests?.[0];
     if (!test) throw new Error(response.result.diagnostics?.[0]?.message || t("The solution couldn't run."));
     const lines = response.code.replace(/\n$/, '').split('\n');
     sim = { steps: test.steps || [], test, lines, html: null, index: 0 };
     if (!simulated) { simulated = true; changed(); }
     if (window.monaco) {
-      monaco.editor.colorize(response.code, 'csharp', { tabSize: 4 })
+      monaco.editor.colorize(response.code, problem.language, { tabSize: 4 })
         .then(html => { if (sim?.lines === lines) { sim.html = html.split(/<br\s*\/?>/); simDrawCode(); } })
         .catch(() => {});
     }
@@ -245,8 +245,8 @@ function simDraw(vars, before, inputs) {
       continue;
     }
     const block = element('div', 'sim-block', '');
-    // A .NET Stack lists its top item first.
-    block.append(element('div', 'sim-name', v.name + (/stack/i.test(v.name) && shape.kind === 'array' ? ' ' + t('(top first)') : '')));
+    // A .NET Stack lists its top item first; a JavaScript stack is an array, which grows at its end.
+    block.append(element('div', 'sim-name', v.name + (/stack/i.test(v.name) && shape.kind === 'array' ? ' ' + (problem.language === 'javascript' ? t('(top last)') : t('(top first)')) : '')));
     if (shape.kind === 'map') block.append(simMap(shape, prevShape?.kind === 'map' ? prevShape : null, before !== null && before !== undefined));
     else if (shape.kind === 'tree') block.append(simTree(shape, prevShape?.kind === 'tree' ? prevShape : null, Boolean(before)));
     else if (shape.kind === 'grid') block.append(simGrid(shape, prevShape?.kind === 'grid' ? prevShape : null));
