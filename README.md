@@ -83,6 +83,14 @@ AI model, so you need no account or API key.
 | Evals | score a feature on a test set, per category, then a release gate that blocks a prompt that is worse, breaks a critical case or costs more |
 | Production and safety | a model client with retries, a fallback model and a daily budget, then a guard that checks every reply before the customer sees it |
 
+**Labs with a real model** (in the AI engineer path, optional): write the prompt as well as the code, and a real model
+answers. The first one, **Ticket sorter** in the "Calling a model" stage, sorts customer messages for a shop. **Run the
+examples** shows what the model said to each message; **Submit** adds hidden examples and compares your score with the
+pass mark, because a model's answers vary. A lab runs Claude Code (`claude`) on your computer, with your own account and
+no API key: install it and sign in once, as for the [tutor](#practice-with-an-ai-tutor). Every example is at least one
+model call and counts toward your plan's limits; Haiku, the first model in the list, is the lightest. Labs aren't part of the
+review schedule, and need the downloaded version, not Docker.
+
 **AI questions** (choose them in the menu): 68 questions in thirteen subjects: using AI at work,
 how LLMs work, building with LLMs, designing AI features, safety and risk, your experience with AI, agents,
 AI in production, RAG in depth, model calls in depth, agents in depth, evals in depth, and production in depth. **Subject** narrows the list to one of them. Write your answer, then **Show key points**
@@ -369,6 +377,7 @@ old `work` folder into the work folder (see [Download](#download-nothing-to-inst
 | `work/{problem}/review.json` | when the problem is due for review |
 | `work/{problem}/mistake.json` | your note on what went wrong, for the next review |
 | `work/{problem}/attempts/` | every submission with its results |
+| `work/labs/` | your code and scores in the labs with a real model |
 | `work/quiz.json` | how each problem went in the pattern quiz |
 | `work/latest.json` | the latest run, or the latest written answer you saved |
 | `work/ai/{id}.json` | your answer to an AI question |
@@ -385,6 +394,7 @@ old `work` folder into the work folder (see [Download](#download-nothing-to-inst
 | `verify/` | reference and known-bad solutions |
 | `src/Web/` | the website's endpoints |
 | `src/Coding/` | coding problems: running and judging code, the debugger, editor help, review schedules |
+| `src/Labs/` | the labs: running your code against a real model, and scoring it |
 | `src/Written/` | written questions and diagrams |
 | `src/Tutor/` | the AI tutor: MCP tools, agent setup, the chat window |
 | `src/Storage/` | the work folder and the log files |
@@ -428,6 +438,15 @@ For a task of the AI engineer path, set `lesson` to its stage in `src/wwwroot/ai
 (ids 91xx for the first stage, 92xx for the second, and so on). The stage also lists the ids of its questions from `questions/ai.json`.
 
 Then add solutions in `verify/` and run the checks, as for a problem (steps 3 and 4 above).
+
+## Add a lab with a real model
+
+Add a folder `problems/labs/{id}-{slug}/`, copying an existing one, and list its id under `labs` in its stage in
+`src/wwwroot/ai-path.json` and `ai-path.he.json`. It has the same `.cs` files as a real-world task; `Tests.cs` passes the model calls to the app through `Ask`.
+`lab.json` has the description, the hints, `passMark`, `maxCalls` (for one example) and the `cases`: a message, the right
+answer, what makes it interesting (`about`), and `hidden` for the ones only Submit uses. Make sure the description's rules decide every
+case. Put a reference solution in `verify/labs/`, and run the lab with it a few times to choose the pass mark. The checks use
+scripted answers and never call a real model.
 
 ## Checks
 
@@ -484,7 +503,8 @@ requested by the user or the person installing or operating it, with one excepti
 downloaded program asks GitHub (api.github.com) whether a newer release is out. That request carries nothing about
 you or your work; GitHub sees your IP address, as with any web request. It listens only on your own computer. When you
 use the chat, your message and the open work go to the AI tool you chose (Claude Code, Codex CLI or Gemini CLI),
-which runs with your own account under its own privacy policy. An AI app you connect yourself over MCP can read
+which runs with your own account under its own privacy policy. A lab with a real model sends your prompt and the lab's
+example messages to Claude Code in the same way, only when you run it. An AI app you connect yourself over MCP can read
 your work the same way. If you connect Telegram, the daily summary goes through Telegram, and through the
 [summary server](#the-daily-summary-on-your-phone) unless you use your own bot; that section says what the server keeps.
 

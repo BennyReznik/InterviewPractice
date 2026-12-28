@@ -1,5 +1,5 @@
 {
-  "intro": "How to build software on top of AI models, one stage at a time. Read the lesson, build the pieces in C#, then answer the interview questions. The tasks use small stand-ins for the AI model, so you need no account or API key.",
+  "intro": "How to build software on top of AI models, one stage at a time. Read the lesson, build the pieces in C#, then answer the interview questions. The tasks use small stand-ins for the AI model, so you need no account or API key. Only the optional labs call a real model.",
   "stages": [
     {
       "lesson": "AI 1. Answers from documents",
@@ -83,6 +83,7 @@
         ] }
       ],
       "tasks": [9201, 9202],
+      "labs": [9291],
       "questions": [5, 6, 47, 26, 24, 25, 48, 45, 46, 49, 50, 14]
     },
     {

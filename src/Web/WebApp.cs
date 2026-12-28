@@ -214,7 +214,7 @@ public static class WebApp
 
         // Editor help: completion, parameter hints and errors while typing. Analysis only, nothing runs.
         // ProblemId: for a real-world task, so the types in its project are known.
-        Project? ProjectOf(int? id) => id is { } i ? problems.GetValueOrDefault(i)?.Project : null;
+        Project? ProjectOf(int? id) => id is { } i ? problems.GetValueOrDefault(i)?.Project ?? store.Labs.GetValueOrDefault(i)?.Project : null;
         app.MapPost("/api/lang/complete", async (CodePosition p, CancellationToken token) =>
             p.Code.Length > LanguageService.MaxCode ? Results.BadRequest() : Results.Ok(await LanguageService.CompleteAsync(p, token, ProjectOf(p.ProblemId))));
         app.MapPost("/api/lang/signature", async (CodePosition p, CancellationToken token) =>
@@ -283,6 +283,57 @@ public static class WebApp
                 log.LogInformation("Chat with {Agent} answered in {Seconds} s", r.Agent, timer.Elapsed.TotalSeconds.ToString("0"));
             }
             else log.LogWarning("Chat with {Agent} failed: {Reason}", r.Agent, failed);
+        });
+
+        // Labs with a real model (see LabRunner): Claude Code on this computer answers, so not in Docker.
+        var labGate = new SemaphoreSlim(1); // one run at a time: each one starts several copies of Claude Code
+        app.MapGet("/api/labs", () => store.Labs.Values.OrderBy(l => l.Id)
+            .Select(l => new { l.Id, l.Title, l.Lesson, l.PassMark, Total = l.Cases.Count, store.LoadLab(l).Best }));
+        app.MapGet("/api/labs/{id:int}", (int id) =>
+        {
+            if (!store.Labs.TryGetValue(id, out var lab)) return Results.NotFound();
+            var work = store.LoadLab(lab);
+            return Results.Ok(new
+            {
+                lab.Id, lab.Title, lab.Lesson, lab.Description, lab.PassMark, lab.MaxCalls, lab.Hints, lab.Starter, lab.Project!.Edit, lab.Project.Files, lab.Project.Keep,
+                Examples = lab.Cases.Where(c => !c.Hidden), Total = lab.Cases.Count, work.Code, work.Revision, work.Last, work.Best,
+                Local = local, Installed = local && ClaudeLabModel.Installed, ClaudeLabModel.Models,
+                Setup = Chat.Agents(local).First(a => a.Id == "claude-code").Setup
+            });
+        });
+        app.MapPut("/api/labs/{id:int}/code", (int id, LabCode input) => !store.Labs.TryGetValue(id, out var lab) ? Results.NotFound()
+            : input.Code.Length > LanguageService.MaxCode ? Results.BadRequest(new { error = "The code is too long." })
+            : store.SaveLab(lab, input.Code, input.Revision) is { } saved ? Results.Ok(new { saved.Revision }) : Results.Conflict());
+        app.MapPost("/api/labs/{id:int}/run", async (int id, LabRunInput input, HttpContext ctx) =>
+        {
+            async Task Refuse(int status, string error)
+            {
+                ctx.Response.StatusCode = status;
+                await ctx.Response.WriteAsJsonAsync(new { error });
+            }
+            if (!store.Labs.TryGetValue(id, out var lab)) { ctx.Response.StatusCode = 404; return; }
+            if (!local) { await Refuse(400, "The labs need the downloaded version: Docker can't run Claude Code on your computer."); return; }
+            if (!ClaudeLabModel.Models.Contains(input.Model)) { await Refuse(400, "Choose a model from the list."); return; }
+            if (input.Code.Length > LanguageService.MaxCode) { await Refuse(400, "The code is too long."); return; }
+            if (!await labGate.WaitAsync(0)) { await Refuse(400, "Another lab run is still going. Wait for it, or stop it."); return; }
+            try
+            {
+                if (store.SaveLab(lab, input.Code, input.Revision) is not { } saved) { ctx.Response.StatusCode = 409; return; }
+                ctx.Response.ContentType = "text/event-stream";
+                ctx.Response.Headers["X-Revision"] = saved.Revision.ToString();
+                async Task Emit(LabEvent e)
+                {
+                    if (e.Type == "error") log.LogWarning("Lab {Id} stopped: {Reason}", id, e.Text);
+                    await ctx.Response.WriteAsync($"data: {JsonSerializer.Serialize(e, Problems.Json)}\n\n", ctx.RequestAborted);
+                    await ctx.Response.Body.FlushAsync(ctx.RequestAborted);
+                }
+                var totals = await LabRunner.RunAsync(lab, input.Code, input.Submit, new ClaudeLabModel(input.Model).AskAsync, Emit, ctx.RequestAborted);
+                if (totals is null) return;
+                log.LogInformation("Lab {Id} with {Model}: {Passed} of {Total}, {Calls} model calls", id, input.Model, totals.Passed, totals.Total, totals.Calls);
+                if (input.Submit) store.SaveLabScore(lab, new(totals.Passed, totals.Total, input.Model, DateTime.UtcNow));
+            }
+            catch (OperationCanceledException) { log.LogInformation("Lab {Id} was stopped", id); } // Stop, or the page was closed
+            finally { labGate.Release(); }
         });
 
         // A newer release on GitHub, for the downloaded version: 200 with its version, page and zip, or 204.

@@ -33,7 +33,7 @@ function addMenuItem(track, title) {
 function markMenu(track) {
   currentTrack = track;
   for (const b of $('trackList').querySelectorAll('button')) {
-    if (b.dataset.track === track) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    if (b.dataset.track === (track === 'lab' ? 'path' : track)) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   }
   if (narrowScreen.matches) openMenu(false);
 }

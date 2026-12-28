@@ -208,7 +208,7 @@ public static class Chat
     static string Tail(string text) => text.Length > 600 ? "…" + text[^600..] : text.Trim();
 
     /// <summary>Runs the program and hands each line of its output to onLine. Code -1: it took too long and was stopped.</summary>
-    static async Task<(int Code, string Error)> RunAsync(string program, string[] args, string input, string folder, Func<string, Task> onLine, CancellationToken token)
+    internal static async Task<(int Code, string Error)> RunAsync(string program, string[] args, string input, string folder, Func<string, Task> onLine, CancellationToken token)
     {
         // .cmd and .bat files (how npm installs commands on Windows) run through cmd.exe. The prompt goes on
         // standard input, never on the command line, so nothing in it is read by cmd.exe.

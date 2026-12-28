@@ -36,6 +36,21 @@ public static class Child
             };
             type?.Assembly.GetType("__Dbg")?.GetField("OnStep")?.SetValue(null, record);
         }
+        // A lab's code calls a model: the messages go to the app, which makes the call and writes the reply back.
+        if (request.Lab)
+        {
+            var answers = Console.In;
+            Console.SetIn(TextReader.Null);
+            type?.GetField("Ask")?.SetValue(null, (Func<string, string>)(messages =>
+            {
+                lock (answers)
+                {
+                    reply.WriteLine(JsonSerializer.Serialize(new ChildReply(false, null, null, null, 0, Ask: messages), Problems.Json));
+                    var answer = JsonNode.Parse(answers.ReadLine() ?? throw new IOException("The app stopped answering."))!;
+                    return answer["text"]?.GetValue<string>() ?? throw new InvalidOperationException(answer["error"]!.GetValue<string>());
+                }
+            }));
+        }
         reply.WriteLine("ready");
 
         foreach (var args in request.Tests)

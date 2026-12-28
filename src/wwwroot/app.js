@@ -354,7 +354,7 @@ async function switchLanguage(lang) {
 }
 
 // The timer counts only while the problem is on screen, not in the pattern guide, the quiz or the written questions.
-const codingShown = () => !['written', 'guide', 'quiz', 'summary'].some(c => document.body.classList.contains(c));
+const codingShown = () => !['written', 'guide', 'quiz', 'summary', 'lab'].some(c => document.body.classList.contains(c));
 
 // Pausing is remembered for the attempt in this browser, so a refresh keeps the timer stopped.
 // The running time is saved when the page closes or reloads, so it doesn't go back to the last save.
@@ -1067,13 +1067,15 @@ async function run(submit) {
 // Editor
 
 const types = 'Array ArgumentException Console Dictionary HashSet IDictionary IEnumerable IList KeyValuePair LinkedList List Math PriorityQueue Queue SortedDictionary SortedSet Stack StringBuilder'.split(' ');
+// What the editor in front belongs to, a problem or a lab: the server knows the other files of its project.
+const openCode = () => document.body.classList.contains('lab') ? lab.data : problem;
 // Editor help comes from the C# compiler on the server: it knows the type of every variable.
 async function lang(path, body, token) {
   const abort = new AbortController();
   token?.onCancellationRequested(() => abort.abort());
   try {
     const response = await fetch('/api/lang/' + path, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, problemId: problem?.id }), signal: abort.signal
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, problemId: openCode()?.id }), signal: abort.signal
     });
     return response.ok ? await response.json() : null;
   } catch {
@@ -1084,15 +1086,15 @@ async function lang(path, body, token) {
 const suggestionsOn = () => $('suggest').checked;
 let checkTimer = 0;
 
-// Errors while typing, shortly after you stop.
-function scheduleCheck() {
+// Errors while typing, shortly after you stop. Also used by the labs (lab.js), with their own editor.
+function scheduleCheck(from = editor) {
   clearTimeout(checkTimer);
-  const model = editor.getModel();
+  const model = from.getModel();
   if (!suggestionsOn()) { monaco.editor.setModelMarkers(model, 'live', []); return; }
   checkTimer = setTimeout(async () => {
     const version = model.getVersionId();
     const errors = model.getLanguageId() === 'javascript' ? await checkJavaScript(model) : await lang('check', { code: model.getValue() });
-    if (!errors || model.getVersionId() !== version) return; // typed again meanwhile
+    if (!errors || model.isDisposed() || model.getVersionId() !== version) return; // typed again meanwhile
     monaco.editor.setModelMarkers(model, 'judge', []); // these replace the errors from the last run
     monaco.editor.setModelMarkers(model, 'live', errors.map(d => {
       const word = model.getWordAtPosition({ lineNumber: d.line, column: d.column });
@@ -1288,7 +1290,7 @@ require(['vs/editor/editor.main'], async () => {
       const here = new monaco.Range(position.lineNumber, position.column, position.lineNumber, position.column);
       if (!result) return { range: here, text: '', rejectReason: t("The app is not responding, so it can't rename now.") };
       if (result.error) return { range: here, text: '', rejectReason: t(result.error) };
-      if (problem?.keep.includes(result.name))
+      if (openCode()?.keep.includes(result.name))
         return { range: here, text: '', rejectReason: t('The tests use {0} by name, so it keeps its name.', result.name) };
       const range = result.ranges.map(renameRange).find(r => r.containsPosition(position)) ?? renameRange(result.ranges[0]);
       return { range, text: result.name };

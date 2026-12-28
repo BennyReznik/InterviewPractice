@@ -26,27 +26,31 @@ const writtenStatus = text => { $('writtenStatus').textContent = text; };
 
 // "coding" shows the editor, "patterns" the pattern guide (patterns.js), "quiz" the pattern quiz (quiz.js), "path"
 // the AI engineer path (path.js) and "design-patterns" the design patterns (design.js), both in the guide's view;
-// any other value is a written track, such as "ai".
-// lesson: for the guide and the path, the lesson to show; for the design patterns, the pattern.
+// "lab" is a lab with a real model (lab.js); any other value is a written track, such as "ai".
+// lesson: for the guide and the path, the lesson to show; for the design patterns, the pattern; for a lab, its id.
 async function showTrack(name, lesson) {
   const isGuide = name === 'patterns';
   const isQuiz = name === 'quiz';
   const isPath = name === 'path';
   const isDesign = name === 'design-patterns';
   const isSummary = name === 'summary';
-  const isWritten = name !== 'coding' && !isGuide && !isQuiz && !isPath && !isDesign && !isSummary;
+  const isLab = name === 'lab';
+  const isWritten = name !== 'coding' && !isGuide && !isQuiz && !isPath && !isDesign && !isSummary && !isLab;
+  if (labShown()) await saveLab().catch(() => {});
   await saveAnswer().catch(() => {}); // before the track, and with it the diagram setting, changes
   document.body.classList.toggle('written', isWritten);
   document.body.classList.toggle('guide', isGuide || isPath || isDesign);
   $('guideView').setAttribute('aria-label', isPath ? t('AI engineer path') : isDesign ? t('Design patterns') : t('Pattern guide'));
   document.body.classList.toggle('quiz', isQuiz);
   document.body.classList.toggle('summary', isSummary);
+  document.body.classList.toggle('lab', isLab);
   markMenu(name);
   localStorage.setItem('track', name);
   if (isWritten) await loadWrittenList(name).catch(e => writtenStatus(e.message));
   if (isGuide) await showGuide(lesson).catch(e => $('guideMain').replaceChildren(e.message));
   if (isPath) await showPath(lesson).catch(e => $('guideMain').replaceChildren(e.message));
   if (isDesign) await showDesign(lesson).catch(e => $('guideMain').replaceChildren(e.message));
+  if (isLab) await showLab(lesson).catch(e => $('labMain').replaceChildren(e.message));
   if (isSummary) await showSummary().catch(summaryFailed);
   if (isQuiz) await showQuiz().catch(e => $('quizMain').replaceChildren(e.message));
 }
@@ -261,8 +265,10 @@ function togglePoints() {
   try {
     const tracks = await writtenApi('');
     tracks.forEach(track => addMenuItem(track.track, t(track.title)));
+    // The scripts after this one have the other views, such as the daily summary and the labs.
+    if (document.readyState === 'loading') await new Promise(done => addEventListener('DOMContentLoaded', done, { once: true }));
     const saved = localStorage.getItem('track');
-    if (saved && (['patterns', 'quiz', 'path', 'design-patterns', 'summary'].includes(saved) || tracks.some(t => t.track === saved))) await showTrack(saved);
+    if (saved && (['patterns', 'quiz', 'path', 'design-patterns', 'summary', 'lab'].includes(saved) || tracks.some(t => t.track === saved))) await showTrack(saved);
   } catch {
     // Without written questions the page is just the coding practice.
   }

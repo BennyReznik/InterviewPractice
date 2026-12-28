@@ -15,9 +15,11 @@ public record JudgeResult(string Status, List<Diagnostic> Diagnostics, List<Test
     public int Total => Tests.Count(t => !t.Custom);
 }
 
-public record ChildRequest(string Assembly, string Method, List<JsonArray> Tests, int? ResultArg, bool Debug = false, bool Cycle = false, string Type = "Solution", JsCall? Js = null);
+public record ChildRequest(string Assembly, string Method, List<JsonArray> Tests, int? ResultArg, bool Debug = false, bool Cycle = false, string Type = "Solution", JsCall? Js = null,
+    bool Lab = false); // Lab: the code asks for model calls while it runs, see LabRunner
 public record ChildReply(bool Ok, JsonNode? Result, string? Error, string? Output, double Ms, List<DebugStep>? Steps = null,
-    bool TimedOut = false, string? Actual = null); // Actual: what to show when it isn't JSON (undefined)
+    bool TimedOut = false, string? Actual = null, // Actual: what to show when it isn't JSON (undefined)
+    string? Ask = null); // Ask: not a result yet, but a lab's messages for the model, as JSON
 
 public static class Judge
 {
@@ -103,9 +105,8 @@ public static class Judge
             .Distinct().Take(20).ToList();
     }
 
-    static (byte[]? Assembly, List<Diagnostic> Diagnostics) Compile(Problem problem, string code, bool debug = false)
+    internal static (byte[]? Assembly, List<Diagnostic> Diagnostics) Compile(Project? project, string code, bool debug = false)
     {
-        var project = problem.Project;
         var tree = CSharpSyntaxTree.ParseText(Wrap(code, project).Source);
         SyntaxTree[] trees = debug
             ? [Instrumenter.Rewrite(tree, TreesAround(project), References), CSharpSyntaxTree.ParseText(Instrumenter.Recorder)]
@@ -122,17 +123,13 @@ public static class Judge
     {
         var request = new ChildRequest("", problem.Method, [], problem.ResultArg, debug, problem.Cycle, problem.Project is null ? "Solution" : Project.TestsClass);
         if (problem.Call is { } call) return (request with { Js = call with { Code = code } }, []);
-        var (assembly, diagnostics) = Compile(problem, code, debug);
+        var (assembly, diagnostics) = Compile(problem.Project, code, debug);
         return assembly is null ? (null, diagnostics) : (request with { Assembly = Convert.ToBase64String(assembly) }, []);
     }
 
-    static async Task<(List<TestResult> Results, Diagnostic? Syntax)> ExecuteAsync(Problem problem, ChildRequest request, List<TestCase> tests)
+    /// <summary>How to start this program as the child that runs submitted code (see Child), with a memory limit in bytes, in hexadecimal.</summary>
+    internal static ProcessStartInfo ChildProcess(string memory)
     {
-        // JavaScript code is timed in the child, without building its inputs, so here it only gets a limit for when the child hangs.
-        bool js = request.Js is not null;
-        var limit = js ? JavaScript.TestLimit : TestLimit;
-        var wait = js ? StartLimit : TestLimit;
-        var results = new List<TestResult>();
         var info = new ProcessStartInfo(Environment.ProcessPath!)
         {
             RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true, CreateNoWindow = true
@@ -142,9 +139,18 @@ public static class Judge
         if (Path.GetFileNameWithoutExtension(Environment.ProcessPath) == "dotnet")
             info.ArgumentList.Add(typeof(Judge).Assembly.Location);
         info.ArgumentList.Add("child");
-        info.Environment["DOTNET_GCHeapHardLimit"] = js ? "0x20000000" : "0x10000000"; // 512 MB for JavaScript, whose objects are bigger; 256 MB for C#
+        info.Environment["DOTNET_GCHeapHardLimit"] = memory;
+        return info;
+    }
 
-        using var process = Process.Start(info)!;
+    static async Task<(List<TestResult> Results, Diagnostic? Syntax)> ExecuteAsync(Problem problem, ChildRequest request, List<TestCase> tests)
+    {
+        // JavaScript code is timed in the child, without building its inputs, so here it only gets a limit for when the child hangs.
+        bool js = request.Js is not null;
+        var limit = js ? JavaScript.TestLimit : TestLimit;
+        var wait = js ? StartLimit : TestLimit;
+        var results = new List<TestResult>();
+        using var process = Process.Start(ChildProcess(js ? "0x20000000" : "0x10000000"))!; // 512 MB for JavaScript, whose objects are bigger; 256 MB for C#
         var stderr = process.StandardError.ReadToEndAsync();
         string? failure = null;   // set once the process can't continue
         string failureStatus = "runtime-error";

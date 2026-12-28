@@ -70,7 +70,7 @@ public static class Verify
         List<(string, bool)> checks;
         try
         {
-            checks = [.. await UnitChecks(problems, dir), .. await WebChecks.RunAsync()];
+            checks = [.. await UnitChecks(problems, dir), .. await LabChecks.RunAsync(dir), .. await WebChecks.RunAsync()];
         }
         catch (Exception e)
         {

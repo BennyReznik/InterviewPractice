@@ -31,6 +31,8 @@ their work. The rules below are the same either way.
 | `questions/{track}.json` | written questions, such as AI questions, with the key points of a good answer |
 | `work/{track}/{id}.json` | their answer to one written question |
 | `work/{track}/earlier/{id}.json` | their answers from before **Answer again**. When it isn't empty, say what improved, once you've reviewed the new answer |
+| `work/labs/{id}-{slug}.json` | their code and scores in a lab with a real model |
+| `problems/labs/{id}-{slug}/` | a lab: `lab.json` with the rules and examples, and its project files. **Don't give away the `hidden` examples** |
 | `work/summary/{date}.json` | the advice an agent wrote about a day of practice |
 | `work/telegram.json` | has a secret token: **don't open it** |
 | `verify/` | reference solutions: **don't open these while tutoring** |

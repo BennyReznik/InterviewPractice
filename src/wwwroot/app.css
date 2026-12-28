@@ -191,6 +191,24 @@ button.link { background: none; border: 0; padding: 0; color: #8cc8ff; text-deco
 #fileView[hidden] { display: none; }
 body.task .pair, body.task #traceLabel, body.task #traceGuide, body.task #traceHidden, body.task #right > .scroll, body.task #addRow,
 body.task #right > div:has(> #addRow), body.task .panel-top { display: none; }
+/* A lab with a real model (lab.js): the task, an editor, and a table with what the model said. */
+body.lab .coding-only { display: none !important; }
+#labView { display: none; }
+body.lab #labView { display: block; flex: 1; min-height: 0; overflow: auto; }
+#labMain { max-width: 1100px; margin: 0 auto; padding: 14px 22px 70px; line-height: 1.55; }
+#labMain h2 { margin: 6px 0 4px; }
+#labMain details { margin: 4px 0; }
+.lab-text { white-space: pre-wrap; }
+#labEditor { height: 460px; margin: 10px 0; border: 1px solid #3c3c3c; }
+.lab-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+.lab-setup { padding: 10px 16px; background: #222225; border-inline-start: 3px solid #d7ba7d; border-radius: 4px; }
+.lab-score { font-size: 17px; font-weight: 600; }
+.lab-score.good, .lab-good { color: #7ec97e; }
+.lab-score.bad { color: #d7ba7d; }
+.lab-bad, .lab-error { color: #f48771; }
+.lab-error, .lab-said { white-space: pre-wrap; overflow-wrap: anywhere; }
+.lab-said { max-height: 160px; overflow: auto; }
+
 /* The pattern quiz: one story at a time, with the patterns to choose from (quiz.js). */
 body.summary .coding-only { display: none !important; }
 #summaryView { display: none; }
@@ -507,13 +525,13 @@ button.link.version.static { cursor: default; text-decoration: none; }
    and text that can be in either language (problems, hints, your answers, the tutor's replies) takes the direction of its
    own first letters. */
 #settingsButton { margin-top: 8px; border-top: 1px solid #333; border-radius: 0 0 5px 5px; padding-top: 9px; }
-[dir=rtl] .monaco-editor, [dir=rtl] #editor, [dir=rtl] #fileView, [dir=rtl] pre, [dir=rtl] code, [dir=rtl] .big-o,
+[dir=rtl] .monaco-editor, [dir=rtl] #editor, [dir=rtl] #labEditor, [dir=rtl] #fileView, [dir=rtl] pre, [dir=rtl] code, [dir=rtl] .big-o,
 [dir=rtl] #rows, [dir=rtl] .scroll:has(> #rows), [dir=rtl] #customs textarea, [dir=rtl] #simView, [dir=rtl] .sim-picture, [dir=rtl] .stepper input[type=range],
 [dir=rtl] .vars, [dir=rtl] #fileTabs, [dir=rtl] #timer { direction: ltr; }
 [dir=rtl] pre, [dir=rtl] .vars td { text-align: left; }
 [dir=rtl] :is(#description, #hints li, #questions li, #writtenQuestion, #writtenPoints li, #writtenList, #writtenGroup, #writtenIntro,
   .quiz-story, .quiz-feedback p, .chat-msg, .feedback-text, #traceLabel, #traceGuideList, .test, #due, #mistakeNote, .mistake-text,
-  .guide-table td, #writtenAnswer, #chatInput, .mistake-field input, #chatAbout) { unicode-bidi: plaintext; text-align: start; }
+  .guide-table td, .lab-text, .lab-error, .lab-said, #writtenAnswer, #chatInput, .mistake-field input, #chatAbout) { unicode-bidi: plaintext; text-align: start; }
 /* The editor stays on the left and the panel on the right, as in English; each side keeps Hebrew right to left inside. */
 [dir=rtl] main { direction: ltr; }
 [dir=rtl] #left, [dir=rtl] #right { direction: rtl; }

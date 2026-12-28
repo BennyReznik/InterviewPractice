@@ -23,6 +23,7 @@ public class WorkStore(string root)
     public string Root { get; } = Directory.CreateDirectory(root).FullName;
     public Dictionary<int, Problem> Problems { get; } = Practice.Problems.Load();
     public Dictionary<string, WrittenTrack> Tracks { get; } = Written.Load();
+    public Dictionary<int, Lab> Labs { get; } = Practice.Labs.Load();
     public Lock SaveLock { get; } = new();
 
     public static string DefaultRoot(bool local) => Environment.GetEnvironmentVariable("WORK_DIR")
@@ -262,6 +263,46 @@ public class WorkStore(string root)
             Write(AnswerPath(track, id), JsonSerializer.Serialize(empty, Pretty));
             File.Delete(FeedbackPath(track, id));
             return empty;
+        }
+    }
+
+    // Labs with a real model: the code and the scores, in one file each.
+
+    string LabPath(Lab lab) => Path.Combine(Root, "labs", $"{lab.Key}.json");
+
+    public LabWork LoadLab(Lab lab) => File.Exists(LabPath(lab))
+        ? JsonSerializer.Deserialize<LabWork>(File.ReadAllText(LabPath(lab)), Practice.Problems.Json)!
+        : new LabWork(lab.Starter, 0);
+
+    void WriteLab(Lab lab, LabWork work)
+    {
+        Directory.CreateDirectory(Path.Combine(Root, "labs"));
+        Write(LabPath(lab), JsonSerializer.Serialize(work, Pretty));
+    }
+
+    /// <summary>Returns null if a newer copy was saved elsewhere, for example in another tab.</summary>
+    public LabWork? SaveLab(Lab lab, string code, int revision)
+    {
+        lock (SaveLock)
+        {
+            var work = LoadLab(lab);
+            if (work.Revision != revision) return null;
+            if (work.Code == code) return work;
+            work = work with { Code = code, Revision = revision + 1 };
+            WriteLab(lab, work);
+            return work;
+        }
+    }
+
+    /// <summary>The score of a Submit. The best one stays until a higher score.</summary>
+    public LabWork SaveLabScore(Lab lab, LabScore score)
+    {
+        lock (SaveLock)
+        {
+            var work = LoadLab(lab);
+            work = work with { Last = score, Best = work.Best is { } best && best.Passed >= score.Passed ? best : score };
+            WriteLab(lab, work);
+            return work;
         }
     }
 

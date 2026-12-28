@@ -19,6 +19,8 @@ async function showPath(lesson) {
   if (currentTrack !== 'path') return; // something else was chosen while this was loading
   const stage = data.stages.find(s => s.lesson === (lesson ?? localStorage.getItem('pathStage'))) ?? data.stages[0];
   localStorage.setItem('pathStage', stage.lesson);
+  const labs = stage.labs ? [await labLinks(stage.labs)] : [];
+  if (currentTrack !== 'path') return;
 
   $('guideIntro').textContent = data.intro;
   $('guideNav').replaceChildren(...data.stages.map(s => {
@@ -27,10 +29,10 @@ async function showPath(lesson) {
     return b;
   }));
   const byId = (items, ids) => ids.map(id => items.find(i => i.id === id)).filter(Boolean);
-  showStage(stage, byId(tasks, stage.tasks), byId(questions, stage.questions));
+  showStage(stage, byId(tasks, stage.tasks), byId(questions, stage.questions), labs);
 }
 
-function showStage(stage, tasks, questions) {
+function showStage(stage, tasks, questions, labs) {
   const marks = { due: t('↻ due for review'), solved: t('✓ solved'), started: t('• started'), new: t('new') };
   const solved = tasks.filter(t => ['solved', 'due'].includes(t.status)).length;
   const answered = questions.filter(q => q.answered).length;
@@ -51,6 +53,7 @@ function showStage(stage, tasks, questions) {
       ...(s.table ? [guideTable(s.table.head, s.table.rows)] : []),
       ...(s.code ? [element('pre', 'guide-code', s.code)] : []))),
     guideSection(t('Build it'), element('p', 'note', t('Write one method in a small project. Start with the first one.')), build),
+    ...labs,
     guideSection(t('Interview questions'), element('p', 'note', t('Answer in your own words, then compare with the key points.')), ask));
   $('guideMain').scrollTop = 0;
 }

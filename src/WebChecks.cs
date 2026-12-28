@@ -689,6 +689,29 @@ public static class WebChecks
                 .Where(p => p!["lesson"]!.GetValue<string>() == stage["lesson"]!.GetValue<string>()).Select(p => p!["id"]!.GetValue<int>()).ToList();
             return listed.Count > 0 && listed.SequenceEqual(stage["tasks"]!.AsArray().Select(t => t!.GetValue<int>()));
         });
+        await Check("site: a lab is served without its hidden examples, keeps its code, and says when Claude Code isn't there", async () =>
+        {
+            var lab = await Json(await http.GetAsync("/api/labs/9291"));
+            var code = lab["code"]!.GetValue<string>() + "// mine\n";
+            Task<HttpResponseMessage> Save(int revision) => http.PutAsync("/api/labs/9291/code",
+                new StringContent(new JsonObject { ["code"] = code, ["revision"] = revision }.ToJsonString(), Encoding.UTF8, "application/json"));
+            var saved = await Save(0);
+            var old = await http.PutAsync("/api/labs/9291/code", new StringContent("""{"code":"old","revision":0}""", Encoding.UTF8, "application/json"));
+            var again = await Json(await http.GetAsync("/api/labs/9291"));
+            var badModel = await Post("/api/labs/9291/run", new JsonObject { ["code"] = code, ["revision"] = 1, ["model"] = "x --tools all", ["submit"] = false });
+            var errors = await Json(await Post("/api/lang/check", new JsonObject { ["code"] = code, ["problemId"] = 9291 }));
+            var path = Environment.GetEnvironmentVariable("PATH");
+            Environment.SetEnvironmentVariable("PATH", work); // no claude there
+            string run;
+            try { run = await (await Post("/api/labs/9291/run", new JsonObject { ["code"] = code, ["revision"] = 1, ["model"] = "haiku", ["submit"] = true })).Content.ReadAsStringAsync(); }
+            finally { Environment.SetEnvironmentVariable("PATH", path); }
+            var list = await Json(await http.GetAsync("/api/labs"));
+            return lab["examples"]!.AsArray().Count < lab["total"]!.GetValue<int>() && lab["examples"]!.AsArray().All(e => !e!["hidden"]!.GetValue<bool>())
+                && !lab.ToJsonString().Contains("TaskTests") && saved.IsSuccessStatusCode && old.StatusCode == HttpStatusCode.Conflict
+                && again["code"]!.GetValue<string>() == code && again["revision"]!.GetValue<int>() == 1 && badModel.StatusCode == HttpStatusCode.BadRequest
+                && errors.AsArray().Count == 0 && run.Contains("\"error\"") && run.Contains("claude command wasn") && !run.Contains("\"done\"")
+                && list.AsArray().Single()!["best"] is null;
+        });
         await Check("site: the design patterns are served", async () =>
             (await Json(await http.GetAsync("/design-patterns.json")))["patterns"]!.AsArray().Count >= 16);
         return checks;
