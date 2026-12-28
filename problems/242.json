@@ -27,5 +27,27 @@
     "questions": {
       "1": "An array of 26 numbers and a Map both work for the counts. When would you pick each, and what is the space of each?"
     }
+  },
+  "simulation": {
+    "lines": [
+      { "csharp": [1], "javascript": [1], "text": "Gets two words and says whether they use the same letters, each the same number of times." },
+      { "csharp": [3], "javascript": [2], "text": "Compares the lengths." },
+      { "csharp": [4], "javascript": [2], "text": "If they differ, the words can't be anagrams." },
+      { "csharp": [5], "javascript": [3], "text": "Prepares a count for each letter." },
+      { "csharp": [6], "javascript": [4], "text": "Goes through the first word." },
+      { "csharp": [7], "javascript": [4], "text": "Adds 1 to the count of each letter." },
+      { "csharp": [8], "javascript": [5], "text": "Goes through the second word, using up those counts." },
+      { "csharp": [9], "text": "Takes 1 off this letter's count, and checks that there was one left to take." },
+      { "csharp": [10], "text": "If there wasn't, the second word has a letter too many: not an anagram." },
+      { "csharp": [11], "javascript": [9], "text": "The lengths are equal and no letter ran out, so every count matched." },
+      { "javascript": [6], "text": "Checks whether any of this letter are left to use. If not, the second word has a letter too many: not an anagram." },
+      { "javascript": [7], "text": "Uses one up: takes 1 off this letter's count." }
+    ],
+    "names": [
+      { "csharp": ["s"], "javascript": ["s"], "text": "the first word" },
+      { "csharp": ["t"], "javascript": ["t"], "text": "the second word" },
+      { "csharp": ["c"], "javascript": ["counts"], "text": "how many of each letter are still unused" },
+      { "csharp": ["x"], "javascript": ["c"], "text": "the current letter" }
+    ]
   }
 }

@@ -24,5 +24,20 @@
     "hints": {
       "2": "if (root === null) return 0; return 1 + Math.max(maxDepth(root.left), maxDepth(root.right));"
     }
+  },
+  "simulation": {
+    "lines": [
+      { "csharp": [1], "javascript": [1], "text": "Gets the top of a tree and returns how many levels it has. It calls itself for each side." },
+      { "csharp": [3], "javascript": [2], "text": "Checks whether there's no node here." },
+      { "csharp": [4], "javascript": [2], "text": "If so, an empty tree has 0 levels. This is where the calls stop." },
+      { "csharp": [5], "javascript": [3], "text": "Asks the same question about the left side." },
+      { "csharp": [6], "javascript": [4], "text": "And about the right side." },
+      { "csharp": [7], "javascript": [5], "text": "Takes the deeper side, plus 1 for this node." }
+    ],
+    "names": [
+      { "csharp": ["root"], "javascript": ["root"], "text": "the node this call is about, with what's under it" },
+      { "csharp": ["left"], "javascript": ["left"], "text": "levels on the left side" },
+      { "csharp": ["right"], "javascript": ["right"], "text": "levels on the right side" }
+    ]
   }
 }

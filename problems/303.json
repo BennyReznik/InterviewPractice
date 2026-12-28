@@ -19,5 +19,27 @@
     { "name": "The same range twice", "args": [[5, -5, 5], [[0, 2], [0, 2]]], "expected": [5, 5] },
     { "name": "No queries", "args": [[1, 2], []], "expected": [] }
   ],
-  "generated": ["range-sum-large"]
+  "generated": ["range-sum-large"],
+  "simulation": {
+    "lines": [
+      { "csharp": [1], "javascript": [1], "text": "Gets the numbers and a list of ranges, and returns the sum of each range." },
+      { "csharp": [3], "javascript": [2], "text": "Prepares the running sums. The first is 0: the sum before any number." },
+      { "csharp": [4], "javascript": [3], "text": "Goes through the numbers once." },
+      { "csharp": [5], "javascript": [3], "text": "Each running sum is the one before it plus the current number." },
+      { "csharp": [6], "javascript": [4], "text": "Prepares a place for the answers." },
+      { "csharp": [7], "javascript": [5], "text": "Goes through the ranges." },
+      { "csharp": [8], "javascript": [5], "text": "The sum of a range is everything up to its end, minus everything before its start. No loop is needed." },
+      { "csharp": [9], "javascript": [6], "text": "Every range was answered with one subtraction." }
+    ],
+    "names": [
+      { "csharp": ["nums"], "javascript": ["nums"], "text": "the numbers" },
+      { "csharp": ["queries"], "javascript": ["queries"], "text": "the ranges, each as [first, last]" },
+      { "csharp": ["prefix"], "javascript": ["prefix"], "text": "prefix[i] is the sum of the first i numbers" },
+      { "csharp": ["i"], "javascript": ["i"], "text": "index of the current number" },
+      { "csharp": ["answers"], "javascript": ["answers"], "text": "the sum of each range" },
+      { "csharp": ["q"], "text": "index of the current range" },
+      { "javascript": ["left"], "text": "the range's first index" },
+      { "javascript": ["right"], "text": "the range's last index" }
+    ]
+  }
 }

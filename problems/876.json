@@ -26,5 +26,20 @@
     "questions": {
       "2": "Why check fast !== null before fast.next !== null?"
     }
+  },
+  "simulation": {
+    "lines": [
+      { "csharp": [1], "javascript": [1], "text": "Gets the first node of a list and returns its middle node." },
+      { "csharp": [3], "javascript": [2], "text": "Both pointers start at the first node." },
+      { "csharp": [4], "javascript": [3], "text": "Continues while the fast pointer can still move two nodes." },
+      { "csharp": [6], "javascript": [4], "text": "The slow pointer moves one node." },
+      { "csharp": [7], "javascript": [5], "text": "The fast pointer moves two." },
+      { "csharp": [10], "javascript": [7], "text": "The fast one reached the end after twice as many nodes, so the slow one is in the middle." }
+    ],
+    "names": [
+      { "csharp": ["head"], "javascript": ["head"], "text": "the first node" },
+      { "csharp": ["slow"], "javascript": ["slow"], "text": "moves one node at a time" },
+      { "csharp": ["fast"], "javascript": ["fast"], "text": "moves two nodes at a time" }
+    ]
   }
 }

@@ -24,5 +24,23 @@
     "hints": {
       "2": "prev = null, curr = head. While curr !== null: next = curr.next; curr.next = prev; prev = curr; curr = next. Return prev."
     }
+  },
+  "simulation": {
+    "lines": [
+      { "csharp": [1], "javascript": [1], "text": "Gets the first node of a list and returns the first node of the reversed list." },
+      { "csharp": [3], "javascript": [2], "text": "Nothing is reversed yet, and the work starts at the first node." },
+      { "csharp": [4], "javascript": [3], "text": "Continues until there are no nodes left." },
+      { "csharp": [6], "javascript": [4], "text": "Remembers the next node, because the following line cuts the link to it." },
+      { "csharp": [7], "javascript": [5], "text": "Turns this node's link around, to point at the node before it." },
+      { "csharp": [8], "javascript": [6], "text": "This node is now the start of the reversed part." },
+      { "csharp": [9], "javascript": [7], "text": "Moves on to the node that was remembered." },
+      { "csharp": [12], "javascript": [9], "text": "The last node handled is the start of the reversed list." }
+    ],
+    "names": [
+      { "csharp": ["head"], "javascript": ["head"], "text": "the node the list started with" },
+      { "csharp": ["prev"], "javascript": ["prev"], "text": "the part already reversed" },
+      { "csharp": ["curr"], "javascript": ["curr"], "text": "the part still to reverse" },
+      { "csharp": ["next"], "javascript": ["next"], "text": "the rest of the list, remembered" }
+    ]
   }
 }

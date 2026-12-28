@@ -416,6 +416,9 @@ const HE = {
  "{0} loses {1}": "{0} מאבד את {1}",
  "{0} gets {1} at the end": "{0} מקבל {1} בסוף",
  "{0} drops {1} from the end": "{0} מוריד {1} מהסוף",
+ "What changed": "מה השתנה",
+ "What happens next": "מה קורה עכשיו",
+ "Nothing.": "כלום.",
  "Nothing changes in this step: it checks a condition or moves to the next line.": "שום דבר לא משתנה בצעד הזה: הוא בודק תנאי או עובר לשורה הבאה.",
 
  "Connect another AI app": "חיבור אפליקציית AI אחרת",

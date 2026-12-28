@@ -19,5 +19,23 @@
     { "name": "Best pair in the middle", "args": [[1, 2, 50, 50, 2, 1]], "expected": 50 },
     { "name": "Wide beats tall", "args": [[8, 1, 1, 9, 9, 1, 1, 8]], "expected": 56 }
   ],
-  "generated": ["container-large"]
+  "generated": ["container-large"],
+  "simulation": {
+    "lines": [
+      { "csharp": [1], "javascript": [1], "text": "Gets the heights of the lines and returns the most water that two of them can hold." },
+      { "csharp": [3], "javascript": [2], "text": "Starts with the widest container: the first and the last line." },
+      { "csharp": [4], "javascript": [3], "text": "Continues while there are two different lines." },
+      { "csharp": [6], "javascript": [4], "text": "The water is the width times the shorter line. Keep it if it's the most so far." },
+      { "csharp": [7], "javascript": [5], "text": "Checks whether the left line is the shorter one." },
+      { "csharp": [8], "javascript": [5], "text": "If so, move it. Keeping it can't help: every other container with it is narrower and no higher." },
+      { "csharp": [10], "javascript": [6], "text": "Otherwise the right line is the shorter one (or equal), so move that one, for the same reason." },
+      { "csharp": [13], "javascript": [8], "text": "Every line that was dropped had already given its best. Return the most water." }
+    ],
+    "names": [
+      { "csharp": ["h"], "javascript": ["height"], "text": "the heights of the lines" },
+      { "csharp": ["l"], "javascript": ["left"], "text": "the left side of the container" },
+      { "csharp": ["r"], "javascript": ["right"], "text": "the right side" },
+      { "csharp": ["b"], "javascript": ["best"], "text": "most water so far" }
+    ]
+  }
 }

@@ -27,5 +27,22 @@
     "questions": {
       "0": "What goes wrong with root.left = invertTree(root.right); root.right = invertTree(root.left);?"
     }
+  },
+  "simulation": {
+    "lines": [
+      { "csharp": [1], "javascript": [1], "text": "Gets the top of a tree and mirrors it. It calls itself for each side." },
+      { "csharp": [3], "javascript": [2], "text": "Checks whether there's no node here." },
+      { "csharp": [4], "javascript": [2], "text": "If so, there's nothing to swap. This is where the calls stop." },
+      { "csharp": [5], "javascript": [3], "text": "Remembers the left side, because the next line replaces it." },
+      { "csharp": [6], "javascript": [4], "text": "Puts the right side on the left." },
+      { "csharp": [7], "javascript": [5], "text": "Puts the remembered side on the right." },
+      { "csharp": [8], "javascript": [6], "text": "Mirrors everything under the new left side." },
+      { "csharp": [9], "javascript": [7], "text": "And everything under the new right side." },
+      { "csharp": [10], "javascript": [8], "text": "This node and everything under it is mirrored." }
+    ],
+    "names": [
+      { "csharp": ["root"], "javascript": ["root"], "text": "the node this call is about, with what's under it" },
+      { "csharp": ["left"], "javascript": ["left"], "text": "the old left side, remembered" }
+    ]
   }
 }

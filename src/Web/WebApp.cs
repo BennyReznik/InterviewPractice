@@ -587,7 +587,10 @@ public static class WebApp
         {
             if (!problems.TryGetValue(id, out var p)) return Results.NotFound();
             var (o, code) = await practice.SimulateAsync(p, input.Test ?? "", input.Lang);
-            return o.Outcome == Outcome.Ok ? Results.Json(new { Code = code, o.Result }, Problems.Json) : NotDone(o);
+            return o.Outcome == Outcome.Ok ? Results.Json(new
+            {
+                Code = code, o.Result, Lines = Simulation.Lines(p.In(input.Lang)), Names = Simulation.Names(p.In(input.Lang))
+            }, Problems.Json) : NotDone(o);
         });
 
         if (local)

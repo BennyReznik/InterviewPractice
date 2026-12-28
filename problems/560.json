@@ -29,5 +29,25 @@
       "1": "Why does the Map start with 0 → 1? Which runs would be missed without it?",
       "2": "Why look up prefix - k before adding the current prefix sum to the Map? Try [0, 0, 0] with k = 0."
     }
+  },
+  "simulation": {
+    "lines": [
+      { "csharp": [1], "javascript": [1], "text": "Gets the numbers and k, and returns how many runs add up to exactly k." },
+      { "csharp": [3], "javascript": [2], "text": "Before any number the running sum is 0, and that was seen once. It counts the runs that start at the first number." },
+      { "csharp": [4], "javascript": [3], "text": "Starts the running sum and the count at 0." },
+      { "csharp": [5], "javascript": [4], "text": "Goes through the numbers once." },
+      { "csharp": [7], "javascript": [5], "text": "Adds the number to the running sum." },
+      { "csharp": [8], "javascript": [6], "text": "A run that ends here adds up to k if an earlier running sum was exactly k less. Add how many times that was seen." },
+      { "csharp": [9], "javascript": [7], "text": "Records this running sum for the numbers that come next." },
+      { "csharp": [12], "javascript": [9], "text": "Every run was counted at its last number." }
+    ],
+    "names": [
+      { "csharp": ["nums"], "javascript": ["nums"], "text": "the numbers" },
+      { "csharp": ["k"], "javascript": ["k"], "text": "the sum to reach" },
+      { "csharp": ["seen"], "javascript": ["seen"], "text": "each running sum → how many times it was seen" },
+      { "csharp": ["sum"], "javascript": ["sum"], "text": "sum of everything so far" },
+      { "csharp": ["count"], "javascript": ["count"], "text": "runs found so far" },
+      { "csharp": ["x"], "javascript": ["num"], "text": "the current number" }
+    ]
   }
 }

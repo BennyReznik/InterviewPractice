@@ -29,5 +29,28 @@
     "questions": {
       "1": "With a Map of each character's last index, left can jump straight past the old copy. Why must it be Math.max(left, last + 1)? Try \"abba\"."
     }
+  },
+  "simulation": {
+    "lines": [
+      { "csharp": [1], "javascript": [1], "text": "Gets a text and returns the length of its longest part without a repeated character." },
+      { "csharp": [3], "javascript": [2], "text": "Starts an empty map that will remember where each character was last seen." },
+      { "csharp": [4], "javascript": [3], "text": "The window starts at the first character, and nothing is measured yet." },
+      { "csharp": [5], "javascript": [4], "text": "Adds one character at a time to the right side of the window." },
+      { "csharp": [7], "text": "Looks up where this character was last seen, and checks whether that's inside the window." },
+      { "csharp": [8], "text": "If it is, it would be there twice. Jump the start of the window to just after the earlier one." },
+      { "csharp": [9], "javascript": [7], "text": "Remembers this place as the character's newest one." },
+      { "csharp": [10], "javascript": [8], "text": "The window has no repeats now. Keep its length if it's the longest so far." },
+      { "csharp": [13], "javascript": [10], "text": "Every end of the window was tried. Return the longest length." },
+      { "javascript": [5], "text": "Looks up where this character was last seen." },
+      { "javascript": [6], "text": "Checks whether that's inside the window. If it is, the character would be there twice, so jump the start of the window to just after the earlier one." }
+    ],
+    "names": [
+      { "csharp": ["s"], "javascript": ["s"], "text": "the text" },
+      { "csharp": ["lastSeen"], "javascript": ["lastSeen"], "text": "each character → the last index it was at" },
+      { "csharp": ["left"], "javascript": ["left"], "text": "the window's first character" },
+      { "csharp": ["best"], "javascript": ["best"], "text": "longest length so far" },
+      { "csharp": ["right"], "javascript": ["right"], "text": "the window's last character" },
+      { "csharp": ["seen"], "javascript": ["seen"], "text": "where the current character was before, if it was" }
+    ]
   }
 }

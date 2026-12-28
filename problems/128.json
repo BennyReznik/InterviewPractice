@@ -25,5 +25,27 @@
     "hints": {
       "1": "Put every number in a Set. Where does a run of consecutive numbers start?"
     }
+  },
+  "simulation": {
+    "lines": [
+      { "csharp": [1], "javascript": [1], "text": "Gets the numbers and returns the length of the longest run of consecutive values." },
+      { "csharp": [3], "javascript": [2], "text": "Puts the numbers in a set, so asking \"is this number here?\" takes O(1). Repeats disappear too." },
+      { "csharp": [4], "javascript": [3], "text": "Nothing found yet, so the best length is 0." },
+      { "csharp": [5], "javascript": [4], "text": "Goes through each different number." },
+      { "csharp": [7], "javascript": [5], "text": "Checks whether the number just before it is also here." },
+      { "csharp": [8], "javascript": [5], "text": "If so, this isn't the start of a run. Skip it: the run is counted from its first number." },
+      { "csharp": [9], "javascript": [6], "text": "This number starts a run, which is 1 long so far." },
+      { "csharp": [10], "javascript": [7], "text": "Checks whether the next number of the run is here too." },
+      { "csharp": [11], "javascript": [7], "text": "While it is, the run gets 1 longer." },
+      { "csharp": [12], "javascript": [8], "text": "The run has ended. Keep its length if it's the longest so far." },
+      { "csharp": [15], "javascript": [10], "text": "Every run was counted once, from its start. Return the longest." }
+    ],
+    "names": [
+      { "csharp": ["nums"], "javascript": ["nums"], "text": "the numbers" },
+      { "csharp": ["s"], "javascript": ["set"], "text": "the numbers without repeats, quick to look up" },
+      { "csharp": ["m"], "javascript": ["best"], "text": "longest run so far" },
+      { "csharp": ["n"], "javascript": ["num"], "text": "the current number" },
+      { "csharp": ["l"], "javascript": ["length"], "text": "length of the run that starts at the current number" }
+    ]
   }
 }

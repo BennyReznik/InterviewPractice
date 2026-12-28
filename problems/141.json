@@ -31,5 +31,22 @@
       "2": "A Set of visited nodes also works. Compare its space with the two pointers.",
       "3": "Why compare the nodes (slow === fast) and not their values? Try [1, 1, 1] with no cycle."
     }
+  },
+  "simulation": {
+    "lines": [
+      { "csharp": [1], "javascript": [1], "text": "Gets the first node of a list and says whether the list goes around in a circle." },
+      { "csharp": [3], "javascript": [2], "text": "Both pointers start at the first node." },
+      { "csharp": [4], "javascript": [3], "text": "Continues while the fast pointer can still move two nodes. If it can't, the list has an end." },
+      { "csharp": [6], "javascript": [4], "text": "The slow pointer moves one node." },
+      { "csharp": [7], "javascript": [5], "text": "The fast pointer moves two." },
+      { "csharp": [8], "javascript": [6], "text": "Checks whether they're on the same node, not just on equal values." },
+      { "csharp": [9], "javascript": [6], "text": "If so, there's a circle: the fast one got a full round ahead and caught up." },
+      { "csharp": [12], "javascript": [8], "text": "The fast pointer reached the end, so there's no circle." }
+    ],
+    "names": [
+      { "csharp": ["head"], "javascript": ["head"], "text": "the first node" },
+      { "csharp": ["slow"], "javascript": ["slow"], "text": "moves one node at a time" },
+      { "csharp": ["fast"], "javascript": ["fast"], "text": "moves two nodes at a time" }
+    ]
   }
 }

@@ -28,5 +28,28 @@
     "hints": {
       "2": "Push each opening bracket. For a closing one: if the stack is empty, or its top isn't the matching opener, return false; otherwise pop. At the end, return stack.length === 0."
     }
+  },
+  "simulation": {
+    "lines": [
+      { "csharp": [1], "javascript": [1], "text": "Gets a text of brackets and says whether each one is closed by the right kind, in the right order." },
+      { "javascript": [2], "text": "Lists which opening bracket belongs to each closing one." },
+      { "csharp": [3], "javascript": [3], "text": "Starts an empty stack for the brackets that are still open." },
+      { "csharp": [4], "javascript": [4], "text": "Goes through the brackets, from left to right." },
+      { "csharp": [6], "javascript": [5], "text": "Checks whether this is an opening bracket." },
+      { "csharp": [8], "javascript": [5], "text": "If so, put it on the stack, where it waits to be closed." },
+      { "csharp": [9], "text": "Done with this one: go to the next bracket." },
+      { "csharp": [12], "javascript": [6], "text": "It's a closing bracket. Finds which opening bracket it needs." },
+      { "csharp": [13], "javascript": [6], "text": "The bracket opened last must be closed first, and that's the one on top. Checks whether it's the right kind." },
+      { "csharp": [14], "javascript": [6], "text": "If it isn't, or nothing is open, the text isn't valid." },
+      { "csharp": [15], "javascript": [6], "text": "They match, so the pair is done: take the opening one off the stack." },
+      { "csharp": [18], "javascript": [8], "text": "Valid only if nothing is still open." }
+    ],
+    "names": [
+      { "csharp": ["s"], "javascript": ["s"], "text": "the brackets" },
+      { "javascript": ["opens"], "text": "closing bracket → its opening one" },
+      { "csharp": ["stack"], "javascript": ["stack"], "text": "the brackets still open; the newest is on top" },
+      { "csharp": ["c"], "javascript": ["c"], "text": "the current bracket" },
+      { "csharp": ["open"], "text": "the opening bracket it needs" }
+    ]
   }
 }

@@ -19,5 +19,21 @@
     { "name": "New low, then a bigger gain", "args": [[4, 6, 1, 8]], "expected": 7 },
     { "name": "Same price every day", "args": [[2, 2, 2]], "expected": 0 }
   ],
-  "generated": ["stock-large"]
+  "generated": ["stock-large"],
+  "simulation": {
+    "lines": [
+      { "csharp": [1], "javascript": [1], "text": "Gets a price for each day and returns the best profit from buying once and selling later." },
+      { "csharp": [3], "javascript": [2], "text": "No price seen yet, so the lowest starts as high as possible. The profit starts at 0, for not buying at all." },
+      { "csharp": [4], "javascript": [3], "text": "Goes through the days in order." },
+      { "csharp": [6], "javascript": [4], "text": "Keeps the lowest price so far: the best day to have bought." },
+      { "csharp": [7], "javascript": [5], "text": "Works out the profit of selling today after buying at the lowest price, and keeps it if it's the best." },
+      { "csharp": [10], "javascript": [7], "text": "Every day was tried as the day to sell. Return the best profit." }
+    ],
+    "names": [
+      { "csharp": ["prices"], "javascript": ["prices"], "text": "the price on each day" },
+      { "csharp": ["lowest"], "javascript": ["lowest"], "text": "lowest price so far" },
+      { "csharp": ["best"], "javascript": ["best"], "text": "best profit so far" },
+      { "csharp": ["price"], "javascript": ["price"], "text": "today's price" }
+    ]
+  }
 }

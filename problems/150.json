@@ -27,5 +27,29 @@
     "hints": {
       "2": "For each token: if it's + - * or /, b = pop(), a = pop(), push a op b (Math.trunc rounds the division toward zero); otherwise push Number(token). At the end, return the one number left."
     }
+  },
+  "simulation": {
+    "lines": [
+      { "csharp": [1], "javascript": [1], "text": "Gets a calculation with each operator written after its two numbers, and returns the result." },
+      { "csharp": [3], "javascript": [2], "text": "Starts an empty stack for the numbers that wait for an operator." },
+      { "csharp": [4], "javascript": [3], "text": "Reads the calculation from left to right." },
+      { "csharp": [6], "javascript": [4], "text": "Checks whether this is an operator or a number." },
+      { "csharp": [18], "javascript": [5], "text": "It's a number, so it waits on the stack." },
+      { "javascript": [6], "text": "Done with this one: go to the next." },
+      { "csharp": [8], "javascript": [8], "text": "It's an operator. Takes the last two numbers. The first one off is the second in the calculation, which matters for - and /." },
+      { "csharp": [9], "text": "Works out the result and puts it back on the stack, where it's a number like any other." },
+      { "csharp": [11], "javascript": [9], "text": "For +, add them." },
+      { "csharp": [12], "javascript": [10], "text": "For -, subtract them." },
+      { "csharp": [13], "javascript": [11], "text": "For *, multiply them." },
+      { "csharp": [14], "javascript": [12], "text": "Otherwise divide them, dropping the fraction." },
+      { "csharp": [21], "javascript": [14], "text": "One number is left: the result." }
+    ],
+    "names": [
+      { "csharp": ["tokens"], "javascript": ["tokens"], "text": "the numbers and operators" },
+      { "csharp": ["stack"], "javascript": ["stack"], "text": "the numbers waiting; the newest is on top" },
+      { "csharp": ["t"], "javascript": ["token"], "text": "the current number or operator" },
+      { "csharp": ["a"], "javascript": ["a"], "text": "the first number of the calculation" },
+      { "csharp": ["b"], "javascript": ["b"], "text": "the second number" }
+    ]
   }
 }

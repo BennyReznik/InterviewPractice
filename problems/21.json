@@ -20,5 +20,27 @@
     { "name": "Taking turns", "args": [[1, 5, 9], [2, 3]], "expected": [1, 2, 3, 5, 9] },
     { "name": "Negative numbers", "args": [[-3, -1], [-2]], "expected": [-3, -2, -1] }
   ],
-  "generated": ["merge-large"]
+  "generated": ["merge-large"],
+  "simulation": {
+    "lines": [
+      { "csharp": [1], "javascript": [1], "text": "Gets two sorted lists and joins them into one sorted list." },
+      { "csharp": [3], "javascript": [2], "text": "Makes a helper node in front of the result, so the first real node needs no special case." },
+      { "csharp": [4], "javascript": [3], "text": "The result ends at the helper node for now." },
+      { "csharp": [5], "javascript": [4], "text": "Continues while both lists still have nodes." },
+      { "csharp": [7], "javascript": [5], "text": "Compares the first node of each list, and the smaller one goes next." },
+      { "csharp": [9], "javascript": [6], "text": "It's the first list's node (or they're equal), so link it to the end of the result." },
+      { "csharp": [10], "javascript": [7], "text": "The first list moves on to its next node." },
+      { "csharp": [14], "javascript": [9], "text": "It's the second list's node, so link it to the end of the result." },
+      { "csharp": [15], "javascript": [10], "text": "The second list moves on to its next node." },
+      { "csharp": [18], "javascript": [12], "text": "The node just linked is now the end of the result." },
+      { "csharp": [21], "javascript": [14], "text": "One list is empty. The rest of the other is already sorted, so link all of it at once." },
+      { "csharp": [22], "javascript": [15], "text": "Skip the helper node: the real result starts after it." }
+    ],
+    "names": [
+      { "csharp": ["list1"], "javascript": ["list1"], "text": "what's left of the first list" },
+      { "csharp": ["list2"], "javascript": ["list2"], "text": "what's left of the second list" },
+      { "csharp": ["dummy"], "javascript": ["dummy"], "text": "the helper node, with the result after it" },
+      { "csharp": ["tail"], "javascript": ["tail"], "text": "the last node of the result" }
+    ]
+  }
 }

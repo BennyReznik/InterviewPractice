@@ -482,6 +482,7 @@ button.link.version.static { cursor: default; text-decoration: none; }
 .sim-values { display: flex; flex-wrap: wrap; gap: 6px; }
 .sim-chip { padding: 3px 8px; border: 1px solid #333; border-radius: 5px; font: 13px Consolas, monospace; }
 .sim-chip .sim-name { display: inline; margin: 0; }
+.sim-what { margin-inline-start: 10px; color: #a0a0a0; font: 12.5px/1.4 system-ui, sans-serif; }
 .sim-code-wrap { position: relative; min-width: 0; }
 .sim-copy { position: absolute; top: 7px; right: 16px; z-index: 1; width: 28px; height: 28px; padding: 5px; background: #2a2a2a; border-color: #444; color: #bbb; }
 .sim-copy:hover { color: #fff; }
@@ -489,9 +490,19 @@ button.link.version.static { cursor: default; text-decoration: none; }
 .sim-copy .done-icon, .sim-copy.done .copy-icon { display: none; }
 .sim-copy.done .done-icon { display: block; stroke: #3fb950; stroke-width: 2; }
 .sim-code { margin: 0; max-height: 52vh; overflow: auto; background: #1e1e1e; border: 1px solid #333; border-radius: 5px; padding: 8px 0; font: 13px/1.5 Consolas, monospace; }
-.sim-code div { padding: 0 10px; white-space: pre; }
-.sim-code div.on { background: rgba(255, 196, 0, .2); }
+.sim-code > div { padding: 0 10px; }
+.sim-line { white-space: pre; }
+/* What the line above does. Not selected with the code. */
+.sim-why { padding-bottom: 5px; line-height: 1.35; white-space: normal; user-select: none; }
+.sim-why span { color: #a8a8a8; font: 12.5px/1.4 system-ui, sans-serif; }
+.sim-code .on .sim-why span { color: #e6e6e6; }
+.sim-code > div.on { background: rgba(255, 196, 0, .2); }
 .sim-say { min-height: 44px; margin: 12px 0 6px; padding: 10px 12px; background: #252526; border-radius: 5px; font-size: 15px; }
+.sim-say p { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 10px; margin: 0; }
+.sim-say p:not(:has(b)) { display: block; }
+@media (max-width: 700px) { .sim-body.with-code { grid-template-columns: minmax(0, 1fr); } .sim-say p { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+.sim-say p + p { margin-top: 6px; }
+.sim-say b { color: #9cdcfe; font-weight: 600; }
 /* Hebrew (i18n.js): the page runs right to left. Code, the editor, values and the simulation's drawings stay left to right,
    and text that can be in either language (problems, hints, your answers, the tutor's replies) takes the direction of its
    own first letters. */

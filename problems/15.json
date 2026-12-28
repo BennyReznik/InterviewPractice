@@ -24,5 +24,36 @@
     "hints": {
       "1": "Sort first, with nums.sort((a, b) => a - b): sort() alone compares numbers as text. Then for each i, the rest is Two Sum II on the part after i, with target -nums[i]."
     }
+  },
+  "simulation": {
+    "lines": [
+      { "csharp": [1], "javascript": [1], "text": "Gets the numbers and returns every different group of three that adds up to 0." },
+      { "csharp": [3], "javascript": [2], "text": "Sorts them, so two pointers can search and equal numbers sit side by side." },
+      { "csharp": [4], "javascript": [3], "text": "No groups found yet." },
+      { "csharp": [5], "javascript": [4], "text": "Fixes the first number of the group, and leaves room for two more after it." },
+      { "csharp": [7], "javascript": [5], "text": "Checks whether this number is the same as the one before it." },
+      { "csharp": [8], "javascript": [5], "text": "If so, skip it: it would find the same groups again." },
+      { "csharp": [9], "javascript": [6], "text": "Searches the rest for the other two: one pointer just after the fixed number, one at the end." },
+      { "csharp": [10], "javascript": [7], "text": "Continues while the pointers are on two different numbers." },
+      { "csharp": [12], "javascript": [8], "text": "Adds the three numbers." },
+      { "csharp": [13], "javascript": [9], "text": "Checks whether the sum is below 0." },
+      { "csharp": [14], "javascript": [9], "text": "If so, it needs a bigger number, so the left pointer moves right." },
+      { "csharp": [15], "javascript": [10], "text": "Checks whether the sum is above 0." },
+      { "csharp": [16], "javascript": [10], "text": "If so, it needs a smaller number, so the right pointer moves left." },
+      { "csharp": [19], "javascript": [12], "text": "The sum is exactly 0, so keep this group." },
+      { "csharp": [20], "javascript": [13], "text": "Moves past the left number, to look for another pair with the same first number." },
+      { "csharp": [21], "javascript": [14], "text": "And past the right one." },
+      { "csharp": [22], "javascript": [15], "text": "Checks whether the new left number equals the one just used." },
+      { "csharp": [23], "javascript": [15], "text": "While it does, move on, so the same group isn't added twice." },
+      { "csharp": [28], "javascript": [19], "text": "Every first number was tried. Return the groups." }
+    ],
+    "names": [
+      { "csharp": ["a"], "javascript": ["nums"], "text": "the numbers, sorted" },
+      { "csharp": ["o"], "javascript": ["triplets"], "text": "the groups that add up to 0" },
+      { "csharp": ["i"], "javascript": ["i"], "text": "the group's first number" },
+      { "csharp": ["l"], "javascript": ["left"], "text": "its second number" },
+      { "csharp": ["r"], "javascript": ["right"], "text": "its third number" },
+      { "csharp": ["s"], "javascript": ["sum"], "text": "the three numbers added" }
+    ]
   }
 }

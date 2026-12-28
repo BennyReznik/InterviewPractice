@@ -1,7 +1,8 @@
 // The simulation: the server runs the reference solution on one example with the debugger, and each step is drawn
 // here. Arrays and strings are cells with their index variables (i, j, left, right…) under them, maps are tables,
 // linked lists are nodes with arrows, trees are circles with lines to their children, and the other variables are values. What changed since the step before is
-// highlighted and said in a sentence. The code stays hidden until asked for. Debug (app.js) draws your own code's
+// highlighted and said in a sentence, next to what the solution does next and why. Each variable says what it is, and
+// each line of the code is explained under it ("simulation" in problems/{id}.json). The code stays hidden until asked for. Debug (app.js) draws your own code's
 // steps with simDraw and simChanges too.
 // Watching counts as help when the review asks how it went; showing the code counts as seeing the solution.
 
@@ -91,14 +92,14 @@ async function simLoad(focusPlay = false) {
   simStop();
   sim = null;
   $('simView').replaceChildren(element('p', 'note', t('Running the solution…')));
-  $('simSay').textContent = '';
+  $('simSay').replaceChildren();
   $('simBar').replaceChildren();
   try {
     const response = await api(`/${problem.id}/simulate`, { method: 'POST', body: JSON.stringify({ test: $('simTest').value, lang: problem.language }) });
     const test = response.result.tests?.[0];
     if (!test) throw new Error(response.result.diagnostics?.[0]?.message || t("The solution couldn't run."));
     const lines = response.code.replace(/\n$/, '').split('\n');
-    sim = { steps: test.steps || [], test, lines, html: null, index: 0 };
+    sim = { steps: test.steps || [], test, lines, why: response.lines || {}, names: response.names || {}, html: null, index: 0 };
     if (!simulated) { simulated = true; changed(); }
     if (window.monaco) {
       monaco.editor.colorize(response.code, problem.language, { tabSize: 4 })
@@ -160,9 +161,15 @@ function simDrawCode() {
   const step = sim.steps[sim.index];
   const box = $('simCodeBox');
   box.replaceChildren(...sim.lines.map((text, i) => {
-    const line = document.createElement('div');
-    if (sim.html?.[i] !== undefined) line.innerHTML = sim.html[i] || ' '; // Monaco's own colouring of our own code
-    else line.textContent = text || ' ';
+    const line = document.createElement('div'), code = element('div', 'sim-line', text || ' ');
+    if (sim.html?.[i]) code.innerHTML = sim.html[i]; // Monaco's own colouring of our own code
+    line.append(code);
+    if (sim.why[i + 1]) {
+      const why = element('div', 'sim-why', '');
+      why.append(element('span', '', sim.why[i + 1]));
+      why.style.marginInlineStart = text.match(/^ */)[0].length + 'ch'; // starts where the code does
+      line.append(why);
+    }
     if (step && step.line === i + 1) line.className = 'on';
     return line;
   }));
@@ -178,8 +185,20 @@ function simShowStep(index) {
   const finished = index === last;
   const step = steps[Math.min(index, last - 1)];
   const before = !finished && index > 0 ? steps[index - 1].vars : null;
-  $('simView').replaceChildren(...(step ? simDraw(step.vars, before, steps[0].vars) : [element('p', 'note', t('No steps were recorded.'))]));
-  $('simSay').textContent = finished ? simOutcome(test) : index === 0 ? t('The solution starts with the example as its input.') : simChanges(step.vars, before);
+  $('simView').replaceChildren(...(step ? simDraw(step.vars, before, steps[0].vars, sim.names) : [element('p', 'note', t('No steps were recorded.'))]));
+  if (finished) $('simSay').replaceChildren(element('p', '', simOutcome(test)));
+  else {
+    const row = (label, text) => {
+      const p = element('p', '', '');
+      p.append(element('b', '', label), text);
+      return p;
+    };
+    const why = sim.why[step?.line], said = element('span', '', why || '');
+    said.dir = 'auto'; // the explanations are in English, like the problem
+    $('simSay').replaceChildren(
+      row(t('What changed'), index === 0 ? t('The solution starts with the example as its input.') : simChanges(step.vars, before, Boolean(why))),
+      ...(why ? [row(t('What happens next'), said)] : []));
+  }
   simDrawBar(index, last);
   simDrawCode();
 }
@@ -212,16 +231,24 @@ function simDrawBar(index, last) {
 function simPlay() {
   if (simTimer) return simStop();
   if (sim.index >= sim.steps.length) sim.index = 0;
-  simTimer = setInterval(() => {
-    if (!sim || sim.index >= sim.steps.length) return simStop();
-    simShowStep(sim.index + 1);
-  }, 1100);
+  // Long enough to read a line's explanation the first time it comes up; after that, just the change.
+  const read = new Set();
+  const next = () => {
+    const line = sim.steps[sim.index]?.line, isNew = sim.why[line] && !read.has(line);
+    read.add(line);
+    simTimer = setTimeout(() => {
+      if (!sim || sim.index >= sim.steps.length) return simStop();
+      simShowStep(sim.index + 1);
+      next();
+    }, isNew ? Math.min(7000, 1100 + 45 * sim.why[line].length) : 1100);
+  };
+  next();
   simShowStep(sim.index);
 }
 
 function simStop() {
   if (!simTimer) return;
-  clearInterval(simTimer);
+  clearTimeout(simTimer);
   simTimer = 0;
   if (sim) simDrawBar(sim.index, sim.steps.length);
 }
@@ -229,7 +256,8 @@ function simStop() {
 // The drawing of one step: collections first, each on its own row, then the other values in one row.
 // Pointers go under the inputs (the first step's collections) and anything as long as one, such as an answer array;
 // not under a stack or a map that only holds some of the indexes.
-function simDraw(vars, before, inputs) {
+// names: what each variable is, shown next to its name.
+function simDraw(vars, before, inputs, names = {}) {
   const inputLengths = new Set(inputs.map(v => simShape(v.value)).filter(s => s.items).map(s => s.items.length));
   const old = name => before?.find(b => b.name === name);
   const pointers = vars.filter(v => simIsInt(v.value) && simPointer.test(v.name));
@@ -241,12 +269,15 @@ function simDraw(vars, before, inputs) {
     if (shape.kind === 'value') {
       const chip = element('span', 'sim-chip' + (changedNow ? ' changed' : ''), '');
       chip.append(element('span', 'sim-name', v.name), document.createTextNode(' = ' + v.value));
+      if (names[v.name]) chip.append(element('span', 'sim-what', names[v.name]));
       values.append(chip);
       continue;
     }
     const block = element('div', 'sim-block', '');
     // A .NET Stack lists its top item first; a JavaScript stack is an array, which grows at its end.
-    block.append(element('div', 'sim-name', v.name + (/stack/i.test(v.name) && shape.kind === 'array' ? ' ' + (problem.language === 'javascript' ? t('(top last)') : t('(top first)')) : '')));
+    const title = element('div', 'sim-name', v.name + (/stack/i.test(v.name) && shape.kind === 'array' ? ' ' + (problem.language === 'javascript' ? t('(top last)') : t('(top first)')) : ''));
+    if (names[v.name]) title.append(element('span', 'sim-what', names[v.name]));
+    block.append(title);
     if (shape.kind === 'map') block.append(simMap(shape, prevShape?.kind === 'map' ? prevShape : null, before !== null && before !== undefined));
     else if (shape.kind === 'tree') block.append(simTree(shape, prevShape?.kind === 'tree' ? prevShape : null, Boolean(before)));
     else if (shape.kind === 'grid') block.append(simGrid(shape, prevShape?.kind === 'grid' ? prevShape : null));
@@ -348,7 +379,7 @@ function simMap(shape, prevShape, hasBefore) {
 }
 
 // What changed since the step before, in a sentence. Names and values keep their left-to-right order in Hebrew (ltr()).
-function simChanges(vars, before) {
+function simChanges(vars, before, explained = false) {
   const parts = [];
   for (const v of vars) {
     const prev = before.find(b => b.name === v.name);
@@ -373,7 +404,7 @@ function simChanges(vars, before) {
     }
     parts.push(t('{0} is now {1}', name, ltr(simShort(v.value))));
   }
-  if (!parts.length) return t('Nothing changes in this step: it checks a condition or moves to the next line.');
+  if (!parts.length) return explained ? t('Nothing.') : t('Nothing changes in this step: it checks a condition or moves to the next line.');
   return parts.join(', ') + '.'; // not capitalized: it starts with a variable's name
 }
 

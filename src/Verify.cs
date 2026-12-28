@@ -273,11 +273,14 @@ public static class Verify
         var looped = await Judge.DebugAsync(problems[141], File.ReadAllText(Path.Combine(dir, "141.reference.passed.cs")), problems[141].Tests[0]);
         // Every coding problem has a simulation: its reference solution, laid out one statement to a line, runs with the debugger.
         var notSimulated = new List<string>();
+        var unexplained = new List<string>();
         foreach (var p in problems.Values.Where(p => p.Project is null).OrderBy(p => p.Id).SelectMany(p => p.Languages.Select(p.In)))
         {
             var file = Path.Combine(dir, $"{p.Id}.reference.passed.{Languages.Extension(p.Lang)}");
-            var sim = !File.Exists(file) ? null : await Judge.DebugAsync(p, p.Lang == Languages.JavaScript ? File.ReadAllText(file) : Simulation.Format(File.ReadAllText(file)), p.Tests.FirstOrDefault(t => t.Example) ?? p.Tests[0]);
+            var code = !File.Exists(file) ? null : p.Lang == Languages.JavaScript ? File.ReadAllText(file).ReplaceLineEndings("\n") : Simulation.Format(File.ReadAllText(file));
+            var sim = code is null ? null : await Judge.DebugAsync(p, code, p.Tests.FirstOrDefault(t => t.Example) ?? p.Tests[0]);
             if (sim?.Tests.FirstOrDefault() is not { Status: "passed", Steps.Count: > 1 }) notSimulated.Add($"{p.Id} {p.Lang} ({sim?.Status ?? "no reference"})");
+            if (code is not null) unexplained.AddRange(Simulation.Unexplained(p, code, (sim?.Tests.FirstOrDefault()?.Steps ?? []).SelectMany(s => s.Vars).Select(v => v.Name)));
         }
         // JavaScript: the same problems, run by Jint.
         Problem Js(int id) => problems[id].In(Languages.JavaScript);
@@ -669,6 +672,7 @@ public static class Verify
                 Simulation.Format("public int[] F(int[] a) { if (a.Length > 1) return new[] { a[0], a[1] }; return new int[] { 1, 2 }; }")
                     == "public int[] F(int[] a)\n{\n    if (a.Length > 1)\n        return new[] { a[0], a[1] };\n    return new int[] { 1, 2 };\n}\n"),
             ($"every coding problem's reference solution runs in the simulation{(notSimulated.Count > 0 ? ": not " + string.Join(", ", notSimulated) : "")}", notSimulated.Count == 0),
+            ($"the simulation explains every line and variable of each reference solution{(unexplained.Count > 0 ? ": not " + string.Join(", ", unexplained) : "")}", unexplained.Count == 0),
             ("own test is parsed and an empty one skipped", goodError is null && good.Count == 1 && good[0].Args.Count == 2),
             ("own test with bad JSON is refused", badJson is not null),
             ("own test with a missing parameter is refused", badCount is not null),

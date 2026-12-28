@@ -25,5 +25,26 @@
       "2": "Sort each word's letters to make the key (\"eat\" → \"aet\": [...word].sort().join('')), and add the word to that key's array in a Map. Return the arrays.",
       "1": "Use that value as a Map key, and keep an array of words for each key."
     }
+  },
+  "simulation": {
+    "lines": [
+      { "csharp": [1], "javascript": [1], "text": "Gets the words and returns them in groups, one group for each set of anagrams." },
+      { "csharp": [3], "javascript": [2], "text": "Starts an empty map from a key to the words that share it." },
+      { "csharp": [4], "javascript": [3], "text": "Goes through the words one at a time." },
+      { "csharp": [6], "javascript": [4], "text": "Splits the word into its letters." },
+      { "csharp": [7], "javascript": [4], "text": "Sorts the letters. Anagrams have the same letters, so they all sort to the same text." },
+      { "csharp": [8], "javascript": [4], "text": "Joins them back into a text: the key of this word's group." },
+      { "csharp": [9], "javascript": [5], "text": "Checks whether this key is new." },
+      { "csharp": [10], "javascript": [5], "text": "If it is, start an empty group for it." },
+      { "csharp": [11], "javascript": [6], "text": "Adds the original word to the group of its key." },
+      { "csharp": [14], "javascript": [8], "text": "The keys did their job; only the groups are returned." }
+    ],
+    "names": [
+      { "csharp": ["strs"], "javascript": ["strs"], "text": "the words" },
+      { "csharp": ["d"], "javascript": ["groups"], "text": "sorted letters → the words that have them" },
+      { "csharp": ["s"], "javascript": ["word"], "text": "the current word" },
+      { "csharp": ["a"], "text": "its letters, sorted one line later" },
+      { "csharp": ["k"], "javascript": ["key"], "text": "its sorted letters, the same for all its anagrams" }
+    ]
   }
 }

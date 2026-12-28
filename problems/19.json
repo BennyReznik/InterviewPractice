@@ -24,5 +24,27 @@
     "hints": {
       "2": "dummy.next = head; fast = slow = dummy. Move fast n + 1 times. While fast !== null: move both. Then slow.next = slow.next.next. Return dummy.next."
     }
+  },
+  "simulation": {
+    "lines": [
+      { "csharp": [1], "javascript": [1], "text": "Gets a list and n, and removes the n-th node from the end." },
+      { "csharp": [3], "javascript": [2], "text": "Makes a helper node before the first one, so removing the first node needs no special case." },
+      { "csharp": [4], "javascript": [3], "text": "Both pointers start at the helper node." },
+      { "csharp": [5], "javascript": [4], "text": "Repeats n + 1 times." },
+      { "csharp": [6], "javascript": [4], "text": "Moves only the fast pointer, to open a gap of n + 1 nodes." },
+      { "csharp": [7], "javascript": [5], "text": "Continues until the fast pointer passes the end." },
+      { "csharp": [9], "javascript": [6], "text": "Moves the fast pointer one node." },
+      { "csharp": [10], "javascript": [7], "text": "Moves the slow pointer too, so the gap stays the same." },
+      { "csharp": [13], "javascript": [9], "text": "The slow pointer stands just before the node to remove. Link past that node." },
+      { "csharp": [14], "javascript": [10], "text": "Return what comes after the helper node, in case the first node was the one removed." }
+    ],
+    "names": [
+      { "csharp": ["head"], "javascript": ["head"], "text": "the node the list started with" },
+      { "csharp": ["n"], "javascript": ["n"], "text": "which node to remove, counted from the end" },
+      { "csharp": ["dummy"], "javascript": ["dummy"], "text": "the helper node, with the list after it" },
+      { "csharp": ["fast"], "javascript": ["fast"], "text": "the pointer in front" },
+      { "csharp": ["slow"], "javascript": ["slow"], "text": "the pointer behind; it stops just before the node to remove" },
+      { "csharp": ["i"], "javascript": ["i"], "text": "how many moves the fast pointer has made" }
+    ]
   }
 }

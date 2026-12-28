@@ -29,5 +29,31 @@
     "questions": {
       "3": "Why does each pile have to be rounded up on its own, and not only the total? And what happens to speed, and to the loop, if you forget Math.floor?"
     }
+  },
+  "simulation": {
+    "lines": [
+      { "csharp": [1], "javascript": [1], "text": "Gets the piles and the hours, and returns the slowest speed that finishes every pile in time." },
+      { "csharp": [3], "text": "The answer is between 1 and the biggest pile: eating faster than that saves nothing, because each hour is for one pile." },
+      { "csharp": [4], "javascript": [4], "text": "Continues until only one speed is left." },
+      { "csharp": [6], "javascript": [5], "text": "Tries the speed in the middle." },
+      { "csharp": [7], "javascript": [6], "text": "Starts counting the hours it would take." },
+      { "csharp": [8], "javascript": [7], "text": "Goes through the piles." },
+      { "csharp": [9], "javascript": [7], "text": "Adds the hours for this pile, rounded up: the last hour counts even if it isn't full." },
+      { "csharp": [10], "javascript": [8], "text": "Checks whether this speed is fast enough." },
+      { "csharp": [11], "javascript": [8], "text": "If so, it may be the answer, but a slower one may work too. Keep it and search below." },
+      { "csharp": [13], "javascript": [9], "text": "Otherwise it's too slow, and so is every slower speed. Search above it." },
+      { "csharp": [16], "javascript": [11], "text": "The two ends met at the slowest speed that works." },
+      { "javascript": [2], "text": "The answer is at least 1. The other end starts at 1 too, until the piles are read." },
+      { "javascript": [3], "text": "The biggest pile is the fastest speed worth trying: eating faster saves nothing, because each hour is for one pile." }
+    ],
+    "names": [
+      { "csharp": ["piles"], "javascript": ["piles"], "text": "bananas in each pile" },
+      { "csharp": ["h"], "javascript": ["h"], "text": "the hours there are" },
+      { "csharp": ["low"], "javascript": ["low"], "text": "slowest speed that may be the answer" },
+      { "csharp": ["high"], "javascript": ["high"], "text": "fastest speed that has to be considered" },
+      { "csharp": ["speed"], "javascript": ["speed"], "text": "the speed being tried" },
+      { "csharp": ["hours"], "javascript": ["hours"], "text": "the hours it takes at that speed" },
+      { "csharp": ["pile"], "javascript": ["pile"], "text": "the current pile" }
+    ]
   }
 }

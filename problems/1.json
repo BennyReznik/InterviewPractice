@@ -27,5 +27,23 @@
     "questions": {
       "0": "Why check for the complement before adding the current number to the Map? What goes wrong with [3, 3] and target 6 if you add first?"
     }
+  },
+  "simulation": {
+    "lines": [
+      { "csharp": [1], "javascript": [1], "text": "Gets the numbers and the target, and returns the indexes of the two numbers that add up to it." },
+      { "csharp": [3], "javascript": [2], "text": "Starts an empty map that will remember each number already passed and its index." },
+      { "csharp": [4], "javascript": [3], "text": "Goes through the numbers once, from left to right." },
+      { "csharp": [6], "javascript": [4], "text": "Looks in the map for the number that would complete the current one to the target." },
+      { "csharp": [7], "javascript": [5], "text": "If it's there, the pair is found: return its index and the current one." },
+      { "csharp": [8], "javascript": [6], "text": "No pair yet, so remember this number and its index. Adding it only now keeps a number from being paired with itself." },
+      { "csharp": [11], "text": "Reached only if no pair exists. The problem promises there is one." }
+    ],
+    "names": [
+      { "csharp": ["nums"], "javascript": ["nums"], "text": "the numbers" },
+      { "csharp": ["t"], "javascript": ["target"], "text": "the sum to reach" },
+      { "csharp": ["d"], "javascript": ["seen"], "text": "each number already passed → its index" },
+      { "csharp": ["i"], "javascript": ["i"], "text": "index of the current number" },
+      { "csharp": ["j"], "javascript": ["j"], "text": "index of the number that completes the pair, if it was seen" }
+    ]
   }
 }

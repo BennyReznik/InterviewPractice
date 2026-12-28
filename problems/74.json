@@ -22,5 +22,31 @@
     { "name": "One row", "args": [[[2, 4, 6, 8, 10]], 9], "expected": false },
     { "name": "More rows than columns", "args": [[[1, 2], [4, 5], [7, 8], [9, 12], [15, 20]], 12], "expected": true },
     { "name": "Smaller than everything", "args": [[[5, 6], [7, 8]], 1], "expected": false }
-  ]
+  ],
+  "simulation": {
+    "lines": [
+      { "csharp": [1], "javascript": [1], "text": "Gets a table sorted row after row, and says whether the target is in it." },
+      { "csharp": [3], "javascript": [2], "text": "Reads the size of the table." },
+      { "csharp": [4], "javascript": [3], "text": "Treats the table as one long sorted array: row after row, numbered from 0." },
+      { "csharp": [5], "javascript": [4], "text": "Continues while there's at least one number left to search." },
+      { "csharp": [7], "javascript": [5], "text": "Takes the middle place of what's left." },
+      { "csharp": [8], "javascript": [6], "text": "Turns that place back into a row (how many full rows fit before it) and a column (what remains), and reads the number." },
+      { "csharp": [9], "javascript": [7], "text": "Checks whether it's the target." },
+      { "csharp": [10], "javascript": [7], "text": "If so, it's found." },
+      { "csharp": [11], "javascript": [8], "text": "Checks whether the number is too small." },
+      { "csharp": [12], "javascript": [8], "text": "If so, search only the places after it." },
+      { "csharp": [14], "javascript": [9], "text": "Otherwise it's too big, so search only the places before it." },
+      { "csharp": [17], "javascript": [11], "text": "Nothing is left to search: the target isn't in the table." }
+    ],
+    "names": [
+      { "csharp": ["matrix"], "javascript": ["matrix"], "text": "the table" },
+      { "csharp": ["target"], "javascript": ["target"], "text": "the number to find" },
+      { "csharp": ["rows"], "javascript": ["rows"], "text": "how many rows" },
+      { "csharp": ["cols"], "javascript": ["cols"], "text": "how many columns" },
+      { "csharp": ["left"], "javascript": ["left"], "text": "first place still being searched" },
+      { "csharp": ["right"], "javascript": ["right"], "text": "last place still being searched" },
+      { "csharp": ["mid"], "javascript": ["mid"], "text": "the middle of the two" },
+      { "csharp": ["value"], "javascript": ["value"], "text": "the number at that place" }
+    ]
+  }
 }

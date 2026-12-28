@@ -30,5 +30,23 @@
     "questions": {
       "2": "What goes wrong if you start with limits such as -1000000 and 1000000 instead of -Infinity and Infinity?"
     }
+  },
+  "simulation": {
+    "lines": [
+      { "csharp": [1], "javascript": [1], "text": "Gets the top of a tree and says whether it's a valid search tree." },
+      { "csharp": [3], "javascript": [7], "text": "Starts at the top, where any value is allowed." },
+      { "csharp": [6], "javascript": [2], "text": "A helper that checks a node and everything under it against the limits. It calls itself for each side." },
+      { "csharp": [8], "javascript": [3], "text": "Checks whether there's no node here." },
+      { "csharp": [9], "javascript": [3], "text": "If so, nothing is wrong here. This is where the calls stop." },
+      { "csharp": [10], "javascript": [4], "text": "Checks whether the value is outside the limits set by the nodes above it." },
+      { "csharp": [11], "javascript": [4], "text": "If it is, the tree isn't valid." },
+      { "csharp": [12], "javascript": [5], "text": "Checks both sides. On the left everything must be below this value, and on the right above it, so one limit gets tighter." }
+    ],
+    "names": [
+      { "csharp": ["root"], "javascript": ["root"], "text": "the whole tree" },
+      { "csharp": ["node"], "javascript": ["node"], "text": "the node this call is about, with what's under it" },
+      { "csharp": ["low"], "javascript": ["low"], "text": "the value must be above this; at first there's no limit" },
+      { "csharp": ["high"], "javascript": ["high"], "text": "the value must be below this; at first there's no limit" }
+    ]
   }
 }

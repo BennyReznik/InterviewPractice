@@ -26,5 +26,26 @@
     "questions": {
       "2": "What should happen when target is larger than every number? Check that your code returns nums.length."
     }
+  },
+  "simulation": {
+    "lines": [
+      { "csharp": [1], "javascript": [1], "text": "Gets sorted numbers and a target, and returns its index, or the index where it belongs." },
+      { "csharp": [3], "javascript": [2], "text": "The place can be anywhere, so the search covers the whole array." },
+      { "csharp": [4], "javascript": [3], "text": "Continues while there's at least one number left to search." },
+      { "csharp": [6], "javascript": [4], "text": "Takes the middle of what's left." },
+      { "csharp": [7], "javascript": [5], "text": "Checks whether the middle number is the target." },
+      { "csharp": [8], "javascript": [5], "text": "If so, return its index." },
+      { "csharp": [9], "javascript": [6], "text": "Checks whether the middle number is too small." },
+      { "csharp": [10], "javascript": [6], "text": "If so, the target belongs somewhere to its right." },
+      { "csharp": [12], "javascript": [7], "text": "Otherwise it's too big, so the target belongs here or to its left." },
+      { "csharp": [15], "javascript": [9], "text": "Everything before the left index is smaller than the target and everything from it on is bigger, so the target belongs there." }
+    ],
+    "names": [
+      { "csharp": ["nums"], "javascript": ["nums"], "text": "the sorted numbers" },
+      { "csharp": ["target"], "javascript": ["target"], "text": "the number to place" },
+      { "csharp": ["left"], "javascript": ["left"], "text": "first index still being searched" },
+      { "csharp": ["right"], "javascript": ["right"], "text": "last index still being searched" },
+      { "csharp": ["mid"], "javascript": ["mid"], "text": "the middle of the two" }
+    ]
   }
 }

@@ -19,5 +19,26 @@
     { "name": "Best window at the start", "args": [[9, 9, 1, 1, 1], 2], "expected": 9.0 },
     { "name": "Best window at the end", "args": [[1, 1, 1, 9, 9], 2], "expected": 9.0 }
   ],
-  "generated": ["average-large"]
+  "generated": ["average-large"],
+  "simulation": {
+    "lines": [
+      { "csharp": [1], "javascript": [1], "text": "Gets the numbers and a length k, and returns the highest average of k numbers in a row." },
+      { "csharp": [3], "javascript": [2], "text": "Starts the sum of the window at 0." },
+      { "csharp": [4], "javascript": [3], "text": "Goes through the first k numbers." },
+      { "csharp": [5], "javascript": [3], "text": "Adds each one: this is the first window." },
+      { "csharp": [6], "javascript": [4], "text": "The first window is the best so far." },
+      { "csharp": [7], "javascript": [5], "text": "Slides the window one place at a time. This is the number that enters." },
+      { "csharp": [9], "javascript": [6], "text": "Adds the number that enters and takes off the one that leaves, so the window isn't added up again." },
+      { "csharp": [10], "javascript": [7], "text": "Keeps the sum if it's the biggest so far." },
+      { "csharp": [13], "javascript": [9], "text": "All windows have the same length, so the biggest sum has the biggest average. Divide once, at the end." }
+    ],
+    "names": [
+      { "csharp": ["nums"], "javascript": ["nums"], "text": "the numbers" },
+      { "csharp": ["k"], "javascript": ["k"], "text": "the length of the window" },
+      { "csharp": ["sum"], "javascript": ["sum"], "text": "sum of the current window" },
+      { "csharp": ["i"], "javascript": ["i"], "text": "index in the first window" },
+      { "csharp": ["best"], "javascript": ["best"], "text": "biggest window sum so far" },
+      { "csharp": ["right"], "javascript": ["right"], "text": "the window's last number" }
+    ]
+  }
 }

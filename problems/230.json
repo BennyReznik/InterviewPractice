@@ -26,5 +26,27 @@
     "hints": {
       "2": "stack = [], node = root. Loop: while node !== null: push it and go left. Pop a node; k--; if k === 0 return its value. Then node = the popped node's right child."
     }
+  },
+  "simulation": {
+    "lines": [
+      { "csharp": [1], "javascript": [1], "text": "Gets the top of a search tree and k, and returns the k-th smallest value." },
+      { "csharp": [3], "javascript": [2], "text": "Starts an empty stack for the nodes to come back to." },
+      { "csharp": [4], "javascript": [3], "text": "Starts at the top." },
+      { "csharp": [5], "javascript": [4], "text": "Repeats until the k-th value is found." },
+      { "csharp": [7], "javascript": [5], "text": "Checks whether there's still a node here. In a search tree the smaller values are on the left." },
+      { "csharp": [9], "javascript": [6], "text": "There's a node, so remember it for later." },
+      { "csharp": [10], "javascript": [7], "text": "And go left, toward the smaller values." },
+      { "csharp": [13], "javascript": [9], "text": "Nothing smaller is left, so the last remembered node is the next smallest." },
+      { "csharp": [14], "javascript": [10], "text": "One more value is counted." },
+      { "csharp": [15], "javascript": [11], "text": "Checks whether this was the k-th." },
+      { "csharp": [16], "javascript": [11], "text": "If so, this is the answer." },
+      { "csharp": [17], "javascript": [12], "text": "It wasn't. The next values up are on this node's right side." }
+    ],
+    "names": [
+      { "csharp": ["root"], "javascript": ["root"], "text": "the whole tree" },
+      { "csharp": ["k"], "javascript": ["k"], "text": "how many values are still to count" },
+      { "csharp": ["stack"], "javascript": ["stack"], "text": "the nodes to come back to; the newest is on top" },
+      { "csharp": ["node"], "javascript": ["node"], "text": "the current node, with what's under it" }
+    ]
   }
 }

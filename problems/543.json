@@ -24,5 +24,27 @@
     "hints": {
       "2": "let best = 0; height(node): if null return 0; left = height(node.left); right = height(node.right); best = Math.max(best, left + right); return 1 + Math.max(left, right). Call height(root) and return best."
     }
+  },
+  "simulation": {
+    "lines": [
+      { "csharp": [1], "javascript": [1], "text": "Gets the top of a tree and returns the longest path between two nodes, counted in links." },
+      { "csharp": [3], "javascript": [2], "text": "No path found yet." },
+      { "csharp": [4], "javascript": [3], "text": "A helper that returns how many levels a node has under it, itself included. It calls itself for each side." },
+      { "csharp": [6], "javascript": [4], "text": "Checks whether there's no node here." },
+      { "csharp": [7], "javascript": [4], "text": "If so, the height is 0. This is where the calls stop." },
+      { "csharp": [8], "javascript": [5], "text": "Gets the height of the left side." },
+      { "csharp": [9], "javascript": [6], "text": "And of the right side." },
+      { "csharp": [10], "javascript": [7], "text": "The longest path that bends at this node goes down both sides. Keep it if it's the longest so far." },
+      { "csharp": [11], "javascript": [8], "text": "Tells the node above the height: the taller side, plus 1 for this node." },
+      { "csharp": [14], "javascript": [10], "text": "Starts the helper at the top. It visits every node once." },
+      { "csharp": [15], "javascript": [11], "text": "Every node was tried as the bend of the path." }
+    ],
+    "names": [
+      { "csharp": ["root"], "javascript": ["root"], "text": "the whole tree" },
+      { "csharp": ["best"], "javascript": ["best"], "text": "longest path so far" },
+      { "csharp": ["node"], "javascript": ["node"], "text": "the node this call is about, with what's under it" },
+      { "csharp": ["left"], "javascript": ["left"], "text": "height of the left side" },
+      { "csharp": ["right"], "javascript": ["right"], "text": "height of the right side" }
+    ]
   }
 }

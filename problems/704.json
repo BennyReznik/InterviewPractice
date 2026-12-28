@@ -27,5 +27,26 @@
     "hints": {
       "2": "while (left <= right): mid = Math.floor((left + right) / 2). If nums[mid] === target return mid; if it's smaller, left = mid + 1; otherwise right = mid - 1. After the loop, return -1."
     }
+  },
+  "simulation": {
+    "lines": [
+      { "csharp": [1], "javascript": [1], "text": "Gets sorted numbers and a target, and returns the target's index, or -1." },
+      { "csharp": [3], "javascript": [2], "text": "The target can be anywhere, so the search covers the whole array." },
+      { "csharp": [4], "javascript": [3], "text": "Continues while there's at least one number left to search." },
+      { "csharp": [6], "javascript": [4], "text": "Takes the middle of what's left." },
+      { "csharp": [7], "javascript": [5], "text": "Checks whether the middle number is the target." },
+      { "csharp": [8], "javascript": [5], "text": "If so, return its index." },
+      { "csharp": [9], "javascript": [6], "text": "Checks whether the middle number is too small." },
+      { "csharp": [10], "javascript": [6], "text": "If so, everything before it is too small as well. Search only to its right." },
+      { "csharp": [12], "javascript": [7], "text": "Otherwise it's too big, and so is everything after it. Search only to its left." },
+      { "csharp": [15], "javascript": [9], "text": "Nothing is left to search: the target isn't here." }
+    ],
+    "names": [
+      { "csharp": ["nums"], "javascript": ["nums"], "text": "the sorted numbers" },
+      { "csharp": ["target"], "javascript": ["target"], "text": "the number to find" },
+      { "csharp": ["left"], "javascript": ["left"], "text": "first index still being searched" },
+      { "csharp": ["right"], "javascript": ["right"], "text": "last index still being searched" },
+      { "csharp": ["mid"], "javascript": ["mid"], "text": "the middle of the two" }
+    ]
   }
 }

@@ -24,6 +24,7 @@ their work. The rules below are the same either way.
 | `work/{id}-{slug}/mistake.json` | their note on what went wrong last time, for the next review |
 | `work/quiz.json` | the "Name the pattern" quiz: for each problem, how often it was asked and right, and the newest answer (`said`: the pattern they picked) |
 | `problems/{id}.json` | the description, tests, trace prompt and trace columns |
+| `simulation` in `problems/{id}.json` | the reference solution explained line by line, for the simulation: **don't quote it as a hint** |
 | `problems/projects/{id}-{slug}/` | a real-world task: `task.json` and its project files. There is no trace table and no complexities; review it like a pull request |
 | `src/wwwroot/design-patterns.json` | the design patterns: for each, the problem, when to use it, a C# example, .NET uses, mistakes and an interview question |
 | `src/wwwroot/ai-path.json` | the AI engineer path: for each stage the lesson, and the ids of its tasks (in `problems/projects/`) and questions (in `questions/ai.json`) |

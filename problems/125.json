@@ -26,5 +26,27 @@
     "hints": {
       "2": "While left < right: skip characters that aren't a letter or digit (/[a-z0-9]/i.test(c)), compare toLowerCase() of both, then move both pointers inward."
     }
+  },
+  "simulation": {
+    "lines": [
+      { "csharp": [1], "javascript": [1], "text": "Gets a text and says whether it reads the same both ways, counting only letters and digits." },
+      { "javascript": [2], "text": "A small helper that says whether a character counts." },
+      { "csharp": [3], "javascript": [3], "text": "Puts one pointer on the first character and one on the last." },
+      { "csharp": [4], "javascript": [4], "text": "Continues until the pointers meet: by then every pair was compared." },
+      { "csharp": [6], "javascript": [5], "text": "Checks whether the left character is something to ignore, such as a space." },
+      { "csharp": [7], "javascript": [5], "text": "If so, step over it." },
+      { "csharp": [8], "javascript": [6], "text": "Checks the same for the right character." },
+      { "csharp": [9], "javascript": [6], "text": "If it's something to ignore, step over it." },
+      { "csharp": [12], "javascript": [8], "text": "Both characters count. Compare them, ignoring upper and lower case." },
+      { "csharp": [13], "javascript": [8], "text": "If they differ, it's not a palindrome, and there's no need to look further." },
+      { "csharp": [14], "javascript": [9], "text": "They match, so the left pointer moves inward." },
+      { "csharp": [15], "javascript": [10], "text": "And so does the right one." },
+      { "csharp": [19], "javascript": [13], "text": "The pointers met without finding a difference: a palindrome." }
+    ],
+    "names": [
+      { "csharp": ["s"], "javascript": ["s"], "text": "the text" },
+      { "csharp": ["l"], "javascript": ["left"], "text": "the left pointer, moving right" },
+      { "csharp": ["r"], "javascript": ["right"], "text": "the right pointer, moving left" }
+    ]
   }
 }

@@ -26,5 +26,25 @@
     "hints": {
       "2": "For each i: while the stack isn't empty and temperatures[i] > temperatures[the index on top]: j = stack.pop(), answer[j] = i - j. Then push i. Days left on the stack keep 0."
     }
+  },
+  "simulation": {
+    "lines": [
+      { "csharp": [1], "javascript": [1], "text": "Gets a temperature for each day and returns how many days each one waits for a warmer day." },
+      { "csharp": [3], "javascript": [2], "text": "Every answer starts as 0, which is right for days that never get a warmer one." },
+      { "csharp": [4], "javascript": [3], "text": "Starts an empty stack for the days still waiting." },
+      { "csharp": [5], "javascript": [4], "text": "Goes through the days in order." },
+      { "csharp": [7], "javascript": [5], "text": "Checks whether today is warmer than the waiting day on top. The waiting days get colder toward the top, so the top is the first to check." },
+      { "csharp": [9], "javascript": [6], "text": "Today is warmer, so that day stops waiting. Take it off the stack." },
+      { "csharp": [10], "javascript": [7], "text": "Its answer is the number of days between the two." },
+      { "csharp": [13], "javascript": [9], "text": "Today now waits for a warmer day itself." },
+      { "csharp": [16], "javascript": [11], "text": "The days still on the stack never got a warmer one, and keep their 0." }
+    ],
+    "names": [
+      { "csharp": ["temperatures"], "javascript": ["temperatures"], "text": "the temperature on each day" },
+      { "csharp": ["answer"], "javascript": ["answer"], "text": "how many days each one waits" },
+      { "csharp": ["stack"], "javascript": ["stack"], "text": "the days still waiting, as indexes" },
+      { "csharp": ["i"], "javascript": ["i"], "text": "today" },
+      { "csharp": ["j"], "javascript": ["j"], "text": "the waiting day that today answers" }
+    ]
   }
 }

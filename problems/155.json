@@ -28,5 +28,51 @@
     },
     "description": "Write the class MinStack: push(val) adds a number, pop() removes the top number, top() returns the top number, and getMin() returns the smallest number on the stack. Each of the four must take O(1) time. pop, top and getMin are only called when the stack isn't empty.\n\nThe function run under the class is done for you: the tests call it with a list of operations and the values to push, and it returns what top and getMin answered, in order.\n\npush -2, push 0, push -3, getMin, pop, top, getMin → [-3, 0, -2]",
     "starter": "class MinStack {\n    constructor() {\n        \n    }\n\n    push(val) {\n        \n    }\n\n    pop() {\n        \n    }\n\n    top() {\n        return 0;\n    }\n\n    getMin() {\n        return 0;\n    }\n}\n\n// Done for you: the tests call this. values[i] is used when ops[i] is \"push\".\nfunction run(ops, values) {\n    const stack = new MinStack();\n    const answers = [];\n    for (let i = 0; i < ops.length; i++) {\n        if (ops[i] === \"push\") stack.push(values[i]);\n        else if (ops[i] === \"pop\") stack.pop();\n        else if (ops[i] === \"top\") answers.push(stack.top());\n        else answers.push(stack.getMin());\n    }\n    return answers;\n}\n"
+  },
+  "simulation": {
+    "lines": [
+      { "csharp": [1], "javascript": [1], "text": "A stack that can also tell its smallest value at once." },
+      { "csharp": [3], "text": "Beside each value it keeps the smallest value up to that point." },
+      { "csharp": [4], "text": "Adds a value, together with the smaller of it and the smallest so far." },
+      { "csharp": [5], "text": "Takes off the top value. Its smallest goes with it, so the one below is right again." },
+      { "csharp": [6], "text": "Reads the top value without taking it off." },
+      { "csharp": [7], "text": "Reads the smallest value, which is kept at the top, so nothing is searched." },
+      { "csharp": [10], "javascript": [26], "text": "The rest is only for the tests: it runs the list of operations." },
+      { "csharp": [11], "javascript": [27], "text": "Gets the operations and their values, and returns the answers." },
+      { "csharp": [13], "javascript": [28], "text": "Makes an empty MinStack." },
+      { "csharp": [14], "javascript": [29], "text": "No answers yet." },
+      { "csharp": [15], "javascript": [30], "text": "Goes through the operations in order." },
+      { "csharp": [17], "javascript": [31], "text": "Checks whether the operation is a push." },
+      { "csharp": [18], "javascript": [31], "text": "If so, add its value." },
+      { "csharp": [19], "javascript": [32], "text": "Checks whether it's a pop." },
+      { "csharp": [20], "javascript": [32], "text": "If so, take off the top value." },
+      { "csharp": [21], "javascript": [33], "text": "Checks whether it asks for the top." },
+      { "csharp": [22], "javascript": [33], "text": "If so, keep the top value as an answer." },
+      { "csharp": [24], "javascript": [34], "text": "Otherwise it asks for the smallest, so keep that as an answer." },
+      { "csharp": [27], "javascript": [36], "text": "Every operation was done. Return the answers." },
+      { "javascript": [2], "text": "Runs when a new MinStack is made." },
+      { "javascript": [3], "text": "Starts an empty stack for the values." },
+      { "javascript": [4], "text": "And a second one for the smallest value up to each of them." },
+      { "javascript": [7], "text": "Adds a value." },
+      { "javascript": [8], "text": "Puts the value on top." },
+      { "javascript": [9], "text": "Beside it, keeps the smaller of it and the smallest so far." },
+      { "javascript": [12], "text": "Takes off the top value." },
+      { "javascript": [13], "text": "Takes the value off." },
+      { "javascript": [14], "text": "And its smallest with it, so the one below is right again." },
+      { "javascript": [17], "text": "Tells the top value without taking it off." },
+      { "javascript": [18], "text": "Reads the last value." },
+      { "javascript": [21], "text": "Tells the smallest value." },
+      { "javascript": [22], "text": "Reads the last of the smallest values, so nothing is searched." }
+    ],
+    "names": [
+      { "csharp": ["ops"], "javascript": ["ops"], "text": "the operations" },
+      { "csharp": ["values"], "javascript": ["values"], "text": "the value for each push" },
+      { "javascript": ["this.stack"], "text": "the values, newest last" },
+      { "javascript": ["this.mins"], "text": "the smallest value up to each one" },
+      { "csharp": ["stack"], "javascript": ["stack"], "text": "the MinStack: its values, each with the smallest so far" },
+      { "csharp": ["answers"], "javascript": ["answers"], "text": "what top and getMin gave" },
+      { "csharp": ["i"], "javascript": ["i"], "text": "index of the current operation" },
+      { "javascript": ["val"], "text": "the value being added" }
+    ]
   }
 }

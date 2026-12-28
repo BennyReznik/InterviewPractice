@@ -25,5 +25,26 @@
     "hints": {
       "2": "A Map of balance → first index, starting with 0 → -1. At each i: if the balance is in it, best = Math.max(best, i - map.get(balance)); otherwise store i."
     }
+  },
+  "simulation": {
+    "lines": [
+      { "csharp": [1], "javascript": [1], "text": "Gets zeroes and ones, and returns the length of the longest run with as many of each." },
+      { "csharp": [3], "javascript": [2], "text": "Before any number the balance is 0. Its index is -1, so a run from the very start gets the right length." },
+      { "csharp": [4], "javascript": [3], "text": "Starts the balance and the best length at 0." },
+      { "csharp": [5], "javascript": [4], "text": "Goes through the numbers once." },
+      { "csharp": [7], "javascript": [5], "text": "Counts a 1 as +1 and a 0 as -1." },
+      { "csharp": [8], "javascript": [6], "text": "Checks whether this balance was seen before. If it was, everything since then cancelled out: as many ones as zeroes." },
+      { "csharp": [9], "javascript": [6], "text": "If so, measure the run from there, and keep it if it's the longest." },
+      { "csharp": [11], "javascript": [7], "text": "Otherwise record where this balance was first seen. Only the first place is kept, because it gives the longest run." },
+      { "csharp": [14], "javascript": [9], "text": "Return the longest length found." }
+    ],
+    "names": [
+      { "csharp": ["nums"], "javascript": ["nums"], "text": "the zeroes and ones" },
+      { "csharp": ["first"], "javascript": ["first"], "text": "each balance → the first index it was seen at" },
+      { "csharp": ["balance"], "javascript": ["balance"], "text": "ones minus zeroes so far" },
+      { "csharp": ["best"], "javascript": ["best"], "text": "longest length so far" },
+      { "csharp": ["i"], "javascript": ["i"], "text": "index of the current number" },
+      { "csharp": ["j"], "text": "where this balance was first seen" }
+    ]
   }
 }

@@ -24,5 +24,25 @@
     "hints": {
       "2": "Compute total first. Walk i from 0 with leftSum = 0: if leftSum === total - leftSum - nums[i], return i; then leftSum += nums[i]."
     }
+  },
+  "simulation": {
+    "lines": [
+      { "csharp": [1], "javascript": [1], "text": "Gets the numbers and returns the first place where both sides have the same sum." },
+      { "csharp": [3], "javascript": [2], "text": "Starts both sums at 0." },
+      { "csharp": [4], "javascript": [3], "text": "Goes through the numbers once." },
+      { "csharp": [5], "javascript": [3], "text": "Adds up the total of all of them." },
+      { "csharp": [6], "javascript": [4], "text": "Tries each place as the pivot, from left to right." },
+      { "csharp": [8], "javascript": [5], "text": "The right side is the total without the left side and this number. Checks whether both sides are equal." },
+      { "csharp": [9], "javascript": [5], "text": "If so, this is the pivot." },
+      { "csharp": [10], "javascript": [6], "text": "It isn't, so this number joins the left side of the next place." },
+      { "csharp": [13], "javascript": [8], "text": "No place had equal sides." }
+    ],
+    "names": [
+      { "csharp": ["nums"], "javascript": ["nums"], "text": "the numbers" },
+      { "csharp": ["total"], "javascript": ["total"], "text": "sum of all the numbers" },
+      { "csharp": ["left"], "javascript": ["left"], "text": "sum of the numbers before the current one" },
+      { "csharp": ["x"], "javascript": ["num"], "text": "the number being added to the total" },
+      { "csharp": ["i"], "javascript": ["i"], "text": "the place being tried" }
+    ]
   }
 }

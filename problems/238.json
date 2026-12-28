@@ -19,5 +19,27 @@
     { "name": "Two numbers", "args": [[3, 4]], "expected": [4, 3] },
     { "name": "Negative numbers", "args": [[-1, -2, -3]], "expected": [6, 3, 2] }
   ],
-  "generated": ["product-large"]
+  "generated": ["product-large"],
+  "simulation": {
+    "lines": [
+      { "csharp": [1], "javascript": [1], "text": "Gets the numbers and returns, for each place, the product of all the others." },
+      { "csharp": [3], "javascript": [2], "text": "Prepares a place for the answers." },
+      { "csharp": [4], "javascript": [3], "text": "Nothing is to the left of the first number, so that product starts at 1." },
+      { "csharp": [5], "javascript": [4], "text": "First pass, from left to right." },
+      { "csharp": [7], "javascript": [5], "text": "Writes the product of everything to the left of this place." },
+      { "csharp": [8], "javascript": [6], "text": "Includes this number, for the next place." },
+      { "csharp": [11], "javascript": [8], "text": "Nothing is to the right of the last number, so that product starts at 1 too." },
+      { "csharp": [12], "javascript": [9], "text": "Second pass, from right to left." },
+      { "csharp": [14], "javascript": [10], "text": "The answer already has the left side. Multiplying by the right side gives everything except this number." },
+      { "csharp": [15], "javascript": [11], "text": "Includes this number, for the place before it." },
+      { "csharp": [18], "javascript": [13], "text": "Each place has its left product times its right product." }
+    ],
+    "names": [
+      { "csharp": ["nums"], "javascript": ["nums"], "text": "the numbers" },
+      { "csharp": ["answer"], "javascript": ["answer"], "text": "the answers; after the first pass they hold only the left products" },
+      { "csharp": ["left"], "javascript": ["left"], "text": "product of the numbers to the left" },
+      { "csharp": ["i"], "javascript": ["i"], "text": "the current place" },
+      { "csharp": ["right"], "javascript": ["right"], "text": "product of the numbers to the right" }
+    ]
+  }
 }

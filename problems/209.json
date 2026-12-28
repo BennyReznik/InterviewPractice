@@ -26,5 +26,27 @@
     "hints": {
       "2": "For each right: sum += nums[right]. While sum >= target: record right - left + 1, then sum -= nums[left] and left++. Start the shortest at Infinity and return 0 if it never changes."
     }
+  },
+  "simulation": {
+    "lines": [
+      { "csharp": [1], "javascript": [1], "text": "Gets a target and numbers above 0, and returns the length of the shortest run that adds up to at least the target." },
+      { "csharp": [3], "javascript": [2], "text": "Starts with an empty window. The shortest length starts as high as possible, so any real one replaces it." },
+      { "csharp": [4], "javascript": [3], "text": "Makes the window longer, one number at a time." },
+      { "csharp": [6], "javascript": [4], "text": "Adds the new number to the window's sum." },
+      { "csharp": [7], "javascript": [5], "text": "Checks whether the window reaches the target. While it does, try to make it shorter." },
+      { "csharp": [9], "javascript": [6], "text": "Keeps this length if it's the shortest so far." },
+      { "csharp": [10], "text": "Takes the window's first number out and moves its start one place right." },
+      { "csharp": [14], "javascript": [11], "text": "If no window reached the target, return 0. Otherwise return the shortest length." },
+      { "javascript": [7], "text": "Takes the window's first number out of the sum." },
+      { "javascript": [8], "text": "Moves the start of the window one place right." }
+    ],
+    "names": [
+      { "csharp": ["target"], "javascript": ["target"], "text": "the sum to reach" },
+      { "csharp": ["nums"], "javascript": ["nums"], "text": "the numbers" },
+      { "csharp": ["left"], "javascript": ["left"], "text": "the window's first number" },
+      { "csharp": ["sum"], "javascript": ["sum"], "text": "sum of the window" },
+      { "csharp": ["shortest"], "javascript": ["shortest"], "text": "shortest length so far; a huge number means none yet" },
+      { "csharp": ["right"], "javascript": ["right"], "text": "the window's last number" }
+    ]
   }
 }

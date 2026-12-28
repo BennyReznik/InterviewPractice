@@ -27,5 +27,36 @@
     "questions": {
       "0": "Why do you save queue.length before the inner loop? What happens if the loop checks queue.length itself?"
     }
+  },
+  "simulation": {
+    "lines": [
+      { "csharp": [1], "javascript": [1], "text": "Gets the top of a tree and returns its values, one list for each level." },
+      { "csharp": [3], "javascript": [2], "text": "No levels yet." },
+      { "csharp": [4], "javascript": [3], "text": "Checks whether the tree is empty." },
+      { "csharp": [5], "javascript": [3], "text": "If so, there are no levels." },
+      { "csharp": [6], "javascript": [4], "text": "Prepares a queue for the nodes that wait to be visited, first in, first out." },
+      { "csharp": [7], "javascript": [4], "text": "The top node is the first in it." },
+      { "csharp": [8], "javascript": [5], "text": "Continues while nodes are waiting. Each round handles one whole level." },
+      { "csharp": [10], "javascript": [6], "text": "Counts the nodes waiting now: exactly this level. The queue grows during the round, so the count is taken first." },
+      { "csharp": [11], "javascript": [7], "text": "Starts an empty list for this level." },
+      { "csharp": [12], "javascript": [8], "text": "Repeats once for each node of this level." },
+      { "csharp": [14], "javascript": [9], "text": "Takes the next node out of the front of the queue." },
+      { "csharp": [15], "javascript": [10], "text": "Adds its value to this level." },
+      { "csharp": [16], "javascript": [11], "text": "Checks whether it has a left child." },
+      { "csharp": [17], "javascript": [11], "text": "If so, the child waits for the next round." },
+      { "csharp": [18], "javascript": [12], "text": "Checks whether it has a right child." },
+      { "csharp": [19], "javascript": [12], "text": "If so, that one waits too, after the left one, so the order stays left to right." },
+      { "csharp": [22], "javascript": [14], "text": "This level is complete." },
+      { "csharp": [25], "javascript": [16], "text": "Every level was collected." }
+    ],
+    "names": [
+      { "csharp": ["root"], "javascript": ["root"], "text": "the whole tree" },
+      { "csharp": ["levels"], "javascript": ["levels"], "text": "the finished levels" },
+      { "csharp": ["queue"], "javascript": ["queue"], "text": "the nodes waiting to be visited" },
+      { "csharp": ["size"], "javascript": ["size"], "text": "how many nodes this level has" },
+      { "csharp": ["level"], "javascript": ["level"], "text": "the values of this level so far" },
+      { "csharp": ["i"], "javascript": ["i"], "text": "how many nodes of this level are done" },
+      { "csharp": ["node"], "javascript": ["node"], "text": "the current node, with what's under it" }
+    ]
   }
 }

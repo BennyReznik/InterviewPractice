@@ -27,5 +27,30 @@
     "hints": {
       "2": "while (left <= right): if nums[mid] === target return mid. If nums[left] <= nums[mid]: if nums[left] <= target && target < nums[mid], right = mid - 1, else left = mid + 1. Otherwise: if nums[mid] < target && target <= nums[right], left = mid + 1, else right = mid - 1. Return -1."
     }
+  },
+  "simulation": {
+    "lines": [
+      { "csharp": [1], "javascript": [1], "text": "Gets a sorted array that was rotated and a target, and returns the target's index, or -1." },
+      { "csharp": [3], "javascript": [2], "text": "The target can be anywhere, so the search covers the whole array." },
+      { "csharp": [4], "javascript": [3], "text": "Continues while there's at least one number left to search." },
+      { "csharp": [6], "javascript": [4], "text": "Takes the middle of what's left." },
+      { "csharp": [7], "javascript": [5], "text": "Checks whether the middle number is the target." },
+      { "csharp": [8], "javascript": [5], "text": "If so, return its index." },
+      { "csharp": [9], "javascript": [6], "text": "At least one half is always in order. Checks whether it's the left one." },
+      { "csharp": [11], "javascript": [7], "text": "The left half is in order, so its two ends tell whether the target is inside it." },
+      { "csharp": [12], "javascript": [7], "text": "If it is, search the left half." },
+      { "csharp": [14], "javascript": [8], "text": "Otherwise search the right half." },
+      { "csharp": [18], "javascript": [10], "text": "The right half is in order, so its two ends tell whether the target is inside it." },
+      { "csharp": [19], "javascript": [10], "text": "If it is, search the right half." },
+      { "csharp": [21], "javascript": [11], "text": "Otherwise search the left half." },
+      { "csharp": [25], "javascript": [14], "text": "Nothing is left to search: the target isn't here." }
+    ],
+    "names": [
+      { "csharp": ["nums"], "javascript": ["nums"], "text": "the rotated numbers" },
+      { "csharp": ["target"], "javascript": ["target"], "text": "the number to find" },
+      { "csharp": ["left"], "javascript": ["left"], "text": "first index still being searched" },
+      { "csharp": ["right"], "javascript": ["right"], "text": "last index still being searched" },
+      { "csharp": ["mid"], "javascript": ["mid"], "text": "the middle of the two" }
+    ]
   }
 }

@@ -28,5 +28,27 @@
     "questions": {
       "2": "Why compare the exact times, and not times rounded with Math.floor? Try target = 10, position = [0, 4], speed = [3, 2]."
     }
+  },
+  "simulation": {
+    "lines": [
+      { "csharp": [1], "javascript": [1], "text": "Gets the target and each car's position and speed, and returns how many fleets arrive." },
+      { "csharp": [3], "text": "Works out when each car would arrive if nothing blocked it, and sorts the cars so the one closest to the target is first." },
+      { "csharp": [4], "javascript": [4], "text": "Starts an empty stack with the arrival time of each fleet." },
+      { "csharp": [5], "javascript": [5], "text": "Goes through the cars, from the closest to the target to the farthest." },
+      { "csharp": [6], "javascript": [6], "text": "Compares this car with the fleet just ahead of it." },
+      { "csharp": [7], "javascript": [6], "text": "If it arrives later than that fleet (or there's none ahead), it never catches up: a new fleet. Otherwise it catches up and joins, so nothing is added." },
+      { "csharp": [8], "javascript": [8], "text": "One arrival time was kept for each fleet." },
+      { "javascript": [2], "text": "Works out when each car would arrive if nothing blocked it." },
+      { "javascript": [3], "text": "Sorts the cars, so the one closest to the target is first." }
+    ],
+    "names": [
+      { "csharp": ["target"], "javascript": ["target"], "text": "where the road ends" },
+      { "csharp": ["position"], "javascript": ["position"], "text": "where each car starts" },
+      { "csharp": ["speed"], "javascript": ["speed"], "text": "how fast each car is" },
+      { "csharp": ["cars"], "javascript": ["cars"], "text": "the cars with their arrival times, closest to the target first" },
+      { "csharp": ["stack"], "javascript": ["stack"], "text": "the arrival time of each fleet; the newest is on top" },
+      { "csharp": ["car"], "text": "the current car: its position and arrival time" },
+      { "javascript": ["time"], "text": "the current car's arrival time" }
+    ]
   }
 }

@@ -21,5 +21,23 @@
     { "name": "Smallest in the middle", "args": [[3, 1, 2]], "expected": 1 },
     { "name": "Smallest last", "args": [[2, 3, 4, 5, 1]], "expected": 1 },
     { "name": "Negative numbers", "args": [[5, 9, -7, -2, 0]], "expected": -7 }
-  ]
+  ],
+  "simulation": {
+    "lines": [
+      { "csharp": [1], "javascript": [1], "text": "Gets a sorted array that was rotated, and returns its smallest number." },
+      { "csharp": [3], "javascript": [2], "text": "The smallest can be anywhere, so the search covers the whole array." },
+      { "csharp": [4], "javascript": [3], "text": "Continues until only one number is left." },
+      { "csharp": [6], "javascript": [4], "text": "Takes the middle of what's left." },
+      { "csharp": [7], "javascript": [5], "text": "Checks whether the middle number is bigger than the last one." },
+      { "csharp": [8], "javascript": [5], "text": "If so, the numbers drop somewhere after the middle, and the smallest is right after that drop." },
+      { "csharp": [10], "javascript": [6], "text": "Otherwise the middle to the end is in order, so the smallest is the middle itself or before it. Keep the middle." },
+      { "csharp": [13], "javascript": [8], "text": "One number is left: the smallest." }
+    ],
+    "names": [
+      { "csharp": ["nums"], "javascript": ["nums"], "text": "the rotated numbers" },
+      { "csharp": ["left"], "javascript": ["left"], "text": "first index still being searched" },
+      { "csharp": ["right"], "javascript": ["right"], "text": "last index still being searched" },
+      { "csharp": ["mid"], "javascript": ["mid"], "text": "the middle of the two" }
+    ]
+  }
 }

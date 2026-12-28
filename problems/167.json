@@ -18,5 +18,26 @@
     { "name": "First and last", "args": [[1, 3, 4, 20], 21], "expected": [1, 4] },
     { "name": "Negative numbers", "args": [[-10, -7, -3, 5], -17], "expected": [1, 2] }
   ],
-  "generated": ["two-sum-sorted-large"]
+  "generated": ["two-sum-sorted-large"],
+  "simulation": {
+    "lines": [
+      { "csharp": [1], "javascript": [1], "text": "Gets sorted numbers and a target, and returns the positions of the two that add up to it, counted from 1." },
+      { "csharp": [3], "javascript": [2], "text": "Starts with the smallest and the largest number." },
+      { "csharp": [4], "javascript": [3], "text": "Continues while there are still two different numbers to add." },
+      { "csharp": [6], "javascript": [4], "text": "Adds the two numbers at the pointers." },
+      { "csharp": [7], "javascript": [5], "text": "Checks whether the sum is the target." },
+      { "csharp": [8], "javascript": [5], "text": "If so, return both positions. They count from 1, so each index gets + 1." },
+      { "csharp": [9], "javascript": [6], "text": "Checks whether the sum is too small." },
+      { "csharp": [10], "javascript": [6], "text": "If so, only a bigger left number can help. The old one is too small even with the largest number left, so it's safe to drop." },
+      { "csharp": [12], "javascript": [7], "text": "Otherwise the sum is too big. The right number is too big even with the smallest number left, so drop it." },
+      { "csharp": [15], "text": "Reached only if no pair exists. The problem promises there is one." }
+    ],
+    "names": [
+      { "csharp": ["a"], "javascript": ["numbers"], "text": "the sorted numbers" },
+      { "csharp": ["t"], "javascript": ["target"], "text": "the sum to reach" },
+      { "csharp": ["l"], "javascript": ["left"], "text": "the smaller number's index" },
+      { "csharp": ["r"], "javascript": ["right"], "text": "the larger number's index" },
+      { "csharp": ["s"], "javascript": ["sum"], "text": "the two numbers added" }
+    ]
+  }
 }

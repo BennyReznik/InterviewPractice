@@ -172,8 +172,8 @@ The first build downloads the .NET and Node images and takes a few minutes. Afte
 - **Debug** runs one test and records every step, so you can move forward and back (Alt+← and Alt+→) and watch the variables change.
   They are drawn as a picture, like the simulation below, or as a plain list ("Show as a list").
 - **Simulate** plays the reference solution on an example, step by step: arrays and strings as cells with their pointers
-  (i, j, left, right…) under them, maps as tables, and a sentence for what changed in each step. Play it, or step with ← and →.
-  The code stays hidden unless you ask for it. Watching counts as help when "How did it go?" asks, and showing the code
+  (i, j, left, right…) under them, maps as tables, with a few words on what each variable is. Each step says what changed, and what the solution does next and why. Play it, or step with ← and →.
+  The code stays hidden unless you ask for it; then every line has its explanation under it. Watching counts as help when "How did it go?" asks, and showing the code
   counts as seeing the solution. Real-world tasks have no simulation.
 - **Problem description / Interview version**, the switch at the top of the description: the interview version
   tells the problem as an interviewer might, as a story about orders, songs or temperatures, with less detail.
@@ -404,6 +404,8 @@ old `work` folder into the work folder (see [Download](#download-nothing-to-inst
 2. For a large input, add a generator in `src/Coding/Problems.cs` and list it under `generated`.
 3. Add `verify/{id}.reference.passed.cs` and `verify/{id}.reference.passed.js` (one statement to a line: the simulation shows it), and at least one bad solution named for the status it should get
    (`wrong-answer`, `time-limit`, `runtime-error` or `compile-error`), so the checks know the tests can catch mistakes.
+   Explain the reference solution under `simulation`: `lines` says what each line does and why, by its number in the code the simulation shows
+   (`csharp` and `javascript`), and `names` what each variable is. The checks list any line or variable you missed.
 4. Check everything:
 
 ```powershell

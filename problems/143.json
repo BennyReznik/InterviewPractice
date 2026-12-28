@@ -24,5 +24,40 @@
     "hints": {
       "2": "Find the middle with slow/fast; second = reverse(slow.next); slow.next = null. Then first = head; while (second !== null): save first.next and second.next, set first.next = second and second.next = the saved first.next, then move both on."
     }
+  },
+  "simulation": {
+    "lines": [
+      { "csharp": [1], "javascript": [1], "text": "Gets a list and changes its order to first, last, second, second from the end, and so on." },
+      { "csharp": [3], "javascript": [2], "text": "Part 1: find the middle. Both pointers start at the first node." },
+      { "csharp": [4], "javascript": [3], "text": "Continues while the fast pointer can still move two nodes." },
+      { "csharp": [6], "javascript": [4], "text": "The slow pointer moves one node." },
+      { "csharp": [7], "javascript": [5], "text": "The fast pointer moves two." },
+      { "csharp": [10], "javascript": [7], "text": "Part 2: reverse the second half. It starts just after the middle." },
+      { "csharp": [11], "javascript": [8], "text": "Cuts the list in two after the middle." },
+      { "csharp": [12], "javascript": [9], "text": "Continues until the whole second half is reversed." },
+      { "csharp": [14], "javascript": [10], "text": "Remembers the next node, because the following line cuts the link to it." },
+      { "csharp": [15], "javascript": [11], "text": "Turns this node's link around." },
+      { "csharp": [16], "javascript": [12], "text": "This node is now the start of the reversed part." },
+      { "csharp": [17], "javascript": [13], "text": "Moves on to the node that was remembered." },
+      { "csharp": [20], "javascript": [15], "text": "Part 3: join the halves. One starts at the front, the other at what was the last node." },
+      { "csharp": [21], "javascript": [16], "text": "Continues until the second half is used up. It's never longer than the first." },
+      { "csharp": [23], "javascript": [17], "text": "Remembers the rest of both halves, because the links are about to change." },
+      { "csharp": [24], "javascript": [18], "text": "Links the front node to the one from the end." },
+      { "csharp": [25], "javascript": [19], "text": "And links that one to the rest of the front half." },
+      { "csharp": [26], "javascript": [20], "text": "Moves on in the front half." },
+      { "csharp": [27], "javascript": [21], "text": "And in the second half." }
+    ],
+    "names": [
+      { "csharp": ["head"], "javascript": ["head"], "text": "the first node" },
+      { "csharp": ["slow"], "javascript": ["slow"], "text": "moves one node at a time, and stops at the middle" },
+      { "csharp": ["fast"], "javascript": ["fast"], "text": "moves two nodes at a time" },
+      { "csharp": ["prev"], "javascript": ["prev"], "text": "the reversed part of the second half" },
+      { "csharp": ["curr"], "javascript": ["curr"], "text": "the part still to reverse" },
+      { "csharp": ["next"], "javascript": ["next"], "text": "the rest, remembered" },
+      { "csharp": ["first"], "javascript": ["first"], "text": "the next node from the front half" },
+      { "csharp": ["second"], "javascript": ["second"], "text": "the next node from the reversed half" },
+      { "csharp": ["firstNext"], "javascript": ["firstNext"], "text": "the rest of the front half, remembered" },
+      { "csharp": ["secondNext"], "javascript": ["secondNext"], "text": "the rest of the reversed half, remembered" }
+    ]
   }
 }

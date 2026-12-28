@@ -19,5 +19,31 @@
     { "name": "k larger than the string", "args": ["ABC", 5], "expected": 3 },
     { "name": "Best letter changes along the way", "args": ["AAABBBBBCA", 2], "expected": 7 }
   ],
-  "generated": ["replacement-large"]
+  "generated": ["replacement-large"],
+  "simulation": {
+    "lines": [
+      { "csharp": [1], "javascript": [1], "text": "Gets a text and k, and returns the longest run of one letter you can get by replacing at most k letters." },
+      { "csharp": [3], "javascript": [2], "text": "Prepares a count for each letter in the window." },
+      { "csharp": [4], "javascript": [3], "text": "Starts with an empty window." },
+      { "csharp": [5], "javascript": [4], "text": "Adds one letter at a time to the right side of the window." },
+      { "csharp": [7], "text": "Counts the new letter, and updates the highest count that one letter has had." },
+      { "csharp": [8], "javascript": [7], "text": "The letters to replace are all except the most common one. Checks whether that's more than k." },
+      { "csharp": [9], "text": "If so, take the first letter out of the window and move its start one place right." },
+      { "csharp": [10], "javascript": [11], "text": "The window is allowed now. Keep its length if it's the longest so far." },
+      { "csharp": [13], "javascript": [13], "text": "Every end of the window was tried. Return the longest length." },
+      { "javascript": [5], "text": "Counts the new letter." },
+      { "javascript": [6], "text": "Updates the highest count that one letter has had." },
+      { "javascript": [8], "text": "If so, take the first letter out of the count." },
+      { "javascript": [9], "text": "Moves the start of the window one place right." }
+    ],
+    "names": [
+      { "csharp": ["s"], "javascript": ["s"], "text": "the text" },
+      { "csharp": ["k"], "javascript": ["k"], "text": "how many letters may be replaced" },
+      { "csharp": ["count"], "javascript": ["count"], "text": "how many of each letter are in the window" },
+      { "csharp": ["left"], "javascript": ["left"], "text": "the window's first letter" },
+      { "csharp": ["most"], "javascript": ["most"], "text": "the highest count one letter has had in the window" },
+      { "csharp": ["best"], "javascript": ["best"], "text": "longest length so far" },
+      { "csharp": ["right"], "javascript": ["right"], "text": "the window's last letter" }
+    ]
+  }
 }

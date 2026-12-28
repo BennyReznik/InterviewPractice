@@ -18,5 +18,17 @@
     { "name": "Negative numbers", "args": [[3, -1, -2]], "expected": [3, 2, 0] },
     { "name": "Zeroes", "args": [[0, 0, 5, 0]], "expected": [0, 0, 5, 5] }
   ],
-  "generated": ["running-large"]
+  "generated": ["running-large"],
+  "simulation": {
+    "lines": [
+      { "csharp": [1], "javascript": [1], "text": "Gets the numbers and returns, for each place, the sum of everything up to it." },
+      { "csharp": [3], "javascript": [2], "text": "Starts at the second number: the first one is already its own sum." },
+      { "csharp": [4], "javascript": [2], "text": "Adds the total just before it, which already holds everything earlier." },
+      { "csharp": [5], "javascript": [3], "text": "Each place now holds the sum up to it." }
+    ],
+    "names": [
+      { "csharp": ["nums"], "javascript": ["nums"], "text": "the numbers; those already passed hold sums" },
+      { "csharp": ["i"], "javascript": ["i"], "text": "the place being updated" }
+    ]
+  }
 }
