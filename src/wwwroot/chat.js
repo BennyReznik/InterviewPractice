@@ -219,12 +219,11 @@ function resizeChat(e) {
 
 async function openChat(open) {
   $('chatPanel').hidden = !open;
-  $('chatButton').setAttribute('aria-expanded', String(open));
   $('tutorButton').setAttribute('aria-expanded', String(open));
   $('tutorButton').classList.toggle('active', open);
   if (open) $('agentHint').hidden = true;
   document.body.classList.toggle('chat-open', open);
-  if (!open) { $('chatButton').focus(); return updateAgentHint(); }
+  if (!open) { $('tutorButton').focus(); return updateAgentHint(); }
   await loadChatAgents();
   showChat();
   $('chatInput').focus();
@@ -292,7 +291,6 @@ async function sendChat() {
   if (!$('chatPanel').hidden) $('chatInput').focus();
 }
 addEventListener('DOMContentLoaded', () => {
-  $('chatButton').onclick = () => openChat(true);
   $('chatClose').onclick = () => openChat(false);
   pinChat(localStorage.getItem('chatPinned') === '1');
   if (Number(localStorage.getItem('chatHeight'))) chatHeight(Number(localStorage.getItem('chatHeight')));

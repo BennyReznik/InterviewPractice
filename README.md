@@ -169,14 +169,16 @@ The first build downloads the .NET and Node images and takes a few minutes. Afte
   from your AI tutor. Hints appear above the mask without uncovering it. **Hide details**, at the top of the panel, covers it again. Your choice is
   kept for that attempt.
 - **The arrow bar** on the right panel's left edge folds the panel (results, trace, questions) away to give the
-  editor more room, and brings it back. Its color shows how much of the panel you've filled in (complexities, trace
-  rows, follow-up answers): dark red for nothing yet, amber for some, green for all. Hover over it for the counts. Running,
+  editor more room, and brings it back. Hover over it to see how much of the panel you've filled in (complexities, trace
+  rows, follow-up answers); the total is also above the complexities. Running,
   debugging or asking for a hint opens it again, because their results appear there.
 - **Submit** also runs edge cases and large inputs. It needs both complexities and a filled-in trace table (unless you skip the trace, below).
 - Each test has 2 seconds, so an infinite loop shows "Time limit exceeded".
 - Large inputs expose big differences such as O(n) and O(n²). They don't prove a Big-O.
 - **Trace table**: fill in what your code does on a small example, step by step. It finds most bugs before you run anything.
   "What goes in each column?" (or hovering over a column name) says what each column wants.
+- **Hint**, **Simulate** and **Debug** are at the top of the right panel. **More**, in the top bar, has Random question,
+  Restart timer, Reset code and the Suggestions checkbox.
 - **Debug** runs one test and records every step, so you can move forward and back (Alt+← and Alt+→) and watch the variables change.
   They are drawn as a picture, like the simulation below, or as a plain list ("Show as a list").
 - **Simulate** plays the reference solution on an example, step by step: arrays and strings as cells with their pointers
@@ -231,7 +233,7 @@ The first build downloads the .NET and Node images and takes a few minutes. Afte
 - **📅 Daily summary** (in the menu) shows a day of practice: what you solved from memory, where you needed help and why,
   your mistakes in the pattern quiz, and what's due by tomorrow. ← and → open other days. An AI agent can add pitfalls and
   advice: ask it for the "daily summary". To get it on your phone, see [below](#the-daily-summary-on-your-phone).
-- **⚙ Settings**, at the bottom of the left menu (or the version at the top right), holds the language, the editor's
+- **⚙ Settings**, at the bottom of the left menu (or the version under it), holds the language, the editor's
   text size (also A− and A+ at the editor's bottom right), the AI tutor, read aloud and, in the downloaded version,
   updates. Each choice applies at once.
 - **Language** (in Settings) switches the app between English and Hebrew (right to left).
@@ -253,7 +255,7 @@ so it's the easiest way to try the tutor. **The tutor is optional:** everything 
 
 ### Chat with your tutor in the app
 
-**Ask your tutor** (at the top, or at the bottom right) opens a chat about the problem or question that's open: ask
+**Ask your tutor** (at the top right) opens a chat about the problem or question that's open: ask
 for a hint, why a test fails, or "check my solution", or press one of the examples. Until the tutor has answered
 once, the button has a blue dot and a **Start here** box points at it (**Not now** hides the box).
 **Pin to bottom** moves the chat below the page at full width, which is easier for reading long reviews; drag its

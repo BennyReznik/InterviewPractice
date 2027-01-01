@@ -76,7 +76,7 @@ async function showUpdate() {
 showUpdate();
 setInterval(showUpdate, 30 * 60 * 1000);
 
-// The version you have, at the right of the header: a release's number, or in Docker the release and commit it was
+// The version you have, at the bottom of the menu: a release's number, or in Docker the release and commit it was
 // built from (see WebApp.Label). It opens Settings (settings.js).
 (async () => {
   const app = await getJson('/api/app');

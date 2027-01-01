@@ -164,7 +164,7 @@ function applyMask() {
   document.body.classList.toggle('details-masked', !detailsShown);
   $('panelMask').hidden = detailsShown;
   for (const child of $('right').children) {
-    if (!['panelMask', 'hintArea'].includes(child.id)) child.inert = !detailsShown;
+    if (!['panelMask', 'hintArea', 'panelTools'].includes(child.id)) child.inert = !detailsShown;
   }
 }
 
@@ -257,7 +257,7 @@ function solvingOnLoad() {
     || problem.work.code.trim() !== problem.starter.trim() || hasPanelWork(problem.work);
 }
 
-// The arrow bar's color says how much of the panel is filled in: complexities, trace rows and follow-up answers.
+// How much of the panel is filled in: complexities, trace rows and follow-up answers. The counts of each are on the arrow bar.
 let progressText = '';
 function updateProgress() {
   if (!problem) return;
@@ -267,7 +267,8 @@ function updateProgress() {
   const rows = Math.min(fullRows(), traceRows);
   const answered = questions ? readAnswers().filter(a => a.trim()).length : 0;
   const done = filled + rows + answered, total = complexities + traceRows + questions;
-  $('togglePanel').dataset.progress = done === 0 ? 'none' : done >= total ? 'all' : 'some';
+  $('progress').hidden = total === 0;
+  $('progress').textContent = t('{0} of {1} filled in', done, total);
   progressText = [...(complexities ? [skipTrace ? t('Complexities {0} of 2, trace skipped', filled) : t('Complexities {0} of 2, trace {1} of {2} rows', filled, rows, traceRows)] : []),
     ...(questions ? [t('questions {0} of {1}', answered, questions)] : [])].join(', ');
   showPanelLabel();
@@ -628,14 +629,47 @@ async function loadList() {
     $('problem').append(group);
   }
   showProblemName();
-  const due = list.filter(p => p.status === 'due');
+  showDue(list.filter(p => p.status === 'due').sort((a, b) => a.due.localeCompare(b.due))); // the longest waiting first
+  return list;
+}
+
+// The review queue: one row, drawn like an array in the simulation. Each cell is a problem's number, and the marked one is
+// next: the first one that isn't open already. "See all" adds the names, with since when each one is due.
+let dueOpen = false, dueProblems = [];
+
+function showDue(due = dueProblems) {
+  dueProblems = due;
   $('due').hidden = due.length === 0;
-  $('due').replaceChildren(element('span', '', t('Due for review:')), ...due.map(p => {
-    const b = element('button', '', p.title);
-    b.onclick = () => choose(p.id);
+  if (due.length === 0) return;
+  const next = due.find(p => p.id !== problem?.id);
+  const open = (b, p) => { b.onclick = () => choose(p.id); return b; };
+  const row = element('div', 'due-row', '');
+  const cells = element('div', 'due-cells', '');
+  cells.append(...due.map(p => {
+    const b = open(element('button', 'due-cell' + (p === next ? ' pointed' : ''), p.id), p);
+    if (p.id === problem?.id) b.setAttribute('aria-current', 'true');
+    b.title = p.title;
+    b.setAttribute('aria-label', p.title);
     return b;
   }));
-  return list;
+  const all = element('button', '', dueOpen ? t('Hide the list') : t('See all'));
+  all.setAttribute('aria-expanded', String(dueOpen));
+  all.onclick = () => { dueOpen = !dueOpen; showDue(); $('due').querySelector('[aria-expanded]').focus(); };
+  row.append(element('span', '', t('Reviews due: {0}', due.length)), cells);
+  if (next) {
+    const name = element('span', 'due-next', t('Next:') + ' ');
+    name.append(element('b', '', next.title));
+    row.append(name, open(element('button', 'primary', t('Start review')), next));
+  }
+  if (due.length > 1) row.append(all);
+  const names = element('div', 'due-names', '');
+  names.hidden = !dueOpen || due.length === 1;
+  names.append(...due.map(p => {
+    const b = open(element('button', '', p.title), p);
+    b.append(element('span', 'when', p.due === today() ? t('today') : t('since {0}', p.due)));
+    return b;
+  }));
+  $('due').replaceChildren(row, names);
 }
 
 async function load(id) {
@@ -655,7 +689,7 @@ async function load(id) {
     revision = problem.work.revision;
     seconds = savedSeconds = problem.work.seconds;
     setPaused(localStorage.getItem(pausedKey()) === attemptMarker());
-    if (!same) revealed = false;
+    if (!same) { revealed = false; dueOpen = false; showDue(); } // the list gives its space back to the code
     if (!same) story = problem.variants.length ? problem.variants[Math.floor(Math.random() * problem.variants.length)] : '';
     showDescription();
     showProject();
@@ -1448,6 +1482,24 @@ require(['vs/editor/editor.main'], async () => {
   };
   $('codeLang').onchange = e => switchLanguage(e.target.value);
   $('problem').onchange = e => { if (e.target.value !== 'mystery') choose(e.target.value); };
+  // "More" holds what you need now and then. Reset code stays open, because it asks you to press it again.
+  const showMore = open => {
+    const menu = $('moreMenu');
+    menu.hidden = !open;
+    $('more').setAttribute('aria-expanded', String(open));
+    if (!open) return;
+    // On a narrow screen the button is near the side menu, which would cover the list: then it opens the other way.
+    menu.classList.remove('from-start');
+    const box = menu.getBoundingClientRect(), page = document.querySelector('header').getBoundingClientRect();
+    menu.classList.toggle('from-start', box.left < page.left || box.right > page.right);
+  };
+  $('more').onclick = () => showMore($('moreMenu').hidden);
+  $('moreMenu').addEventListener('click', e => { if (e.target.closest('#random, #restart')) { showMore(false); $('more').focus(); } });
+  addEventListener('pointerdown', e => { if (!e.target.closest?.('.more')) showMore(false); });
+  document.querySelector('.more').addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !$('moreMenu').hidden) { showMore(false); $('more').focus(); }
+  });
+  document.querySelector('.more').addEventListener('focusout', e => { if (e.relatedTarget && !e.relatedTarget.closest('.more')) showMore(false); });
   $('random').onclick = () => randomQuestion().catch(e => message(e.message));
   setInterval(() => { if (!loading && solving && !paused && !timerHeld() && !document.hidden && codingShown()) { seconds++; showTimer(); } }, 1000);
   addEventListener('focus', () => { if (!loading) loadList().catch(() => {}); }); // picks up reviews that became due

@@ -56,7 +56,7 @@ function markMenu(track) {
   name.textContent = t('Settings');
   b.append(icon, name);
   b.onclick = () => openSettings();
-  $('sideMenu').append(b);
+  $('sideMenu').append(b, $('appVersion')); // the version you have (update.js), under Settings
 }
 markMenu('coding');
 openMenu(!narrowScreen.matches && localStorage.getItem('menu') !== 'closed', false);

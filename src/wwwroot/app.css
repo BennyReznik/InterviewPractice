@@ -21,9 +21,18 @@ body:not(.menu-open) .menu-name { display: none; }
   body.menu-open #menuBackdrop { display: block; position: fixed; inset: 0; z-index: 39; background: rgb(0 0 0 / 0.45); }
 }
 #problem { flex: 0 1 340px; min-width: 160px; }
-#saved { color: #a0a0a0; font-size: 13px; }
+#saved { color: #a0a0a0; font-size: 13px; margin-inline-end: auto; }
+/* "More" in the top bar: what you need now and then. */
+.more { position: relative; }
+.more-menu { position: absolute; top: calc(100% + 6px); inset-inline-end: 0; z-index: 20; display: flex; flex-direction: column; gap: 2px; min-width: 190px;
+  padding: 6px; background: #1f1f1f; border: 1px solid #4a4a4f; border-radius: 8px; box-shadow: 0 12px 32px rgb(0 0 0 / 0.45); }
+.more-menu.from-start { inset-inline: 0 auto; }
+.more-menu[hidden] { display: none; }
+.more-menu button { text-align: start; background: none; border-color: transparent; }
+.more-menu button:hover:not(:disabled) { background: #3e3e42; }
+.more-menu label { padding: 6px 9px; font-size: inherit; cursor: pointer; }
 /* Until an AI has answered in the chat or used the tutor tools: a pulsing dot on "Ask your tutor" and a box pointing at it. */
-.hint-anchor { position: relative; display: inline-flex; }
+.hint-anchor { position: relative; display: inline-flex; margin-inline-start: auto; }
 button.nudge { position: relative; border-color: #4f8cff; }
 button.nudge::after {
   content: ''; position: absolute; top: -4px; inset-inline-end: -4px; width: 10px; height: 10px; border-radius: 50%;
@@ -34,13 +43,13 @@ button.nudge::after {
   100% { box-shadow: 0 0 0 2px #181818, 0 0 0 12px rgb(79 140 255 / 0); }
 }
 .agent-hint {
-  position: absolute; top: calc(100% + 12px); inset-inline-start: 0; z-index: 20; width: min(330px, calc(100vw - 24px));
+  position: absolute; top: calc(100% + 12px); inset-inline-end: 0; z-index: 20; width: min(330px, calc(100vw - 76px)); /* clear of the narrow menu */
   padding: 14px 16px; border-radius: 10px; background: #1f1f1f; border: 1px solid #4f8cff;
   box-shadow: 0 12px 32px rgb(0 0 0 / 0.45); white-space: normal;
 }
 .agent-hint[hidden] { display: none; }
 .agent-hint::before {
-  content: ''; position: absolute; top: -7px; inset-inline-start: 28px; width: 12px; height: 12px; rotate: 45deg;
+  content: ''; position: absolute; top: -7px; inset-inline-end: 28px; width: 12px; height: 12px; rotate: 45deg;
   background: #1f1f1f; border-left: 1px solid #4f8cff; border-top: 1px solid #4f8cff;
 }
 .agent-hint strong { font-size: 15px; }
@@ -48,7 +57,6 @@ button.nudge::after {
 .hint-actions { display: flex; gap: 8px; }
 @media (prefers-reduced-motion: reduce) { button.nudge::after { animation: none; } }
 /* The chat window, at the bottom right: your agent answers questions about what is open. */
-.chat-button { position: fixed; right: 16px; bottom: 16px; z-index: 30; padding: 10px 16px; border-radius: 20px; border-color: #4f8cff; box-shadow: 0 6px 20px rgb(0 0 0 / 0.4); }
 .chat-panel {
   position: fixed; right: 16px; bottom: 16px; z-index: 31; width: min(400px, calc(100vw - 32px)); height: min(540px, calc(100vh - 32px));
   display: flex; flex-direction: column; background: #1f1f1f; border: 1px solid #4f8cff; border-radius: 10px; box-shadow: 0 12px 32px rgb(0 0 0 / 0.5);
@@ -97,7 +105,6 @@ button.nudge::after {
 button.active { background: #0e639c; border-color: #0e639c; color: #fff; }
 #chatForm { display: flex; gap: 6px; padding: 8px 10px; border-top: 1px solid #333; }
 #chatInput { flex: 1; resize: none; font: inherit; }
-body.chat-open .chat-button { display: none; }
 /* Pinned to the bottom (chat.js pinChat): full width, below the page instead of over it. */
 .chat-resize { display: none; }
 body.chat-pinned .chat-panel {
@@ -190,7 +197,7 @@ button.link { background: none; border: 0; padding: 0; color: #8cc8ff; text-deco
 #fileView { position: absolute; inset: 0; z-index: 6; background: #1e1e1e; }
 #fileView[hidden] { display: none; }
 body.task .pair, body.task #traceLabel, body.task #traceGuide, body.task #traceHidden, body.task #right > .scroll, body.task #addRow,
-body.task #right > div:has(> #addRow), body.task .panel-top { display: none; }
+body.task #right > div:has(> #addRow), body.task #hideDetails { display: none; }
 /* A lab with a real model (lab.js): the task, an editor, and a table with what the model said. */
 body.lab .coding-only { display: none !important; }
 #labView { display: none; }
@@ -281,24 +288,22 @@ main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 3
 .panel-toggle:hover, .panel-toggle:focus-visible { background: #2d2d30; color: #fff; }
 .panel-toggle svg { transition: transform .15s; }
 body.panel-hidden .panel-toggle svg { transform: rotate(180deg); }
-/* Progress: dark red, nothing filled in; amber, some; green, everything (complexities, trace, follow-up answers). */
-.panel-toggle[data-progress="none"] { background: #4a1717; color: #f0b4b4; }
-.panel-toggle[data-progress="none"]:hover, .panel-toggle[data-progress="none"]:focus-visible { background: #6b2020; color: #fff; }
-.panel-toggle[data-progress="some"] { background: #4d3c10; color: #f2d58a; }
-.panel-toggle[data-progress="some"]:hover, .panel-toggle[data-progress="some"]:focus-visible { background: #6a5316; color: #fff; }
-.panel-toggle[data-progress="all"] { background: #17432a; color: #a8e2bb; }
-.panel-toggle[data-progress="all"]:hover, .panel-toggle[data-progress="all"]:focus-visible { background: #1f5c39; color: #fff; }
 /* A fresh attempt starts with the panel masked: blurred and not clickable, until Show details. */
 #right { position: relative; }
 body.details-masked #right { overflow: hidden; }
 /* Hints stay readable above the mask; everything under it is blurred. */
-body.details-masked #right > :not(#panelMask, #hintArea, .panel-top) { filter: blur(7px); opacity: .45; user-select: none; pointer-events: none; }
+body.details-masked #right > :not(#panelMask, #hintArea, #panelTools) { filter: blur(7px); opacity: .45; user-select: none; pointer-events: none; }
 #panelMask { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 20px; text-align: center;
   border: 1px solid #3c3c40; border-radius: 8px; background: #202024; flex-shrink: 0; }
 #panelMask[hidden] { display: none; }
-.panel-top { display: flex; justify-content: flex-end; margin-bottom: -4px; }
-.panel-top button { padding: 2px 10px; font-size: 13px; }
-body.details-masked .panel-top { display: none; }
+/* Help with the problem: a hint, the simulation, and one test in the debugger, above the results they lead to. */
+#panelTools { display: flex; flex-wrap: wrap; gap: 6px; flex-shrink: 0; }
+#panelTools button, #panelTools select { padding: 3px 10px; font-size: 13px; }
+#hideDetails { margin-inline-start: auto; }
+.debug-pick { display: flex; gap: 6px; flex: 1 1 100%; min-width: 0; }
+#debugTest { flex: 1; min-width: 0; }
+body.details-masked #hideDetails { display: none; }
+#progress { margin: 4px 0 -4px; }
 #panelMask p { max-width: 340px; margin: 0; line-height: 1.45; }
 body.panel-hidden main { grid-template-columns: minmax(0, 1fr) 16px; }
 body.panel-hidden #right { display: none; }
@@ -394,7 +399,22 @@ input.missing, textarea.missing { border-color: #e5534b; box-shadow: 0 0 0 1px #
 .bad { color: #f48771; } .test.bad { border-inline-start-color: #c94f3d; color: inherit; }
 .skip { color: #a0a0a0; } .test.skip { border-inline-start-color: #666; }
 .link { border: 0; background: none; color: #f48771; padding: 2px 0; text-align: start; display: block; }
-#due { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 6px 12px; background: #3a3217; border-bottom: 1px solid #5c4f1f; }
+/* The review queue (app.js showDue): an array of problem numbers, as the simulation draws one, with the next one marked. */
+#due { padding: 6px 12px; border-bottom: 1px solid #333; }
+.due-row, .due-names { display: flex; align-items: center; gap: 10px; }
+.due-row > * { flex: none; }
+.due-row button { padding: 3px 10px; }
+.due-row .due-cells { display: flex; flex: 0 1 auto; gap: 3px; min-width: 0; overflow: hidden; }
+.due-row .due-cell { flex: none; min-width: 34px; height: 28px; padding: 0 6px; background: #252526; border-color: #444; color: #e5c07b; font: 13px Consolas, monospace; }
+.due-row .due-cell:hover { background: #3e3e42; }
+.due-row .due-cell.pointed { border-color: #4f8cff; background: rgb(79 140 255 / 0.18); color: #fff; }
+.due-row .due-cell[aria-current] { background: #3e3e42; color: #fff; }
+.due-cells :focus-visible { outline-offset: -2px; }
+.due-row .due-next { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.due-names { flex-wrap: wrap; gap: 6px; margin-top: 8px; max-height: 30vh; overflow: auto; }
+.due-names[hidden] { display: none; }
+.due-names .when { margin-inline-start: 8px; font-size: 12px; color: #a0a0a0; }
+@media (max-width: 800px) { .due-row { flex-wrap: wrap; } .due-row .due-cells { display: none; } }
 #due[hidden] { display: none; }
 #update, #notice { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 6px 12px; background: #17324a; border-bottom: 1px solid #1f4c70; }
 #update[hidden], #notice[hidden] { display: none; }
@@ -422,7 +442,6 @@ summary { cursor: pointer; }
   body.panel-hidden #right { display: flex; }
 }
 #results { scroll-margin-top: 110px; }
-#debugTest { max-width: 220px; }
 .debug-line { background: rgba(255, 196, 0, .2); }
 .debug-glyph { background: #e5a50a; border-radius: 50%; margin-inline-start: 5px; width: 9px !important; height: 9px !important; margin-top: 5px; }
 .stepper { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0 8px; }
@@ -457,8 +476,9 @@ summary { cursor: pointer; }
 #speechRate { width: 100%; }
 .speech-missing { color: #f0c36d; }
 #update button.link[hidden], #update button[hidden] { display: none; }
-/* The version you have, in the header next to Settings: quiet, and opens Settings. */
-button.link.version { color: #9a9a9a; text-decoration: none; font-size: 12px; margin-inline-start: auto; }
+/* The version you have, under Settings in the wide menu: quiet, and opens Settings. */
+button.link.version { color: #9a9a9a; text-decoration: none; font-size: 12px; padding: 6px 9px; }
+body:not(.menu-open) button.link.version { display: none; }
 button.link.version:hover { color: #dcdcdc; text-decoration: underline; background: none; }
 button.link.version[hidden] { display: none; }
 button.link.version.static { cursor: default; text-decoration: none; }

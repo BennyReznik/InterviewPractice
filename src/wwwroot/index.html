@@ -11,11 +11,29 @@
   <nav id="sideMenu" aria-label="What to practice">
     <button id="menuButton" class="menu-button" aria-controls="sideMenu" aria-expanded="true" aria-label="Menu names">☰</button>
     <div id="trackList"></div>
+    <button id="appVersion" class="link version" hidden></button>
   </nav>
   <div id="menuBackdrop"></div>
   <header>
+    <div class="coding-only tools">
+    <select id="problem" aria-label="Problem"></select>
+    <span id="timer">00:00</span>
+    <button id="pause" aria-pressed="false">Pause</button>
+    <span id="saved" role="status"></span>
+    <button id="run" class="run" title="Ctrl+Enter">▶ Run tests</button>
+    <button id="submit" class="primary">Submit</button>
+    <div class="more">
+      <button id="more" aria-controls="moreMenu" aria-expanded="false">More</button>
+      <div id="moreMenu" class="more-menu" hidden>
+        <button id="random" title="Open a random problem as an interview story, with its name hidden">Random question</button>
+        <button id="restart">Restart timer</button>
+        <button id="reset">Reset code</button>
+        <label><input type="checkbox" id="suggest" checked> Suggestions</label>
+      </div>
+    </div>
+    </div>
     <span class="hint-anchor">
-      <button id="tutorButton" aria-controls="chatPanel" title="Chat with your AI tutor about what's open">💬 Ask your tutor</button>
+      <button id="tutorButton" aria-controls="chatPanel" aria-expanded="false" title="Chat with your AI tutor about what's open">💬 Ask your tutor</button>
       <div id="agentHint" class="agent-hint" role="note" hidden>
         <strong>Start here: ask your tutor in the chat</strong>
         <p>Ask for a hint, ask why a test fails, or say "check my solution". Your tutor sees your code, results,
@@ -23,23 +41,6 @@
         <div class="hint-actions"><button id="agentHintOpen" class="primary">Open the chat</button><button id="agentHintLater">Not now</button></div>
       </div>
     </span>
-    <div class="coding-only tools">
-    <select id="problem" aria-label="Problem"></select>
-    <button id="random" title="Open a random problem as an interview story, with its name hidden">Random question</button>
-    <button id="run" class="run" title="Ctrl+Enter">▶ Run tests</button>
-    <button id="submit" class="primary">Submit</button>
-    <select id="debugTest" aria-label="Test to debug"></select>
-    <button id="debug" title="Run one test and step through it">Debug</button>
-    <button id="simulate" title="Watch the reference solution run on an example, step by step" hidden>Simulate</button>
-    <button id="hint" title="Show the next hint">Hint</button>
-    <button id="reset">Reset code</button>
-    <span id="timer">00:00</span>
-    <button id="pause" aria-pressed="false">Pause</button>
-    <button id="restart">Restart timer</button>
-    <label><input type="checkbox" id="suggest" checked> Suggestions</label>
-    <span id="saved" role="status"></span>
-    </div>
-    <button id="appVersion" class="link version" hidden></button>
   </header>
   <div id="update" role="status" hidden>
     <span id="updateText"></span>
@@ -114,7 +115,15 @@
       <svg viewBox="0 0 10 16" width="10" height="16" aria-hidden="true"><path d="M2 2l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
     <section id="right">
-      <div class="panel-top"><button id="hideDetails" title="Cover the trace and questions again">Hide details</button></div>
+      <div id="panelTools">
+        <button id="hint" title="Show the next hint">Hint</button>
+        <button id="simulate" title="Watch the reference solution run on an example, step by step" hidden>Simulate</button>
+        <button id="hideDetails" title="Cover the trace and questions again">Hide details</button>
+        <div class="debug-pick">
+          <select id="debugTest" aria-label="Test to debug"></select>
+          <button id="debug" title="Run one test and step through it">Debug</button>
+        </div>
+      </div>
       <div id="hintArea">
         <div id="mistakeNote" class="reminder" hidden></div>
         <div id="hintWarning" class="reminder" role="alertdialog" aria-labelledby="hintWarningText" hidden>
@@ -132,6 +141,7 @@
       <div id="submitCheck" role="status" hidden></div>
       <div id="results" aria-live="polite"></div>
       <div id="codingFeedback" class="feedback" hidden></div>
+      <p id="progress" class="note"></p>
       <div class="pair">
         <label>Time complexity<span class="big-o"><span aria-hidden="true">O(</span><input id="time" placeholder="?" aria-label="Time complexity, inside O( )" aria-describedby="timeExpected"><span aria-hidden="true">)</span></span><span id="timeExpected" class="expected" hidden></span></label>
         <label>Space complexity<span class="big-o"><span aria-hidden="true">O(</span><input id="space" placeholder="?" aria-label="Space complexity, inside O( )" aria-describedby="spaceExpected"><span aria-hidden="true">)</span></span><span id="spaceExpected" class="expected" hidden></span></label>
@@ -162,7 +172,6 @@
       </details>
     </section>
   </main>
-  <button id="chatButton" class="chat-button" aria-controls="chatPanel" aria-expanded="false" title="Chat with your AI tutor about what's open">Ask your tutor</button>
   <section id="chatPanel" class="chat-panel" aria-labelledby="chatTitle" hidden>
     <div id="chatResize" class="chat-resize" title="Drag to change the chat's height"></div>
     <div class="chat-head">
