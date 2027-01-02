@@ -413,8 +413,14 @@ public static class Verify
         var web = Path.Combine(AppContext.BaseDirectory, "wwwroot");
         var hebrewMissing = HebrewMissing(web);
         var hebrewGuides = HebrewGuideDifferences(web);
-        var designErrors = designPatterns.SelectMany(p => Judge.Errors(Judge.CompilationFor(null, Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText(
+        // Architectures: the same, with who created each one and when, a picture, its folders and links to read more.
+        var architectures = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "wwwroot", "architectures.json")))!;
+        var archGroups = architectures["groups"]!.AsArray().Select(g => g!.GetValue<string>()).ToList();
+        var archPages = architectures["architectures"]!.AsArray().Select(a => a!).ToList();
+        static List<string> ExampleErrors(List<System.Text.Json.Nodes.JsonNode> pages) => pages.SelectMany(p => Judge.Errors(Judge.CompilationFor(null, Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText(
             Judge.UsingsAsGlobal() + "\n" + p["code"]!.GetValue<string>())).GetDiagnostics(), "").Select(e => $"{p["name"]}: {e.Message}")).ToList();
+        var designErrors = ExampleErrors(designPatterns);
+        var archErrors = ExampleErrors(archPages);
         static List<int> Ids(System.Text.Json.Nodes.JsonNode stage, string name) => stage[name]!.AsArray().Select(i => i!.GetValue<int>()).ToList();
         // Real-world tasks: the code is one file of a small project, and the compiler knows the other files.
         string Solution(string name) => File.ReadAllText(Path.Combine(dir, name)).ReplaceLineEndings("\n");
@@ -463,6 +469,17 @@ public static class Verify
                     && p["interview"]!["question"]!.GetValue<string>().EndsWith('?') && Count(p["interview"]!, "points") >= 3)
                 && design["overview"]!["sections"]![0]!["table"]!["rows"]!.AsArray().Count == designPatterns.Count),
             ("design patterns: every example compiles" + string.Concat(designErrors.Select(e => " " + e)), designErrors.Count == 0),
+            ("architectures: each has its group, who and when, the idea, a picture, folders, an example, mistakes, an interview question and links",
+                archPages.Count >= 12 && archPages.Select(a => a["name"]!.GetValue<string>()).Distinct().Count() == archPages.Count
+                && archPages.All(a => archGroups.Contains(a["group"]!.GetValue<string>())
+                    && new[] { "year", "who", "summary", "tree" }.All(name => a[name]!.GetValue<string>().Length > 0)
+                    && Count(a, "history") > 0 && Count(a, "idea") > 0 && Count(a, "use") > 0 && Count(a, "avoid") > 0 && Count(a, "mistakes") > 0
+                    && a["picture"]!["direction"]!.GetValue<string>() is "rows" or "columns" && Count(a["picture"]!, "parts") >= 3
+                    && a["interview"]!["question"]!.GetValue<string>().EndsWith('?') && Count(a["interview"]!, "points") >= 3
+                    && Count(a, "sources") > 0 && a["sources"]!.AsArray().All(s => s!["url"]!.GetValue<string>().StartsWith("https://")))
+                && architectures["overview"]!["sections"]![0]!["table"]!["rows"]!.AsArray().Select(r => r![0]!.GetValue<string>())
+                    .SequenceEqual(archPages.Select(a => a["name"]!.GetValue<string>()))),
+            ("architectures: every example compiles" + string.Concat(archErrors.Select(e => " " + e)), archErrors.Count == 0),
             ("Hebrew: every text of the page and every t('…') in the scripts has a translation in he.js" + string.Concat(hebrewMissing.Select(k => $" \"{k}\"")),
                 hebrewMissing.Count == 0),
             ("Hebrew: each guide has a Hebrew copy with the same parts, and the same code, names, lessons and ids" + string.Concat(hebrewGuides.Select(d => " " + d)),
@@ -713,7 +730,7 @@ public static class Verify
     /// the same: its shape, and the code, names, lessons and ids that the page and the checks look things up by.</summary>
     static List<string> HebrewGuideDifferences(string web)
     {
-        string[] same = ["lesson", "template", "templateJs", "code", "name", "group", "groups", "tasks", "questions"];
+        string[] same = ["lesson", "template", "templateJs", "code", "name", "group", "groups", "tasks", "questions", "year", "tree", "direction", "boxes", "arrow", "source", "url"];
         var differences = new List<string>();
         void Walk(System.Text.Json.Nodes.JsonNode? a, System.Text.Json.Nodes.JsonNode? b, string path, string key)
         {
@@ -733,7 +750,7 @@ public static class Verify
                     break;
             }
         }
-        foreach (var name in new[] { "patterns", "design-patterns", "ai-path" })
+        foreach (var name in new[] { "patterns", "design-patterns", "architectures", "ai-path" })
         {
             var hePath = Path.Combine(web, name + ".he.json");
             if (!File.Exists(hePath)) { differences.Add(name + ".he.json is missing"); continue; }
@@ -745,7 +762,7 @@ public static class Verify
             if (name == "patterns")
                 differences.AddRange(en!["patterns"]!.AsArray().SelectMany((p, i) => p!["variations"]!.AsArray().Select((v, j) => (i, j, v)))
                     .Where(x => x.v![2]!.GetValue<string>() != he!["patterns"]![x.i]!["variations"]![x.j]![2]!.GetValue<string>()).Select(x => $"{name}: problem {x.v![2]}"));
-            if (name == "design-patterns")
+            if (name is "design-patterns" or "architectures")
                 differences.AddRange(en!["overview"]!["sections"]![0]!["table"]!["rows"]!.AsArray().Select((r, i) => (i, r))
                     .Where(x => x.r![0]!.GetValue<string>() != he!["overview"]!["sections"]![0]!["table"]!["rows"]![x.i]![0]!.GetValue<string>()).Select(x => $"{name}: overview row {x.i}"));
         }

@@ -714,6 +714,8 @@ public static class WebChecks
         });
         await Check("site: the design patterns are served", async () =>
             (await Json(await http.GetAsync("/design-patterns.json")))["patterns"]!.AsArray().Count >= 16);
+        await Check("site: the architectures are served", async () =>
+            (await Json(await http.GetAsync("/architectures.json")))["architectures"]!.AsArray().Count >= 12);
         return checks;
     }
 

@@ -1,0 +1,1096 @@
+{
+  "intro": "ארכיטקטורה מחליטה איך הקוד מחולק, ומי יכול להכיר את מי. כל עמוד אומר מי יצר אותה ומתי, מסביר את הרעיון, מצייר אותו ומראה אותו ב-C#.",
+  "groups": [
+    "Layers",
+    "The domain in the center",
+    "Split by feature",
+    "Commands and events"
+  ],
+  "overview": {
+    "summary": "כולן עונות על אותה שאלה: כשמשהו משתנה, כמה קוד צריך להשתנות איתו?",
+    "sections": [
+      {
+        "title": "הארכיטקטורות כאן",
+        "table": {
+          "head": [
+            "ארכיטקטורה",
+            "שנה",
+            "מי",
+            "במשפט אחד"
+          ],
+          "rows": [
+            [
+              "Layered (N-tier)",
+              "1968",
+              "Edsger Dijkstra (הרעיון)",
+              "מחלקים את הקוד לשכבות לפי תפקיד טכני, וכל שכבה קוראת רק לשכבה שמתחתיה."
+            ],
+            [
+              "IDesign (The Method)",
+              "2019",
+              "Juval Löwy",
+              "שוב שכבות, אבל החלוקה היא לפי מה שצפוי להשתנות ולא לפי פונקציה: Managers, Engines ו-ResourceAccess."
+            ],
+            [
+              "Domain-driven design",
+              "2003",
+              "Eric Evans",
+              "בונים את הקוד סביב מודל של העסק, באותן מילים שהעסק משתמש בהן."
+            ],
+            [
+              "Hexagonal (ports and adapters)",
+              "2005",
+              "Alistair Cockburn",
+              "האפליקציה מדברת עם העולם רק דרך ports, הממשקים שלה, ו-adapters מחברים אותם לדברים אמיתיים."
+            ],
+            [
+              "Onion",
+              "2008",
+              "Jeffrey Palermo",
+              "טבעות סביב מודל התחום: קוד יכול להיות תלוי בטבעות פנימיות יותר, ולעולם לא בחיצוניות יותר."
+            ],
+            [
+              "Clean Architecture",
+              "2012",
+              "Robert C. Martin (Uncle Bob)",
+              "כלל אחד לכל המעגלים: הקוד מצביע רק פנימה, מ-frameworks ל-use cases ול-entities."
+            ],
+            [
+              "Vertical slice",
+              "2018",
+              "Jimmy Bogard",
+              "שומרים את כל מה שתכונה אחת צריכה במקום אחד, במקום לפזר אותה על שכבות."
+            ],
+            [
+              "Modular monolith",
+              "2010s",
+              "אין אדם אחד",
+              "תוכנה אחת לפריסה, שבנויה ממודולים לפי תחום עסקי, עם קירות אמיתיים ביניהם."
+            ],
+            [
+              "Microservices",
+              "2014",
+              "James Lewis, Martin Fowler",
+              "הרבה שירותים קטנים, לכל אחד נתונים ופריסה משלו, שמדברים דרך הרשת."
+            ],
+            [
+              "CQRS",
+              "2010",
+              "Greg Young",
+              "משתמשים במודל אחד לשינוי נתונים ובאחר לקריאה. השם הוא קיצור של Command Query Responsibility Segregation."
+            ],
+            [
+              "Event sourcing",
+              "2005",
+              "Martin Fowler (תיעד אותה)",
+              "שומרים כל שינוי כאירוע, ומחשבים מהם את המצב הנוכחי, כמו דף חשבון בבנק."
+            ],
+            [
+              "Event-driven",
+              "2000s",
+              "אין אדם אחד",
+              "חלקים במערכת מודיעים מה קרה, ומי שזה חשוב לו מגיב, בלי שהשולח מכיר אותו."
+            ]
+          ]
+        }
+      },
+      {
+        "title": "לא כולן מתחרות",
+        "items": [
+          "חלק מסדרות את הקוד בתוך תוכנה אחת: layered, IDesign, hexagonal, onion, clean ו-vertical slice.",
+          "חלק מחליטות כמה תוכנות יש: modular monolith הוא אחת, microservices הן הרבה.",
+          "Domain-driven design מוצאת את המודל ואת הגבולות. CQRS, event sourcing ואירועים פותרים בעיה אחת כל אחד, בחלק של המערכת שיש לו אותה.",
+          "לכן מערכת אמיתית משלבת ביניהן: modular monolith, עם vertical slices במודולים הפשוטים ו-core נקי במודול המסובך."
+        ]
+      },
+      {
+        "title": "איך בוחרים",
+        "items": [
+          "מעט כללים, בעיקר טפסים מעל נתונים: layered או vertical slices.",
+          "כללים מסובכים: domain-driven design, עם התחום במרכז.",
+          "מערכת גדולה עם דרישות שממשיכות להשתנות: IDesign, או מודולים לפי תחום עסקי.",
+          "הרבה צוותים שחוסמים זה את זה: microservices. לפני כן, modular monolith.",
+          "ההיסטוריה חשובה: event sourcing. הרבה חלקים מגיבים לדבר אחד: אירועים."
+        ]
+      },
+      {
+        "title": "איך מדברים על זה בראיון",
+        "items": [
+          "מתחילים מהבעיה ומהצוות, לא מהשם: \"שני צוותים שברו זה לזה את הקוד, אז חילקנו לפי תחום עסקי\".",
+          "תמיד אומרים מה המחיר. כל אחת מהן מוסיפה קבצים, עיכוב או עבודת תפעול.",
+          "אומרים מה היה גורם לך לשנות את דעתך, כמו יותר צוותים או יותר עומס."
+        ]
+      },
+      {
+        "title": "על הדוגמאות",
+        "items": [
+          "רוב העמודים בונים את אותה חנות קטנה, שבה לקוחות קבועים משלמים 10% פחות. כדאי להשוות איפה הכלל הזה נמצא בכל עמוד.",
+          "כל דוגמה כאן היא קובץ אחד, כדי שאפשר יהיה לקרוא אותה ברצף. התיקיות מראות איך פתרון אמיתי היה מחלק אותה."
+        ]
+      }
+    ]
+  },
+  "architectures": [
+    {
+      "name": "Layered (N-tier)",
+      "group": "Layers",
+      "year": "1968",
+      "who": "Edsger Dijkstra (הרעיון)",
+      "summary": "מחלקים את הקוד לשכבות לפי תפקיד טכני, וכל שכבה קוראת רק לשכבה שמתחתיה.",
+      "history": [
+        "אין אדם אחד שהמציא אותה. ב-1968 Edsger Dijkstra תיאר מערכת הפעלה בשם THE שבנויה בשכבות, וכל שכבה משתמשת רק בשכבות שמתחתיה. ב-1996 הספר Pattern-Oriented Software Architecture תיעד את Layers כתבנית.",
+        "בשנות ה-90 מערכות עסקיות עברו לשלוש קומות (tiers): מסך, לוגיקה עסקית ומסד נתונים. שכבה (layer) היא חלוקה בקוד; קומה (tier) היא מחשב או תהליך נפרד. שלוש שכבות יכולות לרוץ בקומה אחת."
+      ],
+      "idea": [
+        "שכבת התצוגה מטפלת בבקשות ובמסכים, שכבת העסק מחזיקה את הכללים, ושכבת הנתונים קוראת וכותבת. בקשה יורדת דרך השכבות, והתשובה חוזרת למעלה.",
+        "בגרסה קפדנית שכבה קוראת רק לשכבה הבאה מתחתיה. בגרסה גמישה מותר לדלג, למשל מסך שקורא רשימה פשוטה ישר משכבת הנתונים."
+      ],
+      "picture": {
+        "direction": "rows",
+        "parts": [
+          {
+            "label": "תצוגה",
+            "boxes": [
+              "OrderController"
+            ],
+            "arrow": "↓"
+          },
+          {
+            "label": "עסק",
+            "boxes": [
+              "OrderService"
+            ],
+            "arrow": "↓"
+          },
+          {
+            "label": "נתונים",
+            "boxes": [
+              "OrderRepository"
+            ],
+            "arrow": "↓"
+          },
+          {
+            "label": "מסד נתונים",
+            "boxes": [
+              "SQL Server"
+            ],
+            "arrow": ""
+          }
+        ],
+        "caption": "כל חץ הוא תלות, וכולם מצביעים למטה אל מסד הנתונים."
+      },
+      "tree": "Shop/\n  Presentation/   OrderController.cs\n  Business/       OrderService.cs\n  Data/           OrderRepository.cs",
+      "code": "public record Order(int Id, string Customer, decimal Total);\n\n// Data layer: only it knows how orders are stored.\npublic class OrderRepository\n{\n    readonly List<Order> _rows = [];\n\n    public Order Add(string customer, decimal total)\n    {\n        var order = new Order(_rows.Count + 1, customer, total);\n        _rows.Add(order);\n        return order;\n    }\n\n    public decimal SpentBy(string customer) => _rows.Where(o => o.Customer == customer).Sum(o => o.Total);\n}\n\n// Business layer: the rules. It calls the data layer, and doesn't know who calls it.\npublic class OrderService(OrderRepository orders)\n{\n    public Order Place(string customer, decimal total)\n    {\n        if (total <= 0) throw new ArgumentException(\"An order needs a positive total.\");\n        var factor = orders.SpentBy(customer) >= 100m ? 0.9m : 1m; // regular customers pay 10% less\n        return orders.Add(customer, total * factor);\n    }\n}\n\n// Presentation layer: turns a request into a call, and the result into a response.\npublic class OrderController(OrderService service)\n{\n    public string Post(string customer, decimal total)\n    {\n        try\n        {\n            var order = service.Place(customer, total);\n            return $\"201 order {order.Id}: {order.Total:0.00}\";\n        }\n        catch (ArgumentException e) { return \"400 \" + e.Message; }\n    }\n}\n\npublic static class LayeredDemo\n{\n    public static List<string> Run()\n    {\n        var api = new OrderController(new OrderService(new OrderRepository()));\n        return\n        [\n            api.Post(\"Dana\", 120m), // 201 order 1: 120.00\n            api.Post(\"Dana\", 50m),  // 201 order 2: 45.00\n            api.Post(\"Dana\", 0m),   // 400 An order needs a positive total.\n        ];\n    }\n}",
+      "use": [
+        "אפליקציה קטנה או בינונית, בעיקר טפסים מעל נתונים.",
+        "הצוות רוצה מבנה שכולם כבר מכירים."
+      ],
+      "avoid": [
+        "הכללים העסקיים הם החלק הקשה: כאן הם תלויים בשכבת הנתונים, ולכן קשה יותר לבדוק אותם ולהגן עליהם.",
+        "רוב השינויים מוסיפים תכונה, וכל אחת נוגעת בכל השכבות."
+      ],
+      "mistakes": [
+        "שכבות שרק מעבירות את הקריאה הלאה: service שכל מתודה בו היא קריאה אחת ל-repository.",
+        "כללים שדולפים ל-controller או ל-SQL, וכך אותו כלל נכתב פעמיים.",
+        "לחשוב ששלוש שכבות הן \"מוכנות ל-microservices\": החלוקה טכנית, לא לפי תחום עסקי."
+      ],
+      "interview": {
+        "question": "מה ההבדל בין layer ל-tier, ומה המחיר של תכנון בשכבות?",
+        "points": [
+          "layer היא חלוקה בקוד; tier היא המקום שבו הוא רץ",
+          "כל שכבה מכירה רק את זו שמתחתיה, כך שאפשר להחליף או לבדוק חלק",
+          "המחיר: תכונה אחת מפוזרת על כל השכבות",
+          "הכללים תלויים בשכבת הנתונים, ואת זה הופכות hexagonal, onion ו-clean architecture"
+        ]
+      },
+      "sources": [
+        {
+          "source": "Edsger Dijkstra: The structure of the THE multiprogramming system (1968)",
+          "url": "https://www.cs.utexas.edu/~EWD/transcriptions/EWD01xx/EWD196.html"
+        },
+        {
+          "source": "Martin Fowler: Presentation Domain Data Layering (2015)",
+          "url": "https://martinfowler.com/bliki/PresentationDomainDataLayering.html"
+        }
+      ]
+    },
+    {
+      "name": "IDesign (The Method)",
+      "group": "Layers",
+      "year": "2019",
+      "who": "Juval Löwy",
+      "summary": "שוב שכבות, אבל החלוקה היא לפי מה שצפוי להשתנות ולא לפי פונקציה: Managers, Engines ו-ResourceAccess.",
+      "history": [
+        "Juval Löwy, מייסד חברת IDesign, קורא לה The Method. היא נלמדה בקורסים של IDesign, והספר שלו Righting Software, שיצא בדצמבר 2019, מתאר אותה במלואה.",
+        "הרעיון המרכזי ישן יותר: ב-1972 David Parnas כתב שמודול צריך להסתיר החלטה שצפויה להשתנות. Löwy קורא לזה volatility-based decomposition, פירוק לפי תנודתיות."
+      ],
+      "idea": [
+        "קודם רושמים מה יכול להשתנות: סדר הצעדים בתהליך, איך מחשבים מחיר, איפה הנתונים נשמרים. כל אחד כזה מקבל שירות משלו, וכך שינוי נשאר בתוך קופסה אחת.",
+        "Manager מחזיק את סדר הצעדים בתהליך. Engine מבצע פעילות עסקית אחת. ResourceAccess מציע פעלים עסקיים, כמו File של הזמנה, ומסתיר מאחוריהם את מסד הנתונים. Utilities, כמו לוגים ואבטחה, משרתים את כל השכבות.",
+        "לקריאות יש כללים: לקוחות קוראים רק ל-Managers, Manager לא קורא ישירות ל-Manager אחר (אפשר לשלוח לו הודעה בתור), ו-Engines לא קוראים זה לזה."
+      ],
+      "picture": {
+        "direction": "rows",
+        "parts": [
+          {
+            "label": "Clients",
+            "boxes": [
+              "WebShop",
+              "AdminPortal"
+            ],
+            "arrow": "↓"
+          },
+          {
+            "label": "Managers",
+            "boxes": [
+              "OrderManager"
+            ],
+            "arrow": "↓"
+          },
+          {
+            "label": "Engines",
+            "boxes": [
+              "PricingEngine"
+            ],
+            "arrow": "↓"
+          },
+          {
+            "label": "ResourceAccess",
+            "boxes": [
+              "OrderAccess",
+              "CustomerAccess"
+            ],
+            "arrow": "↓"
+          },
+          {
+            "label": "Resources",
+            "boxes": [
+              "Orders DB",
+              "Customers DB"
+            ],
+            "arrow": ""
+          }
+        ],
+        "caption": "Manager יכול גם לקרוא ישירות ל-ResourceAccess. ה-Utilities עומדים בצד, וכל שכבה יכולה לקרוא להם."
+      },
+      "tree": "Shop/\n  Clients/          WebShop/  AdminPortal/\n  Managers/         OrderManager.cs\n  Engines/          PricingEngine.cs\n  ResourceAccess/   OrderAccess.cs  CustomerAccess.cs\n  Utilities/        Logging/  Security/  PubSub/",
+      "code": "// ResourceAccess: business verbs, not CRUD. Hides which database (or service) is behind them.\npublic interface IOrderAccess { int File(string customer, decimal price); }\npublic interface ICustomerAccess { bool IsRegular(string customer); }\n\npublic class OrderAccess : IOrderAccess\n{\n    readonly List<(string Customer, decimal Price)> _table = [];\n    public int File(string customer, decimal price) { _table.Add((customer, price)); return _table.Count; }\n}\n\npublic class CustomerAccess : ICustomerAccess\n{\n    public bool IsRegular(string customer) => customer == \"Dana\";\n}\n\n// Engine: one activity that changes on its own, here how a price is calculated.\npublic interface IPricingEngine { decimal Price(string customer, decimal total); }\n\npublic class PricingEngine(ICustomerAccess customers) : IPricingEngine\n{\n    public decimal Price(string customer, decimal total) => customers.IsRegular(customer) ? total * 0.9m : total;\n}\n\n// Utility: something any system could use. Every layer may call it.\npublic class Log { public List<string> Lines { get; } = []; public void Write(string line) => Lines.Add(line); }\n\n// Manager: the order of the steps in a use case. It decides what happens next, not how each step works.\npublic class OrderManager(IPricingEngine pricing, IOrderAccess orders, Log log)\n{\n    public int PlaceOrder(string customer, decimal total)\n    {\n        var price = pricing.Price(customer, total);\n        var id = orders.File(customer, price);\n        log.Write($\"order {id}: {price:0.00}\");\n        return id;\n    }\n}\n\npublic static class IDesignDemo\n{\n    // The client calls one manager, and nothing below it.\n    public static List<string> Run()\n    {\n        var log = new Log();\n        var manager = new OrderManager(new PricingEngine(new CustomerAccess()), new OrderAccess(), log);\n        manager.PlaceOrder(\"Dana\", 50m);\n        manager.PlaceOrder(\"Omer\", 50m);\n        return log.Lines; // order 1: 45.00, order 2: 50.00\n    }\n}",
+      "use": [
+        "מערכת גדולה שתחיה שנים, עם דרישות שממשיכות להשתנות.",
+        "כמה צוותים צריכים חוזים ברורים כדי לעבוד במקביל."
+      ],
+      "avoid": [
+        "אפליקציה קטנה: הרבה שירותים וממשקים בשביל מעט לוגיקה.",
+        "אין לאף אחד זמן לבדוק מה משתנה. בלי הצעד הזה אלה סתם עוד שכבות."
+      ],
+      "mistakes": [
+        "חלוקה לפי פונקציה: BillingManager, ShippingManager ו-OrderManager בשביל תהליך אחד. בדיוק מזה The Method מזהירה.",
+        "ResourceAccess עם Select, Insert ו-Update: סוג מסד הנתונים נראה דרך הממשק.",
+        "Managers מלאים בחישובים. המקום שלהם הוא ב-Engine."
+      ],
+      "interview": {
+        "question": "איך IDesign מחליטה אילו שירותים המערכת צריכה?",
+        "points": [
+          "לפי תנודתיות: מוצאים מה צפוי להשתנות, ושמים כל דבר כזה בשירות משלו",
+          "לא לפי פונקציה, כי אז שינוי בדרישות נוגע בהרבה שירותים",
+          "Managers מחזיקים את הרצף, Engines את הפעילויות, ResourceAccess את הגישה לנתונים",
+          "בודקים את התכנון על ידי העברת תהליכי הליבה דרך אותם שירותים מעטים"
+        ]
+      },
+      "sources": [
+        {
+          "source": "IDesign",
+          "url": "https://www.idesign.net/"
+        },
+        {
+          "source": "Juval Löwy: Righting Software (2019)",
+          "url": "https://www.informit.com/store/righting-software-9780136524038"
+        }
+      ]
+    },
+    {
+      "name": "Domain-driven design",
+      "group": "The domain in the center",
+      "year": "2003",
+      "who": "Eric Evans",
+      "summary": "בונים את הקוד סביב מודל של העסק, באותן מילים שהעסק משתמש בהן.",
+      "history": [
+        "Eric Evans נתן לה את השם בספר Domain-Driven Design, שיצא באוגוסט 2003. הספר Implementing Domain-Driven Design של Vaughn Vernon (2013) הראה יותר איך עושים את זה בקוד.",
+        "ליתר דיוק זו דרך תכנון, לא ארכיטקטורה. היא אומרת איך למצוא את המודל ואת הגבולות שלו, ועובדת בתוך קוד hexagonal, onion, clean או מודולרי."
+      ],
+      "idea": [
+        "החלק האסטרטגי: המפתחים ואנשי העסק חולקים שפה אחת, והמערכת מחולקת ל-bounded contexts. בכל context לכל מילה יש משמעות אחת. \"הזמנה\" ב-Ordering כוללת מחירים; ב-Shipping היא חבילה עם משקל.",
+        "החלק הטקטי הוא אבני הבניין: ל-entities יש זהות, value objects הם רק הערכים שלהם, ו-aggregate הוא קבוצת אובייקטים שמשתנה יחד דרך שורש אחד ששומר על הכללים."
+      ],
+      "picture": {
+        "direction": "columns",
+        "parts": [
+          {
+            "label": "Ordering",
+            "boxes": [
+              "Order (root)",
+              "OrderLine",
+              "Money"
+            ],
+            "arrow": "→"
+          },
+          {
+            "label": "אירוע",
+            "boxes": [
+              "OrderPlaced"
+            ],
+            "arrow": "→"
+          },
+          {
+            "label": "Shipping",
+            "boxes": [
+              "Parcel (root)",
+              "Address"
+            ],
+            "arrow": ""
+          }
+        ],
+        "caption": "שני bounded contexts, לכל אחד מודל משלו. אירוע מעביר את החדשות מאחד לשני."
+      },
+      "tree": "Shop/\n  Ordering/         a bounded context: its own model and words\n    Order.cs        aggregate root\n    OrderLine.cs    inside the aggregate\n    Money.cs        value object\n    OrderPlaced.cs  domain event\n    IOrders.cs      repository, one per aggregate\n  Shipping/         another context: here an \"order\" is a parcel\n    Parcel.cs",
+      "code": "// Value object: no identity. Two amounts with the same values are equal.\npublic readonly record struct Money(decimal Amount, string Currency)\n{\n    public static Money operator +(Money a, Money b) => a.Currency == b.Currency\n        ? a with { Amount = a.Amount + b.Amount }\n        : throw new InvalidOperationException(\"Can't add two currencies.\");\n}\n\npublic record OrderLine(string Product, int Quantity, Money Price);\n\n// Domain event: something that happened, in the words of the business.\npublic record OrderPlaced(int OrderId, Money Total);\n\n// Aggregate root: the only way to change an order, so its rules always hold.\npublic class Order(int id)\n{\n    readonly List<OrderLine> _lines = [];\n    readonly List<object> _events = [];\n\n    public int Id { get; } = id;\n    public bool Placed { get; private set; }\n    public IReadOnlyList<OrderLine> Lines => _lines;\n    public IReadOnlyList<object> Events => _events;\n    public Money Total => _lines.Aggregate(new Money(0m, \"ILS\"),\n        (sum, line) => sum + line.Price with { Amount = line.Price.Amount * line.Quantity });\n\n    public void Add(string product, int quantity, Money price)\n    {\n        if (Placed) throw new InvalidOperationException(\"A placed order can't change.\");\n        if (quantity <= 0) throw new ArgumentException(\"The quantity must be positive.\");\n        _lines.Add(new(product, quantity, price));\n    }\n\n    public void Place()\n    {\n        if (Placed) throw new InvalidOperationException(\"The order was already placed.\");\n        if (_lines.Count == 0) throw new InvalidOperationException(\"An empty order can't be placed.\");\n        Placed = true;\n        _events.Add(new OrderPlaced(Id, Total));\n    }\n}\n\npublic static class DddDemo\n{\n    public static List<string> Run()\n    {\n        var order = new Order(7);\n        order.Add(\"Keyboard\", 2, new Money(150m, \"ILS\"));\n        order.Place();\n        string late;\n        try { order.Add(\"Mouse\", 1, new Money(80m, \"ILS\")); late = \"added\"; }\n        catch (InvalidOperationException e) { late = e.Message; }\n        return\n        [\n            $\"{order.Total.Amount} {order.Total.Currency}\", // 300 ILS\n            late,                                           // A placed order can't change.\n        ];\n    }\n}",
+      "use": [
+        "הכללים מסובכים, ויש מומחים שיכולים להסביר אותם.",
+        "לאותה מילה יש משמעות שונה במחלקות שונות."
+      ],
+      "avoid": [
+        "טפסים פשוטים מעל נתונים: אין מודל למצוא.",
+        "אי אפשר לדבר עם האנשים שמכירים את העסק."
+      ],
+      "mistakes": [
+        "רק אבני הבניין, בלי השפה וה-contexts. זה החצי החשוב יותר.",
+        "מודל אנמי: מחלקות עם getters ו-setters בלבד, וכל הכללים ב-services.",
+        "Aggregates ענקיים, כמו לקוח עם כל ההזמנות שלו. הם איטיים, ואנשים חוסמים זה את זה."
+      ],
+      "interview": {
+        "question": "מה זה aggregate, ואיך מחליטים כמה הוא גדול?",
+        "points": [
+          "קבוצת אובייקטים שנטענת, משתנה ונשמרת כיחידה אחת, דרך השורש שלה",
+          "היא כוללת רק את מה שכלל אחד דורש שיהיה נכון באותו רגע",
+          "טרנזקציה אחת משנה aggregate אחד; האחרים מתעדכנים דרך אירועים",
+          "היא מצביעה על aggregates אחרים לפי מזהה, לא לפי הפניה"
+        ]
+      },
+      "sources": [
+        {
+          "source": "Eric Evans: Domain-Driven Design (2003)",
+          "url": "https://www.domainlanguage.com/ddd/"
+        },
+        {
+          "source": "Martin Fowler: Bounded Context",
+          "url": "https://martinfowler.com/bliki/BoundedContext.html"
+        }
+      ]
+    },
+    {
+      "name": "Hexagonal (ports and adapters)",
+      "group": "The domain in the center",
+      "year": "2005",
+      "who": "Alistair Cockburn",
+      "summary": "האפליקציה מדברת עם העולם רק דרך ports, הממשקים שלה, ו-adapters מחברים אותם לדברים אמיתיים.",
+      "history": [
+        "Alistair Cockburn, ממחברי Agile Manifesto, פרסם אותה ב-2005 אחרי שנים של דיונים ב-wiki הראשון. הוא גם קרא לה Ports and Adapters, שם שמסביר טוב יותר מה היא עושה.",
+        "לשש הצלעות אין משמעות. משושה השאיר מקום לצייר כמה ports, ולא נראה כמו ערימת שכבות."
+      ],
+      "idea": [
+        "המטרה: להריץ את כל האפליקציה בלי מסך ובלי מסד נתונים, למשל מתוך בדיקות. לכן הקוד בפנים מכיר רק את ה-ports שלו.",
+        "יש שני סוגים. Driving adapters, כמו דף אינטרנט או בדיקה, קוראים לאפליקציה. ל-driven adapters, כמו מסד נתונים או שולח מיילים, האפליקציה קוראת. שני הצדדים תלויים במה שבפנים."
+      ],
+      "picture": {
+        "direction": "columns",
+        "parts": [
+          {
+            "label": "מפעילים (driving)",
+            "boxes": [
+              "Web",
+              "CommandLine",
+              "Tests"
+            ],
+            "arrow": "→"
+          },
+          {
+            "label": "האפליקציה וה-ports שלה",
+            "boxes": [
+              "IPlaceOrders",
+              "Ordering",
+              "IOrderStore"
+            ],
+            "arrow": "←"
+          },
+          {
+            "label": "מופעלים (driven)",
+            "boxes": [
+              "SqlStore",
+              "MemoryStore"
+            ],
+            "arrow": ""
+          }
+        ],
+        "caption": "החצים הם תלויות: שני הצדדים מצביעים פנימה."
+      },
+      "tree": "Shop.Core/          the inside: references nothing\n  Ordering.cs\n  Ports/            IPlaceOrders.cs  IOrderStore.cs\nShop.Web/           driving adapter: HTTP -> IPlaceOrders\nShop.Sql/           driven adapter: IOrderStore -> SQL\nShop.Tests/         drives the same port, with a store in memory",
+      "code": "// Port on the driving side: what the outside can ask the application to do.\npublic interface IPlaceOrders { int Place(string customer, decimal total); }\n\n// Port on the driven side: what the application needs, in its own words.\npublic interface IOrderStore\n{\n    int Save(string customer, decimal total);\n    decimal SpentBy(string customer);\n}\n\n// The application, inside the hexagon. No HTTP and no SQL here.\npublic class Ordering(IOrderStore store) : IPlaceOrders\n{\n    public int Place(string customer, decimal total) =>\n        store.Save(customer, store.SpentBy(customer) >= 100m ? total * 0.9m : total);\n}\n\n// Driven adapter. Another one, with the same port, would write to SQL Server.\npublic class MemoryStore : IOrderStore\n{\n    readonly List<(string Customer, decimal Total)> _rows = [];\n    public int Save(string customer, decimal total) { _rows.Add((customer, total)); return _rows.Count; }\n    public decimal SpentBy(string customer) => _rows.Where(r => r.Customer == customer).Sum(r => r.Total);\n}\n\n// Driving adapter: a command line. A web controller or a test would call the same port.\npublic class CommandLine(IPlaceOrders orders)\n{\n    public string Execute(string line)\n    {\n        var words = line.Split(' '); // \"order Dana 120\"\n        return \"placed \" + orders.Place(words[1], decimal.Parse(words[2]));\n    }\n}\n\npublic static class HexagonalDemo\n{\n    public static List<string> Run()\n    {\n        var store = new MemoryStore();\n        var shell = new CommandLine(new Ordering(store));\n        return\n        [\n            shell.Execute(\"order Dana 120\"),  // placed 1\n            shell.Execute(\"order Dana 50\"),   // placed 2\n            $\"{store.SpentBy(\"Dana\"):0.00}\",  // 165.00\n        ];\n    }\n}",
+      "use": [
+        "לאפליקציה יש כמה כניסות, או מערכות חיצוניות שאולי יוחלפו.",
+        "רוצים בדיקות מהירות של הכללים, בלי מסד נתונים."
+      ],
+      "avoid": [
+        "הקוד בעיקר מעביר נתונים בין מסך לטבלה.",
+        "הממשק רק יחזור על הספרייה שהוא מסתיר."
+      ],
+      "mistakes": [
+        "Port במילים של הטכנולוגיה, כמו IQueryable או SqlException. הוא צריך לדבר בשפה של האפליקציה.",
+        "כללים בתוך adapter, שה-adapter הבא יצטרך להעתיק.",
+        "Port לכל מחלקה במקום port לכל שיחה עם החוץ."
+      ],
+      "interview": {
+        "question": "ב-ports and adapters, למי שייך הממשק של מסד הנתונים, ולמה?",
+        "points": [
+          "הוא שייך לאפליקציה, וה-adapter של מסד הנתונים מממש אותו",
+          "כך התלות מצביעה פנימה (dependency inversion)",
+          "הכללים רצים בבדיקות עם adapter בזיכרון",
+          "Driving adapters קוראים לאפליקציה, והיא קוראת ל-driven adapters"
+        ]
+      },
+      "sources": [
+        {
+          "source": "Alistair Cockburn: Hexagonal architecture (2005)",
+          "url": "https://alistair.cockburn.us/hexagonal-architecture/"
+        }
+      ]
+    },
+    {
+      "name": "Onion",
+      "group": "The domain in the center",
+      "year": "2008",
+      "who": "Jeffrey Palermo",
+      "summary": "טבעות סביב מודל התחום: קוד יכול להיות תלוי בטבעות פנימיות יותר, ולעולם לא בחיצוניות יותר.",
+      "history": [
+        "Jeffrey Palermo תיאר אותה בסדרת פוסטים שהתחילה ב-29 ביולי 2008, והיא נעשתה פופולרית בקרב מפתחי .NET.",
+        "היא הייתה תשובה לאפליקציית השכבות הרגילה, שבה בסוף הכול היה תלוי במסד הנתונים. כאן מסד הנתונים נמצא בטבעת החיצונית, כמו כל פרט אחר."
+      ],
+      "idea": [
+        "במרכז נמצא מודל התחום. סביבו שירותי תחום עם הממשקים של ה-repositories, ואחר כך שירותי אפליקציה לתהליכים. מסכים, בדיקות ותשתיות חולקים את הטבעת החיצונית.",
+        "היא חולקת את הרעיון המרכזי של hexagonal. ההבדל הוא ש-onion נותנת שמות גם לטבעות שבפנים, ו-hexagonal אומרת רק פנים וחוץ."
+      ],
+      "picture": {
+        "direction": "rows",
+        "parts": [
+          {
+            "label": "בחוץ: ממשק, תשתיות, בדיקות",
+            "boxes": [
+              "Web",
+              "SqlOrderRepository",
+              "Tests"
+            ],
+            "arrow": "↓"
+          },
+          {
+            "label": "שירותי אפליקציה",
+            "boxes": [
+              "PlaceOrderService"
+            ],
+            "arrow": "↓"
+          },
+          {
+            "label": "שירותי תחום",
+            "boxes": [
+              "DiscountPolicy",
+              "IOrderRepository"
+            ],
+            "arrow": "↓"
+          },
+          {
+            "label": "מודל התחום (המרכז)",
+            "boxes": [
+              "Order"
+            ],
+            "arrow": ""
+          }
+        ],
+        "caption": "הטבעות, מבחוץ אל המרכז. מסד הנתונים נמצא כאן למעלה, ולא למטה כמו בשכבות."
+      },
+      "tree": "Shop.Domain/           Order.cs  DiscountPolicy.cs  IOrderRepository.cs\nShop.Application/      PlaceOrderService.cs      -> Domain\nShop.Infrastructure/   SqlOrderRepository.cs     -> Domain\nShop.Web/              Program.cs (wires it all) -> everything",
+      "code": "// Ring 1, domain model: no references to anything else.\npublic record Order(string Customer, decimal Total);\n\n// Ring 2, domain services. The interface of the repository is here, and its class is in the outer ring.\npublic interface IOrderRepository\n{\n    void Add(Order order);\n    IReadOnlyList<Order> Of(string customer);\n}\n\npublic class DiscountPolicy\n{\n    public decimal Apply(decimal total, IEnumerable<Order> earlier) => earlier.Sum(o => o.Total) >= 100m ? total * 0.9m : total;\n}\n\n// Ring 3, application services: one use case, made of the inner rings.\npublic class PlaceOrderService(IOrderRepository orders, DiscountPolicy discounts)\n{\n    public Order Place(string customer, decimal total)\n    {\n        var order = new Order(customer, discounts.Apply(total, orders.Of(customer)));\n        orders.Add(order);\n        return order;\n    }\n}\n\n// Outer ring, infrastructure: implements what the inside asked for.\npublic class InMemoryOrderRepository : IOrderRepository\n{\n    readonly List<Order> _orders = [];\n    public void Add(Order order) => _orders.Add(order);\n    public IReadOnlyList<Order> Of(string customer) => _orders.Where(o => o.Customer == customer).ToList();\n}\n\npublic static class OnionDemo\n{\n    // The composition root, such as Program.cs, is the only place that knows every ring.\n    public static List<decimal> Run()\n    {\n        var service = new PlaceOrderService(new InMemoryOrderRepository(), new DiscountPolicy());\n        return\n        [\n            service.Place(\"Dana\", 120m).Total, // 120\n            service.Place(\"Dana\", 50m).Total,  // 45.0\n        ];\n    }\n}",
+      "use": [
+        "שווה להגן על הכללים, והאפליקציה תחיה יותר מה-framework או ממסד הנתונים שלה.",
+        "רוצים שהקומפיילר ישמור על הכיוון, עם פרויקט לכל טבעת."
+      ],
+      "avoid": [
+        "יש מעט כללים: כל טבעת מוסיפה קבצים ומיפוי.",
+        "הצוות לא ישמור על כיוון ההפניות. אז רק התיקיות נראות כמו בצל."
+      ],
+      "mistakes": [
+        "Attributes של Entity Framework או JSON על מודל התחום, וכך המרכז תלוי בחוץ.",
+        "הממשק של ה-repository ליד המחלקה שלו בתשתיות. אז הפנים חייב להפנות לחוץ.",
+        "לוגיקה בשירותי האפליקציה שהמקום שלה בתחום."
+      ],
+      "interview": {
+        "question": "איך התחום יכול לשמור הזמנה אם אסור לו להפנות לפרויקט של מסד הנתונים?",
+        "points": [
+          "הוא מגדיר ממשק, כמו IOrderRepository",
+          "פרויקט התשתיות מפנה לתחום ומממש אותו",
+          "Dependency injection מחבר בין השניים בהפעלה",
+          "בזמן ריצה הקריאה יוצאת החוצה, אבל ההפניה בקוד מצביעה פנימה"
+        ]
+      },
+      "sources": [
+        {
+          "source": "Jeffrey Palermo: The Onion Architecture, part 1 (2008)",
+          "url": "https://jeffreypalermo.com/2008/07/the-onion-architecture-part-1/"
+        }
+      ]
+    },
+    {
+      "name": "Clean Architecture",
+      "group": "The domain in the center",
+      "year": "2012",
+      "who": "Robert C. Martin (Uncle Bob)",
+      "summary": "כלל אחד לכל המעגלים: הקוד מצביע רק פנימה, מ-frameworks ל-use cases ול-entities.",
+      "history": [
+        "Robert C. Martin תיאר אותה בפוסט בבלוג ב-13 באוגוסט 2012, ובספר Clean Architecture ב-2017.",
+        "הוא כתב שהיא מאחדת רעיונות קודמים, והזכיר ביניהם את hexagonal ואת onion. כלומר שלושתן קרובות משפחה, לא מתחרות."
+      ],
+      "idea": [
+        "Entities מחזיקים את כללי העסק. Use cases מחזיקים את הכללים של האפליקציה הזו, כמו ביצוע הזמנה. Interface adapters מתרגמים, ו-frameworks ו-drivers נמצאים בחוץ.",
+        "מה שהיא מוסיפה הוא use case כמחלקה בפני עצמה, עם נתוני קלט ופלט פשוטים. כך שמות התיקיות אומרים מה המערכת עושה, ולא באיזה framework היא משתמשת."
+      ],
+      "picture": {
+        "direction": "rows",
+        "parts": [
+          {
+            "label": "Frameworks ו-drivers",
+            "boxes": [
+              "ASP.NET Core",
+              "SQL Server"
+            ],
+            "arrow": "↓"
+          },
+          {
+            "label": "מתאמים (interface adapters)",
+            "boxes": [
+              "OrderController",
+              "JsonPresenter",
+              "SqlOrderGateway"
+            ],
+            "arrow": "↓"
+          },
+          {
+            "label": "Use cases",
+            "boxes": [
+              "PlaceOrder",
+              "IOrderGateway"
+            ],
+            "arrow": "↓"
+          },
+          {
+            "label": "Entities (המרכז)",
+            "boxes": [
+              "Order"
+            ],
+            "arrow": ""
+          }
+        ],
+        "caption": "המעגלים, מבחוץ אל המרכז. כל חץ הוא הפניה בקוד."
+      },
+      "tree": "Shop.Entities/          Order.cs\nShop.UseCases/          PlaceOrder.cs  IOrderGateway.cs  IPlaceOrderOutput.cs\nShop.Adapters/          OrderController.cs  JsonPresenter.cs  SqlOrderGateway.cs\nShop.Web/               Program.cs: ASP.NET Core, the database driver",
+      "code": "// Entities: rules that would be true even without this application.\npublic class Order(string customer, decimal total, bool regular)\n{\n    public string Customer { get; } = customer;\n    public decimal Total { get; } = regular ? total * 0.9m : total;\n}\n\n// Use cases: plain data goes in, and the result goes out through an interface that the use case owns.\npublic record PlaceOrderInput(string Customer, decimal Total);\npublic record PlaceOrderResult(int Id, decimal Total);\npublic interface IPlaceOrderOutput { void Placed(PlaceOrderResult result); void Rejected(string reason); }\npublic interface IOrderGateway { int Save(Order order); bool IsRegular(string customer); }\n\npublic class PlaceOrder(IOrderGateway orders, IPlaceOrderOutput output)\n{\n    public void Execute(PlaceOrderInput input)\n    {\n        if (input.Total <= 0) { output.Rejected(\"The total must be positive.\"); return; }\n        var order = new Order(input.Customer, input.Total, orders.IsRegular(input.Customer));\n        output.Placed(new(orders.Save(order), order.Total));\n    }\n}\n\n// Interface adapters: turn the result into what the screen or the API shows, and orders into rows.\npublic class JsonPresenter : IPlaceOrderOutput\n{\n    public string Response { get; private set; } = \"\";\n    public void Placed(PlaceOrderResult result) => Response = $\"{{\\\"id\\\":{result.Id},\\\"total\\\":{result.Total:0.00}}}\";\n    public void Rejected(string reason) => Response = $\"{{\\\"error\\\":\\\"{reason}\\\"}}\";\n}\n\npublic class MemoryGateway : IOrderGateway\n{\n    readonly List<Order> _rows = [];\n    public int Save(Order order) { _rows.Add(order); return _rows.Count; }\n    public bool IsRegular(string customer) => _rows.Where(o => o.Customer == customer).Sum(o => o.Total) >= 100m;\n}\n\npublic static class CleanDemo\n{\n    public static List<string> Run()\n    {\n        var gateway = new MemoryGateway();\n        string Send(string customer, decimal total)\n        {\n            var presenter = new JsonPresenter();\n            new PlaceOrder(gateway, presenter).Execute(new(customer, total));\n            return presenter.Response;\n        }\n        return\n        [\n            Send(\"Dana\", 120m), // {\"id\":1,\"total\":120.00}\n            Send(\"Dana\", 50m),  // {\"id\":2,\"total\":45.00}\n            Send(\"Dana\", 0m),   // {\"error\":\"The total must be positive.\"}\n        ];\n    }\n}",
+      "use": [
+        "לאפליקציה יש תהליכים אמיתיים עם כללים, והיא תתוחזק שנים.",
+        "רוצים לבדוק כל use case בלי web ובלי מסד נתונים."
+      ],
+      "avoid": [
+        "שירותים קטנים וקריאות פשוטות: רשימה אחת על מסך יכולה לדרוש שש מחלקות.",
+        "אב טיפוס שאולי ייזרק."
+      ],
+      "mistakes": [
+        "העתקת תבנית פרויקט עם כל הפרויקטים לפני שיש מה לשים בהם.",
+        "החזרת entities מה-API, וכך החוץ תלוי במבנה של המרכז.",
+        "ממשק לכל מחלקה. צריך אותו רק במקום שבו קריאה חוצה מעגל החוצה."
+      ],
+      "interview": {
+        "question": "מה זה dependency rule, ואיך use case מחזיר תוצאה בלי להכיר את ה-web?",
+        "points": [
+          "קוד יכול להצביע רק פנימה; שום דבר בפנים לא מזכיר משהו בחוץ",
+          "ה-use case מקבל ומחזיר נתונים פשוטים, או קורא לממשק פלט ששייך לו",
+          "presenter מבחוץ הופך את התוצאה ל-JSON או לדף",
+          "בהרבה פרויקטים ב-C# מספיק להחזיר אובייקט תוצאה, בלי presenter"
+        ]
+      },
+      "sources": [
+        {
+          "source": "Robert C. Martin: The Clean Architecture (2012)",
+          "url": "https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html"
+        }
+      ]
+    },
+    {
+      "name": "Vertical slice",
+      "group": "Split by feature",
+      "year": "2018",
+      "who": "Jimmy Bogard",
+      "summary": "שומרים את כל מה שתכונה אחת צריכה במקום אחד, במקום לפזר אותה על שכבות.",
+      "history": [
+        "Jimmy Bogard, היוצר של ספריות ה-.NET AutoMapper ו-MediatR, תיאר אותה בפוסט בבלוג ב-19 באפריל 2018.",
+        "היא נולדה מפרויקט אמיתי: הצוות שלו התחיל עם onion architecture, וגילה שהשכבות הקבועות נוקשות מדי לדברים השונים שהבקשות עשו."
+      ],
+      "idea": [
+        "דברים שמשתנים יחד צריכים לגור יחד. slice הוא בקשה אחת, כמו PlaceOrder, עם הקלט, הבדיקות, הכללים והגישה לנתונים שלה.",
+        "כל slice בוחר כמה מבנה הוא צריך. קריאה פשוטה יכולה להיות שאילתת SQL אחת, ומסובכת יכולה להשתמש במודל תחום עשיר. תכונה חדשה בעיקר מוסיפה קוד, ורק לעיתים רחוקות משנה קוד משותף."
+      ],
+      "picture": {
+        "direction": "columns",
+        "parts": [
+          {
+            "label": "PlaceOrder",
+            "boxes": [
+              "Endpoint",
+              "Validation",
+              "Rules",
+              "Data"
+            ],
+            "arrow": ""
+          },
+          {
+            "label": "CancelOrder",
+            "boxes": [
+              "Endpoint",
+              "Rules",
+              "Data"
+            ],
+            "arrow": ""
+          },
+          {
+            "label": "OrderHistory",
+            "boxes": [
+              "Endpoint",
+              "SQL"
+            ],
+            "arrow": ""
+          }
+        ],
+        "caption": "כל עמודה היא תכונה, מהבקשה ועד מסד הנתונים. אין חצים ביניהן."
+      },
+      "tree": "Shop/\n  Features/\n    Orders/\n      PlaceOrder.cs     request, validation, handler, endpoint\n      CancelOrder.cs\n      OrderHistory.cs   reads with SQL straight into the response\n  Shared/               Db.cs  Logging.cs",
+      "code": "// Shared by all slices: only the plumbing.\npublic record OrderRow(int Id, string Customer, decimal Total);\npublic class Db { public List<OrderRow> Orders { get; } = []; }\n\n// Features/Orders/PlaceOrder.cs: everything this feature needs, in one place.\npublic static class PlaceOrder\n{\n    public record Command(string Customer, decimal Total);\n\n    public class Handler(Db db)\n    {\n        public int Handle(Command command)\n        {\n            if (command.Total <= 0) throw new ArgumentException(\"The total must be positive.\");\n            var regular = db.Orders.Where(o => o.Customer == command.Customer).Sum(o => o.Total) >= 100m;\n            var order = new OrderRow(db.Orders.Count + 1, command.Customer, regular ? command.Total * 0.9m : command.Total);\n            db.Orders.Add(order);\n            return order.Id;\n        }\n    }\n}\n\n// Features/Orders/OrderHistory.cs: a simple read. It needs no service, repository or mapping.\npublic static class OrderHistory\n{\n    public record Query(string Customer);\n\n    public class Handler(Db db)\n    {\n        public List<string> Handle(Query query) =>\n            db.Orders.Where(o => o.Customer == query.Customer).Select(o => $\"#{o.Id} {o.Total:0.00}\").ToList();\n    }\n}\n\npublic static class SliceDemo\n{\n    public static List<string> Run()\n    {\n        var db = new Db();\n        var place = new PlaceOrder.Handler(db);\n        place.Handle(new(\"Dana\", 120m));\n        place.Handle(new(\"Dana\", 50m));\n        return new OrderHistory.Handler(db).Handle(new(\"Dana\")); // #1 120.00, #2 45.00\n    }\n}",
+      "use": [
+        "אפליקציה עם הרבה בקשות נפרדות, כמו web API.",
+        "רוב השינויים נוגעים לתכונה אחת, והמפתחים עובדים על תכונות שונות במקביל."
+      ],
+      "avoid": [
+        "התכונות חולקות את רוב הכללים. אז מתחילים ממודל התחום.",
+        "הצוות לא רגיל ל-refactoring: שום דבר אחר לא עוצר slice מלגדול לבלגן."
+      ],
+      "mistakes": [
+        "slice אחד שקורא לאחר. מעבירים את הכלל המשותף לתחום, ושניהם משתמשים בו.",
+        "הסרה מוקדמת מדי של כל חזרה. שני slices שנראים דומים היום עשויים להשתנות מסיבות שונות.",
+        "לחשוב שזה אומר MediatR. גם מחלקה סטטית או endpoint של minimal API הם slice."
+      ],
+      "interview": {
+        "question": "איך vertical slices נמנעים מכפילות של כללים עסקיים?",
+        "points": [
+          "כל slice מחזיק את הזרימה ואת הגישה לנתונים שלו",
+          "כשכלל באמת זהה, מעבירים אותו למודל התחום או לפונקציה משותפת",
+          "slices לא קוראים זה לזה",
+          "מקבלים קצת חזרה בתמורה לתכונות שמשתנות לבד"
+        ]
+      },
+      "sources": [
+        {
+          "source": "Jimmy Bogard: Vertical Slice Architecture (2018)",
+          "url": "https://www.jimmybogard.com/vertical-slice-architecture/"
+        }
+      ]
+    },
+    {
+      "name": "Modular monolith",
+      "group": "Split by feature",
+      "year": "2010s",
+      "who": "אין אדם אחד",
+      "summary": "תוכנה אחת לפריסה, שבנויה ממודולים לפי תחום עסקי, עם קירות אמיתיים ביניהם.",
+      "history": [
+        "מודולים הם רעיון ישן: David Parnas כתב איך לבחור אותם ב-1972. השם נעשה נפוץ בשנות ה-2010, כתשובה לצוותים שעברו ל-microservices מוקדם מדי.",
+        "ביוני 2015 Martin Fowler המליץ להתחיל ממונוליט, במאמר MonolithFirst. ל-.NET, Kamil Grzybek כתב סדרה מוכרת על modular monoliths מדצמבר 2019."
+      ],
+      "idea": [
+        "כל מודול הוא תחום עסקי, כמו Orders או Stock. יש לו טבלאות משלו וממשק ציבורי קטן, וכל השאר מוסתר.",
+        "המודולים רצים בתהליך אחד, ולכן קריאה ביניהם מהירה ולא יכולה ללכת לאיבוד ברשת. אם אחד מהם יצטרך לגדול לבד בהמשך, הגבול שלו כבר מוכן."
+      ],
+      "picture": {
+        "direction": "columns",
+        "parts": [
+          {
+            "label": "Orders",
+            "boxes": [
+              "IOrders",
+              "Orders (hidden)",
+              "orders.* tables"
+            ],
+            "arrow": "→"
+          },
+          {
+            "label": "Stock",
+            "boxes": [
+              "IStock",
+              "Stock (hidden)",
+              "stock.* tables"
+            ],
+            "arrow": ""
+          },
+          {
+            "label": "Payments",
+            "boxes": [
+              "IPayments",
+              "Payments (hidden)",
+              "payments.* tables"
+            ],
+            "arrow": ""
+          }
+        ],
+        "caption": "תהליך אחד ושרת מסד נתונים אחד. Orders קורא ל-Stock רק דרך IStock."
+      },
+      "tree": "Shop.Web/                one program, one deployment\nModules/\n  Stock/\n    Stock.Contracts/     IStock.cs (public: all the others may use)\n    Stock/               internal classes, tables in the schema \"stock\"\n  Orders/\n    Orders.Contracts/    IOrders.cs\n    Orders/              -> Stock.Contracts, never -> Stock",
+      "code": "// The Stock module. Other modules see only this interface.\npublic interface IStock { bool TryReserve(string product, int quantity); }\n\npublic static class StockModule\n{\n    public static IStock Create() => new Stock(new() { [\"Keyboard\"] = 3 });\n\n    // Hidden inside the module. In a real solution it's an internal class in the module's own project.\n    class Stock(Dictionary<string, int> left) : IStock\n    {\n        public bool TryReserve(string product, int quantity)\n        {\n            if (left.GetValueOrDefault(product) < quantity) return false;\n            left[product] -= quantity;\n            return true;\n        }\n    }\n}\n\n// The Orders module. It asks Stock through the interface, and never reads Stock's tables.\npublic interface IOrders { string Place(string product, int quantity); }\n\npublic static class OrdersModule\n{\n    public static IOrders Create(IStock stock) => new Orders(stock);\n\n    class Orders(IStock stock) : IOrders\n    {\n        int _last;\n        public string Place(string product, int quantity) =>\n            stock.TryReserve(product, quantity) ? $\"order {++_last}\" : \"out of stock\";\n    }\n}\n\npublic static class ModularDemo\n{\n    // One process: the call between the modules is a normal method call.\n    public static List<string> Run()\n    {\n        var orders = OrdersModule.Create(StockModule.Create());\n        return\n        [\n            orders.Place(\"Keyboard\", 2), // order 1\n            orders.Place(\"Keyboard\", 2), // out of stock\n        ];\n    }\n}",
+      "use": [
+        "מוצר חדש, כשעוד לא יודעים איפה הגבולות.",
+        "צוות אחד או כמה, שרוצים סדר בלי להפעיל הרבה שירותים."
+      ],
+      "avoid": [
+        "חלקים במערכת צריכים לגדול או לצאת לאוויר בנפרד כבר עכשיו.",
+        "האפליקציה כל כך קטנה שמודול אחד מספיק."
+      ],
+      "mistakes": [
+        "מודולים שקוראים את הטבלאות זה של זה. הקוד מחולק, אבל הנתונים מחברים אותו.",
+        "לסמוך על כוונות טובות. משתמשים במחלקות internal ובבדיקה שנכשלת על הפניה אסורה.",
+        "פרויקט Shared שגדל עד שכל המודולים תלויים בו."
+      ],
+      "interview": {
+        "question": "למה להתחיל עם modular monolith במקום microservices?",
+        "points": [
+          "הגבולות עוד לא ידועים, והרבה יותר זול להזיז גבול בתוך תוכנה אחת",
+          "אין רשת בין החלקים, וטרנזקציה יכולה לכלול יותר מאחד מהם",
+          "פריסה אחת, לוג אחד ו-debugger אחד",
+          "מודול עם ממשק נקי וטבלאות משלו יכול להפוך לשירות בהמשך"
+        ]
+      },
+      "sources": [
+        {
+          "source": "Martin Fowler: MonolithFirst (2015)",
+          "url": "https://martinfowler.com/bliki/MonolithFirst.html"
+        },
+        {
+          "source": "Kamil Grzybek: Modular Monolith, a primer (2019)",
+          "url": "https://www.kamilgrzybek.com/blog/posts/modular-monolith-primer"
+        }
+      ]
+    },
+    {
+      "name": "Microservices",
+      "group": "Split by feature",
+      "year": "2014",
+      "who": "James Lewis, Martin Fowler",
+      "summary": "הרבה שירותים קטנים, לכל אחד נתונים ופריסה משלו, שמדברים דרך הרשת.",
+      "history": [
+        "קבוצת ארכיטקטים דנה במילה בסדנה ליד ונציה במאי 2011, ובחרה בשם במאי 2012. חברות כמו Netflix ו-Amazon כבר עבדו בצורה דומה.",
+        "James Lewis ו-Martin Fowler תיארו את הסגנון במאמר במרץ 2014, והוא זה שפרסם אותו."
+      ],
+      "idea": [
+        "שירות מכסה תחום עסקי אחד, וצוות אחד בונה, משחרר ומפעיל אותו. אף אחד אחר לא נוגע במסד הנתונים שלו, ולכן הצוות יכול לשנות אותו בלי לשאול.",
+        "המחיר הוא הרשת. קריאה יכולה להיות איטית או להיכשל, הנתונים מתעדכנים רק אחרי זמן מה, ובקשה אחת עוברת בכמה לוגים. צריך פריסה אוטומטית, ניטור ו-tracing."
+      ],
+      "picture": {
+        "direction": "columns",
+        "parts": [
+          {
+            "label": "Orders",
+            "boxes": [
+              "Orders API",
+              "Orders DB"
+            ],
+            "arrow": "→"
+          },
+          {
+            "label": "Stock",
+            "boxes": [
+              "Stock API",
+              "Stock DB"
+            ],
+            "arrow": ""
+          },
+          {
+            "label": "Payments",
+            "boxes": [
+              "Payments API",
+              "Payments DB"
+            ],
+            "arrow": ""
+          }
+        ],
+        "caption": "שלוש תוכנות עם שלושה מסדי נתונים. החץ הוא קריאה דרך הרשת."
+      },
+      "tree": "orders-service/     its own repository, pipeline and team\n  src/  Dockerfile  orders database\nstock-service/\n  src/  Dockerfile  stock database\npayments-service/\n  src/  Dockerfile  payments database",
+      "code": "using System.Threading.Tasks;\n\n// In the Orders service. Stock is another program, so a call to it can be slow or fail.\npublic interface IStockClient { Task<bool> ReserveAsync(string product, int quantity); }\n\npublic record OrderView(int Id, string Status);\n\npublic class OrdersService(IStockClient stock)\n{\n    readonly Dictionary<int, OrderView> _orders = []; // the service's own database\n\n    public async Task<OrderView> PlaceAsync(string product, int quantity)\n    {\n        string status;\n        try { status = await stock.ReserveAsync(product, quantity) ? \"confirmed\" : \"rejected\"; }\n        catch (TimeoutException) { status = \"waiting for stock\"; } // keep the order, and try again later\n        var order = new OrderView(_orders.Count + 1, status);\n        _orders[order.Id] = order;\n        return order;\n    }\n}\n\n// Stands in for the HTTP client of the Stock service. The third call finds it down.\npublic class FakeStockClient : IStockClient\n{\n    int _calls;\n    public async Task<bool> ReserveAsync(string product, int quantity)\n    {\n        await Task.Yield();\n        if (++_calls == 3) throw new TimeoutException(\"The stock service doesn't answer.\");\n        return quantity <= 5;\n    }\n}\n\npublic static class MicroservicesDemo\n{\n    public static async Task<List<string>> Run()\n    {\n        var service = new OrdersService(new FakeStockClient());\n        return\n        [\n            (await service.PlaceAsync(\"Keyboard\", 1)).Status, // confirmed\n            (await service.PlaceAsync(\"Keyboard\", 9)).Status, // rejected\n            (await service.PlaceAsync(\"Keyboard\", 1)).Status, // waiting for stock\n        ];\n    }\n}",
+      "use": [
+        "הרבה צוותים חוסמים זה את זה כשמשחררים אפליקציה אחת גדולה.",
+        "לחלקים במערכת יש צרכים שונים מאוד בעומס, באבטחה או בטכנולוגיה."
+      ],
+      "avoid": [
+        "צוות קטן אחד, או מוצר חדש שהגבולות שלו עוד זזים.",
+        "הפריסה והניטור עוד לא אוטומטיים."
+      ],
+      "mistakes": [
+        "מונוליט מבוזר: שירותים שחייבים לצאת יחד, או שחולקים מסד נתונים אחד.",
+        "שרשראות ארוכות של קריאות. חמישה שירותים שכל אחד מהם זמין 99.9% מהזמן נותנים יחד רק כ-99.5%.",
+        "קריאות בלי timeout, וניסיונות חוזרים של פעולה שלא בטוח לבצע פעמיים."
+      ],
+      "interview": {
+        "question": "הזמנה צריכה לשריין מלאי ולחייב כרטיס בשני שירותים אחרים. איך שומרים על עקביות ביניהם?",
+        "points": [
+          "אין טרנזקציה אחת על פני כמה שירותים",
+          "משתמשים ב-saga: סדרת צעדים מקומיים, ולכל אחד צעד שמבטל אותו",
+          "להזמנה יש מצבים, כמו ממתינה, מאושרת ומבוטלת",
+          "שומרים את השינוי ואת ההודעה שלו יחד (תבנית outbox), ודואגים שאפשר לחזור על צעד בבטחה"
+        ]
+      },
+      "sources": [
+        {
+          "source": "James Lewis and Martin Fowler: Microservices (2014)",
+          "url": "https://martinfowler.com/articles/microservices.html"
+        }
+      ]
+    },
+    {
+      "name": "CQRS",
+      "group": "Commands and events",
+      "year": "2010",
+      "who": "Greg Young",
+      "summary": "משתמשים במודל אחד לשינוי נתונים ובאחר לקריאה. השם הוא קיצור של Command Query Responsibility Segregation.",
+      "history": [
+        "Greg Young נתן לה את השם ותיאר אותה ב-CQRS Documents ב-2010. גם Udi Dahan, שמוכר ממערכות הודעות ב-.NET, עזר להפיץ אותה.",
+        "היא צמחה מכלל ישן יותר למתודות, של Bertrand Meyer, יוצר השפה Eiffel: מתודה או משנה משהו או עונה על שאלה, לא שניהם."
+      ],
+      "idea": [
+        "פקודה (command), כמו PlaceOrder, עוברת דרך הכללים. שאילתה (query) מחזירה נתונים בצורה שהמסך צריך, ואין בה כללים.",
+        "הגרסה הפשוטה היא שתי קבוצות מחלקות מעל אותו מסד נתונים. בגרסה המלאה לצד הקריאה יש מאגר משלו, שאירועים ממלאים. אז קריאה יכולה לפגר קצת: eventual consistency."
+      ],
+      "picture": {
+        "direction": "columns",
+        "parts": [
+          {
+            "label": "צד הכתיבה",
+            "boxes": [
+              "PlaceOrder",
+              "OrderCommands",
+              "Write model"
+            ],
+            "arrow": "→"
+          },
+          {
+            "label": "אירועים",
+            "boxes": [
+              "OrderPlaced"
+            ],
+            "arrow": "→"
+          },
+          {
+            "label": "צד הקריאה",
+            "boxes": [
+              "Read model",
+              "CustomerQueries"
+            ],
+            "arrow": ""
+          }
+        ],
+        "caption": "פקודות הולכות לצד הכתיבה, ושאילתות נענות מצד הקריאה."
+      },
+      "tree": "Shop/\n  Commands/     PlaceOrder.cs  CancelOrder.cs   -> Order.cs, the rules\n  Queries/      CustomerSummary.cs              -> flat rows, made for the screen\n  Projections/  UpdateCustomerSummary.cs        write side -> read side",
+      "code": "// Write side: a command, the rules, and an event that says what changed.\npublic record PlaceOrder(string Customer, decimal Total);\npublic record OrderPlaced(string Customer, decimal Total);\n\npublic class OrderCommands(Action<OrderPlaced> publish)\n{\n    readonly List<OrderPlaced> _orders = []; // the write model: normalized tables in a real system\n\n    public void Handle(PlaceOrder command)\n    {\n        if (command.Total <= 0) throw new ArgumentException(\"The total must be positive.\");\n        var placed = new OrderPlaced(command.Customer, command.Total);\n        _orders.Add(placed);\n        publish(placed);\n    }\n}\n\n// Read side: a model with the shape of the screen, so a query is one lookup. It has no rules.\npublic record CustomerSummary(int Orders, decimal Spent);\n\npublic class CustomerQueries\n{\n    readonly Dictionary<string, CustomerSummary> _summaries = [];\n\n    public void When(OrderPlaced e)\n    {\n        var old = SummaryOf(e.Customer);\n        _summaries[e.Customer] = new(old.Orders + 1, old.Spent + e.Total);\n    }\n\n    public CustomerSummary SummaryOf(string customer) => _summaries.GetValueOrDefault(customer) ?? new(0, 0m);\n}\n\npublic static class CqrsDemo\n{\n    public static string Run()\n    {\n        var waiting = new Queue<OrderPlaced>(); // stands in for a message queue\n        var commands = new OrderCommands(waiting.Enqueue);\n        var queries = new CustomerQueries();\n\n        commands.Handle(new(\"Dana\", 120m));\n        commands.Handle(new(\"Dana\", 50m));\n        var before = queries.SummaryOf(\"Dana\").Orders; // 0: the read side isn't up to date yet\n        while (waiting.TryDequeue(out var e)) queries.When(e);\n        var after = queries.SummaryOf(\"Dana\");\n        return $\"{before} -> {after.Orders}, {after.Spent}\"; // 0 -> 2, 170\n    }\n}",
+      "use": [
+        "הקריאות והכתיבות שונות מאוד: הרבה יותר קריאות, או מסכים שמחברים הרבה טבלאות.",
+        "הכללים לשינויים מסובכים, והקריאות רק מפריעות להם."
+      ],
+      "avoid": [
+        "מודל אחד משרת את שניהם היטב, כמו ברוב האפליקציות הפשוטות.",
+        "אנשים חייבים לראות את השינוי שלהם מיד בכל מסך."
+      ],
+      "mistakes": [
+        "שימוש בה לכל המערכת. היא מתאימה לחלק אחד, כמו bounded context אחד.",
+        "לחשוב שהיא דורשת שני מסדי נתונים או event sourcing. היא לא צריכה אף אחד מהם.",
+        "לשכוח את העיכוב: שומרים, הרשימה נפתחת, וההזמנה החדשה לא שם."
+      ],
+      "interview": {
+        "question": "עם CQRS, משתמש שומר הזמנה ולא רואה אותה ברשימה. מה קרה, ומה היית עושה?",
+        "points": [
+          "צד הקריאה מתעדכן אחרי הכתיבה, ולכן הוא עוד פיגר",
+          "מציגים את ההזמנה שנשמרה מתוך התוצאה של הפקודה עצמה",
+          "או מחכים עד שצד הקריאה מגיע לשינוי הזה, או קוראים את המסך הזה מצד הכתיבה",
+          "או שואלים אם בכלל צריך שני מאגרים"
+        ]
+      },
+      "sources": [
+        {
+          "source": "Martin Fowler: CQRS (2011)",
+          "url": "https://martinfowler.com/bliki/CQRS.html"
+        },
+        {
+          "source": "Greg Young: CQRS Documents (PDF, 2010)",
+          "url": "https://cqrs.files.wordpress.com/2010/11/cqrs_documents.pdf"
+        }
+      ]
+    },
+    {
+      "name": "Event sourcing",
+      "group": "Commands and events",
+      "year": "2005",
+      "who": "Martin Fowler (תיעד אותה)",
+      "summary": "שומרים כל שינוי כאירוע, ומחשבים מהם את המצב הנוכחי, כמו דף חשבון בבנק.",
+      "history": [
+        "הרעיון ישן כמו הנהלת חשבונות: בספר חשבונות לא מתקנים שורה, מוסיפים חדשה. Martin Fowler תיאר אותו לתוכנה בדצמבר 2005.",
+        "אחר כך Greg Young הפך אותה לפופולרית יחד עם CQRS. הרבה פעמים משתמשים בשתיהן יחד, אבל כל אחת עובדת גם לבד."
+      ],
+      "idea": [
+        "טבלה רגילה שומרת רק את הערך האחרון. כאן האירועים הם הנתונים: Opened, Deposited, Withdrawn. כדי לקבל את היתרה מריצים אותם לפי הסדר.",
+        "כך יודעים איך כל מצב נוצר, ואפשר לשאול מה הוא היה בכל יום. לזרמים ארוכים שומרים מדי פעם snapshot, ורשימות קוראים מ-projections, טבלאות שנבנות מהאירועים."
+      ],
+      "picture": {
+        "direction": "columns",
+        "parts": [
+          {
+            "label": "מאגר האירועים",
+            "boxes": [
+              "1. Opened",
+              "2. Deposited 100",
+              "3. Withdrawn 30",
+              "4. Withdrawn 20"
+            ],
+            "arrow": "→"
+          },
+          {
+            "label": "מריצים לפי הסדר",
+            "boxes": [
+              "Account.From(events)"
+            ],
+            "arrow": "→"
+          },
+          {
+            "label": "מצב",
+            "boxes": [
+              "Balance = 50"
+            ],
+            "arrow": ""
+          }
+        ],
+        "caption": "את המצב אפשר לזרוק ולבנות מחדש. את האירועים אי אפשר."
+      },
+      "tree": "Accounts/\n  Events.cs            Opened, Deposited, Withdrawn\n  Account.cs           the rules, and the state built from events\n  IEventStore.cs       read a stream, append to it\n  Projections/         BalanceList.cs  MonthlyReport.cs",
+      "code": "// The events are the data. They are only added, never changed.\npublic abstract record AccountEvent;\npublic record Opened(string Owner) : AccountEvent;\npublic record Deposited(decimal Amount) : AccountEvent;\npublic record Withdrawn(decimal Amount) : AccountEvent;\n\npublic class Account\n{\n    readonly List<AccountEvent> _new = [];\n    public decimal Balance { get; private set; }\n    public IReadOnlyList<AccountEvent> NewEvents => _new;\n\n    // Today's state is built by playing the events again, from the first one.\n    public static Account From(IEnumerable<AccountEvent> history)\n    {\n        var account = new Account();\n        foreach (var e in history) account.Apply(e);\n        return account;\n    }\n\n    // Checks the rule, then records what happened.\n    public void Withdraw(decimal amount)\n    {\n        if (amount > Balance) throw new InvalidOperationException(\"Not enough money.\");\n        var e = new Withdrawn(amount);\n        Apply(e);\n        _new.Add(e);\n    }\n\n    // Only changes the state. No checks here: it already happened.\n    void Apply(AccountEvent e) => Balance += e switch\n    {\n        Deposited d => d.Amount,\n        Withdrawn w => -w.Amount,\n        _ => 0m\n    };\n}\n\npublic static class EventSourcingDemo\n{\n    public static List<decimal> Run()\n    {\n        List<AccountEvent> stream = [new Opened(\"Dana\"), new Deposited(100m), new Withdrawn(30m)];\n        var account = Account.From(stream);\n        account.Withdraw(20m);\n        stream.AddRange(account.NewEvents); // append to the store\n        return\n        [\n            Account.From(stream).Balance,         // 50: now\n            Account.From(stream.Take(2)).Balance, // 100: as it was after the deposit\n        ];\n    }\n}",
+      "use": [
+        "ההיסטוריה עצמה חשובה: כסף, מלאי, רשומות רפואיות או משפטיות.",
+        "צריך לענות על שאלות חדשות על העבר."
+      ],
+      "avoid": [
+        "רק הערך הנוכחי חשוב, ויומן שינויים פשוט מספיק.",
+        "חייבים למחוק מידע אישי בקלות. אירועים נשמרים לתמיד, ולכן צריך לזה תוכנית."
+      ],
+      "mistakes": [
+        "אירועים שמתארים את הטבלה, כמו OrderUpdated. אומרים מה קרה: AddressCorrected.",
+        "שינוי אירועים ישנים. מוסיפים אירוע חדש שמתקן, ומלמדים את הקוד לקרוא גרסאות ישנות.",
+        "שליחת מיילים בזמן הרצה חוזרת של אירועים. הרצה חוזרת משנה רק את המצב."
+      ],
+      "interview": {
+        "question": "לחשבון יש מיליון אירועים. איך טוענים אותו מהר?",
+        "points": [
+          "שומרים מדי פעם snapshot של המצב",
+          "טוענים את ה-snapshot האחרון, ומריצים רק את האירועים שאחריו",
+          "snapshot הוא cache: אפשר למחוק אותו ולבנות מחדש",
+          "למסכים קוראים projection במקום. או סוגרים את הזרם בכל תקופה, כמו שרואי חשבון סוגרים שנה"
+        ]
+      },
+      "sources": [
+        {
+          "source": "Martin Fowler: Event Sourcing (2005)",
+          "url": "https://martinfowler.com/eaaDev/EventSourcing.html"
+        }
+      ]
+    },
+    {
+      "name": "Event-driven",
+      "group": "Commands and events",
+      "year": "2000s",
+      "who": "אין אדם אחד",
+      "summary": "חלקים במערכת מודיעים מה קרה, ומי שזה חשוב לו מגיב, בלי שהשולח מכיר אותו.",
+      "history": [
+        "תוכנות שולחות הודעות זו לזו כבר עשרות שנים, ולכן הרעיון לא שייך לאף אחד. השם התפשט בתחילת שנות ה-2000, יחד עם message brokers בחברות גדולות.",
+        "אנשים מתכוונים בזה לדברים שונים. בפברואר 2017 Martin Fowler הפריד בין ארבעה: event notification, אירועים שנושאים את הנתונים שלהם, event sourcing ו-CQRS."
+      ],
+      "idea": [
+        "בקריאה רגילה, Orders חייב להכיר את שירותי המייל, המלאי והדוחות, ולחכות להם. עם אירוע הוא מפרסם OrderPlaced פעם אחת, וכל אחד מהם נרשם אליו. מוסיפים אחד חדש בלי לגעת ב-Orders.",
+        "זו תבנית Observer בין תוכנות. ה-broker שומר את ההודעות, ולכן שירות שהיה למטה מקבל אותן אחר כך. אירוע אומר מה קרה (OrderPlaced), ופקודה מבקשת משהו (SendEmail)."
+      ],
+      "picture": {
+        "direction": "columns",
+        "parts": [
+          {
+            "label": "מפרסם",
+            "boxes": [
+              "Orders"
+            ],
+            "arrow": "→"
+          },
+          {
+            "label": "Broker",
+            "boxes": [
+              "OrderPlaced"
+            ],
+            "arrow": "→"
+          },
+          {
+            "label": "צרכנים",
+            "boxes": [
+              "Email",
+              "Stock",
+              "Reports"
+            ],
+            "arrow": ""
+          }
+        ],
+        "caption": "המפרסם מכיר רק את ה-broker. כל צרכן מקבל עותק משלו של ההודעה."
+      },
+      "tree": "orders-service/      publishes OrderPlaced\nbroker               RabbitMQ, Kafka or Azure Service Bus\nemail-service/       subscribes to OrderPlaced\nstock-service/       subscribes to OrderPlaced, publishes StockRanOut\nShared/Contracts/    OrderPlaced.cs (versioned: others depend on it)",
+      "code": "public record OrderPlaced(Guid MessageId, string Customer);\n\n// Stands in for a broker such as RabbitMQ or Kafka.\npublic class Broker\n{\n    readonly List<Action<OrderPlaced>> _subscribers = [];\n    public void Subscribe(Action<OrderPlaced> handler) => _subscribers.Add(handler);\n    public void Publish(OrderPlaced message) { foreach (var handle in _subscribers) handle(message); }\n}\n\n// The producer doesn't know who listens, or whether anyone does.\npublic class Shop(Broker broker)\n{\n    public OrderPlaced Place(string customer)\n    {\n        var placed = new OrderPlaced(Guid.NewGuid(), customer);\n        broker.Publish(placed);\n        return placed;\n    }\n}\n\n// A broker can deliver a message twice, so a consumer remembers what it already handled.\npublic class EmailSender\n{\n    readonly HashSet<Guid> _handled = [];\n    public List<string> Sent { get; } = [];\n    public void When(OrderPlaced e) { if (_handled.Add(e.MessageId)) Sent.Add(\"Thank you, \" + e.Customer); }\n}\n\n// A new consumer, added without touching the shop.\npublic class DailyCounter\n{\n    readonly HashSet<Guid> _seen = [];\n    public int Orders => _seen.Count;\n    public void When(OrderPlaced e) => _seen.Add(e.MessageId);\n}\n\npublic static class EventDrivenDemo\n{\n    public static string Run()\n    {\n        var broker = new Broker();\n        var email = new EmailSender();\n        var counter = new DailyCounter();\n        broker.Subscribe(email.When);\n        broker.Subscribe(counter.When);\n\n        var message = new Shop(broker).Place(\"Dana\");\n        broker.Publish(message); // the broker delivers it again\n        return $\"{email.Sent.Count} email, {counter.Orders} order\"; // 1 email, 1 order\n    }\n}",
+      "use": [
+        "כמה חלקים צריכים להגיב לאותו דבר, והמספר שלהם גדל.",
+        "אפשר לעשות את העבודה קצת אחר כך, או שהעומס מגיע בגלים."
+      ],
+      "avoid": [
+        "הקורא צריך את התשובה עכשיו, למשל אם הכרטיס אושר.",
+        "הצעדים חייבים לקרות בסדר קבוע, ומישהו צריך לראות את כל התהליך."
+      ],
+      "mistakes": [
+        "לא לצפות לאותה הודעה פעמיים. רוב ה-brokers מבטיחים לפחות פעם אחת, ולכן handler חייב להיות idempotent.",
+        "לשמור במסד הנתונים ואז לפרסם: קריסה באמצע מאבדת את האירוע. משתמשים בטבלת outbox.",
+        "תהליך שאף אחד לא יכול לראות. שמים correlation id בכל הודעה, ועוקבים אחריו."
+      ],
+      "interview": {
+        "question": "איך מוודאים שהודעה שהגיעה פעמיים לא מחייבת את הלקוח פעמיים?",
+        "points": [
+          "לכל הודעה יש מזהה ייחודי",
+          "הצרכן שומר את המזהים שטיפל בהם, באותה טרנזקציה עם העבודה שלו",
+          "מתעלמים ממזהה שכבר טופל",
+          "לספק תשלומים שולחים את אותו idempotency key בכל ניסיון"
+        ]
+      },
+      "sources": [
+        {
+          "source": "Martin Fowler: What do you mean by \"Event-Driven\"? (2017)",
+          "url": "https://martinfowler.com/articles/201701-event-driven.html"
+        }
+      ]
+    }
+  ]
+}

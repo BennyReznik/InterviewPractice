@@ -1,0 +1,1096 @@
+{
+  "intro": "An architecture decides how the code is split, and which part may know which. Each page says who created it and when, explains the idea, draws it, and shows it in C#.",
+  "groups": [
+    "Layers",
+    "The domain in the center",
+    "Split by feature",
+    "Commands and events"
+  ],
+  "overview": {
+    "summary": "All of them answer the same question: when something changes, how much code has to change with it?",
+    "sections": [
+      {
+        "title": "The architectures here",
+        "table": {
+          "head": [
+            "Architecture",
+            "Year",
+            "Who",
+            "In one sentence"
+          ],
+          "rows": [
+            [
+              "Layered (N-tier)",
+              "1968",
+              "Edsger Dijkstra (the idea)",
+              "Split the code into layers by technical job, and let each layer call only the one below it."
+            ],
+            [
+              "IDesign (The Method)",
+              "2019",
+              "Juval Löwy",
+              "Layers again, but split by what is likely to change, not by function: Managers, Engines and ResourceAccess."
+            ],
+            [
+              "Domain-driven design",
+              "2003",
+              "Eric Evans",
+              "Build the code around a model of the business, in the same words that the business uses."
+            ],
+            [
+              "Hexagonal (ports and adapters)",
+              "2005",
+              "Alistair Cockburn",
+              "The application talks to the world only through ports, its own interfaces, and adapters connect them to real things."
+            ],
+            [
+              "Onion",
+              "2008",
+              "Jeffrey Palermo",
+              "Rings around the domain model: code may depend on rings further in, never on rings further out."
+            ],
+            [
+              "Clean Architecture",
+              "2012",
+              "Robert C. Martin (Uncle Bob)",
+              "One rule for all the circles: source code points only inward, from frameworks to use cases to entities."
+            ],
+            [
+              "Vertical slice",
+              "2018",
+              "Jimmy Bogard",
+              "Keep everything that one feature needs in one place, instead of spreading it over layers."
+            ],
+            [
+              "Modular monolith",
+              "2010s",
+              "No single person",
+              "One program to deploy, made of modules by business area, with real walls between them."
+            ],
+            [
+              "Microservices",
+              "2014",
+              "James Lewis, Martin Fowler",
+              "Many small services, each with its own data and its own deployment, that talk over the network."
+            ],
+            [
+              "CQRS",
+              "2010",
+              "Greg Young",
+              "Use one model to change data and another to read it. The name is short for Command Query Responsibility Segregation."
+            ],
+            [
+              "Event sourcing",
+              "2005",
+              "Martin Fowler (wrote it down)",
+              "Save every change as an event, and calculate the current state from them, like a bank statement."
+            ],
+            [
+              "Event-driven",
+              "2000s",
+              "No single person",
+              "Parts of the system announce what happened, and whoever cares reacts, without the sender knowing them."
+            ]
+          ]
+        }
+      },
+      {
+        "title": "They don't all compete",
+        "items": [
+          "Some organize the code inside one program: layered, IDesign, hexagonal, onion, clean and vertical slice.",
+          "Some decide how many programs there are: a modular monolith is one, microservices are many.",
+          "Domain-driven design finds the model and the borders. CQRS, event sourcing and events solve one problem each, in the part of the system that has it.",
+          "So a real system mixes them: a modular monolith, with vertical slices in the simple modules and a clean core in the complicated one."
+        ]
+      },
+      {
+        "title": "How to choose",
+        "items": [
+          "Few rules, mostly forms over data: layered or vertical slices.",
+          "Complicated rules: domain-driven design, with the domain in the center.",
+          "A large system with requirements that keep changing: IDesign, or modules by business area.",
+          "Many teams that block each other: microservices. Before that, a modular monolith.",
+          "The history matters: event sourcing. Many parts react to one thing: events."
+        ]
+      },
+      {
+        "title": "How to talk about it in an interview",
+        "items": [
+          "Start with the problem and the team, not with the name: \"Two teams kept breaking each other, so we split by business area\".",
+          "Always say what it costs. Every one of them adds files, delay or work to operate.",
+          "Say what would make you change your mind, such as more teams or more load."
+        ]
+      },
+      {
+        "title": "About the examples",
+        "items": [
+          "Most pages build the same small shop, where regular customers pay 10% less. Compare where that one rule lives on each page.",
+          "Each example is one file here, so that you can read it in one go. The folders show how a real solution would split it."
+        ]
+      }
+    ]
+  },
+  "architectures": [
+    {
+      "name": "Layered (N-tier)",
+      "group": "Layers",
+      "year": "1968",
+      "who": "Edsger Dijkstra (the idea)",
+      "summary": "Split the code into layers by technical job, and let each layer call only the one below it.",
+      "history": [
+        "No single person invented it. In 1968 Edsger Dijkstra described an operating system, called THE, built in layers where each one uses only the layers below. In 1996 the book Pattern-Oriented Software Architecture wrote Layers down as a pattern.",
+        "In the 1990s business systems moved to three tiers: screen, business logic and database. A layer is a split in the code; a tier is a separate computer or process. Three layers can run in one tier."
+      ],
+      "idea": [
+        "Presentation handles requests and screens, business holds the rules, and data reads and writes. A request goes down through the layers, and the answer comes back up.",
+        "In a strict version a layer calls only the next one down. In a relaxed version it may skip layers, for example a screen that reads a simple list straight from the data layer."
+      ],
+      "picture": {
+        "direction": "rows",
+        "parts": [
+          {
+            "label": "Presentation",
+            "boxes": [
+              "OrderController"
+            ],
+            "arrow": "↓"
+          },
+          {
+            "label": "Business",
+            "boxes": [
+              "OrderService"
+            ],
+            "arrow": "↓"
+          },
+          {
+            "label": "Data",
+            "boxes": [
+              "OrderRepository"
+            ],
+            "arrow": "↓"
+          },
+          {
+            "label": "Database",
+            "boxes": [
+              "SQL Server"
+            ],
+            "arrow": ""
+          }
+        ],
+        "caption": "Every arrow is a dependency, and they all point down to the database."
+      },
+      "tree": "Shop/\n  Presentation/   OrderController.cs\n  Business/       OrderService.cs\n  Data/           OrderRepository.cs",
+      "code": "public record Order(int Id, string Customer, decimal Total);\n\n// Data layer: only it knows how orders are stored.\npublic class OrderRepository\n{\n    readonly List<Order> _rows = [];\n\n    public Order Add(string customer, decimal total)\n    {\n        var order = new Order(_rows.Count + 1, customer, total);\n        _rows.Add(order);\n        return order;\n    }\n\n    public decimal SpentBy(string customer) => _rows.Where(o => o.Customer == customer).Sum(o => o.Total);\n}\n\n// Business layer: the rules. It calls the data layer, and doesn't know who calls it.\npublic class OrderService(OrderRepository orders)\n{\n    public Order Place(string customer, decimal total)\n    {\n        if (total <= 0) throw new ArgumentException(\"An order needs a positive total.\");\n        var factor = orders.SpentBy(customer) >= 100m ? 0.9m : 1m; // regular customers pay 10% less\n        return orders.Add(customer, total * factor);\n    }\n}\n\n// Presentation layer: turns a request into a call, and the result into a response.\npublic class OrderController(OrderService service)\n{\n    public string Post(string customer, decimal total)\n    {\n        try\n        {\n            var order = service.Place(customer, total);\n            return $\"201 order {order.Id}: {order.Total:0.00}\";\n        }\n        catch (ArgumentException e) { return \"400 \" + e.Message; }\n    }\n}\n\npublic static class LayeredDemo\n{\n    public static List<string> Run()\n    {\n        var api = new OrderController(new OrderService(new OrderRepository()));\n        return\n        [\n            api.Post(\"Dana\", 120m), // 201 order 1: 120.00\n            api.Post(\"Dana\", 50m),  // 201 order 2: 45.00\n            api.Post(\"Dana\", 0m),   // 400 An order needs a positive total.\n        ];\n    }\n}",
+      "use": [
+        "A small or medium application, mostly forms over data.",
+        "The team wants a structure that everyone already knows."
+      ],
+      "avoid": [
+        "The business rules are the hard part: here they depend on the data layer, so they're harder to test and to protect.",
+        "Most changes add a feature, and each one touches every layer."
+      ],
+      "mistakes": [
+        "Layers that only pass the call on: a service whose every method is one call to the repository.",
+        "Rules that leak into the controller or into SQL, so the same rule is written twice.",
+        "Calling three layers \"microservices ready\": the split is technical, not by business area."
+      ],
+      "interview": {
+        "question": "What is the difference between a layer and a tier, and what does a layered design cost you?",
+        "points": [
+          "A layer is a split in the code; a tier is where it runs",
+          "Each layer knows only the one below, so you can replace or test a part",
+          "The cost: a feature is spread over all the layers",
+          "The rules depend on the data layer, which hexagonal, onion and clean architecture turn around"
+        ]
+      },
+      "sources": [
+        {
+          "source": "Edsger Dijkstra: The structure of the THE multiprogramming system (1968)",
+          "url": "https://www.cs.utexas.edu/~EWD/transcriptions/EWD01xx/EWD196.html"
+        },
+        {
+          "source": "Martin Fowler: Presentation Domain Data Layering (2015)",
+          "url": "https://martinfowler.com/bliki/PresentationDomainDataLayering.html"
+        }
+      ]
+    },
+    {
+      "name": "IDesign (The Method)",
+      "group": "Layers",
+      "year": "2019",
+      "who": "Juval Löwy",
+      "summary": "Layers again, but split by what is likely to change, not by function: Managers, Engines and ResourceAccess.",
+      "history": [
+        "Juval Löwy, the founder of the company IDesign, calls it The Method. It was taught in IDesign's courses, and his book Righting Software, published in December 2019, describes it in full.",
+        "Its main idea is older: in 1972 David Parnas wrote that a module should hide a decision that is likely to change. Löwy calls this volatility-based decomposition."
+      ],
+      "idea": [
+        "First list what could change: the steps of a use case, the way a price is calculated, where data is stored. Each of these gets its own service, so a change stays inside one box.",
+        "A Manager holds the order of the steps in a use case. An Engine does one business activity. ResourceAccess offers business verbs, such as File an order, and hides the database behind them. Utilities, such as logging and security, serve every layer.",
+        "The calls have rules: clients call Managers only, a Manager doesn't call another Manager directly (it can queue a message to it), and Engines don't call each other."
+      ],
+      "picture": {
+        "direction": "rows",
+        "parts": [
+          {
+            "label": "Clients",
+            "boxes": [
+              "WebShop",
+              "AdminPortal"
+            ],
+            "arrow": "↓"
+          },
+          {
+            "label": "Managers",
+            "boxes": [
+              "OrderManager"
+            ],
+            "arrow": "↓"
+          },
+          {
+            "label": "Engines",
+            "boxes": [
+              "PricingEngine"
+            ],
+            "arrow": "↓"
+          },
+          {
+            "label": "ResourceAccess",
+            "boxes": [
+              "OrderAccess",
+              "CustomerAccess"
+            ],
+            "arrow": "↓"
+          },
+          {
+            "label": "Resources",
+            "boxes": [
+              "Orders DB",
+              "Customers DB"
+            ],
+            "arrow": ""
+          }
+        ],
+        "caption": "A Manager may also call ResourceAccess directly. Utilities stand at the side, and every layer may call them."
+      },
+      "tree": "Shop/\n  Clients/          WebShop/  AdminPortal/\n  Managers/         OrderManager.cs\n  Engines/          PricingEngine.cs\n  ResourceAccess/   OrderAccess.cs  CustomerAccess.cs\n  Utilities/        Logging/  Security/  PubSub/",
+      "code": "// ResourceAccess: business verbs, not CRUD. Hides which database (or service) is behind them.\npublic interface IOrderAccess { int File(string customer, decimal price); }\npublic interface ICustomerAccess { bool IsRegular(string customer); }\n\npublic class OrderAccess : IOrderAccess\n{\n    readonly List<(string Customer, decimal Price)> _table = [];\n    public int File(string customer, decimal price) { _table.Add((customer, price)); return _table.Count; }\n}\n\npublic class CustomerAccess : ICustomerAccess\n{\n    public bool IsRegular(string customer) => customer == \"Dana\";\n}\n\n// Engine: one activity that changes on its own, here how a price is calculated.\npublic interface IPricingEngine { decimal Price(string customer, decimal total); }\n\npublic class PricingEngine(ICustomerAccess customers) : IPricingEngine\n{\n    public decimal Price(string customer, decimal total) => customers.IsRegular(customer) ? total * 0.9m : total;\n}\n\n// Utility: something any system could use. Every layer may call it.\npublic class Log { public List<string> Lines { get; } = []; public void Write(string line) => Lines.Add(line); }\n\n// Manager: the order of the steps in a use case. It decides what happens next, not how each step works.\npublic class OrderManager(IPricingEngine pricing, IOrderAccess orders, Log log)\n{\n    public int PlaceOrder(string customer, decimal total)\n    {\n        var price = pricing.Price(customer, total);\n        var id = orders.File(customer, price);\n        log.Write($\"order {id}: {price:0.00}\");\n        return id;\n    }\n}\n\npublic static class IDesignDemo\n{\n    // The client calls one manager, and nothing below it.\n    public static List<string> Run()\n    {\n        var log = new Log();\n        var manager = new OrderManager(new PricingEngine(new CustomerAccess()), new OrderAccess(), log);\n        manager.PlaceOrder(\"Dana\", 50m);\n        manager.PlaceOrder(\"Omer\", 50m);\n        return log.Lines; // order 1: 45.00, order 2: 50.00\n    }\n}",
+      "use": [
+        "A large system that will live for years, with requirements that keep changing.",
+        "Several teams need clear contracts to work at the same time."
+      ],
+      "avoid": [
+        "A small application: many services and interfaces for little logic.",
+        "Nobody has time to study what changes. Without that step it's just more layers."
+      ],
+      "mistakes": [
+        "Splitting by function: a BillingManager, a ShippingManager and an OrderManager for one use case. This is exactly what The Method warns about.",
+        "ResourceAccess with Select, Insert and Update: the kind of database shows through the interface.",
+        "Managers full of calculations. Those belong in an Engine."
+      ],
+      "interview": {
+        "question": "How does IDesign decide which services a system needs?",
+        "points": [
+          "By volatility: find what is likely to change, and put each such thing in its own service",
+          "Not by function, because then a change in the requirements touches many services",
+          "Managers hold the sequence, Engines the activities, ResourceAccess the access to data",
+          "Check the design by walking the main use cases through the same few services"
+        ]
+      },
+      "sources": [
+        {
+          "source": "IDesign",
+          "url": "https://www.idesign.net/"
+        },
+        {
+          "source": "Juval Löwy: Righting Software (2019)",
+          "url": "https://www.informit.com/store/righting-software-9780136524038"
+        }
+      ]
+    },
+    {
+      "name": "Domain-driven design",
+      "group": "The domain in the center",
+      "year": "2003",
+      "who": "Eric Evans",
+      "summary": "Build the code around a model of the business, in the same words that the business uses.",
+      "history": [
+        "Eric Evans named it in his book Domain-Driven Design, published in August 2003. Vaughn Vernon's Implementing Domain-Driven Design (2013) showed more of how to do it in code.",
+        "Strictly speaking it's a way to design, not an architecture. It says how to find the model and its borders, and works inside hexagonal, onion, clean or modular code."
+      ],
+      "idea": [
+        "The strategic part: developers and business people share one language, and the system is split into bounded contexts. In each context a word has one meaning. \"Order\" in Ordering has prices; in Shipping it's a parcel with a weight.",
+        "The tactical part is the building blocks: entities have an identity, value objects are only their values, and an aggregate is a group of objects that changes together through one root, which keeps the rules."
+      ],
+      "picture": {
+        "direction": "columns",
+        "parts": [
+          {
+            "label": "Ordering",
+            "boxes": [
+              "Order (root)",
+              "OrderLine",
+              "Money"
+            ],
+            "arrow": "→"
+          },
+          {
+            "label": "Event",
+            "boxes": [
+              "OrderPlaced"
+            ],
+            "arrow": "→"
+          },
+          {
+            "label": "Shipping",
+            "boxes": [
+              "Parcel (root)",
+              "Address"
+            ],
+            "arrow": ""
+          }
+        ],
+        "caption": "Two bounded contexts, each with its own model. An event carries the news from one to the other."
+      },
+      "tree": "Shop/\n  Ordering/         a bounded context: its own model and words\n    Order.cs        aggregate root\n    OrderLine.cs    inside the aggregate\n    Money.cs        value object\n    OrderPlaced.cs  domain event\n    IOrders.cs      repository, one per aggregate\n  Shipping/         another context: here an \"order\" is a parcel\n    Parcel.cs",
+      "code": "// Value object: no identity. Two amounts with the same values are equal.\npublic readonly record struct Money(decimal Amount, string Currency)\n{\n    public static Money operator +(Money a, Money b) => a.Currency == b.Currency\n        ? a with { Amount = a.Amount + b.Amount }\n        : throw new InvalidOperationException(\"Can't add two currencies.\");\n}\n\npublic record OrderLine(string Product, int Quantity, Money Price);\n\n// Domain event: something that happened, in the words of the business.\npublic record OrderPlaced(int OrderId, Money Total);\n\n// Aggregate root: the only way to change an order, so its rules always hold.\npublic class Order(int id)\n{\n    readonly List<OrderLine> _lines = [];\n    readonly List<object> _events = [];\n\n    public int Id { get; } = id;\n    public bool Placed { get; private set; }\n    public IReadOnlyList<OrderLine> Lines => _lines;\n    public IReadOnlyList<object> Events => _events;\n    public Money Total => _lines.Aggregate(new Money(0m, \"ILS\"),\n        (sum, line) => sum + line.Price with { Amount = line.Price.Amount * line.Quantity });\n\n    public void Add(string product, int quantity, Money price)\n    {\n        if (Placed) throw new InvalidOperationException(\"A placed order can't change.\");\n        if (quantity <= 0) throw new ArgumentException(\"The quantity must be positive.\");\n        _lines.Add(new(product, quantity, price));\n    }\n\n    public void Place()\n    {\n        if (Placed) throw new InvalidOperationException(\"The order was already placed.\");\n        if (_lines.Count == 0) throw new InvalidOperationException(\"An empty order can't be placed.\");\n        Placed = true;\n        _events.Add(new OrderPlaced(Id, Total));\n    }\n}\n\npublic static class DddDemo\n{\n    public static List<string> Run()\n    {\n        var order = new Order(7);\n        order.Add(\"Keyboard\", 2, new Money(150m, \"ILS\"));\n        order.Place();\n        string late;\n        try { order.Add(\"Mouse\", 1, new Money(80m, \"ILS\")); late = \"added\"; }\n        catch (InvalidOperationException e) { late = e.Message; }\n        return\n        [\n            $\"{order.Total.Amount} {order.Total.Currency}\", // 300 ILS\n            late,                                           // A placed order can't change.\n        ];\n    }\n}",
+      "use": [
+        "The rules are complicated, and experts can explain them to you.",
+        "The same word means different things to different departments."
+      ],
+      "avoid": [
+        "Simple forms over data: there's no model to find.",
+        "You can't talk to the people who know the business."
+      ],
+      "mistakes": [
+        "Only the building blocks, without the language and the contexts. Those are the more valuable half.",
+        "An anemic model: classes with only getters and setters, and all the rules in services.",
+        "Huge aggregates, such as a customer with all their orders. They're slow, and people lock each other out."
+      ],
+      "interview": {
+        "question": "What is an aggregate, and how do you decide how big it is?",
+        "points": [
+          "A group of objects that is loaded, changed and saved as one, through its root",
+          "It includes only what one rule needs to be true at the same moment",
+          "One transaction changes one aggregate; the others follow through events",
+          "It points to other aggregates by id, not by reference"
+        ]
+      },
+      "sources": [
+        {
+          "source": "Eric Evans: Domain-Driven Design (2003)",
+          "url": "https://www.domainlanguage.com/ddd/"
+        },
+        {
+          "source": "Martin Fowler: Bounded Context",
+          "url": "https://martinfowler.com/bliki/BoundedContext.html"
+        }
+      ]
+    },
+    {
+      "name": "Hexagonal (ports and adapters)",
+      "group": "The domain in the center",
+      "year": "2005",
+      "who": "Alistair Cockburn",
+      "summary": "The application talks to the world only through ports, its own interfaces, and adapters connect them to real things.",
+      "history": [
+        "Alistair Cockburn, one of the authors of the Agile Manifesto, published it in 2005 after discussing it for years on the first wiki. He also named it Ports and Adapters, which says better what it does.",
+        "The six sides mean nothing. A hexagon left room to draw several ports, and it didn't look like a stack of layers."
+      ],
+      "idea": [
+        "The goal: run the whole application without a screen and without a database, for example from tests. So the code inside knows only its ports.",
+        "There are two kinds. Driving adapters, such as a web page or a test, call the application. Driven adapters, such as a database or an email sender, are called by it. Both sides depend on the inside."
+      ],
+      "picture": {
+        "direction": "columns",
+        "parts": [
+          {
+            "label": "Driving adapters",
+            "boxes": [
+              "Web",
+              "CommandLine",
+              "Tests"
+            ],
+            "arrow": "→"
+          },
+          {
+            "label": "Application, with its ports",
+            "boxes": [
+              "IPlaceOrders",
+              "Ordering",
+              "IOrderStore"
+            ],
+            "arrow": "←"
+          },
+          {
+            "label": "Driven adapters",
+            "boxes": [
+              "SqlStore",
+              "MemoryStore"
+            ],
+            "arrow": ""
+          }
+        ],
+        "caption": "The arrows are dependencies: both sides point inward."
+      },
+      "tree": "Shop.Core/          the inside: references nothing\n  Ordering.cs\n  Ports/            IPlaceOrders.cs  IOrderStore.cs\nShop.Web/           driving adapter: HTTP -> IPlaceOrders\nShop.Sql/           driven adapter: IOrderStore -> SQL\nShop.Tests/         drives the same port, with a store in memory",
+      "code": "// Port on the driving side: what the outside can ask the application to do.\npublic interface IPlaceOrders { int Place(string customer, decimal total); }\n\n// Port on the driven side: what the application needs, in its own words.\npublic interface IOrderStore\n{\n    int Save(string customer, decimal total);\n    decimal SpentBy(string customer);\n}\n\n// The application, inside the hexagon. No HTTP and no SQL here.\npublic class Ordering(IOrderStore store) : IPlaceOrders\n{\n    public int Place(string customer, decimal total) =>\n        store.Save(customer, store.SpentBy(customer) >= 100m ? total * 0.9m : total);\n}\n\n// Driven adapter. Another one, with the same port, would write to SQL Server.\npublic class MemoryStore : IOrderStore\n{\n    readonly List<(string Customer, decimal Total)> _rows = [];\n    public int Save(string customer, decimal total) { _rows.Add((customer, total)); return _rows.Count; }\n    public decimal SpentBy(string customer) => _rows.Where(r => r.Customer == customer).Sum(r => r.Total);\n}\n\n// Driving adapter: a command line. A web controller or a test would call the same port.\npublic class CommandLine(IPlaceOrders orders)\n{\n    public string Execute(string line)\n    {\n        var words = line.Split(' '); // \"order Dana 120\"\n        return \"placed \" + orders.Place(words[1], decimal.Parse(words[2]));\n    }\n}\n\npublic static class HexagonalDemo\n{\n    public static List<string> Run()\n    {\n        var store = new MemoryStore();\n        var shell = new CommandLine(new Ordering(store));\n        return\n        [\n            shell.Execute(\"order Dana 120\"),  // placed 1\n            shell.Execute(\"order Dana 50\"),   // placed 2\n            $\"{store.SpentBy(\"Dana\"):0.00}\",  // 165.00\n        ];\n    }\n}",
+      "use": [
+        "The application has several ways in, or outside systems that may be replaced.",
+        "You want fast tests of the rules, without a database."
+      ],
+      "avoid": [
+        "The code mostly moves data between a screen and a table.",
+        "An interface would only repeat the library it hides."
+      ],
+      "mistakes": [
+        "A port with the words of the technology, such as IQueryable or SqlException. It should speak the application's language.",
+        "Rules inside an adapter, which the next adapter will have to copy.",
+        "One port for each class instead of one for each conversation with the outside."
+      ],
+      "interview": {
+        "question": "In ports and adapters, who owns the interface of the database, and why?",
+        "points": [
+          "The application owns it, and the database adapter implements it",
+          "So the dependency points inward (dependency inversion)",
+          "The rules run in tests with an adapter in memory",
+          "Driving adapters call the application, and it calls the driven ones"
+        ]
+      },
+      "sources": [
+        {
+          "source": "Alistair Cockburn: Hexagonal architecture (2005)",
+          "url": "https://alistair.cockburn.us/hexagonal-architecture/"
+        }
+      ]
+    },
+    {
+      "name": "Onion",
+      "group": "The domain in the center",
+      "year": "2008",
+      "who": "Jeffrey Palermo",
+      "summary": "Rings around the domain model: code may depend on rings further in, never on rings further out.",
+      "history": [
+        "Jeffrey Palermo described it in a series of blog posts that began on July 29, 2008, and it became popular with .NET developers.",
+        "It answered the usual layered application, where everything ended up depending on the database. Here the database is in the outer ring, like any other detail."
+      ],
+      "idea": [
+        "In the center is the domain model. Around it are domain services with the interfaces of the repositories, then application services for the use cases. Screens, tests and infrastructure share the outer ring.",
+        "It shares the main idea of hexagonal architecture. The difference is that onion also names the rings inside, while hexagonal says only inside and outside."
+      ],
+      "picture": {
+        "direction": "rows",
+        "parts": [
+          {
+            "label": "Outside: UI, infrastructure, tests",
+            "boxes": [
+              "Web",
+              "SqlOrderRepository",
+              "Tests"
+            ],
+            "arrow": "↓"
+          },
+          {
+            "label": "Application services",
+            "boxes": [
+              "PlaceOrderService"
+            ],
+            "arrow": "↓"
+          },
+          {
+            "label": "Domain services",
+            "boxes": [
+              "DiscountPolicy",
+              "IOrderRepository"
+            ],
+            "arrow": "↓"
+          },
+          {
+            "label": "Domain model (the center)",
+            "boxes": [
+              "Order"
+            ],
+            "arrow": ""
+          }
+        ],
+        "caption": "The rings, from the outside to the center. The database is at the top here, not at the bottom as in layers."
+      },
+      "tree": "Shop.Domain/           Order.cs  DiscountPolicy.cs  IOrderRepository.cs\nShop.Application/      PlaceOrderService.cs      -> Domain\nShop.Infrastructure/   SqlOrderRepository.cs     -> Domain\nShop.Web/              Program.cs (wires it all) -> everything",
+      "code": "// Ring 1, domain model: no references to anything else.\npublic record Order(string Customer, decimal Total);\n\n// Ring 2, domain services. The interface of the repository is here, and its class is in the outer ring.\npublic interface IOrderRepository\n{\n    void Add(Order order);\n    IReadOnlyList<Order> Of(string customer);\n}\n\npublic class DiscountPolicy\n{\n    public decimal Apply(decimal total, IEnumerable<Order> earlier) => earlier.Sum(o => o.Total) >= 100m ? total * 0.9m : total;\n}\n\n// Ring 3, application services: one use case, made of the inner rings.\npublic class PlaceOrderService(IOrderRepository orders, DiscountPolicy discounts)\n{\n    public Order Place(string customer, decimal total)\n    {\n        var order = new Order(customer, discounts.Apply(total, orders.Of(customer)));\n        orders.Add(order);\n        return order;\n    }\n}\n\n// Outer ring, infrastructure: implements what the inside asked for.\npublic class InMemoryOrderRepository : IOrderRepository\n{\n    readonly List<Order> _orders = [];\n    public void Add(Order order) => _orders.Add(order);\n    public IReadOnlyList<Order> Of(string customer) => _orders.Where(o => o.Customer == customer).ToList();\n}\n\npublic static class OnionDemo\n{\n    // The composition root, such as Program.cs, is the only place that knows every ring.\n    public static List<decimal> Run()\n    {\n        var service = new PlaceOrderService(new InMemoryOrderRepository(), new DiscountPolicy());\n        return\n        [\n            service.Place(\"Dana\", 120m).Total, // 120\n            service.Place(\"Dana\", 50m).Total,  // 45.0\n        ];\n    }\n}",
+      "use": [
+        "The rules are worth protecting, and the application will live longer than its framework or database.",
+        "You want the compiler to keep the direction, with one project for each ring."
+      ],
+      "avoid": [
+        "There are few rules: each ring adds files and mapping.",
+        "The team won't keep the direction of the references. Then only the folders look like an onion."
+      ],
+      "mistakes": [
+        "Attributes of Entity Framework or JSON on the domain model, so the center depends on the outside.",
+        "The repository's interface next to its class in infrastructure. Then the inside must reference the outside.",
+        "Logic in the application services that belongs in the domain."
+      ],
+      "interview": {
+        "question": "How can the domain save an order if it may not reference the database project?",
+        "points": [
+          "It defines an interface, such as IOrderRepository",
+          "The infrastructure project references the domain and implements it",
+          "Dependency injection connects the two at startup",
+          "At run time the call goes outward, but the reference in the code points inward"
+        ]
+      },
+      "sources": [
+        {
+          "source": "Jeffrey Palermo: The Onion Architecture, part 1 (2008)",
+          "url": "https://jeffreypalermo.com/2008/07/the-onion-architecture-part-1/"
+        }
+      ]
+    },
+    {
+      "name": "Clean Architecture",
+      "group": "The domain in the center",
+      "year": "2012",
+      "who": "Robert C. Martin (Uncle Bob)",
+      "summary": "One rule for all the circles: source code points only inward, from frameworks to use cases to entities.",
+      "history": [
+        "Robert C. Martin described it in a blog post on August 13, 2012, and in his book Clean Architecture in 2017.",
+        "He wrote that it brings together earlier ideas, and named hexagonal and onion among them. So the three are close relatives, not rivals."
+      ],
+      "idea": [
+        "Entities hold the rules of the business. Use cases hold the rules of this application, such as placing an order. Interface adapters translate, and frameworks and drivers are on the outside.",
+        "What it adds is the use case as a class of its own, with simple input and output data. The folder names then say what the system does, not which framework it uses."
+      ],
+      "picture": {
+        "direction": "rows",
+        "parts": [
+          {
+            "label": "Frameworks and drivers",
+            "boxes": [
+              "ASP.NET Core",
+              "SQL Server"
+            ],
+            "arrow": "↓"
+          },
+          {
+            "label": "Interface adapters",
+            "boxes": [
+              "OrderController",
+              "JsonPresenter",
+              "SqlOrderGateway"
+            ],
+            "arrow": "↓"
+          },
+          {
+            "label": "Use cases",
+            "boxes": [
+              "PlaceOrder",
+              "IOrderGateway"
+            ],
+            "arrow": "↓"
+          },
+          {
+            "label": "Entities (the center)",
+            "boxes": [
+              "Order"
+            ],
+            "arrow": ""
+          }
+        ],
+        "caption": "The circles, from the outside to the center. Every arrow is a reference in the code."
+      },
+      "tree": "Shop.Entities/          Order.cs\nShop.UseCases/          PlaceOrder.cs  IOrderGateway.cs  IPlaceOrderOutput.cs\nShop.Adapters/          OrderController.cs  JsonPresenter.cs  SqlOrderGateway.cs\nShop.Web/               Program.cs: ASP.NET Core, the database driver",
+      "code": "// Entities: rules that would be true even without this application.\npublic class Order(string customer, decimal total, bool regular)\n{\n    public string Customer { get; } = customer;\n    public decimal Total { get; } = regular ? total * 0.9m : total;\n}\n\n// Use cases: plain data goes in, and the result goes out through an interface that the use case owns.\npublic record PlaceOrderInput(string Customer, decimal Total);\npublic record PlaceOrderResult(int Id, decimal Total);\npublic interface IPlaceOrderOutput { void Placed(PlaceOrderResult result); void Rejected(string reason); }\npublic interface IOrderGateway { int Save(Order order); bool IsRegular(string customer); }\n\npublic class PlaceOrder(IOrderGateway orders, IPlaceOrderOutput output)\n{\n    public void Execute(PlaceOrderInput input)\n    {\n        if (input.Total <= 0) { output.Rejected(\"The total must be positive.\"); return; }\n        var order = new Order(input.Customer, input.Total, orders.IsRegular(input.Customer));\n        output.Placed(new(orders.Save(order), order.Total));\n    }\n}\n\n// Interface adapters: turn the result into what the screen or the API shows, and orders into rows.\npublic class JsonPresenter : IPlaceOrderOutput\n{\n    public string Response { get; private set; } = \"\";\n    public void Placed(PlaceOrderResult result) => Response = $\"{{\\\"id\\\":{result.Id},\\\"total\\\":{result.Total:0.00}}}\";\n    public void Rejected(string reason) => Response = $\"{{\\\"error\\\":\\\"{reason}\\\"}}\";\n}\n\npublic class MemoryGateway : IOrderGateway\n{\n    readonly List<Order> _rows = [];\n    public int Save(Order order) { _rows.Add(order); return _rows.Count; }\n    public bool IsRegular(string customer) => _rows.Where(o => o.Customer == customer).Sum(o => o.Total) >= 100m;\n}\n\npublic static class CleanDemo\n{\n    public static List<string> Run()\n    {\n        var gateway = new MemoryGateway();\n        string Send(string customer, decimal total)\n        {\n            var presenter = new JsonPresenter();\n            new PlaceOrder(gateway, presenter).Execute(new(customer, total));\n            return presenter.Response;\n        }\n        return\n        [\n            Send(\"Dana\", 120m), // {\"id\":1,\"total\":120.00}\n            Send(\"Dana\", 50m),  // {\"id\":2,\"total\":45.00}\n            Send(\"Dana\", 0m),   // {\"error\":\"The total must be positive.\"}\n        ];\n    }\n}",
+      "use": [
+        "The application has real use cases with rules, and will be maintained for years.",
+        "You want to test each use case without the web or a database."
+      ],
+      "avoid": [
+        "Small services and simple reads: one list on a screen can need six classes.",
+        "A prototype that may be thrown away."
+      ],
+      "mistakes": [
+        "Copying a template with all its projects before there is anything to put in them.",
+        "Returning entities from the API, so the outside depends on the center's shape.",
+        "An interface for every class. You need one only where a call crosses a circle outward."
+      ],
+      "interview": {
+        "question": "What is the dependency rule, and how does a use case return a result without knowing about the web?",
+        "points": [
+          "Source code may point only inward; nothing inside names something outside",
+          "The use case takes and returns plain data, or calls an output interface that it owns",
+          "A presenter outside turns the result into JSON or a page",
+          "In many C# projects returning a result object is enough, without a presenter"
+        ]
+      },
+      "sources": [
+        {
+          "source": "Robert C. Martin: The Clean Architecture (2012)",
+          "url": "https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html"
+        }
+      ]
+    },
+    {
+      "name": "Vertical slice",
+      "group": "Split by feature",
+      "year": "2018",
+      "who": "Jimmy Bogard",
+      "summary": "Keep everything that one feature needs in one place, instead of spreading it over layers.",
+      "history": [
+        "Jimmy Bogard, the author of the .NET libraries AutoMapper and MediatR, described it in a blog post on April 19, 2018.",
+        "It came from a real project: his team started with an onion architecture, and found that its fixed layers were too rigid for the different things their requests did."
+      ],
+      "idea": [
+        "Things that change together should live together. A slice is one request, such as PlaceOrder, with its input, validation, rules and data access.",
+        "Each slice chooses how much structure it needs. A simple read can be one SQL query, while a complicated one can use a rich domain model. A new feature mostly adds code and rarely changes shared code."
+      ],
+      "picture": {
+        "direction": "columns",
+        "parts": [
+          {
+            "label": "PlaceOrder",
+            "boxes": [
+              "Endpoint",
+              "Validation",
+              "Rules",
+              "Data"
+            ],
+            "arrow": ""
+          },
+          {
+            "label": "CancelOrder",
+            "boxes": [
+              "Endpoint",
+              "Rules",
+              "Data"
+            ],
+            "arrow": ""
+          },
+          {
+            "label": "OrderHistory",
+            "boxes": [
+              "Endpoint",
+              "SQL"
+            ],
+            "arrow": ""
+          }
+        ],
+        "caption": "Each column is a feature, from the request to the database. There are no arrows between them."
+      },
+      "tree": "Shop/\n  Features/\n    Orders/\n      PlaceOrder.cs     request, validation, handler, endpoint\n      CancelOrder.cs\n      OrderHistory.cs   reads with SQL straight into the response\n  Shared/               Db.cs  Logging.cs",
+      "code": "// Shared by all slices: only the plumbing.\npublic record OrderRow(int Id, string Customer, decimal Total);\npublic class Db { public List<OrderRow> Orders { get; } = []; }\n\n// Features/Orders/PlaceOrder.cs: everything this feature needs, in one place.\npublic static class PlaceOrder\n{\n    public record Command(string Customer, decimal Total);\n\n    public class Handler(Db db)\n    {\n        public int Handle(Command command)\n        {\n            if (command.Total <= 0) throw new ArgumentException(\"The total must be positive.\");\n            var regular = db.Orders.Where(o => o.Customer == command.Customer).Sum(o => o.Total) >= 100m;\n            var order = new OrderRow(db.Orders.Count + 1, command.Customer, regular ? command.Total * 0.9m : command.Total);\n            db.Orders.Add(order);\n            return order.Id;\n        }\n    }\n}\n\n// Features/Orders/OrderHistory.cs: a simple read. It needs no service, repository or mapping.\npublic static class OrderHistory\n{\n    public record Query(string Customer);\n\n    public class Handler(Db db)\n    {\n        public List<string> Handle(Query query) =>\n            db.Orders.Where(o => o.Customer == query.Customer).Select(o => $\"#{o.Id} {o.Total:0.00}\").ToList();\n    }\n}\n\npublic static class SliceDemo\n{\n    public static List<string> Run()\n    {\n        var db = new Db();\n        var place = new PlaceOrder.Handler(db);\n        place.Handle(new(\"Dana\", 120m));\n        place.Handle(new(\"Dana\", 50m));\n        return new OrderHistory.Handler(db).Handle(new(\"Dana\")); // #1 120.00, #2 45.00\n    }\n}",
+      "use": [
+        "An application with many separate requests, such as a web API.",
+        "Most changes are about one feature, and developers work on different features at once."
+      ],
+      "avoid": [
+        "The features share most of their rules. Then begin with the model of the domain.",
+        "The team isn't used to refactoring: nothing else stops a slice from growing into a mess."
+      ],
+      "mistakes": [
+        "One slice that calls another. Move the shared rule to the domain, and let both use it.",
+        "Removing every repetition too early. Two slices that look alike today may change for different reasons.",
+        "Thinking it means MediatR. A static class or a minimal API endpoint is also a slice."
+      ],
+      "interview": {
+        "question": "How do vertical slices avoid duplicated business rules?",
+        "points": [
+          "Each slice holds its own flow and data access",
+          "When a rule really is the same, move it into the domain model or a shared function",
+          "Slices don't call each other",
+          "Some repetition is accepted in return for features that change on their own"
+        ]
+      },
+      "sources": [
+        {
+          "source": "Jimmy Bogard: Vertical Slice Architecture (2018)",
+          "url": "https://www.jimmybogard.com/vertical-slice-architecture/"
+        }
+      ]
+    },
+    {
+      "name": "Modular monolith",
+      "group": "Split by feature",
+      "year": "2010s",
+      "who": "No single person",
+      "summary": "One program to deploy, made of modules by business area, with real walls between them.",
+      "history": [
+        "Modules are an old idea: David Parnas wrote about how to choose them in 1972. The name became common in the 2010s, as an answer to teams that moved to microservices too early.",
+        "In June 2015 Martin Fowler advised starting with a monolith, in his article MonolithFirst. For .NET, Kamil Grzybek wrote a well-known series about modular monoliths from December 2019."
+      ],
+      "idea": [
+        "Each module is a business area, such as Orders or Stock. It has its own tables and a small public interface, and the rest of it is hidden.",
+        "The modules run in one process, so a call between them is fast and can't get lost on the network. If one of them needs to grow alone later, its border is ready."
+      ],
+      "picture": {
+        "direction": "columns",
+        "parts": [
+          {
+            "label": "Orders",
+            "boxes": [
+              "IOrders",
+              "Orders (hidden)",
+              "orders.* tables"
+            ],
+            "arrow": "→"
+          },
+          {
+            "label": "Stock",
+            "boxes": [
+              "IStock",
+              "Stock (hidden)",
+              "stock.* tables"
+            ],
+            "arrow": ""
+          },
+          {
+            "label": "Payments",
+            "boxes": [
+              "IPayments",
+              "Payments (hidden)",
+              "payments.* tables"
+            ],
+            "arrow": ""
+          }
+        ],
+        "caption": "One process and one database server. Orders calls Stock only through IStock."
+      },
+      "tree": "Shop.Web/                one program, one deployment\nModules/\n  Stock/\n    Stock.Contracts/     IStock.cs (public: all the others may use)\n    Stock/               internal classes, tables in the schema \"stock\"\n  Orders/\n    Orders.Contracts/    IOrders.cs\n    Orders/              -> Stock.Contracts, never -> Stock",
+      "code": "// The Stock module. Other modules see only this interface.\npublic interface IStock { bool TryReserve(string product, int quantity); }\n\npublic static class StockModule\n{\n    public static IStock Create() => new Stock(new() { [\"Keyboard\"] = 3 });\n\n    // Hidden inside the module. In a real solution it's an internal class in the module's own project.\n    class Stock(Dictionary<string, int> left) : IStock\n    {\n        public bool TryReserve(string product, int quantity)\n        {\n            if (left.GetValueOrDefault(product) < quantity) return false;\n            left[product] -= quantity;\n            return true;\n        }\n    }\n}\n\n// The Orders module. It asks Stock through the interface, and never reads Stock's tables.\npublic interface IOrders { string Place(string product, int quantity); }\n\npublic static class OrdersModule\n{\n    public static IOrders Create(IStock stock) => new Orders(stock);\n\n    class Orders(IStock stock) : IOrders\n    {\n        int _last;\n        public string Place(string product, int quantity) =>\n            stock.TryReserve(product, quantity) ? $\"order {++_last}\" : \"out of stock\";\n    }\n}\n\npublic static class ModularDemo\n{\n    // One process: the call between the modules is a normal method call.\n    public static List<string> Run()\n    {\n        var orders = OrdersModule.Create(StockModule.Create());\n        return\n        [\n            orders.Place(\"Keyboard\", 2), // order 1\n            orders.Place(\"Keyboard\", 2), // out of stock\n        ];\n    }\n}",
+      "use": [
+        "A new product, when you don't know yet where the borders are.",
+        "One team or a few, who want order without running many services."
+      ],
+      "avoid": [
+        "Parts of the system need to scale or be released separately right now.",
+        "The application is so small that one module is enough."
+      ],
+      "mistakes": [
+        "Modules that read each other's tables. The code is split, but the data holds it together.",
+        "Trusting good intentions. Use internal classes and a test that fails on a forbidden reference.",
+        "A Shared project that grows until every module depends on it."
+      ],
+      "interview": {
+        "question": "Why start with a modular monolith instead of microservices?",
+        "points": [
+          "The borders are still unknown, and moving one inside a program is much cheaper",
+          "No network between the parts, and a transaction can cover more than one of them",
+          "One deployment, one log and one debugger",
+          "A module with a clean interface and its own tables can become a service later"
+        ]
+      },
+      "sources": [
+        {
+          "source": "Martin Fowler: MonolithFirst (2015)",
+          "url": "https://martinfowler.com/bliki/MonolithFirst.html"
+        },
+        {
+          "source": "Kamil Grzybek: Modular Monolith, a primer (2019)",
+          "url": "https://www.kamilgrzybek.com/blog/posts/modular-monolith-primer"
+        }
+      ]
+    },
+    {
+      "name": "Microservices",
+      "group": "Split by feature",
+      "year": "2014",
+      "who": "James Lewis, Martin Fowler",
+      "summary": "Many small services, each with its own data and its own deployment, that talk over the network.",
+      "history": [
+        "A group of architects discussed the word at a workshop near Venice in May 2011, and chose the name in May 2012. Companies such as Netflix and Amazon were already working in a similar way.",
+        "James Lewis and Martin Fowler described the style in an article in March 2014, and that made it famous."
+      ],
+      "idea": [
+        "A service covers one business area, and one team builds it, releases it and runs it. Nobody else touches its database, so the team can change it without asking.",
+        "The price is the network. A call can be slow or fail, data is up to date only after a while, and one request passes through several logs. You need automatic deployment, monitoring and tracing."
+      ],
+      "picture": {
+        "direction": "columns",
+        "parts": [
+          {
+            "label": "Orders",
+            "boxes": [
+              "Orders API",
+              "Orders DB"
+            ],
+            "arrow": "→"
+          },
+          {
+            "label": "Stock",
+            "boxes": [
+              "Stock API",
+              "Stock DB"
+            ],
+            "arrow": ""
+          },
+          {
+            "label": "Payments",
+            "boxes": [
+              "Payments API",
+              "Payments DB"
+            ],
+            "arrow": ""
+          }
+        ],
+        "caption": "Three programs with three databases. The arrow is a call over the network."
+      },
+      "tree": "orders-service/     its own repository, pipeline and team\n  src/  Dockerfile  orders database\nstock-service/\n  src/  Dockerfile  stock database\npayments-service/\n  src/  Dockerfile  payments database",
+      "code": "using System.Threading.Tasks;\n\n// In the Orders service. Stock is another program, so a call to it can be slow or fail.\npublic interface IStockClient { Task<bool> ReserveAsync(string product, int quantity); }\n\npublic record OrderView(int Id, string Status);\n\npublic class OrdersService(IStockClient stock)\n{\n    readonly Dictionary<int, OrderView> _orders = []; // the service's own database\n\n    public async Task<OrderView> PlaceAsync(string product, int quantity)\n    {\n        string status;\n        try { status = await stock.ReserveAsync(product, quantity) ? \"confirmed\" : \"rejected\"; }\n        catch (TimeoutException) { status = \"waiting for stock\"; } // keep the order, and try again later\n        var order = new OrderView(_orders.Count + 1, status);\n        _orders[order.Id] = order;\n        return order;\n    }\n}\n\n// Stands in for the HTTP client of the Stock service. The third call finds it down.\npublic class FakeStockClient : IStockClient\n{\n    int _calls;\n    public async Task<bool> ReserveAsync(string product, int quantity)\n    {\n        await Task.Yield();\n        if (++_calls == 3) throw new TimeoutException(\"The stock service doesn't answer.\");\n        return quantity <= 5;\n    }\n}\n\npublic static class MicroservicesDemo\n{\n    public static async Task<List<string>> Run()\n    {\n        var service = new OrdersService(new FakeStockClient());\n        return\n        [\n            (await service.PlaceAsync(\"Keyboard\", 1)).Status, // confirmed\n            (await service.PlaceAsync(\"Keyboard\", 9)).Status, // rejected\n            (await service.PlaceAsync(\"Keyboard\", 1)).Status, // waiting for stock\n        ];\n    }\n}",
+      "use": [
+        "Many teams block each other when they release one big application.",
+        "Parts of the system have very different needs in load, security or technology."
+      ],
+      "avoid": [
+        "One small team, or a new product whose borders still move.",
+        "Deployment and monitoring aren't automatic yet."
+      ],
+      "mistakes": [
+        "A distributed monolith: services that must be released together, or that share one database.",
+        "Long chains of calls. Five services that are each up 99.9% of the time give only about 99.5% together.",
+        "Calls without a timeout, and retries of an action that isn't safe to do twice."
+      ],
+      "interview": {
+        "question": "An order must reserve stock and charge a card in two other services. How do you keep them consistent?",
+        "points": [
+          "There's no single transaction over several services",
+          "Use a saga: a series of local steps, each with a step that undoes it",
+          "The order has states, such as waiting, confirmed and cancelled",
+          "Save the change and its message together (the outbox pattern), and make the steps safe to repeat"
+        ]
+      },
+      "sources": [
+        {
+          "source": "James Lewis and Martin Fowler: Microservices (2014)",
+          "url": "https://martinfowler.com/articles/microservices.html"
+        }
+      ]
+    },
+    {
+      "name": "CQRS",
+      "group": "Commands and events",
+      "year": "2010",
+      "who": "Greg Young",
+      "summary": "Use one model to change data and another to read it. The name is short for Command Query Responsibility Segregation.",
+      "history": [
+        "Greg Young gave it its name and described it in his CQRS Documents in 2010. Udi Dahan, who is known for messaging systems in .NET, also helped to spread it.",
+        "It grew out of an older rule for methods, by Bertrand Meyer, who created the Eiffel language: a method either changes something or answers a question, not both."
+      ],
+      "idea": [
+        "A command, such as PlaceOrder, goes through the rules. A query returns data in the shape that the screen needs, and has no rules.",
+        "The simplest version is two sets of classes over the same database. In the full version the read side has its own store, which events fill. Then a read can be a little behind: eventual consistency."
+      ],
+      "picture": {
+        "direction": "columns",
+        "parts": [
+          {
+            "label": "Write side",
+            "boxes": [
+              "PlaceOrder",
+              "OrderCommands",
+              "Write model"
+            ],
+            "arrow": "→"
+          },
+          {
+            "label": "Events",
+            "boxes": [
+              "OrderPlaced"
+            ],
+            "arrow": "→"
+          },
+          {
+            "label": "Read side",
+            "boxes": [
+              "Read model",
+              "CustomerQueries"
+            ],
+            "arrow": ""
+          }
+        ],
+        "caption": "Commands go to the write side, and queries are answered by the read side."
+      },
+      "tree": "Shop/\n  Commands/     PlaceOrder.cs  CancelOrder.cs   -> Order.cs, the rules\n  Queries/      CustomerSummary.cs              -> flat rows, made for the screen\n  Projections/  UpdateCustomerSummary.cs        write side -> read side",
+      "code": "// Write side: a command, the rules, and an event that says what changed.\npublic record PlaceOrder(string Customer, decimal Total);\npublic record OrderPlaced(string Customer, decimal Total);\n\npublic class OrderCommands(Action<OrderPlaced> publish)\n{\n    readonly List<OrderPlaced> _orders = []; // the write model: normalized tables in a real system\n\n    public void Handle(PlaceOrder command)\n    {\n        if (command.Total <= 0) throw new ArgumentException(\"The total must be positive.\");\n        var placed = new OrderPlaced(command.Customer, command.Total);\n        _orders.Add(placed);\n        publish(placed);\n    }\n}\n\n// Read side: a model with the shape of the screen, so a query is one lookup. It has no rules.\npublic record CustomerSummary(int Orders, decimal Spent);\n\npublic class CustomerQueries\n{\n    readonly Dictionary<string, CustomerSummary> _summaries = [];\n\n    public void When(OrderPlaced e)\n    {\n        var old = SummaryOf(e.Customer);\n        _summaries[e.Customer] = new(old.Orders + 1, old.Spent + e.Total);\n    }\n\n    public CustomerSummary SummaryOf(string customer) => _summaries.GetValueOrDefault(customer) ?? new(0, 0m);\n}\n\npublic static class CqrsDemo\n{\n    public static string Run()\n    {\n        var waiting = new Queue<OrderPlaced>(); // stands in for a message queue\n        var commands = new OrderCommands(waiting.Enqueue);\n        var queries = new CustomerQueries();\n\n        commands.Handle(new(\"Dana\", 120m));\n        commands.Handle(new(\"Dana\", 50m));\n        var before = queries.SummaryOf(\"Dana\").Orders; // 0: the read side isn't up to date yet\n        while (waiting.TryDequeue(out var e)) queries.When(e);\n        var after = queries.SummaryOf(\"Dana\");\n        return $\"{before} -> {after.Orders}, {after.Spent}\"; // 0 -> 2, 170\n    }\n}",
+      "use": [
+        "Reads and writes are very different: many more reads, or screens that join many tables.",
+        "The rules for changes are complicated, and the reads only get in their way."
+      ],
+      "avoid": [
+        "One model serves both well, as in most simple applications.",
+        "People must see their change at once on every screen."
+      ],
+      "mistakes": [
+        "Using it for the whole system. It fits one part, such as one bounded context.",
+        "Thinking that it requires two databases or event sourcing. It needs neither.",
+        "Forgetting the delay: you save, the list opens, and the new order isn't there."
+      ],
+      "interview": {
+        "question": "With CQRS, a user saves an order and doesn't see it in the list. What happened, and what would you do?",
+        "points": [
+          "The read side is updated after the write, so it was still behind",
+          "Show the saved order from the command's own result",
+          "Or wait until the read side reaches that change, or read this one screen from the write side",
+          "Or ask whether two stores are needed at all"
+        ]
+      },
+      "sources": [
+        {
+          "source": "Martin Fowler: CQRS (2011)",
+          "url": "https://martinfowler.com/bliki/CQRS.html"
+        },
+        {
+          "source": "Greg Young: CQRS Documents (PDF, 2010)",
+          "url": "https://cqrs.files.wordpress.com/2010/11/cqrs_documents.pdf"
+        }
+      ]
+    },
+    {
+      "name": "Event sourcing",
+      "group": "Commands and events",
+      "year": "2005",
+      "who": "Martin Fowler (wrote it down)",
+      "summary": "Save every change as an event, and calculate the current state from them, like a bank statement.",
+      "history": [
+        "The idea is as old as accounting: a ledger isn't corrected, a new line is added. Martin Fowler described it for software in December 2005.",
+        "Greg Young then made it popular together with CQRS. The two are often used together, but each one works alone."
+      ],
+      "idea": [
+        "A normal table keeps only the last value. Here the events are the data: Opened, Deposited, Withdrawn. To get the balance you play them in order.",
+        "So you know how every state came to be, and can ask what it was on any day. Long streams get a snapshot from time to time, and lists are read from projections, which are tables built from the events."
+      ],
+      "picture": {
+        "direction": "columns",
+        "parts": [
+          {
+            "label": "Event store",
+            "boxes": [
+              "1. Opened",
+              "2. Deposited 100",
+              "3. Withdrawn 30",
+              "4. Withdrawn 20"
+            ],
+            "arrow": "→"
+          },
+          {
+            "label": "Play them in order",
+            "boxes": [
+              "Account.From(events)"
+            ],
+            "arrow": "→"
+          },
+          {
+            "label": "State",
+            "boxes": [
+              "Balance = 50"
+            ],
+            "arrow": ""
+          }
+        ],
+        "caption": "The state can be thrown away and built again. The events can't."
+      },
+      "tree": "Accounts/\n  Events.cs            Opened, Deposited, Withdrawn\n  Account.cs           the rules, and the state built from events\n  IEventStore.cs       read a stream, append to it\n  Projections/         BalanceList.cs  MonthlyReport.cs",
+      "code": "// The events are the data. They are only added, never changed.\npublic abstract record AccountEvent;\npublic record Opened(string Owner) : AccountEvent;\npublic record Deposited(decimal Amount) : AccountEvent;\npublic record Withdrawn(decimal Amount) : AccountEvent;\n\npublic class Account\n{\n    readonly List<AccountEvent> _new = [];\n    public decimal Balance { get; private set; }\n    public IReadOnlyList<AccountEvent> NewEvents => _new;\n\n    // Today's state is built by playing the events again, from the first one.\n    public static Account From(IEnumerable<AccountEvent> history)\n    {\n        var account = new Account();\n        foreach (var e in history) account.Apply(e);\n        return account;\n    }\n\n    // Checks the rule, then records what happened.\n    public void Withdraw(decimal amount)\n    {\n        if (amount > Balance) throw new InvalidOperationException(\"Not enough money.\");\n        var e = new Withdrawn(amount);\n        Apply(e);\n        _new.Add(e);\n    }\n\n    // Only changes the state. No checks here: it already happened.\n    void Apply(AccountEvent e) => Balance += e switch\n    {\n        Deposited d => d.Amount,\n        Withdrawn w => -w.Amount,\n        _ => 0m\n    };\n}\n\npublic static class EventSourcingDemo\n{\n    public static List<decimal> Run()\n    {\n        List<AccountEvent> stream = [new Opened(\"Dana\"), new Deposited(100m), new Withdrawn(30m)];\n        var account = Account.From(stream);\n        account.Withdraw(20m);\n        stream.AddRange(account.NewEvents); // append to the store\n        return\n        [\n            Account.From(stream).Balance,         // 50: now\n            Account.From(stream.Take(2)).Balance, // 100: as it was after the deposit\n        ];\n    }\n}",
+      "use": [
+        "The history itself matters: money, stock, medical or legal records.",
+        "You need to answer new questions about the past."
+      ],
+      "avoid": [
+        "Only the current value matters, and a simple log of changes is enough.",
+        "You must erase personal data easily. Events are kept forever, so you need a plan for it."
+      ],
+      "mistakes": [
+        "Events that describe the table, such as OrderUpdated. Say what happened: AddressCorrected.",
+        "Changing old events. Add a new one that corrects, and teach the code to read old versions.",
+        "Sending emails while events are played again. Playing them may only change the state."
+      ],
+      "interview": {
+        "question": "An account has a million events. How do you load it quickly?",
+        "points": [
+          "Save a snapshot of the state from time to time",
+          "Load the newest snapshot, and play only the events after it",
+          "A snapshot is a cache: it can be deleted and built again",
+          "For screens, read a projection instead. Or close the stream every period, as accountants close a year"
+        ]
+      },
+      "sources": [
+        {
+          "source": "Martin Fowler: Event Sourcing (2005)",
+          "url": "https://martinfowler.com/eaaDev/EventSourcing.html"
+        }
+      ]
+    },
+    {
+      "name": "Event-driven",
+      "group": "Commands and events",
+      "year": "2000s",
+      "who": "No single person",
+      "summary": "Parts of the system announce what happened, and whoever cares reacts, without the sender knowing them.",
+      "history": [
+        "Programs have sent messages to each other for decades, so nobody owns the idea. The name spread in the early 2000s, together with message brokers in large companies.",
+        "People mean different things by it. In February 2017 Martin Fowler separated four of them: event notification, events that carry their data, event sourcing and CQRS."
+      ],
+      "idea": [
+        "With a call, Orders must know the email, stock and report services, and wait for them. With an event it publishes OrderPlaced once, and each of them subscribes. A new one is added without touching Orders.",
+        "It's the Observer pattern between programs. A broker keeps the messages, so a service that was down gets them later. An event says what happened (OrderPlaced), and a command asks for something (SendEmail)."
+      ],
+      "picture": {
+        "direction": "columns",
+        "parts": [
+          {
+            "label": "Producer",
+            "boxes": [
+              "Orders"
+            ],
+            "arrow": "→"
+          },
+          {
+            "label": "Broker",
+            "boxes": [
+              "OrderPlaced"
+            ],
+            "arrow": "→"
+          },
+          {
+            "label": "Consumers",
+            "boxes": [
+              "Email",
+              "Stock",
+              "Reports"
+            ],
+            "arrow": ""
+          }
+        ],
+        "caption": "The producer knows only the broker. Each consumer gets its own copy of the message."
+      },
+      "tree": "orders-service/      publishes OrderPlaced\nbroker               RabbitMQ, Kafka or Azure Service Bus\nemail-service/       subscribes to OrderPlaced\nstock-service/       subscribes to OrderPlaced, publishes StockRanOut\nShared/Contracts/    OrderPlaced.cs (versioned: others depend on it)",
+      "code": "public record OrderPlaced(Guid MessageId, string Customer);\n\n// Stands in for a broker such as RabbitMQ or Kafka.\npublic class Broker\n{\n    readonly List<Action<OrderPlaced>> _subscribers = [];\n    public void Subscribe(Action<OrderPlaced> handler) => _subscribers.Add(handler);\n    public void Publish(OrderPlaced message) { foreach (var handle in _subscribers) handle(message); }\n}\n\n// The producer doesn't know who listens, or whether anyone does.\npublic class Shop(Broker broker)\n{\n    public OrderPlaced Place(string customer)\n    {\n        var placed = new OrderPlaced(Guid.NewGuid(), customer);\n        broker.Publish(placed);\n        return placed;\n    }\n}\n\n// A broker can deliver a message twice, so a consumer remembers what it already handled.\npublic class EmailSender\n{\n    readonly HashSet<Guid> _handled = [];\n    public List<string> Sent { get; } = [];\n    public void When(OrderPlaced e) { if (_handled.Add(e.MessageId)) Sent.Add(\"Thank you, \" + e.Customer); }\n}\n\n// A new consumer, added without touching the shop.\npublic class DailyCounter\n{\n    readonly HashSet<Guid> _seen = [];\n    public int Orders => _seen.Count;\n    public void When(OrderPlaced e) => _seen.Add(e.MessageId);\n}\n\npublic static class EventDrivenDemo\n{\n    public static string Run()\n    {\n        var broker = new Broker();\n        var email = new EmailSender();\n        var counter = new DailyCounter();\n        broker.Subscribe(email.When);\n        broker.Subscribe(counter.When);\n\n        var message = new Shop(broker).Place(\"Dana\");\n        broker.Publish(message); // the broker delivers it again\n        return $\"{email.Sent.Count} email, {counter.Orders} order\"; // 1 email, 1 order\n    }\n}",
+      "use": [
+        "Several parts must react to the same thing, and their number grows.",
+        "The work can be done a little later, or the load comes in waves."
+      ],
+      "avoid": [
+        "The caller needs the answer now, such as whether the card was accepted.",
+        "The steps must happen in a fixed order, and somebody must see the whole process."
+      ],
+      "mistakes": [
+        "Not expecting the same message twice. Most brokers promise at least once, so a handler must be idempotent.",
+        "Saving to the database and then publishing: a crash in between loses the event. Use an outbox table.",
+        "A flow that nobody can see. Put a correlation id in every message, and trace it."
+      ],
+      "interview": {
+        "question": "How do you make sure that a message delivered twice doesn't charge the customer twice?",
+        "points": [
+          "Every message has a unique id",
+          "The consumer saves the ids it handled, in the same transaction as its work",
+          "An id that was already handled is ignored",
+          "For a payment provider, send the same idempotency key with each try"
+        ]
+      },
+      "sources": [
+        {
+          "source": "Martin Fowler: What do you mean by \"Event-Driven\"? (2017)",
+          "url": "https://martinfowler.com/articles/201701-event-driven.html"
+        }
+      ]
+    }
+  ]
+}

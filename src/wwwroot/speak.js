@@ -28,7 +28,7 @@ const speechRate = () => Number(localStorage.getItem('speechRate')) || 1;
 
 // The text as it reads: blocks become sentences and table cells are read row by row. Code, buttons and fields are left out.
 function readableText(root) {
-  const skip = 'pre, .guide-code, .read-aloud, button, textarea, input, select, script, style, [hidden], [aria-hidden="true"], .monaco-editor';
+  const skip = 'pre, .guide-code, .arch-picture, .read-aloud, button, textarea, input, select, script, style, [hidden], [aria-hidden="true"], .monaco-editor';
   const blocks = /^(P|LI|H1|H2|H3|H4|TR|DIV|SECTION|UL|OL|TABLE|DETAILS|SUMMARY|BLOCKQUOTE|BR)$/;
   let out = '';
   (function walk(node) {

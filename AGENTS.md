@@ -27,6 +27,7 @@ their work. The rules below are the same either way.
 | `simulation` in `problems/{id}.json` | the reference solution explained line by line, for the simulation: **don't quote it as a hint** |
 | `problems/projects/{id}-{slug}/` | a real-world task: `task.json` and its project files. There is no trace table and no complexities; review it like a pull request |
 | `src/wwwroot/design-patterns.json` | the design patterns: for each, the problem, when to use it, a C# example, .NET uses, mistakes and an interview question |
+| `src/wwwroot/architectures.json` | the architectures: for each, who created it and when, the idea, a picture, folders, a C# example, mistakes and an interview question |
 | `src/wwwroot/ai-path.json` | the AI engineer path: for each stage the lesson, and the ids of its tasks (in `problems/projects/`) and questions (in `questions/ai.json`) |
 | `questions/{track}.json` | written questions, such as AI questions, with the key points of a good answer |
 | `work/{track}/{id}.json` | their answer to one written question |

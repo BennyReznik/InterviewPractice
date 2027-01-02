@@ -71,6 +71,12 @@ Chain of Responsibility, Dependency injection and Repository. Each page says wha
 use it and when not to, shows a small C# example, lists where .NET uses it and the common mistakes, and ends with an
 interview question with its key points (hidden until you open them). Every example compiles.
 
+**Architectures** (choose them in the menu): an overview with advice on how to choose, then a page for each of 12:
+layered (N-tier), IDesign (The Method), domain-driven design, hexagonal, onion, Clean Architecture, vertical slice,
+modular monolith, microservices, CQRS, event sourcing and event-driven. Each page says who created it and when, with
+links to the original articles, explains the idea with a picture, the folders and a C# example that compiles, and says
+when to use it, what goes wrong and what an interviewer may ask.
+
 **AI engineer path** (choose it in the menu): learn to build software on top of AI models, one stage at
 a time. Each stage has a short lesson, tasks to build in C# and interview questions. The tasks use small stand-ins for the
 AI model, so you need no account or API key.
