@@ -39,5 +39,21 @@
       { "csharp": ["right"], "javascript": ["right"], "text": "last index still being searched" },
       { "csharp": ["mid"], "javascript": ["mid"], "text": "the middle of the two" }
     ]
-  }
+  },
+  "solutions": [
+    {
+      "name": "Brute force: look at every number",
+      "way": "scan",
+      "time": "n",
+      "space": "1",
+      "idea": "Go through the list and keep the smallest number.",
+      "better": "The list is two sorted parts. Comparing the middle with the last number tells you which side the smallest is on."
+    },
+    {
+      "name": "Binary search for the turn",
+      "time": "log n",
+      "space": "1",
+      "idea": "If the middle is bigger than the last number, the smallest is to its right. Otherwise it is the middle or to its left. Halve until one number is left."
+    }
+  ]
 }

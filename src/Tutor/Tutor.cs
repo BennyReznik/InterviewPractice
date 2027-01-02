@@ -67,6 +67,7 @@ public sealed class TutorTools
         3 and 5, and don't ask for them.
         When watchedSimulation or sawSolutionCode is true, they watched the reference solution run step by step (and,
         with sawSolutionCode, saw its code). Check that they understand it: ask them to explain why it works.
+        When sawSlowerSolution is true, they opened a slower solution, such as brute force: ask what makes theirs faster.
         A real-world task (projectFiles isn't null) has no trace table or complexities, so skip 3 and 4. Review it
         like a colleague's pull request: rules from the description that are missed, edge cases, readable names and small
         steps, and whether it uses what the project already has instead of writing it again.

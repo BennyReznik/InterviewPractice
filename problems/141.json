@@ -48,5 +48,29 @@
       { "csharp": ["slow"], "javascript": ["slow"], "text": "moves one node at a time" },
       { "csharp": ["fast"], "javascript": ["fast"], "text": "moves two nodes at a time" }
     ]
-  }
+  },
+  "solutions": [
+    {
+      "name": "Brute force: compare with every earlier node",
+      "way": "compare-with-earlier",
+      "time": "n²",
+      "space": "1",
+      "idea": "Walk the list, and for each node walk again from the head to see whether you have been there before.",
+      "better": "For each node you search all the earlier ones. A hash set answers \"have I been here?\" in O(1)."
+    },
+    {
+      "name": "Remember every node in a hash set",
+      "way": "hash-set",
+      "time": "n",
+      "space": "n",
+      "idea": "Add each node to a set as you walk. If a node is already there, the list has a cycle. Save the nodes, not their values: two nodes can hold the same value.",
+      "better": "The set grows with the list, and the task aims for O(1) memory. Two walkers at different speeds need no extra memory."
+    },
+    {
+      "name": "A slow and a fast pointer",
+      "time": "n",
+      "space": "1",
+      "idea": "One pointer moves one node at a time, the other two. Without a cycle the fast one reaches the end. In a cycle it gets one node closer each step, so they must meet."
+    }
+  ]
 }

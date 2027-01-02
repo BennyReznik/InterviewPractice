@@ -47,5 +47,21 @@
       { "csharp": ["right"], "javascript": ["right"], "text": "last index still being searched" },
       { "csharp": ["mid"], "javascript": ["mid"], "text": "the middle of the two" }
     ]
-  }
+  },
+  "solutions": [
+    {
+      "name": "Brute force: stop at the first number that is big enough",
+      "way": "scan",
+      "time": "n",
+      "space": "1",
+      "idea": "Go from left to right. The first number that is at least the target is its place. If there is none, it goes at the end.",
+      "better": "Every number before the answer is smaller, and every number from it on is not. One look at the middle tells you which half the answer is in."
+    },
+    {
+      "name": "Binary search",
+      "time": "log n",
+      "space": "1",
+      "idea": "Look at the middle and drop the half that cannot hold the answer. When the two ends cross, the left one stands exactly where the target belongs."
+    }
+  ]
 }

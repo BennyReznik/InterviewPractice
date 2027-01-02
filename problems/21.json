@@ -42,5 +42,21 @@
       { "csharp": ["dummy"], "javascript": ["dummy"], "text": "the helper node, with the result after it" },
       { "csharp": ["tail"], "javascript": ["tail"], "text": "the last node of the result" }
     ]
-  }
+  },
+  "solutions": [
+    {
+      "name": "Brute force: collect everything and sort",
+      "way": "sort",
+      "time": "(n + m) log(n + m)",
+      "space": "n + m",
+      "idea": "Put the nodes of both lists in one array, sort it by value, and link the nodes in that order.",
+      "better": "Sorting ignores that both lists are already in order. The smallest node left is always at the front of one of them."
+    },
+    {
+      "name": "Take the smaller front each time",
+      "time": "n + m",
+      "space": "1",
+      "idea": "Compare the two front nodes, link the smaller one to the end of the result, and move on in that list. When one list ends, link the rest of the other."
+    }
+  ]
 }

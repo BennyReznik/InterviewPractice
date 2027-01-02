@@ -45,5 +45,21 @@
       { "csharp": ["best"], "javascript": ["best"], "text": "longest length so far" },
       { "csharp": ["right"], "javascript": ["right"], "text": "the window's last letter" }
     ]
-  }
+  },
+  "solutions": [
+    {
+      "name": "Brute force: grow from every start",
+      "way": "every-start",
+      "time": "n²",
+      "space": "1",
+      "idea": "From each position, add letters while the ones that are not the most common are at most k. Keep the longest run. The 26 counts do not grow with the input.",
+      "better": "Each start counts the same letters again. When the rule breaks, take one letter off the left instead of starting over."
+    },
+    {
+      "name": "A sliding window",
+      "time": "n",
+      "space": "1",
+      "idea": "Keep the letter counts of one window. Grow it on the right, and when more than k letters need changing, shrink it on the left. \"most\" never has to go down: only a higher count can make a longer answer."
+    }
+  ]
 }

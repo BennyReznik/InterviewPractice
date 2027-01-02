@@ -48,5 +48,21 @@
       { "csharp": ["right"], "javascript": ["right"], "text": "last index still being searched" },
       { "csharp": ["mid"], "javascript": ["mid"], "text": "the middle of the two" }
     ]
-  }
+  },
+  "solutions": [
+    {
+      "name": "Brute force: look at every number",
+      "way": "scan",
+      "time": "n",
+      "space": "1",
+      "idea": "Go from left to right until you find the target.",
+      "better": "The numbers are sorted. One look at the middle tells you which half cannot have the target."
+    },
+    {
+      "name": "Binary search",
+      "time": "log n",
+      "space": "1",
+      "idea": "Compare the middle with the target and drop the half that cannot have it. A million numbers take about 20 steps."
+    }
+  ]
 }

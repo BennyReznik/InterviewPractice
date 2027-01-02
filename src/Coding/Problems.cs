@@ -19,7 +19,8 @@ public record Problem(
     bool Cycle = false, // each test's last argument is pos: the first list's last node links back to node pos (-1: none)
     Complexity? Complexity = null, // the answers Submit accepts for the complexity boxes
     JsTexts? Js = null, // what it says differently in JavaScript
-    SimulationTexts? Simulation = null) // explains the reference solution's lines and variables, for the simulation
+    SimulationTexts? Simulation = null, // explains the reference solution's lines and variables, for the simulation
+    List<Way>? Solutions = null) // the ways to solve it, from brute force to the best one (see Ways)
 {
     /// <summary>The language this copy of the problem is in: see In.</summary>
     [JsonIgnore] public string Lang { get; init; } = Practice.Languages.CSharp;

@@ -40,5 +40,21 @@
       { "csharp": ["best"], "javascript": ["best"], "text": "biggest window sum so far" },
       { "csharp": ["right"], "javascript": ["right"], "text": "the window's last number" }
     ]
-  }
+  },
+  "solutions": [
+    {
+      "name": "Brute force: add up every k numbers",
+      "way": "sum-every-window",
+      "time": "n · k",
+      "space": "1",
+      "idea": "For each start, add the k numbers from there, and keep the largest sum.",
+      "better": "Two blocks next to each other share k − 1 numbers. Take the sum, add the number that comes in and subtract the one that leaves."
+    },
+    {
+      "name": "A sliding window of k numbers",
+      "time": "n",
+      "space": "1",
+      "idea": "Add the first k numbers. Then each step adds one number and subtracts one. The largest sum has the largest average, so divide only at the end."
+    }
+  ]
 }

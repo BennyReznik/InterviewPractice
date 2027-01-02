@@ -42,14 +42,15 @@ public static class Reviews
     }
 
     /// <summary>The answer suggested for a solve. Hints, failed runs, an opened note and the simulation are known; seeing
-    /// the solution elsewhere isn't. Showing the simulation's code is seeing the solution.</summary>
+    /// the solution elsewhere isn't. Showing the simulation's code is seeing the solution, and a slower solution is help.</summary>
     public static (string Rating, string? Why) Suggest(Review? review, int hints, int failedRuns, bool noteShown = false,
-        bool simulated = false, bool solutionShown = false)
+        bool simulated = false, bool solutionShown = false, bool slowerShown = false)
     {
-        if (solutionShown) return (Solution, "you saw the solution's code in the simulation");
+        if (solutionShown) return (Solution, "you saw the solution's code");
         if (review is null) return (Memory, null); // the first solve has no "with help": see Choices
         var reasons = new List<string>();
         if (simulated) reasons.Add("you watched the simulation");
+        if (slowerShown) reasons.Add("you looked at a slower solution");
         if (hints > 0) reasons.Add($"you used {hints} hint{(hints == 1 ? "" : "s")}");
         if (failedRuns >= ManyFailedRuns) reasons.Add($"{failedRuns} runs failed");
         if (noteShown) reasons.Add("you opened your note");

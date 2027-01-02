@@ -42,5 +42,29 @@
       { "csharp": ["curr"], "javascript": ["curr"], "text": "the part still to reverse" },
       { "csharp": ["next"], "javascript": ["next"], "text": "the rest of the list, remembered" }
     ]
-  }
+  },
+  "solutions": [
+    {
+      "name": "Brute force: take the last node each time",
+      "way": "walk-to-tail",
+      "time": "n²",
+      "space": "1",
+      "idea": "Walk to the last node, take it off, and add it to the end of a new list. Repeat until nothing is left.",
+      "better": "Every step walks to the end again. A stack gives you the last node at once."
+    },
+    {
+      "name": "Put the nodes on a stack",
+      "way": "stack",
+      "time": "n",
+      "space": "n",
+      "idea": "Push every node, then pop them one by one and link each to the one before. The last node in comes out first.",
+      "better": "The stack holds the whole list. While you walk, you already have the two nodes whose link must turn, so turn it right there."
+    },
+    {
+      "name": "Turn each link around",
+      "time": "n",
+      "space": "1",
+      "idea": "Keep the previous node and the current one. Save the next node, point the current one back, and move on. One walk, no extra memory."
+    }
+  ]
 }

@@ -55,5 +55,29 @@
       { "csharp": ["r"], "javascript": ["right"], "text": "its third number" },
       { "csharp": ["s"], "javascript": ["sum"], "text": "the three numbers added" }
     ]
-  }
+  },
+  "solutions": [
+    {
+      "name": "Brute force: try every three numbers",
+      "way": "three-loops",
+      "time": "n³",
+      "space": "n",
+      "idea": "Try every three positions. Sorting first makes equal sets look the same, and a set of results removes the repeats.",
+      "better": "Once two numbers are chosen, the third is known: −(a + b). Look it up instead of looping for it."
+    },
+    {
+      "name": "Fix one number, look up the third",
+      "way": "hash-set",
+      "time": "n²",
+      "space": "n",
+      "idea": "For each first number, walk over the rest and keep the numbers you passed in a hash set. If −(a + b) is in the set, you have three. Skipping equal first numbers and a set of results keep repeats out. When the first number is above 0, the sum cannot be 0 any more, so stop.",
+      "better": "The time is as good as it gets here. But the list is sorted, so two pointers can find the pair without a hash set, and repeats can be skipped as you go."
+    },
+    {
+      "name": "Sort, then two pointers",
+      "time": "n²",
+      "space": "1",
+      "idea": "Sort. For each first number, close in on the other two from both ends of the rest. Equal neighbours are skipped, so no set is needed."
+    }
+  ]
 }

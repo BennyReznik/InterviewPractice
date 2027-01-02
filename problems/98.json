@@ -48,5 +48,29 @@
       { "csharp": ["low"], "javascript": ["low"], "text": "the value must be above this; at first there's no limit" },
       { "csharp": ["high"], "javascript": ["high"], "text": "the value must be below this; at first there's no limit" }
     ]
-  }
+  },
+  "solutions": [
+    {
+      "name": "Brute force: check both sides of every node",
+      "way": "check-subtrees",
+      "time": "n²",
+      "space": "h",
+      "idea": "At every node, walk its whole left side to see that all values are smaller, and its whole right side to see that all are bigger. h is the height of the tree.",
+      "better": "A low node is visited again for every node above it. Pass the information along in one walk instead."
+    },
+    {
+      "name": "Walk in order and compare with the last value",
+      "way": "in-order",
+      "time": "n",
+      "space": "h",
+      "idea": "Left side, node, right side: in a valid tree, that order visits the values from smallest to largest. So each value must be bigger than the one before it.",
+      "better": "This is as fast as it gets. The next one has the same cost, but it does not need a variable outside the method, and it says the rule directly."
+    },
+    {
+      "name": "Pass the limits down",
+      "time": "n",
+      "space": "h",
+      "idea": "Give each node the range its value must be in. Going left lowers the upper limit to the node's value, and going right raises the lower one. Each node is checked once."
+    }
+  ]
 }

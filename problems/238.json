@@ -41,5 +41,29 @@
       { "csharp": ["i"], "javascript": ["i"], "text": "the current place" },
       { "csharp": ["right"], "javascript": ["right"], "text": "product of the numbers to the right" }
     ]
-  }
+  },
+  "solutions": [
+    {
+      "name": "Brute force: multiply all the others",
+      "way": "multiply-the-rest",
+      "time": "n²",
+      "space": "1",
+      "idea": "For each position, multiply every number except that one. The answer array itself is not counted as extra memory.",
+      "better": "Neighbouring positions multiply almost the same numbers. Everything to the left of a position, and everything to its right, can be built up once."
+    },
+    {
+      "name": "Products from the left and from the right",
+      "way": "two-arrays",
+      "time": "n",
+      "space": "n",
+      "idea": "One array holds the product of everything to the left of each position, another of everything to its right. The answer is the two multiplied.",
+      "better": "Each array is read once, in order. So write the left products straight into the answer, and keep the right one in a single variable."
+    },
+    {
+      "name": "Two passes over the answer",
+      "time": "n",
+      "space": "1",
+      "idea": "The first pass writes the product of everything to the left. The second goes back and multiplies by a running product from the right. Only the answer array is used."
+    }
+  ]
 }

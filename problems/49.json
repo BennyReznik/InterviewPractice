@@ -46,5 +46,29 @@
       { "csharp": ["a"], "text": "its letters, sorted one line later" },
       { "csharp": ["k"], "javascript": ["key"], "text": "its sorted letters, the same for all its anagrams" }
     ]
-  }
+  },
+  "solutions": [
+    {
+      "name": "Brute force: compare with every group",
+      "way": "compare-groups",
+      "time": "n² · k log k",
+      "space": "n · k",
+      "idea": "For each word, go through the groups made so far, sort the letters of the word and of the first word in each group, and compare them. n is the number of words and k the length of the longest one.",
+      "better": "You search the groups one by one. If all anagrams shared one key, a hash map would find the group at once."
+    },
+    {
+      "name": "The sorted word as the key",
+      "time": "n · k log k",
+      "space": "n · k",
+      "idea": "Anagrams become the same text when you sort their letters. Use that text as the key of a hash map, and add each word to its group.",
+      "better": "Sorting costs k log k for each word. Counting its letters costs only k, and the counts can be the key too."
+    },
+    {
+      "name": "The letter counts as the key",
+      "way": "count-key",
+      "time": "n · k",
+      "space": "n · k",
+      "idea": "Count the 26 letters of each word and join the counts into one text, with a separator between them. That is the key. It wins when the words are long; for short words, sorting is just as fast and easier to read."
+    }
+  ]
 }

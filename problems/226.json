@@ -44,5 +44,21 @@
       { "csharp": ["root"], "javascript": ["root"], "text": "the node this call is about, with what's under it" },
       { "csharp": ["left"], "javascript": ["left"], "text": "the old left side, remembered" }
     ]
-  }
+  },
+  "solutions": [
+    {
+      "name": "Build a mirrored copy",
+      "way": "new-tree",
+      "time": "n",
+      "space": "n",
+      "idea": "Make a new node for every node, with the mirrored right side on its left and the mirrored left side on its right. Every node must be visited anyway, so no solution is faster than O(n).",
+      "better": "It makes a second tree, although you may change the first one. Swap the two children of each node where they are."
+    },
+    {
+      "name": "Swap in place",
+      "time": "n",
+      "space": "h",
+      "idea": "Swap the two children, then do the same inside each of them. The only memory is the recursion: one call for each level, so the height of the tree, h."
+    }
+  ]
 }

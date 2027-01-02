@@ -46,5 +46,21 @@
       { "csharp": ["i"], "javascript": ["i"], "text": "today" },
       { "csharp": ["j"], "javascript": ["j"], "text": "the waiting day that today answers" }
     ]
-  }
+  },
+  "solutions": [
+    {
+      "name": "Brute force: look ahead from every day",
+      "way": "every-later-day",
+      "time": "n²",
+      "space": "1",
+      "idea": "From each day, go forward until a warmer day comes. The answer array itself is not counted as extra memory.",
+      "better": "Cold days that follow each other look at the same later days. Let them wait together, and answer them all when a warmer day comes."
+    },
+    {
+      "name": "A stack of waiting days",
+      "time": "n",
+      "space": "n",
+      "idea": "Keep the days that still wait on a stack, the coldest on top. A warmer day takes them off one by one and gives each its answer. Each day goes on once and comes off at most once."
+    }
+  ]
 }

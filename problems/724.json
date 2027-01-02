@@ -44,5 +44,29 @@
       { "csharp": ["x"], "javascript": ["num"], "text": "the number being added to the total" },
       { "csharp": ["i"], "javascript": ["i"], "text": "the place being tried" }
     ]
-  }
+  },
+  "solutions": [
+    {
+      "name": "Brute force: add up both sides each time",
+      "way": "sum-both-sides",
+      "time": "n²",
+      "space": "1",
+      "idea": "For each position, add everything to its left and everything to its right, and compare.",
+      "better": "The sums change by one number from one position to the next. Work out the sums on both sides once."
+    },
+    {
+      "name": "Save the sums of both sides",
+      "way": "two-arrays",
+      "time": "n",
+      "space": "n",
+      "idea": "One array holds the sum to the left of each position, another the sum to its right. Then find the first position where they are equal.",
+      "better": "The left sum can be one variable that grows as you go. And the right one is the total minus the left sum minus the number itself."
+    },
+    {
+      "name": "The total and a running left sum",
+      "time": "n",
+      "space": "1",
+      "idea": "Add up everything once. Then go from left to right with the sum so far: the right side is the total minus that sum minus the current number."
+    }
+  ]
 }

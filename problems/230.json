@@ -48,5 +48,29 @@
       { "csharp": ["stack"], "javascript": ["stack"], "text": "the nodes to come back to; the newest is on top" },
       { "csharp": ["node"], "javascript": ["node"], "text": "the current node, with what's under it" }
     ]
-  }
+  },
+  "solutions": [
+    {
+      "name": "Brute force: find the next smallest, k times",
+      "way": "next-from-the-top",
+      "time": "n · k",
+      "space": "h",
+      "idea": "Walk the whole tree to find the smallest value, then again for the smallest one above it, and so on k times. h is the height of the tree.",
+      "better": "It does not use the order of the tree. Left side, node, right side visits the values already sorted, in one walk."
+    },
+    {
+      "name": "Write out the whole tree in order",
+      "way": "whole-list",
+      "time": "n",
+      "space": "n",
+      "idea": "Walk left side, node, right side and save every value. The list is sorted, so the answer is at position k − 1.",
+      "better": "It visits all n nodes even when k is 1. Keep your own stack, and you can stop at the k-th value."
+    },
+    {
+      "name": "Walk in order and stop at k",
+      "time": "h + k",
+      "space": "h",
+      "idea": "Go left as far as you can, keeping the nodes on a stack. Take one node, count it, and go on with its right side. You visit one path down and then k nodes."
+    }
+  ]
 }

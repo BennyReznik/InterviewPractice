@@ -58,5 +58,29 @@
       { "csharp": ["i"], "javascript": ["i"], "text": "how many nodes of this level are done" },
       { "csharp": ["node"], "javascript": ["node"], "text": "the current node, with what's under it" }
     ]
-  }
+  },
+  "solutions": [
+    {
+      "name": "Brute force: walk down again for every level",
+      "way": "walk-per-level",
+      "time": "n²",
+      "space": "h",
+      "idea": "For level 0, 1, 2 and so on, start at the root and collect the nodes at that depth. Stop at the first level with none. In a tree that is one long chain, this takes O(n²). h is the height of the tree, and the answer itself is not counted.",
+      "better": "The upper nodes are visited again for every level. Visit each node once and remember how deep it is."
+    },
+    {
+      "name": "One walk that knows its depth",
+      "way": "recursive",
+      "time": "n",
+      "space": "h",
+      "idea": "Walk the tree once and pass the depth down. Add each value to the list of its depth. Going left before right keeps each level in order.",
+      "better": "The time is already the best. Interviewers usually expect a queue here, because it really goes level by level, which you need when you may stop early."
+    },
+    {
+      "name": "A queue, one level at a time",
+      "time": "n",
+      "space": "n",
+      "idea": "The queue holds exactly one level. Take out as many nodes as it has now, and add their children: they are the next level. The widest level decides the memory."
+    }
+  ]
 }

@@ -46,5 +46,29 @@
       { "csharp": ["slow"], "javascript": ["slow"], "text": "the pointer behind; it stops just before the node to remove" },
       { "csharp": ["i"], "javascript": ["i"], "text": "how many moves the fast pointer has made" }
     ]
-  }
+  },
+  "solutions": [
+    {
+      "name": "Keep every node in a list",
+      "way": "array",
+      "time": "n",
+      "space": "n",
+      "idea": "Walk the chain and save every node. Now you can count from the end directly and relink around the node.",
+      "better": "You only use one of the saved nodes: the one before the node to remove. Its position follows from the length, so count instead of saving."
+    },
+    {
+      "name": "Count, then walk again",
+      "way": "count-first",
+      "time": "n",
+      "space": "1",
+      "idea": "The first walk counts the nodes. The second one stops just before the node to remove, length − n steps from a dummy node in front.",
+      "better": "This is already O(n) time and O(1) memory, but it walks twice. Two pointers that stay n apart need one walk."
+    },
+    {
+      "name": "Two pointers, one walk",
+      "time": "n",
+      "space": "1",
+      "idea": "Send one pointer ahead so that it runs off the end just when the other stands before the node to remove. The same O(n), in one pass."
+    }
+  ]
 }

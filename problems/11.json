@@ -37,5 +37,21 @@
       { "csharp": ["r"], "javascript": ["right"], "text": "the right side" },
       { "csharp": ["b"], "javascript": ["best"], "text": "most water so far" }
     ]
-  }
+  },
+  "solutions": [
+    {
+      "name": "Brute force: try every pair of lines",
+      "way": "every-pair",
+      "time": "n²",
+      "space": "1",
+      "idea": "Work out the water between every two lines and keep the largest.",
+      "better": "Most pairs cannot win. With the widest pair, moving the taller line can only lose water, so every other pair with the shorter line can be skipped."
+    },
+    {
+      "name": "Two pointers from both ends",
+      "time": "n",
+      "space": "1",
+      "idea": "Start with the two outer lines. Work out the water, then move the shorter line inwards. Each step rules out one line for good."
+    }
+  ]
 }

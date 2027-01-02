@@ -49,5 +49,21 @@
       { "csharp": ["count"], "javascript": ["count"], "text": "runs found so far" },
       { "csharp": ["x"], "javascript": ["num"], "text": "the current number" }
     ]
-  }
+  },
+  "solutions": [
+    {
+      "name": "Brute force: add up from every start",
+      "way": "every-start",
+      "time": "n²",
+      "space": "1",
+      "idea": "From each position, go right and add the numbers. Count every time the sum is k.",
+      "better": "Each start adds the same numbers again. With a running total, a run adds up to k when the total is exactly k more than an earlier one."
+    },
+    {
+      "name": "Count the running totals",
+      "time": "n",
+      "space": "n",
+      "idea": "Save in a hash map how often each running total came up, starting with one 0. At each number, every earlier total that is k less is one run that ends here."
+    }
+  ]
 }

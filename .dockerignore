@@ -1,9 +1,10 @@
 .git
 work
-# Only the reference solutions go in, for the simulation (solutions/ in the app).
+# Only the solutions the app shows go in: the reference ones and the other ways (solutions/ in the app).
 verify/*
 !verify/*.reference.passed.cs
 !verify/*.reference.passed.js
+!verify/*.way-*
 **/bin
 **/obj
 dist

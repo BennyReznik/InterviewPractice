@@ -164,16 +164,27 @@ public static class WebChecks
                 && r.StatusCode == HttpStatusCode.OK && code.Split('\n').Length > 4 && lines > 2
                 && missing.StatusCode == HttpStatusCode.BadRequest && task.StatusCode == HttpStatusCode.BadRequest;
         });
+        await Check("site: the solutions go from brute force to the best one, in the chosen language; a task has none", async () =>
+        {
+            var problem = await Json(await http.GetAsync("/api/problems/1"));
+            var task = await Json(await http.GetAsync("/api/problems/9401"));
+            var cs = (await Json(await http.GetAsync("/api/problems/1/solutions?lang=csharp"))).AsArray();
+            var js = (await Json(await http.GetAsync("/api/problems/1/solutions?lang=javascript"))).AsArray();
+            return problem["hasSolutions"]!.GetValue<bool>() && !task["hasSolutions"]!.GetValue<bool>() && cs.Count == 3 && js.Count == 3
+                && cs[0]!["time"]!.GetValue<string>() == "n²" && !cs[0]!["passes"]!.GetValue<bool>() && cs[2]!["reference"]!.GetValue<bool>()
+                && cs.All(w => w!["code"]!.GetValue<string>().StartsWith("public int[] TwoSum")) && js.All(w => w!["code"]!.GetValue<string>().StartsWith("function twoSum"));
+        });
         await Check("site: watching the simulation and showing its code are saved with the attempt", async () =>
         {
             var w = Work(await Revision(), TwoSum);
             w["simulated"] = true;
+            w["slowerShown"] = true;
             w["solutionShown"] = true;
             var r = await Post("/api/problems/1/run", new JsonObject { ["work"] = w, ["submit"] = false, ["today"] = today });
             var saved = (await Json(await http.GetAsync("/api/problems/1")))["work"]!;
             var cleared = Work(await Revision(), TwoSum);
             await Post("/api/problems/1/run", new JsonObject { ["work"] = cleared, ["submit"] = false, ["today"] = today });
-            return r.StatusCode == HttpStatusCode.OK && saved["simulated"]!.GetValue<bool>() && saved["solutionShown"]!.GetValue<bool>();
+            return r.StatusCode == HttpStatusCode.OK && saved["simulated"]!.GetValue<bool>() && saved["slowerShown"]!.GetValue<bool>() && saved["solutionShown"]!.GetValue<bool>();
         });
         await Check("site: a passing submit is kept in attempts and schedules a review in 3 days", async () =>
         {

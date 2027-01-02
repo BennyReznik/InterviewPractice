@@ -35,5 +35,29 @@
       { "csharp": ["best"], "javascript": ["best"], "text": "best profit so far" },
       { "csharp": ["price"], "javascript": ["price"], "text": "today's price" }
     ]
-  }
+  },
+  "solutions": [
+    {
+      "name": "Brute force: try every two days",
+      "way": "every-pair",
+      "time": "n²",
+      "space": "1",
+      "idea": "For every day to buy, try every later day to sell, and keep the largest profit.",
+      "better": "For each day you look for the highest price after it, again and again. Work that out once, from the end."
+    },
+    {
+      "name": "Save the highest later price",
+      "way": "highest-later",
+      "time": "n",
+      "space": "n",
+      "idea": "Go from the last day to the first and save the highest price from each day on. Then each day's best profit is that price minus its own.",
+      "better": "You need a whole array because you look forward. Look back instead: the lowest price so far is one number."
+    },
+    {
+      "name": "Keep the lowest price so far",
+      "time": "n",
+      "space": "1",
+      "idea": "Each day, ask: if I sell today, what was the cheapest day to buy? One variable holds that price, and another the best profit."
+    }
+  ]
 }

@@ -502,14 +502,14 @@ button.link.version:hover { color: #dcdcdc; text-decoration: underline; backgrou
 button.link.version[hidden] { display: none; }
 button.link.version.static { cursor: default; text-decoration: none; }
 /* The simulation (sim.js): the reference solution's steps, drawn as cells, pointers, maps and values. */
-#simDialog, #settingsDialog { position: relative; }
+#simDialog, #waysDialog, #settingsDialog { position: relative; }
 .dialog-x { position: absolute; top: 10px; inset-inline-end: 12px; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 5px; background: none; color: #aaa; font-size: 16px; line-height: 1; }
 .dialog-x:hover { background: #333; color: #fff; }
-#simDialog h2, #settingsDialog h2 { padding-inline-end: 34px; }
+#simDialog h2, #waysDialog h2, #settingsDialog h2 { padding-inline-end: 34px; }
 #settingsX { position: sticky; top: 0; float: inline-end; z-index: 1; margin-block-start: -8px; margin-inline-end: -10px; background: #1f1f1f; }
-#simDialog { max-width: 1000px; width: calc(100% - 40px); background: #1f1f1f; color: #dcdcdc; border: 1px solid #444; border-radius: 8px; padding: 18px 22px; }
-#simDialog::backdrop { background: rgba(0, 0, 0, .6); }
-#simDialog h2 { margin: 0 0 4px; font-size: 18px; }
+#simDialog, #waysDialog { max-width: 1000px; width: calc(100% - 40px); background: #1f1f1f; color: #dcdcdc; border: 1px solid #444; border-radius: 8px; padding: 18px 22px; }
+#simDialog::backdrop, #waysDialog::backdrop { background: rgba(0, 0, 0, .6); }
+#simDialog h2, #waysDialog h2 { margin: 0 0 4px; font-size: 18px; }
 .sim-top { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
 .sim-top select { flex: 1; min-width: 200px; }
 .sim-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-height: 180px; }
@@ -560,6 +560,19 @@ button.link.version.static { cursor: default; text-decoration: none; }
 @media (max-width: 700px) { .sim-body.with-code { grid-template-columns: minmax(0, 1fr); } .sim-say p { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
 .sim-say p + p { margin-top: 6px; }
 .sim-say b { color: #9cdcfe; font-weight: 600; }
+/* Several solutions (ways.js): a numbered row with each one's time, and the chosen one under it. */
+#waysDialog { max-width: 820px; }
+.ways-steps { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.ways-step { display: flex; align-items: center; gap: 8px; }
+.ways-step b { color: #9cdcfe; }
+.ways-step span { font: 13px Consolas, monospace; }
+.ways-step.current { border-color: #4f8cff; background: rgba(79, 140, 255, .18); }
+.ways-body { max-height: 62vh; overflow: auto; padding-inline-end: 8px; color-scheme: dark; }
+.ways-body h3 { margin: 4px 0 6px; font-size: 16px; }
+.ways-body h4 { margin: 12px 0 4px; font-size: 14px; }
+.ways-body p { margin: 8px 0; line-height: 1.5; }
+.ways-facts { display: flex; flex-wrap: wrap; gap: 4px 16px; color: #a0a0a0; font-size: 13px; }
+.ways-facts .good { color: #3fb950; }
 /* Hebrew (i18n.js): the page runs right to left. Code, the editor, values and the simulation's drawings stay left to right,
    and text that can be in either language (problems, hints, your answers, the tutor's replies) takes the direction of its
    own first letters. */

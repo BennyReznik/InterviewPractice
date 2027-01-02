@@ -471,7 +471,7 @@ public static class WebApp
                 ExampleInput = string.Join("\n", p.Tests[0].Args.Select(a => a?.ToJsonString() ?? "null")),
                 ExampleAnswer = p.Tests[0].Expected?.ToJsonString() ?? "null",
                 Examples = p.Tests.Where(t => t.Example).Select(t => $"{t.Name}: {string.Join(", ", t.Args.Select(a => a?.ToJsonString()))}"),
-                HasSimulation = Simulation.Has(p),
+                HasSimulation = Simulation.Has(p), HasSolutions = p.Solutions is { Count: > 0 },
                 Review = store.LoadReview(p), ReviewChoices = Reviews.Choices(store.LoadReview(p)), Mistake = store.LoadMistake(p), Work = store.LoadWork(p), Check = store.LoadCheck(p) }));
 
         // Opens a blank editor. The old solution and notes are kept in "attempts".
@@ -632,6 +632,10 @@ public static class WebApp
             var o = await practice.DebugAsync(p, input);
             return o.Outcome == Outcome.Ok ? Results.Json(new { o.Revision, o.Result }, Problems.Json) : NotDone(o);
         });
+
+        // The ways to solve it, from brute force to the best one. The page records what you opened, the next time it saves.
+        app.MapGet("/api/problems/{id:int}/solutions", (int id, string? lang) => !problems.TryGetValue(id, out var p)
+            ? Results.NotFound() : Results.Json(Ways.Of(p.In(lang)), Problems.Json));
 
         // The simulation: the reference solution's steps on one example ("example-0" for the first).
         app.MapPost("/api/problems/{id:int}/simulate", async (int id, SimulateInput input) =>

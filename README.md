@@ -191,6 +191,9 @@ The first build downloads the .NET and Node images and takes a few minutes. Afte
   (i, j, left, right…) under them, maps as tables, with a few words on what each variable is. Each step says what changed, and what the solution does next and why. Play it, or step with ← and →.
   The code stays hidden unless you ask for it; then every line has its explanation under it. Watching counts as help when "How did it go?" asks, and showing the code
   counts as seeing the solution. Real-world tasks have no simulation.
+- **Solutions** shows several ways to solve the problem, from brute force to the best one: the idea, the time and space, the code in your
+  language, whether it passes the large tests, and how to do better. They open one at a time. A slower one counts as help, and one as fast as the
+  best solution counts as seeing the solution. After you solve the problem they're all open and nothing counts. Real-world tasks have none.
 - **Problem description / Interview version**, the switch at the top of the description: the interview version
   tells the problem as an interviewer might, as a story about orders, songs or temperatures, with less detail.
   Ask your questions and name the pattern, then switch back to check. The app remembers your choice.
@@ -314,7 +317,7 @@ The tools: `get_review_guide` (how to review), `get_latest`, `list_items`, `get_
 through `CLAUDE.md`). Type **review** after a run, or **hint** when you're stuck.
 
 `verify/` contains reference solutions. Don't open it if you want to solve the problems yourself. The app ships the passing ones
-in `solutions/`, for the simulation.
+in `solutions/`, for the simulation and **Solutions**.
 
 ## The daily summary on your phone
 
@@ -424,6 +427,9 @@ old `work` folder into the work folder (see [Download](#download-nothing-to-inst
    (`wrong-answer`, `time-limit`, `runtime-error` or `compile-error`), so the checks know the tests can catch mistakes.
    Explain the reference solution under `simulation`: `lines` says what each line does and why, by its number in the code the simulation shows
    (`csharp` and `javascript`), and `names` what each variable is. The checks list any line or variable you missed.
+   Under `solutions`, list the ways to solve it from brute force to the best one: `name`, `time`, `space`, `idea`, and `better` (what the next one
+   improves; not for the last). Each has its code in `verify/{id}.way-{label}.{passed or time-limit}.cs` and `.js`, with the label in `way`; the
+   reference solution is in the list too, without `way`.
 4. Check everything:
 
 ```powershell

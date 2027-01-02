@@ -52,5 +52,29 @@
       { "csharp": ["right"], "javascript": ["right"], "text": "the window's last character" },
       { "csharp": ["seen"], "javascript": ["seen"], "text": "where the current character was before, if it was" }
     ]
-  }
+  },
+  "solutions": [
+    {
+      "name": "Brute force: check every substring",
+      "way": "every-substring",
+      "time": "n³",
+      "space": "n",
+      "idea": "Take every start and every end, and check whether the characters between them are all different.",
+      "better": "Neighbouring substrings share almost all their characters, but each one is checked from scratch. Keep one run and change it by one character at a time."
+    },
+    {
+      "name": "A sliding window with a set",
+      "way": "set-window",
+      "time": "n",
+      "space": "n",
+      "idea": "Grow the run on the right. When the new character is already inside, remove characters from the left until it is not. Each character enters once and leaves once.",
+      "better": "The left end moves one step at a time, although you could know where the repeat is. Remember the last position of each character and jump there."
+    },
+    {
+      "name": "A window that jumps",
+      "time": "n",
+      "space": "n",
+      "idea": "Keep the last position of each character. When a character repeats inside the window, move the left end straight past its earlier position. It is still O(n), with fewer steps."
+    }
+  ]
 }

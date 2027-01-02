@@ -13,7 +13,7 @@ public static class WorkSummary
     {
         Kind = "coding", ProblemId = p.Id, Problem = p.Title, At = DateTime.UtcNow, Submit = submit, result.Status, result.Passed, result.Total,
         saved.Time, saved.Space, p.TracePrompt, p.TraceColumns, saved.Rows, SkippedTraceAndQuestions = saved.SkipTrace,
-        WatchedSimulation = saved.Simulated, SawSolutionCode = saved.SolutionShown,
+        WatchedSimulation = saved.Simulated, SawSlowerSolution = saved.SlowerShown, SawSolutionCode = saved.SolutionShown,
         saved.FailedRuns, saved.NoteShown,
         ProjectFiles = p.Project?.Files, // only a real-world task has them
         Description = p.Project is null ? null : p.Description, // its rules, which the review checks
@@ -32,7 +32,7 @@ public static class WorkSummary
         {
             Kind = "coding", ProblemId = p.Id, p.Title, p.Lesson, p.Description, Language = p.Lang, work.Code, work.Time, work.Space,
             p.TracePrompt, p.TraceColumns, TraceRows = work.Rows, SkippedTraceAndQuestions = work.SkipTrace,
-            WatchedSimulation = work.Simulated, SawSolutionCode = work.SolutionShown,
+            WatchedSimulation = work.Simulated, SawSlowerSolution = work.SlowerShown, SawSolutionCode = work.SolutionShown,
             ProjectFiles = p.Project?.Files, // a real-world task: the read-only files around the code
             Questions = Answers(p, work), HintsUsed = HintsUsed(p, work),
             Review = review, SubmitCheck = store.LoadCheck(p),

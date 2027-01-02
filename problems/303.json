@@ -41,5 +41,21 @@
       { "javascript": ["left"], "text": "the range's first index" },
       { "javascript": ["right"], "text": "the range's last index" }
     ]
-  }
+  },
+  "solutions": [
+    {
+      "name": "Brute force: add up each range",
+      "way": "add-each-range",
+      "time": "n · q",
+      "space": "1",
+      "idea": "For each of the q questions, add the numbers from left to right. The answers themselves are not counted as extra memory.",
+      "better": "Different questions add up the same numbers again. Save the total up to each position once, and every range is the difference of two totals."
+    },
+    {
+      "name": "Running totals",
+      "time": "n + q",
+      "space": "n",
+      "idea": "total[i] is the sum of the first i numbers. The range from left to right is total[right + 1] − total[left], so each question takes O(1)."
+    }
+  ]
 }

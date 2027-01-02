@@ -39,5 +39,29 @@
       { "csharp": ["r"], "javascript": ["right"], "text": "the larger number's index" },
       { "csharp": ["s"], "javascript": ["sum"], "text": "the two numbers added" }
     ]
-  }
+  },
+  "solutions": [
+    {
+      "name": "Brute force: try every pair",
+      "way": "every-pair",
+      "time": "n²",
+      "space": "1",
+      "idea": "Add each number to every number after it, until a pair reaches the target.",
+      "better": "The numbers are sorted, and this does not use it. For each number, its partner can be found by halves."
+    },
+    {
+      "name": "Binary search for each partner",
+      "way": "binary-search",
+      "time": "n log n",
+      "space": "1",
+      "idea": "For each number, search for target − x among the numbers after it, by halves.",
+      "better": "Each search starts from nothing. But when the first number grows, its partner can only get smaller, so one pointer can keep moving left."
+    },
+    {
+      "name": "Two pointers from both ends",
+      "time": "n",
+      "space": "1",
+      "idea": "Start with the smallest and the largest number. If the sum is too small move the left end, if it is too big move the right one. Each step rules out one number."
+    }
+  ]
 }

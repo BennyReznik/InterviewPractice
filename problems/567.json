@@ -53,5 +53,21 @@
       { "csharp": ["c"], "javascript": ["c"], "text": "the current letter of the first word" },
       { "csharp": ["right"], "javascript": ["right"], "text": "the window's last letter" }
     ]
-  }
+  },
+  "solutions": [
+    {
+      "name": "Brute force: sort every block",
+      "way": "sort-every-window",
+      "time": "m · n log n",
+      "space": "n",
+      "idea": "n is the length of s1 and m of s2. Sort s1. Then take each block of n letters in s2, sort it, and compare.",
+      "better": "Two blocks next to each other differ by two letters, but each one is sorted from scratch. Keep the letter counts, and update those two."
+    },
+    {
+      "name": "A window of letter counts",
+      "time": "n + m",
+      "space": "1",
+      "idea": "Count the letters of s1 and of the current block. Moving one step adds one letter and removes one. Comparing the 26 counts takes the same time however long the words are."
+    }
+  ]
 }

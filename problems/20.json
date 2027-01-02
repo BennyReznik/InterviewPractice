@@ -51,5 +51,21 @@
       { "csharp": ["c"], "javascript": ["c"], "text": "the current bracket" },
       { "csharp": ["open"], "text": "the opening bracket it needs" }
     ]
-  }
+  },
+  "solutions": [
+    {
+      "name": "Brute force: remove pairs until none are left",
+      "way": "remove-pairs",
+      "time": "n²",
+      "space": "n",
+      "idea": "Delete every (), [] and {} that stand next to each other, again and again. If nothing is left, the brackets were valid.",
+      "better": "Each round reads the whole text again to find what became neighbours. The bracket that must close next is always the one opened last, so remember those in order."
+    },
+    {
+      "name": "A stack of open brackets",
+      "time": "n",
+      "space": "n",
+      "idea": "Push each opening bracket. Each closing one must match the top of the stack, which is then removed. At the end the stack must be empty."
+    }
+  ]
 }

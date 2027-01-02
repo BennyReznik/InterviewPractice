@@ -45,5 +45,29 @@
       { "csharp": ["i"], "javascript": ["i"], "text": "index of the current number" },
       { "csharp": ["j"], "javascript": ["j"], "text": "index of the number that completes the pair, if it was seen" }
     ]
-  }
+  },
+  "solutions": [
+    {
+      "name": "Brute force: try every pair",
+      "way": "every-pair",
+      "time": "n²",
+      "space": "1",
+      "idea": "Take each number and add it to every number after it, until a pair reaches the target.",
+      "better": "For each number you search the rest of the list for one exact value: target − x. Put the numbers in an order that makes that search fast."
+    },
+    {
+      "name": "Sort, then close in from both ends",
+      "way": "sort",
+      "time": "n log n",
+      "space": "n",
+      "idea": "Sort the indexes by their numbers. Start with the smallest and the largest: if the sum is too small move the left end, if it is too big move the right one.",
+      "better": "Sorting is the slow part, and you only need it to find one partner. A hash map finds the partner in O(1) without sorting."
+    },
+    {
+      "name": "One pass with a hash map",
+      "time": "n",
+      "space": "n",
+      "idea": "Remember each number you pass and its index. For each new number, look up target − x: if you have seen it, that is the pair. You pay O(n) memory for the speed."
+    }
+  ]
 }

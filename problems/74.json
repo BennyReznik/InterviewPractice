@@ -48,5 +48,29 @@
       { "csharp": ["mid"], "javascript": ["mid"], "text": "the middle of the two" },
       { "csharp": ["value"], "javascript": ["value"], "text": "the number at that place" }
     ]
-  }
+  },
+  "solutions": [
+    {
+      "name": "Brute force: look at every cell",
+      "way": "every-cell",
+      "time": "m · n",
+      "space": "1",
+      "idea": "Go through the m rows and n columns until you find the target.",
+      "better": "The rows and the columns are in order, and this ignores both. From the top right corner, one comparison rules out a whole row or column."
+    },
+    {
+      "name": "Walk from the top right corner",
+      "way": "from-the-corner",
+      "time": "m + n",
+      "space": "1",
+      "idea": "If the value is too big, the whole column below it is too, so go left. If it is too small, so is the whole row, so go down.",
+      "better": "Each step still rules out only one row or column. Here every row starts after the previous one ends, so the matrix is one long sorted list, and that can be halved."
+    },
+    {
+      "name": "Binary search over all the cells",
+      "time": "log(m · n)",
+      "space": "1",
+      "idea": "Number the cells from 0 to m · n − 1 and halve that range. The row is the number divided by the columns, and the column is what is left over."
+    }
+  ]
 }

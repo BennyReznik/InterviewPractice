@@ -3,11 +3,12 @@ namespace Practice;
 /// <summary>Your work on a coding problem: code, complexities, trace notes and rows, own tests and answers.
 /// SkipTrace: this attempt skips the trace table and the follow-up questions (a new review starts without it).
 /// Lang: the language of the code (see Languages).
-/// Simulated: the simulation of the reference solution was watched (help). SolutionShown: its code was shown too.</summary>
+/// Simulated: the simulation of the reference solution was watched (help). SolutionShown: its code was shown too,
+/// there or in the list of solutions. SlowerShown: a slower solution was opened in that list (help).</summary>
 public record Work(string Code, string Time, string Space, string Trace, int Seconds, int Revision,
     List<List<string>>? Rows = null, List<CustomTest>? Custom = null, List<string>? Answers = null, int HintsShown = 0, int FailedRuns = 0,
     bool NoteShown = false, bool SkipTrace = false, bool Simulated = false, bool SolutionShown = false,
-    string Lang = Languages.CSharp);
+    string Lang = Languages.CSharp, bool SlowerShown = false);
 public record LanguageInput(string Lang, int Revision);
 public record RunInput(Work Work, bool Submit, DateOnly Today);
 /// <summary>Lang: the language to write it in this time; without it, the same as last time.</summary>
@@ -88,7 +89,7 @@ public class CodingPractice(WorkStore store, CodeRunner runner, ILogger<CodingPr
             lock (store.SaveLock)
             {
                 var review = store.LoadReview(p);
-                var (rating, why) = Reviews.Suggest(review, saved.HintsShown, saved.FailedRuns, saved.NoteShown, saved.Simulated, saved.SolutionShown);
+                var (rating, why) = Reviews.Suggest(review, saved.HintsShown, saved.FailedRuns, saved.NoteShown, saved.Simulated, saved.SolutionShown, saved.SlowerShown);
                 store.SaveReview(p, Reviews.Solved(review, input.Today, rating, why));
             }
             log.LogInformation("Problem {Id} solved; next review {Due}", p.Id, store.LoadReview(p)?.Due);

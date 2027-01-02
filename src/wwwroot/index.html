@@ -118,6 +118,7 @@
       <div id="panelTools">
         <button id="hint" title="Show the next hint">Hint</button>
         <button id="simulate" title="Watch the reference solution run on an example, step by step" hidden>Simulate</button>
+        <button id="ways" title="See several solutions, from brute force to the best one" hidden>Solutions</button>
         <button id="hideDetails" title="Cover the trace and questions again">Hide details</button>
         <div class="debug-pick">
           <select id="debugTest" aria-label="Test to debug"></select>
@@ -233,6 +234,14 @@
     <div class="stepper" id="simBar"></div>
     <p class="note">→ and ← also step, and Space plays or pauses. Changed values are highlighted.</p>
     <div class="dialog-buttons"><button id="simClose">Close</button></div>
+  </dialog>
+  <dialog id="waysDialog" aria-labelledby="waysTitle">
+    <button id="waysX" class="dialog-x" aria-label="Close" title="Close">✕</button>
+    <h2 id="waysTitle">Solutions</h2>
+    <p id="waysCounts" class="note"></p>
+    <div id="waysSteps" class="ways-steps" role="group" aria-label="Solutions, from brute force to the best one"></div>
+    <div id="waysBody" class="ways-body"></div>
+    <div class="dialog-buttons"><button id="waysNext" class="primary">Show a better solution</button><button id="waysClose">Close</button></div>
   </dialog>
   <dialog id="confirmDialog" aria-labelledby="confirmTitle">
     <h2 id="confirmTitle"></h2>
@@ -351,6 +360,7 @@
   <script src="chat.js"></script>
   <script src="update.js"></script>
   <script src="sim.js"></script>
+  <script src="ways.js"></script>
   <script src="lab.js"></script>
   <script src="speak.js"></script>
   <script src="summary.js"></script>

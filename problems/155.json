@@ -74,5 +74,21 @@
       { "csharp": ["i"], "javascript": ["i"], "text": "index of the current operation" },
       { "javascript": ["val"], "text": "the value being added" }
     ]
-  }
+  },
+  "solutions": [
+    {
+      "name": "Brute force: search for the minimum",
+      "way": "scan-for-min",
+      "time": "n",
+      "space": "n",
+      "idea": "Keep the numbers on a plain stack. GetMin goes through all of them every time it is called, so it takes O(n); the other three take O(1).",
+      "better": "GetMin works out the same minimum again and again. The minimum only changes when something is pushed or popped, so save it then."
+    },
+    {
+      "name": "Save the minimum with every item",
+      "time": "1",
+      "space": "n",
+      "idea": "With each number, save the smallest number on the stack at that moment. Popping brings back the earlier minimum by itself, so all four methods take O(1)."
+    }
+  ]
 }

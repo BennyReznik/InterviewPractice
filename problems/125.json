@@ -48,5 +48,21 @@
       { "csharp": ["l"], "javascript": ["left"], "text": "the left pointer, moving right" },
       { "csharp": ["r"], "javascript": ["right"], "text": "the right pointer, moving left" }
     ]
-  }
+  },
+  "solutions": [
+    {
+      "name": "Clean the text and reverse it",
+      "way": "clean-and-reverse",
+      "time": "n",
+      "space": "n",
+      "idea": "Keep only the letters and digits, in lower case. Then compare that text with itself reversed.",
+      "better": "It makes two copies of the text. To compare the first character with the last, you do not need a copy."
+    },
+    {
+      "name": "Two pointers from both ends",
+      "time": "n",
+      "space": "1",
+      "idea": "Compare the two ends and move inwards, skipping what is not a letter or digit. Nothing is copied, and it stops at the first difference."
+    }
+  ]
 }

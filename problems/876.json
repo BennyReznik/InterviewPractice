@@ -41,5 +41,29 @@
       { "csharp": ["slow"], "javascript": ["slow"], "text": "moves one node at a time" },
       { "csharp": ["fast"], "javascript": ["fast"], "text": "moves two nodes at a time" }
     ]
-  }
+  },
+  "solutions": [
+    {
+      "name": "Keep every node in a list",
+      "way": "array",
+      "time": "n",
+      "space": "n",
+      "idea": "Walk the chain and save every node. The middle one is at half the count.",
+      "better": "You save all the nodes to use one. The count alone tells you how far to walk."
+    },
+    {
+      "name": "Count, then walk half",
+      "way": "count-first",
+      "time": "n",
+      "space": "1",
+      "idea": "The first walk counts the nodes, and the second goes half as many steps.",
+      "better": "This is already O(n) time and O(1) memory, but it takes two walks. A pointer that moves twice as fast does the counting for you."
+    },
+    {
+      "name": "A slow and a fast pointer",
+      "time": "n",
+      "space": "1",
+      "idea": "The fast pointer moves two nodes for each one of the slow pointer. When the fast one reaches the end, the slow one is in the middle. The same O(n), in one loop."
+    }
+  ]
 }

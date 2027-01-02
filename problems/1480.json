@@ -30,5 +30,21 @@
       { "csharp": ["nums"], "javascript": ["nums"], "text": "the numbers; those already passed hold sums" },
       { "csharp": ["i"], "javascript": ["i"], "text": "the place being updated" }
     ]
-  }
+  },
+  "solutions": [
+    {
+      "name": "Brute force: add up from the start each time",
+      "way": "sum-from-start",
+      "time": "n²",
+      "space": "1",
+      "idea": "For each position, add all the numbers from the first one up to it. The result array itself is not counted as extra memory.",
+      "better": "Each sum is the one before it plus one number, and you already have the one before."
+    },
+    {
+      "name": "Add the previous sum",
+      "time": "n",
+      "space": "1",
+      "idea": "Go from left to right and add the previous result to each number. The task lets you change the list, so no second one is needed."
+    }
+  ]
 }

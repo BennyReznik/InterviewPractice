@@ -52,5 +52,29 @@
       { "csharp": ["right"], "javascript": ["right"], "text": "last index still being searched" },
       { "csharp": ["mid"], "javascript": ["mid"], "text": "the middle of the two" }
     ]
-  }
+  },
+  "solutions": [
+    {
+      "name": "Brute force: look at every number",
+      "way": "scan",
+      "time": "n",
+      "space": "1",
+      "idea": "Go from left to right until you find the target.",
+      "better": "This does not use the order at all. The list is two sorted parts, and a sorted part can be searched by halves."
+    },
+    {
+      "name": "Find where it was rotated, then search",
+      "way": "find-the-start",
+      "time": "log n",
+      "space": "1",
+      "idea": "One binary search finds the smallest number, where the sorted list really starts. A second, normal one searches as if the list began there, and turns each position back into a real index.",
+      "better": "Two searches are still O(log n). You can do it in one: at every step, at least one half around the middle is in order, and that is enough to choose a side."
+    },
+    {
+      "name": "One binary search",
+      "time": "log n",
+      "space": "1",
+      "idea": "At each step, find the half that is in order. If the target is between its ends, keep that half; otherwise keep the other one."
+    }
+  ]
 }

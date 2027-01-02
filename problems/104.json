@@ -39,5 +39,21 @@
       { "csharp": ["left"], "javascript": ["left"], "text": "levels on the left side" },
       { "csharp": ["right"], "javascript": ["right"], "text": "levels on the right side" }
     ]
-  }
+  },
+  "solutions": [
+    {
+      "name": "Count the levels with a queue",
+      "way": "level-by-level",
+      "time": "n",
+      "space": "n",
+      "idea": "Go through the tree level by level and count the levels. Every node must be visited anyway, so no solution is faster than O(n).",
+      "better": "The queue and the two loops are more code than the question needs. The depth of a node follows from the depths of its two children."
+    },
+    {
+      "name": "Ask both sides",
+      "time": "n",
+      "space": "h",
+      "idea": "The depth is 1 + the deeper of the two sides, and an empty tree has depth 0. The memory is the height of the tree, h: less than a queue in a wide tree, more in one long chain."
+    }
+  ]
 }

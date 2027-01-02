@@ -88,6 +88,7 @@ public static class DailySummary
         if (Flag("sawSolutionCode") || rated?.Rating == Reviews.Solution) how.Add("saw the solution");
         if (hints > 0) how.Add(hints == 1 ? "1 hint" : $"{hints} hints");
         if (Flag("watchedSimulation")) how.Add("watched the simulation");
+        if (Flag("sawSlowerSolution")) how.Add("looked at a slower solution");
         if (Flag("noteShown")) how.Add("opened your note");
         var help = how.Count > 0 || failedRuns >= Reviews.ManyFailedRuns;
         failedRuns -= failedSubmits;

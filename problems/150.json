@@ -51,5 +51,21 @@
       { "csharp": ["a"], "javascript": ["a"], "text": "the first number of the calculation" },
       { "csharp": ["b"], "javascript": ["b"], "text": "the second number" }
     ]
-  }
+  },
+  "solutions": [
+    {
+      "name": "Brute force: work out the first operation, again and again",
+      "way": "replace-in-list",
+      "time": "n²",
+      "space": "n",
+      "idea": "Find the first operator. The two values before it are its numbers, so replace all three with the result. Repeat until one value is left.",
+      "better": "Each step copies the rest of the list. The two numbers an operator needs are always the newest results, so keep the results on a stack."
+    },
+    {
+      "name": "A stack of results",
+      "time": "n",
+      "space": "n",
+      "idea": "Push each number. An operator takes the top two, the second one first, and pushes the result. One pass, and the last value left is the answer."
+    }
+  ]
 }

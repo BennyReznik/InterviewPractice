@@ -40,7 +40,7 @@ async function api(path, options = {}) {
 const work = () => ({
   code: editor.getValue(), time: bigO($('time').value), space: bigO($('space').value),
   trace: $('trace').value, seconds, revision, rows: readRows(), custom: readCustoms(), answers: readAnswers(), hintsShown, noteShown, skipTrace,
-  simulated, solutionShown, lang: problem.language
+  simulated, slowerShown, solutionShown, lang: problem.language
 });
 
 // The language you last chose above the editor: new problems and reviews open in it.
@@ -72,8 +72,9 @@ function showComplexity(check, ids = ['time', 'space']) {
 
 // Hints: one at a time, each only after a warning. The count is saved and sent with each attempt.
 let hintsShown = 0;
-// The simulation (sim.js): watched in this attempt, and whether its code was shown. Each counts toward how the review went.
-let simulated = false, solutionShown = false;
+// The simulation (sim.js): watched in this attempt, and whether its code was shown. The list of solutions (ways.js) records
+// a slower one that was opened, or the full solution, like the simulation's code. Each counts toward how the review went.
+let simulated = false, slowerShown = false, solutionShown = false;
 
 function showHints() {
   $('hints').replaceChildren(...problem.hints.slice(0, hintsShown).map(h => element('li', '', h)));
@@ -240,7 +241,7 @@ function applyEditorMask() {
   document.body.classList.toggle('editor-masked', !solving);
   $('editorMask').hidden = solving;
   $('editor').inert = !solving;
-  ['run', 'submit', 'debug', 'simulate', 'reset', 'pause', 'restart'].forEach(id => $(id).disabled = !solving);
+  ['run', 'submit', 'debug', 'simulate', 'ways', 'reset', 'pause', 'restart'].forEach(id => $(id).disabled = !solving);
   showTimerState();
 }
 
@@ -705,8 +706,10 @@ async function load(id) {
     noteShown = Boolean(problem.work.noteShown);
     skipTrace = Boolean(problem.work.skipTrace);
     simulated = Boolean(problem.work.simulated);
+    slowerShown = Boolean(problem.work.slowerShown);
     solutionShown = Boolean(problem.work.solutionShown);
     $('simulate').hidden = !problem.hasSimulation;
+    $('ways').hidden = !problem.hasSolutions;
     showSkip();
     showMistake();
     hintsShown = Math.min(problem.work.hintsShown || 0, problem.hints.length);

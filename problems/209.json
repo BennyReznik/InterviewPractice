@@ -48,5 +48,29 @@
       { "csharp": ["shortest"], "javascript": ["shortest"], "text": "shortest length so far; a huge number means none yet" },
       { "csharp": ["right"], "javascript": ["right"], "text": "the window's last number" }
     ]
-  }
+  },
+  "solutions": [
+    {
+      "name": "Brute force: grow from every start",
+      "way": "every-start",
+      "time": "n²",
+      "space": "1",
+      "idea": "From each position, add numbers until the sum reaches the target, and keep the shortest run.",
+      "better": "Each start adds up the same numbers again. Save the running totals, and the sum of any run is one subtraction."
+    },
+    {
+      "name": "Running totals and binary search",
+      "way": "prefix-and-search",
+      "time": "n log n",
+      "space": "n",
+      "idea": "All numbers are positive, so the running totals only go up. For each start, search by halves for the first total that is at least target more.",
+      "better": "When the start moves right, the end never has to move back. So both can just move forward, without a search or saved totals."
+    },
+    {
+      "name": "A sliding window",
+      "time": "n",
+      "space": "1",
+      "idea": "Add numbers on the right. While the sum is enough, save the length and remove numbers from the left. Each number enters once and leaves at most once."
+    }
+  ]
 }

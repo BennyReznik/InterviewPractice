@@ -47,5 +47,29 @@
       { "csharp": ["n"], "javascript": ["num"], "text": "the current number" },
       { "csharp": ["l"], "javascript": ["length"], "text": "length of the run that starts at the current number" }
     ]
-  }
+  },
+  "solutions": [
+    {
+      "name": "Brute force: search the list for each next number",
+      "way": "search-the-array",
+      "time": "n³",
+      "space": "1",
+      "idea": "From every number, look for the next one in the whole list, then the one after it, and so on.",
+      "better": "Looking for one number reads the whole list. Put the numbers in order, and the next one is right beside it."
+    },
+    {
+      "name": "Sort, then count neighbours",
+      "way": "sort",
+      "time": "n log n",
+      "space": "log n",
+      "idea": "After sorting, a run is a row of numbers that each go up by 1. Skip equal numbers, and start again at a gap. The memory is what the sort itself uses; sorting in JavaScript may use O(n).",
+      "better": "The task asks for O(n), and sorting is more than that. A hash set answers \"is x + 1 there?\" in O(1), without any order."
+    },
+    {
+      "name": "A hash set, counting only from the starts",
+      "time": "n",
+      "space": "n",
+      "idea": "A number starts a run only if x − 1 is missing. Count up from those and skip the rest, so each number is counted once in total."
+    }
+  ]
 }

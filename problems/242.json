@@ -49,5 +49,29 @@
       { "csharp": ["c"], "javascript": ["counts"], "text": "how many of each letter are still unused" },
       { "csharp": ["x"], "javascript": ["c"], "text": "the current letter" }
     ]
-  }
+  },
+  "solutions": [
+    {
+      "name": "Brute force: cross off each letter",
+      "way": "cross-off",
+      "time": "n²",
+      "space": "n",
+      "idea": "For each letter of s, find the same letter in t and cross it off. If one is missing, the answer is false.",
+      "better": "For each letter you search the other word. Put both words in order, and equal letters line up."
+    },
+    {
+      "name": "Sort both words",
+      "way": "sort",
+      "time": "n log n",
+      "space": "n",
+      "idea": "Anagrams have the same letters, so after sorting they are the same text.",
+      "better": "The order of the letters does not matter, so sorting does more than you need. How many there are of each is enough."
+    },
+    {
+      "name": "Count the letters",
+      "time": "n",
+      "space": "1",
+      "idea": "Count up for each letter of s and down for each letter of t. If a count goes below zero, t has a letter too many. There are only 26 letters, so the memory does not grow."
+    }
+  ]
 }

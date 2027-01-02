@@ -55,5 +55,21 @@
       { "csharp": ["hours"], "javascript": ["hours"], "text": "the hours it takes at that speed" },
       { "csharp": ["pile"], "javascript": ["pile"], "text": "the current pile" }
     ]
-  }
+  },
+  "solutions": [
+    {
+      "name": "Brute force: try every speed",
+      "way": "every-speed",
+      "time": "n · m",
+      "space": "1",
+      "idea": "Start with speed 1 and go up until Koko finishes in time. Checking one speed goes over all n piles, and the answer can be as big as the largest pile, m.",
+      "better": "If one speed is too slow, every lower one is too. If it is fast enough, every higher one is too. So you can halve the range of speeds."
+    },
+    {
+      "name": "Binary search over the speeds",
+      "time": "n log m",
+      "space": "1",
+      "idea": "The answer is between 1 and the largest pile. Try the middle speed: if it is fast enough, look for a lower one, otherwise for a higher one."
+    }
+  ]
 }

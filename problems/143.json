@@ -59,5 +59,29 @@
       { "csharp": ["firstNext"], "javascript": ["firstNext"], "text": "the rest of the front half, remembered" },
       { "csharp": ["secondNext"], "javascript": ["secondNext"], "text": "the rest of the reversed half, remembered" }
     ]
-  }
+  },
+  "solutions": [
+    {
+      "name": "Brute force: fetch the last node each time",
+      "way": "walk-to-tail",
+      "time": "n²",
+      "space": "1",
+      "idea": "Walk to the last node, take it off, and put it after the current one. Repeat from two nodes further on.",
+      "better": "Every step walks to the end again. Save the nodes in an array, and the last one is always at hand."
+    },
+    {
+      "name": "Keep the nodes in an array",
+      "way": "array",
+      "time": "n",
+      "space": "n",
+      "idea": "Save every node. Then take one from the front and one from the back, in turns, and link them.",
+      "better": "You only need the array to walk back from the end. Reversing the second half of the list gives you the same, without memory."
+    },
+    {
+      "name": "Split, reverse, join",
+      "time": "n",
+      "space": "1",
+      "idea": "Find the middle with a slow and a fast pointer, reverse the second half, and link the two halves one node at a time. Three simple walks."
+    }
+  ]
 }

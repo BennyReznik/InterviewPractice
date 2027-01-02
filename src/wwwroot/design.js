@@ -57,9 +57,9 @@ function overviewPage(title, overview, open) {
     ...rest.map(s => guideSection(s.title, guideList('ul', s.items)))];
 }
 
-function codeExample(text) {
+function codeExample(text, language = 'csharp') {
   const code = element('pre', 'guide-code', text);
-  if (window.monaco) monaco.editor.colorize(text, 'csharp', { tabSize: 4 }).then(html => { code.innerHTML = html; }).catch(() => {});
+  if (window.monaco) monaco.editor.colorize(text, language, { tabSize: 4 }).then(html => { code.innerHTML = html; }).catch(() => {});
   return code;
 }
 

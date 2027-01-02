@@ -46,5 +46,21 @@
       { "csharp": ["left"], "javascript": ["left"], "text": "height of the left side" },
       { "csharp": ["right"], "javascript": ["right"], "text": "height of the right side" }
     ]
-  }
+  },
+  "solutions": [
+    {
+      "name": "Brute force: measure both sides of every node",
+      "way": "height-everywhere",
+      "time": "n²",
+      "space": "h",
+      "idea": "The longest path that turns at a node is the height of its left side plus the height of its right side. Measure both at every node, and keep the largest. h is the height of the tree.",
+      "better": "The height of a low node is worked out again for every node above it. One walk can return the height and check the path at the same time."
+    },
+    {
+      "name": "One walk that returns the height",
+      "time": "n",
+      "space": "h",
+      "idea": "Each node gets the heights of its two sides, updates the longest path with their sum, and returns its own height to the node above. Each node is visited once."
+    }
+  ]
 }

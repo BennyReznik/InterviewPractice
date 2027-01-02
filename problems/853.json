@@ -50,5 +50,21 @@
       { "csharp": ["car"], "text": "the current car: its position and arrival time" },
       { "javascript": ["time"], "text": "the current car's arrival time" }
     ]
-  }
+  },
+  "solutions": [
+    {
+      "name": "Brute force: compare with every car ahead",
+      "way": "compare-with-all-ahead",
+      "time": "n²",
+      "space": "1",
+      "idea": "Work out how long each car needs on an empty road. A car leads its own fleet only if every car ahead of it arrives earlier. Check that for each car and count the leaders.",
+      "better": "For each car you look for the slowest time ahead of it. Go through the cars from the front, and that is just the time of the last fleet."
+    },
+    {
+      "name": "Sort, then go from the front",
+      "time": "n log n",
+      "space": "n",
+      "idea": "Sort the cars by position and start with the one nearest the target. A car that needs more time than the fleet ahead starts a new fleet. Otherwise it catches up and joins."
+    }
+  ]
 }

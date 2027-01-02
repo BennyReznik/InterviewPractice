@@ -46,5 +46,21 @@
       { "csharp": ["i"], "javascript": ["i"], "text": "index of the current number" },
       { "csharp": ["j"], "text": "where this balance was first seen" }
     ]
-  }
+  },
+  "solutions": [
+    {
+      "name": "Brute force: try every run",
+      "way": "every-run",
+      "time": "n²",
+      "space": "1",
+      "idea": "From each position, go right and count a 1 as +1 and a 0 as −1. Whenever the balance is 0, the run has as many of each.",
+      "better": "Each start counts the same numbers again. With one running balance from the beginning, a run is balanced when the balance is the same before and after it."
+    },
+    {
+      "name": "Where each balance first appeared",
+      "time": "n",
+      "space": "n",
+      "idea": "Keep the running balance, and save in a hash map the first index of each value. When a value comes back, the numbers in between are balanced. The first index gives the longest run."
+    }
+  ]
 }

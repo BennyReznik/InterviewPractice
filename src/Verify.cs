@@ -282,6 +282,20 @@ public static class Verify
             if (sim?.Tests.FirstOrDefault() is not { Status: "passed", Steps.Count: > 1 }) notSimulated.Add($"{p.Id} {p.Lang} ({sim?.Status ?? "no reference"})");
             if (code is not null) unexplained.AddRange(Simulation.Unexplained(p, code, (sim?.Tests.FirstOrDefault()?.Steps ?? []).SelectMany(s => s.Vars).Select(v => v.Name)));
         }
+        // The ways to solve each coding problem: code in both languages (run above), one reference solution with the accepted
+        // complexities, and a word on what the next one improves for all but the last. Every way-* file is in a list.
+        var waysMissing = new List<string>();
+        foreach (var p in problems.Values.Where(p => p.Project is null).OrderBy(p => p.Id))
+        {
+            var ways = p.Solutions ?? [];
+            bool ok = ways.Count >= 2 && p.Languages.All(l => Ways.Of(p.In(l), dir).Count == ways.Count)
+                && ways.Count(w => w.File is null) == 1 && ways[0].File is not null
+                && ways.Single(w => w.File is null) is var best && p.Complexity!.Time.Contains(best.Time) && p.Complexity.Space.Contains(best.Space)
+                && ways.SkipLast(1).All(w => !string.IsNullOrWhiteSpace(w.Better)) && ways[^1].Better is null
+                && ways.All(w => new[] { w.Name, w.Time, w.Space, w.Idea }.All(s => !string.IsNullOrWhiteSpace(s)));
+            var files = Directory.GetFiles(dir, $"{p.Id}.way-*").Select(f => Path.GetFileName(f).Split('.')[1]["way-".Length..]).Distinct();
+            if (!ok || files.Except(ways.Select(w => w.File!)).Any()) waysMissing.Add($"{p.Id}");
+        }
         // JavaScript: the same problems, run by Jint.
         Problem Js(int id) => problems[id].In(Languages.JavaScript);
         Task<JudgeResult> DebugJs(int id) => Judge.DebugAsync(Js(id), File.ReadAllText(Path.Combine(dir, $"{id}.reference.passed.js")), Js(id).Tests[0]);
@@ -685,6 +699,12 @@ public static class Verify
             ("watching the simulation suggests 'with help', and showing its code 'saw the solution', even on a first solve",
                 Reviews.Suggest(started, 0, 0, simulated: true) == (Reviews.Help, "you watched the simulation") &&
                 Reviews.Suggest(null, 0, 0, simulated: true, solutionShown: true).Rating == Reviews.Solution && Reviews.Suggest(started, 1, 0, solutionShown: true).Rating == Reviews.Solution),
+            ("a slower solution suggests 'with help', but not on a first solve",
+                Reviews.Suggest(started, 0, 0, slowerShown: true) == (Reviews.Help, "you looked at a slower solution") && Reviews.Suggest(null, 0, 0, slowerShown: true).Rating == Reviews.Memory),
+            ($"every coding problem has solutions from brute force to the best one, in both languages{(waysMissing.Count > 0 ? ": not " + string.Join(", ", waysMissing) : "")}", waysMissing.Count == 0),
+            ("the solutions before the reference one's speed are help, and the others the full answer",
+                string.Join(",", Ways.Of(problems[1], dir).Select(w => $"{w.Time} {w.Full} {w.Passes}")) == "n² False False,n log n False True,n True True" &&
+                Ways.Of(problems[49], dir).Select(w => w.Full).SequenceEqual([false, true, true])),
             ("the simulation lays out one statement to a line, and keeps a short list on one line",
                 Simulation.Format("public int[] F(int[] a) { if (a.Length > 1) return new[] { a[0], a[1] }; return new int[] { 1, 2 }; }")
                     == "public int[] F(int[] a)\n{\n    if (a.Length > 1)\n        return new[] { a[0], a[1] };\n    return new int[] { 1, 2 };\n}\n"),

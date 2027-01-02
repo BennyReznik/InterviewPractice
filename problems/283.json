@@ -36,5 +36,29 @@
       { "csharp": ["w"], "javascript": ["write"], "text": "where the next non-zero number goes; everything before it is done" },
       { "csharp": ["r"], "javascript": ["read"], "text": "the number being read" }
     ]
-  }
+  },
+  "solutions": [
+    {
+      "name": "Brute force: shift everything after each zero",
+      "way": "shift",
+      "time": "n²",
+      "space": "1",
+      "idea": "At each zero, move all the numbers after it one place to the left and put the zero at the end.",
+      "better": "A number moves one place for every zero before it. Move it once, straight to its final place."
+    },
+    {
+      "name": "Copy the others to a second array",
+      "way": "second-array",
+      "time": "n",
+      "space": "n",
+      "idea": "Put every number that is not zero in a new array, which already ends in zeros. Then copy it back.",
+      "better": "The next free place is never ahead of the number you read. So you can write into the same array, and the second one is not needed."
+    },
+    {
+      "name": "A read and a write index",
+      "time": "n",
+      "space": "1",
+      "idea": "One index reads every number, and the other marks where the next non-zero number goes. Swapping the two moves the zeros back by itself."
+    }
+  ]
 }
